@@ -1377,6 +1377,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   .wrap{max-width:none; padding:0}
   .pcard,.plan-card,.excard,.band,li{break-inside:avoid}
   h1,h2,h3,h4{break-after:avoid}
+  .actions,.status,button.chip,.btnrow{display:none!important}
 }
 </style>
 </head>
@@ -1555,9 +1556,11 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         <div class="stephead"><span class="sn">3</span><div><strong>Your plan</strong><span>Tap a Gym or Run slot to see the session, then tick it off when it’s done.</span></div></div>
         <p class="summary" id="summary" aria-live="polite"></p>
         <p class="progress" id="progress"></p>
+        <p class="plan-note" id="missNote" role="status" hidden></p>
         <ul class="plan" id="plan"></ul>
         <div class="actions">
           <button type="button" class="chip" id="copyPlan">Copy my plan</button>
+          <button type="button" class="chip" id="printPlan">Print my plan</button>
           <button type="button" class="chip" id="newweek">Start a new week</button>
           <span class="status" id="copyStatus" role="status"></span>
         </div>
@@ -2045,6 +2048,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <li><b>2</b><span>See when everyone is free and pick the best time.</span></li>
       <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
     </ol>
+    <p class="plan-note">Sending this to a captain? <a href="#captain">Here is a one-page summary</a>.</p>
   </div>
   <h2 class="vh">Club mode</h2>
   <div class="auth">
@@ -2282,6 +2286,32 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   </div>
 </main>
 
+<main id="view-captain" hidden>
+  <a class="backlink" href="#club">&larr; Back to club mode</a>
+  <div class="about-top">
+    <p class="eyebrow">For captains and coaches</p>
+    <h1 class="about-h1">Find the training time most of your squad can make <span class="soon">Early version</span></h1>
+    <p class="lede">LectureLift is a free planner that fits gym and running around a student&rsquo;s lectures. Club mode takes that idea to a squad, so a captain can see who is free and pick a time that works.</p>
+  </div>
+  <div class="inst">
+    <h2>What club mode does</h2>
+    <ol class="clsteps">
+      <li><b>1</b><span>Add your squad and their positions.</span></li>
+      <li><b>2</b><span>See when everyone is free and pick the best time.</span></li>
+      <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
+    </ol>
+    <h2>What is ready, and what is not</h2>
+    <ul class="wnlist">
+      <li><strong>Ready to try</strong><span>The free planner for each player, and a club mode demo with an example squad, as a coach or as a player.</span></li>
+      <li><strong>Early version</strong><span>Club mode saves everything on one device only. Shared squads across phones, and real club logins, are not live yet.</span></li>
+      <li><strong>Planned</strong><span>A club plan of &pound;30 a month for up to 30 players. It is not open yet and nothing is charged.</span></li>
+    </ul>
+    <h2>Try it in a minute</h2>
+    <div class="btnrow"><a class="btn" href="#club">Try club mode</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
+    <p class="plan-note" id="capShareMsg" role="status" aria-live="polite"></p>
+    <p class="plan-note">Built by Lewis, a student in Cardiff who plays rugby. Honest feedback is the most useful thing a captain can give.</p>
+  </div>
+</main>
 <main id="view-whatsnew" hidden>
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
@@ -2292,6 +2322,11 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">28 November 2026</p>
     <ul class="wnlist">
+      <li><strong>Print my plan</strong><span>A new Print my plan button sits next to Copy my plan on the planner.</span></li>
+      <li><strong>Send this to a mate</strong><span>The Pricing page now has a button that sends the link to a friend.</span></li>
+      <li><strong>Page for captains and coaches</strong><span>A short page explains club mode, what is ready and what is still early, so a captain can see it in a minute.</span></li>
+      <li><strong>Missed a session?</strong><span>If earlier sessions this week are not ticked, the planner now reminds you not to double up.</span></li>
+      <li><strong>Feedback knows the page</strong><span>The footer Send feedback email now says which page you were on.</span></li>
       <li><strong>Cleaner printing</strong><span>If you print a page or save it as a PDF, you now get just the page itself in plain black on white, without the menu, banners and footer.</span></li>
       <li><strong>Easier to send feedback</strong><span>There is now a Send feedback button in the footer on every page, and a Captain or coach card on the club page. Both open an email with a few short questions, so it takes a minute to tell me what is missing.</span></li>
       <li><strong>Back-to-top arrow stays out of the way</strong><span>The arrow now appears only when you scroll up, so it no longer sits over the text you are reading. The Pricing page button for clubs now says Try club mode.</span></li>
@@ -2934,6 +2969,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     <h1 class="about-h1">Pricing</h1>
     <p class="lede" id="prLede">Built with a student budget in mind. The planner is free, and a few extras will be paid. Plus is planned at £2.99 a month, and it’s free to try while we test it. Clubs and teams pay less per player. Tell us if that feels fair.</p>
     <a class="btn" href="#checkout">Get Plus</a>
+    <button type="button" class="btn ghost" id="prShare">Send this to a mate</button>
+    <p class="plan-note" id="prShareMsg" role="status" aria-live="polite"></p>
   </div>
   <h2 class="vh">Our plans</h2>
   <div class="plans">
@@ -3417,6 +3454,13 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       var lhEl=document.getElementById('lecHint'); if(lhEl){ lhEl.hidden=lecCount>0; }
       var doneCount=all.filter(function(x){return done[x.key];}).length;
       document.getElementById('progress').textContent=all.length?(doneCount+' of '+all.length+' sessions done this week.'):'';
+      var mnEl=document.getElementById('missNote');
+      if(mnEl){
+        var tIdx=(new Date().getDay()+6)%7;
+        var miss=all.filter(function(x){ return x.d<tIdx && !done[x.key]; }).length;
+        if(doneCount>0 && miss>0){ mnEl.hidden=false; mnEl.textContent=pl(miss,'earlier session')+' this week '+(miss===1?'is':'are')+' not ticked. If you did '+(miss===1?'it':'them')+', tick '+(miss===1?'it':'them')+'. If not, don\u2019t double up: just do your next session. One missed day doesn\u2019t undo your week.'; }
+        else { mnEl.hidden=true; mnEl.textContent=''; }
+      }
       save();
       renderMate();
       renderProgress();
@@ -4318,7 +4362,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 <script>
   // Simple page switching: #home (default) and #about
   (function(){
-    var views=['home','mate','exercises','tips','about','faq','plus','pricing','login','app','privacy','terms','safety','contact','install','start','checkout','club','plus-success','whatsnew'];
+    var views=['home','mate','exercises','tips','about','faq','plus','pricing','login','app','privacy','terms','safety','contact','install','start','checkout','club','plus-success','whatsnew','captain'];
     var links=document.querySelectorAll('header a[data-view]');
     function navEnd(){
       var n=document.querySelector('header nav');
@@ -4662,7 +4706,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       if((h==='login'||h==='signup') && prof && !window.LLUpgrade){ location.replace('#app'); return; }
       var cur=(views.indexOf(h)>-1)?h:'home', navKey=cur;
       if(h==='signup'){ cur='login'; navKey='signup'; }
-      var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'My space', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', 'plus-success':'Payment', club:'Club mode', whatsnew:'What\u2019s new'};
+      var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'My space', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', 'plus-success':'Payment', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
       document.title=(cur==='home')?TITLES.home:(TITLES[cur]+' \u00b7 LectureLift');
       var tabs=document.querySelectorAll('.chip[data-tab]');
       var wantTab=(h==='signup')?'signup':'login';
@@ -6084,5 +6128,31 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     <p class="pn-x" id="pnTxt"></p>
     <div class="pn-b"><a class="btn" id="pnGo" href="#checkout">Try Plus free</a><button type="button" class="btn alt" id="pnNo">Not now</button></div>
   </div>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  function shareLink(btn,msgEl,url,text){
+    if(!btn) return;
+    btn.addEventListener('click',function(){
+      var d={title:'LectureLift',text:text,url:url};
+      function say(t){ if(msgEl){ msgEl.textContent=''; setTimeout(function(){ msgEl.textContent=t; },30); } }
+      if(navigator.share){ navigator.share(d).catch(function(){}); return; }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ say('Link copied'); },function(){ say(url); }); } else { say(url); }
+    });
+  }
+  shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/','Free gym and running plans that fit around your lectures.');
+  shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/#captain','Club mode: find the training time most of the squad can make.');
+  var pp=$('printPlan'); if(pp){ pp.addEventListener('click',function(){ window.print(); }); }
+  var fb=$('fbFoot');
+  if(fb){
+    var base=fb.getAttribute('href');
+    function setFb(){
+      var t=(document.title||'').replace(/\s*\u00b7\s*LectureLift$/,'').replace(/^LectureLift:.*$/,'Home');
+      fb.setAttribute('href',base.replace(/subject=[^&]*/,'subject='+encodeURIComponent('LectureLift feedback: '+t)));
+    }
+    window.addEventListener('hashchange',function(){ setTimeout(setFb,0); }); setTimeout(setFb,0);
+  }
+})();
+</script>
 </body>
 </html>
