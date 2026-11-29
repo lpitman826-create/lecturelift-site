@@ -420,6 +420,17 @@ details.adsec .adbody>h4:first-child{margin-top:0}
 .clubdemo code{background:var(--surface); padding:.1rem .4rem; border-radius:.4rem}
 .clsteps{list-style:none; margin:1.1rem 0 0; padding:0; display:grid; gap:.6rem; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
 .clsteps li{display:flex; gap:.7rem; align-items:flex-start; padding:.8rem .9rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); font-size:.92rem; line-height:1.4}
+.clpitch{display:grid; gap:1rem}
+.clpitch h2,.cap-sec h2{font-size:1.25rem; margin:1.2rem 0 .1rem}
+.clpitch .pcard h3{margin:0 0 .25rem}
+#clubOut[hidden]~.clpitch{display:none}
+.cpoints{list-style:none; margin:.8rem 0 0; padding:0; display:grid; gap:.6rem}
+.cpoints li{padding:.85rem 1rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); line-height:1.5}
+.cpoints strong{display:block; margin-bottom:.15rem}
+.cpoints span{color:var(--muted); font-size:.95rem}
+.cweek{list-style:none; margin:.8rem 0 0; padding:0; display:grid; gap:.5rem}
+.cweek li{display:flex; gap:.7rem; align-items:flex-start; line-height:1.45}
+.cweek b{flex:none; min-width:3.2rem; padding:.15rem .5rem; border-radius:.6rem; background:color-mix(in srgb, var(--accent) 14%, var(--surface)); color:var(--ink); font-size:.8rem; text-align:center}
 .clsteps b{flex:none; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-size:.85rem}
 .clmono{display:inline-grid; place-items:center; width:2.3rem; height:2.3rem; border-radius:50%; margin-right:.65rem; font-size:1rem; vertical-align:middle; border:1px solid var(--line)}
 .bigtry{display:grid; gap:.6rem; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); margin:.4rem 0 .6rem}
@@ -2079,6 +2090,28 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         </div>
       </details>
     </div>
+    <div class="clpitch" id="clPitch">
+      <h2>Why a captain would use it</h2>
+      <ul class="cpoints">
+        <li><strong>Stop chasing the group chat</strong><span>Instead of asking &ldquo;who&rsquo;s free Tuesday?&rdquo; and scrolling through replies, you see who is free in one grid and pick the time most of the squad can make.</span></li>
+        <li><strong>Built around lectures, not against them</strong><span>Students&rsquo; timetables are all different. LectureLift starts from lectures and fits training in the gaps, so sessions don&rsquo;t clash with seminars.</span></li>
+        <li><strong>One message, ready to send</strong><span>Add the sessions for the week and get a message you can paste straight into the squad chat, or share to WhatsApp in one tap.</span></li>
+        <li><strong>Players tick it off</strong><span>Each player ticks their sessions off, so you can see who is keeping up with the plan.</span></li>
+        <li><strong>Made for team sports</strong><span>Position groups for rugby, football, hockey, netball, basketball and cricket, with sessions for forwards and backs and other groups.</span></li>
+      </ul>
+      <h2>A week in club mode</h2>
+      <ul class="cweek">
+        <li><b>Mon</b><span>The captain adds the squad and their positions.</span></li>
+        <li><b>Tue</b><span>The grid shows when everyone is free. Pick the slot most of the squad can make.</span></li>
+        <li><b>Wed</b><span>Add the week&rsquo;s sessions and a short message for the squad.</span></li>
+        <li><b>Thu</b><span>Share it to the group chat. Players tick sessions off as they do them.</span></li>
+      </ul>
+      <div class="pcard">
+        <h3>See it in a minute</h3>
+        <p class="plan-sub">Tap See it as a coach above, and you can look around an example squad. No sign-up and no payment details.</p>
+        <p class="plan-note">Want to send it to your own captain? <a href="#captain">Here is a one-page summary</a> you can share.</p>
+      </div>
+    </div>
     <div class="pcard" id="clubIn" hidden>
       <h3><span class="clmono" id="clMono" aria-hidden="true"></span><span id="clName">Club</span></h3>
       <p class="plan-sub">Club mode is on. Pick a colour below if you want the site to match your club.</p>
@@ -2291,25 +2324,62 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="about-top">
     <p class="eyebrow">For captains and coaches</p>
     <h1 class="about-h1">Find the training time most of your squad can make <span class="soon">Early version</span></h1>
-    <p class="lede">LectureLift is a free planner that fits gym and running around a student&rsquo;s lectures. Club mode takes that idea to a squad, so a captain can see who is free and pick a time that works.</p>
+    <p class="lede">Every player has a different timetable, so picking a training time usually means a long group chat and a lot of guessing. LectureLift is a free planner that fits gym and running around a student&rsquo;s lectures. Club mode takes that to a squad: see who is free, pick the time, send one message.</p>
+    <div class="btnrow"><a class="btn" href="#club">Try the club demo</a> <button type="button" class="btn ghost" id="capShareTop">Send this page to a captain</button></div>
   </div>
-  <div class="inst">
-    <h2>What club mode does</h2>
+  <div class="inst cap-sec">
+    <h2>The problem it solves</h2>
+    <ul class="cpoints">
+      <li><strong>The group chat chase</strong><span>&ldquo;Who&rsquo;s free Tuesday?&rdquo; gets six replies, two thumbs-up and a missed message. You end up picking a time and hoping.</span></li>
+      <li><strong>Training that clashes with lectures</strong><span>Players skip sessions that land on seminars or labs. A time that works for the whole squad is hard to find by guessing.</span></li>
+      <li><strong>Fitness between sessions</strong><span>Most of a player&rsquo;s training happens on their own. A plan built around their week makes it easier to actually do.</span></li>
+    </ul>
+
+    <h2>How club mode works</h2>
     <ol class="clsteps">
       <li><b>1</b><span>Add your squad and their positions.</span></li>
       <li><b>2</b><span>See when everyone is free and pick the best time.</span></li>
       <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
     </ol>
-    <h2>What is ready, and what is not</h2>
+
+    <h2>What a captain gets</h2>
+    <ul class="wnlist">
+      <li><strong>A who-is-free grid</strong><span>Pick the slot with the most players free, for the whole squad, one group (such as forwards or backs) or selected players.</span></li>
+      <li><strong>Position and sport groups</strong><span>Ready-made sessions for rugby, football, hockey, netball, basketball and cricket, split by position group.</span></li>
+      <li><strong>A message ready to send</strong><span>A weekly summary you can paste into the squad chat, or share to WhatsApp in one tap.</span></li>
+      <li><strong>A progress view</strong><span>Players tick sessions off, so you can see how the week is going.</span></li>
+    </ul>
+
+    <h2>What your players get</h2>
+    <ul class="wnlist">
+      <li><strong>A free planner</strong><span>Their own gym and running plan, built around their lectures, free to use and no account needed.</span></li>
+      <li><strong>Smart rest days</strong><span>Rest days are planned around matches, so a heavy session doesn&rsquo;t land the day before a game.</span></li>
+      <li><strong>Their week on one screen</strong><span>Sessions, lectures and free time in one place, on their phone.</span></li>
+    </ul>
+
+    <h2>What it costs</h2>
+    <p>The planner is free. Club mode is free to try now. A club plan is planned at &pound;30 a month for up to 30 players (about &pound;1 a player), with Club+ adding 75p a month for each player after that. Club plans are not open yet and nothing is charged. The planned prices are on the <a href="#pricing">Pricing page</a>.</p>
+
+    <h2>Where it is, honestly</h2>
     <ul class="wnlist">
       <li><strong>Ready to try</strong><span>The free planner for each player, and a club mode demo with an example squad, as a coach or as a player.</span></li>
       <li><strong>Early version</strong><span>Club mode saves everything on one device only. Shared squads across phones, and real club logins, are not live yet.</span></li>
-      <li><strong>Planned</strong><span>A club plan of &pound;30 a month for up to 30 players. It is not open yet and nothing is charged.</span></li>
+      <li><strong>Planned</strong><span>Shared squads, so a captain and players see the same plan on their own phones, if captains tell me it would be useful.</span></li>
     </ul>
-    <h2>Try it in a minute</h2>
-    <div class="btnrow"><a class="btn" href="#club">Try club mode</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
+
+    <h2>Questions captains ask</h2>
+    <div class="faq">
+      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and the club demo needs none. Real shared squads would be a later step.</p></details>
+      <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. The demo uses an example squad on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
+      <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
+      <details><summary>What do you need from me?</summary><p>About a minute to try the demo, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
+      <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
+    </div>
+
+    <h2>Try it, then tell me what you think</h2>
+    <div class="btnrow"><a class="btn" href="#club">Try the club demo</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
     <p class="plan-note" id="capShareMsg" role="status" aria-live="polite"></p>
-    <p class="plan-note">Built by Lewis, a student in Cardiff who plays rugby. Honest feedback is the most useful thing a captain can give.</p>
+    <p class="plan-note">Built by Lewis, a student in Cardiff who plays rugby. If you&rsquo;d rather not hear from me again, just say and I won&rsquo;t email again.</p>
   </div>
 </main>
 <main id="view-whatsnew" hidden>
@@ -2322,6 +2392,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">28 November 2026</p>
     <ul class="wnlist">
+      <li><strong>A fuller club page and captain page</strong><span>The club page now explains why a captain would use club mode and shows a week in it. The captain page covers the problem, what captains and players get, the planned price, and honest answers to common questions.</span></li>
       <li><strong>Print my plan</strong><span>A new Print my plan button sits next to Copy my plan on the planner.</span></li>
       <li><strong>Send this to a mate</strong><span>The Pricing page now has a button that sends the link to a friend.</span></li>
       <li><strong>Page for captains and coaches</strong><span>A short page explains club mode, what is ready and what is still early, so a captain can see it in a minute.</span></li>
@@ -6142,6 +6213,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   }
   shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/','Free gym and running plans that fit around your lectures.');
   shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/#captain','Club mode: find the training time most of the squad can make.');
+  shareLink($('capShareTop'),$('capShareMsg'),'https://lecturelift.co.uk/#captain','Club mode: find the training time most of the squad can make.');
   var pp=$('printPlan'); if(pp){ pp.addEventListener('click',function(){ window.print(); }); }
   var fb=$('fbFoot');
   if(fb){
