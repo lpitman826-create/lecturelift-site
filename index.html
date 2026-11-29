@@ -459,6 +459,9 @@ details.cllogin > summary{cursor:pointer; font-weight:600; min-height:44px; disp
 #clubWeek .cwtag{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.02em; padding:.05rem .5rem; border-radius:2rem; margin-right:.4rem; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
 #clubWeek .cwtag.club{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
 #clubWeek .cwtag.g,#clubWeek .cwtag.r{border-color:var(--accent)}
+#clubWeek .cwtag.match{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+#clubWeek li.fxrow{border-color:var(--ink)}
+#clubWeek .cwfx{display:block; margin-top:.2rem; font-size:.82rem; font-weight:600; color:var(--muted)}
 #clubWeek .cwclash,#clubWeek .cwwarn{display:block; margin-top:.2rem; font-size:.82rem; font-weight:600; color:var(--danger)}
 #clubWeek label.tickrow{display:flex; gap:.5rem; align-items:center; margin:0; font-weight:500; cursor:pointer; min-height:44px}
 #clubWeek .cwfree{color:var(--muted); font-size:.9rem; margin:.3rem 0 0}
@@ -2275,7 +2278,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 
     <div class="pcard" id="clubWeek" hidden>
       <h3>My full week</h3>
-      <p class="plan-sub">Your own LectureLift planner and your club sessions, together in one place. Your timetable stays on this device.</p>
+      <p class="plan-sub">Your own LectureLift planner, your club sessions and your coach's match days, together in one place. Your timetable stays on this device.</p>
       <p class="plan-note" id="cwFor"></p>
       <div class="cwchips" role="group" aria-label="What to show">
         <button type="button" class="chip" id="cwWeekBtn" aria-pressed="true">Whole week</button>
@@ -2415,6 +2418,12 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     <p class="eyebrow">What&rsquo;s new</p>
     <h1 class="about-h1">What&rsquo;s new in LectureLift</h1>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
+  </div>
+  <div class="inst">
+    <p class="wndate">29 November 2026</p>
+    <ul class="wnlist">
+      <li><strong>Match days in My full week</strong><span>Fixtures your coach adds now show in My full week, with a rest note the day before and a recovery note the day after. Training on those days gets a gentle reminder to keep it light.</span></li>
+    </ul>
   </div>
   <div class="inst">
     <p class="wndate">28 November 2026</p>
@@ -5617,6 +5626,19 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     var RG=[6,12,14,18];
     (plans[who]||[]).forEach(function(x){ var d=DAYS.indexOf(x.day), b=BLOCKS.indexOf(x.time); if(d<0||b<0) return;
       rows[d].push({k:'club', tag:'Club', when:x.time, at:[0,6,8,12][b], txt:x.type+(x.note?' - '+x.note:''), done:!!x.done, id:x.id, clash:cwBusy(g,d,b)}); });
+    loadFx();
+    var mon=new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+    function iso(dt){ return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2); }
+    var wk=[]; for(var i=0;i<7;i++){ var dd=new Date(mon); dd.setDate(mon.getDate()+i); wk.push(iso(dd)); }
+    var tag=[0,0,0,0,0,0,0];
+    fixtures.forEach(function(f){
+      var opp=f.opp||'a fixture', i=wk.indexOf(f.date), b=wk.indexOf(iso(shift(f.date,-1))), a=wk.indexOf(iso(shift(f.date,1)));
+      if(i>=0){ rows[i].push({k:'match', tag:'Match', when:'Match day', at:-2, txt:'Match: '+opp}); tag[i]=Math.max(tag[i],3); }
+      if(b>=0){ rows[b].push({k:'fxnote', tag:'Rest', when:'Eve of match', at:-1, txt:'Match tomorrow against '+opp+'. Keep today light and rest well.'}); tag[b]=Math.max(tag[b],2); }
+      if(a>=0){ rows[a].push({k:'fxnote', tag:'Recovery', when:'After match', at:-1, txt:'Match yesterday against '+opp+'. Easy movement only today.'}); tag[a]=Math.max(tag[a],1); }
+    });
+    var msg={3:'Match day: skip heavy training today.',2:'Match tomorrow: keep this one light.',1:'Day after a match: keep this one easy.'};
+    rows.forEach(function(r,d){ if(tag[d]) r.forEach(function(x){ if(x.k==='g'||x.k==='r'||x.k==='club') x.fxw=msg[tag[d]]; }); });
     rows.forEach(function(r){ r.sort(function(a,b){ return (a.at-b.at)||(a.tag<b.tag?-1:1); }); });
     return {rows:rows, g:g};
   }
@@ -5625,9 +5647,9 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     var mp=document.getElementById('mbPlayer'), who=mp?mp.value:'';
     var r=cwRows(who), rows=r.rows, today=(new Date().getDay()+6)%7;
     document.getElementById('cwFor').textContent=who?('Club sessions shown for '+who+'.'):'';
-    var lec=0, gym=0, run=0, club=0, clash=0, dbl=0;
-    rows.forEach(function(day){ var ses=0; day.forEach(function(x){ if(x.k==='c1') lec++; if(x.k==='g'){ gym++; ses++; } if(x.k==='r'){ run++; ses++; } if(x.k==='club'){ club++; ses++; if(x.clash) clash++; } }); if(ses>1) dbl++; });
-    var bits=[gym+' gym',run+(run===1?' run':' runs'),club+' club '+(club===1?'session':'sessions')];
+    var lec=0, gym=0, run=0, club=0, clash=0, dbl=0, mat=0;
+    rows.forEach(function(day){ var ses=0; day.forEach(function(x){ if(x.k==='match') mat++; if(x.k==='c1') lec++; if(x.k==='g'){ gym++; ses++; } if(x.k==='r'){ run++; ses++; } if(x.k==='club'){ club++; ses++; if(x.clash) clash++; } }); if(ses>1) dbl++; });
+    var bits=[gym+' gym',run+(run===1?' run':' runs'),club+' club '+(club===1?'session':'sessions')]; if(mat) bits.push(mat+(mat===1?' match':' matches'));
     document.getElementById('cwSum').textContent='This week: '+bits.join(', ')+'.'+(clash?' '+clash+(clash===1?' club session is':' club sessions are')+' in a busy part of your day.':'')+(dbl?' '+dbl+(dbl===1?' day has':' days have')+' more than one session.':'');
     out.innerHTML='';
     var full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -5638,9 +5660,9 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       if(!day.length){ var p=document.createElement('p'); p.className='cwfree'; p.textContent='Nothing planned. A free day.'; out.appendChild(p); continue; }
       var ul=document.createElement('ul'); var ses=day.filter(function(x){ return x.k==='g'||x.k==='r'||x.k==='club'; }).length;
       day.forEach(function(x,i){
-        var li=document.createElement('li'); if(x.done) li.className='isdone';
+        var li=document.createElement('li'); if(x.done) li.className='isdone'; if(x.k==='match') li.className='fxrow';
         var wh=document.createElement('span'); wh.className='cwwhen'; wh.textContent=x.when; li.appendChild(wh);
-        var body=document.createElement('span'); var tg=document.createElement('span'); tg.className='cwtag '+(x.k==='club'?'club':(x.k==='g'||x.k==='r'?x.k:'')); tg.textContent=x.tag;
+        var body=document.createElement('span'); var tg=document.createElement('span'); tg.className='cwtag '+(x.k==='club'?'club':(x.k==='g'||x.k==='r'||x.k==='match'?x.k:'')); tg.textContent=x.tag;
         var tx=document.createElement('span'); tx.className='cwtxt';
         if(x.k==='g'||x.k==='r'||x.k==='club'){
           var lab=document.createElement('label'); lab.className='tickrow'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!x.done; cb.setAttribute('aria-label','Done: '+x.tag+', '+full[d]+' '+x.when);
@@ -5650,6 +5672,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
           });
           tx.textContent=x.txt; lab.appendChild(cb); var inner=document.createElement('span'); inner.appendChild(tg); inner.appendChild(tx); lab.appendChild(inner); body.appendChild(lab);
         } else { tx.textContent=x.txt; body.appendChild(tg); body.appendChild(tx); }
+        if(x.fxw){ var wf=document.createElement('span'); wf.className='cwfx'; wf.textContent=x.fxw; body.appendChild(wf); }
         if(x.clash){ var w=document.createElement('span'); w.className='cwclash'; w.textContent='Busy part of your day: you have lectures or commitments here, so check you can make it.'; body.appendChild(w); }
         if(x.k==='club'&&ses>1){ var w2=document.createElement('span'); w2.className='cwwarn'; w2.textContent='More than one session today. Keep one of them lighter.'; body.appendChild(w2); }
         li.appendChild(body); ul.appendChild(li);
