@@ -448,6 +448,20 @@ details.cllogin > summary{cursor:pointer; font-weight:600; min-height:44px; disp
 #clubAdmin ol.board li,#clubCoach ol.board li{counter-increment:b}
 .cbar{display:block; width:100%; height:.5rem; border-radius:1rem; background:var(--line); overflow:hidden; margin-top:.3rem}
 .cbar i{display:block; height:100%; background:var(--accent); border-radius:1rem}
+#clubWeek .cwchips{display:flex; gap:.5rem; margin:.7rem 0 .2rem}
+#clubWeek .cwsum{margin:.6rem 0 0; font-weight:600}
+#clubWeek h4{margin:1.1rem 0 .2rem; font-size:1rem}
+#clubWeek h4 .cwtoday{margin-left:.4rem; font-size:.75rem; padding:.1rem .5rem; border-radius:2rem; background:var(--accent); color:var(--accent-ink); vertical-align:middle}
+#clubWeek ul{list-style:none; margin:.4rem 0 0; padding:0; display:grid; gap:.45rem}
+#clubWeek li{padding:.55rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--bg); font-size:.92rem; display:grid; grid-template-columns:5.2rem 1fr; gap:.2rem .6rem; align-items:start}
+#clubWeek li.isdone .cwtxt{color:var(--muted); text-decoration:line-through}
+#clubWeek .cwwhen{font-size:.8rem; color:var(--muted); padding-top:.1rem}
+#clubWeek .cwtag{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.02em; padding:.05rem .5rem; border-radius:2rem; margin-right:.4rem; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+#clubWeek .cwtag.club{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+#clubWeek .cwtag.g,#clubWeek .cwtag.r{border-color:var(--accent)}
+#clubWeek .cwclash,#clubWeek .cwwarn{display:block; margin-top:.2rem; font-size:.82rem; font-weight:600; color:var(--danger)}
+#clubWeek label.tickrow{display:flex; gap:.5rem; align-items:center; margin:0; font-weight:500; cursor:pointer; min-height:44px}
+#clubWeek .cwfree{color:var(--muted); font-size:.9rem; margin:.3rem 0 0}
 #clubCoach label.tickrow{display:flex; gap:.5rem; align-items:center; margin:0; font-weight:500; cursor:pointer}
 @media (max-width:700px){
   select,.per select{min-height:2.6rem}
@@ -2097,6 +2111,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         <li><strong>Built around lectures, not against them</strong><span>Students&rsquo; timetables are all different. LectureLift starts from lectures and fits training in the gaps, so sessions don&rsquo;t clash with seminars.</span></li>
         <li><strong>One message, ready to send</strong><span>Add the sessions for the week and get a message you can paste straight into the squad chat, or share to WhatsApp in one tap.</span></li>
         <li><strong>Players tick it off</strong><span>Each player ticks their sessions off, so you can see who is keeping up with the plan.</span></li>
+        <li><strong>Training and lectures in one week</strong><span>Players get one combined planner that puts the club sessions next to their lectures and their own gym and runs, and warns when something clashes.</span></li>
         <li><strong>Made for team sports</strong><span>Position groups for rugby, football, hockey, netball, basketball and cricket, with sessions for forwards and backs and other groups.</span></li>
       </ul>
       <h2>A week in club mode</h2>
@@ -2258,6 +2273,18 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       </details>
     </div>
 
+    <div class="pcard" id="clubWeek" hidden>
+      <h3>My full week</h3>
+      <p class="plan-sub">Your own LectureLift planner and your club sessions, together in one place. Your timetable stays on this device.</p>
+      <p class="plan-note" id="cwFor"></p>
+      <div class="cwchips" role="group" aria-label="What to show">
+        <button type="button" class="chip" id="cwWeekBtn" aria-pressed="true">Whole week</button>
+        <button type="button" class="chip" id="cwTodayBtn" aria-pressed="false">Today</button>
+      </div>
+      <p class="cwsum" id="cwSum" role="status" aria-live="polite"></p>
+      <div id="cwList"></div>
+      <p class="plan-note">Lectures, matches and other commitments come from your planner on the Planner page. Gym and runs are your own sessions. Club sessions come from your coach. A warning shows when a club session lands in a busy part of your day.</p>
+    </div>
     <div class="pcard" id="clubCoach" hidden>
       <h3>From your coach</h3>
       <p class="plan-sub">Sessions your coach has added to your plan.</p>
@@ -2354,7 +2381,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     <ul class="wnlist">
       <li><strong>A free planner</strong><span>Their own gym and running plan, built around their lectures, free to use and no account needed.</span></li>
       <li><strong>Smart rest days</strong><span>Rest days are planned around matches, so a heavy session doesn&rsquo;t land the day before a game.</span></li>
-      <li><strong>Their week on one screen</strong><span>Sessions, lectures and free time in one place, on their phone.</span></li>
+      <li><strong>One combined week</strong><span>In club mode, a player sees their own lectures, their own gym and runs and the club sessions in one planner, with a warning when a club session lands in a busy part of their day. In this early version it works on their own device.</span></li>
     </ul>
 
     <h2>What it costs</h2>
@@ -2392,6 +2419,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">28 November 2026</p>
     <ul class="wnlist">
+      <li><strong>My full week for club players</strong><span>When you sign in to club mode as a player, a new My full week card shows your own planner (lectures, gym and runs) and your club sessions together, day by day. You can tick sessions off there, and it warns you when a club session lands in a busy part of your day.</span></li>
       <li><strong>A fuller club page and captain page</strong><span>The club page now explains why a captain would use club mode and shows a week in it. The captain page covers the problem, what captains and players get, the planned price, and honest answers to common questions.</span></li>
       <li><strong>Print my plan</strong><span>A new Print my plan button sits next to Copy my plan on the planner.</span></li>
       <li><strong>Send this to a mate</strong><span>The Pricing page now has a button that sends the link to a friend.</span></li>
@@ -4361,6 +4389,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         if(lost){ delete skips[t][k]; return false; }
         saveSkips(); render(); save(); return true;
       },
+      lectures:function(){ return {grid:lect.map(function(r){ return r.slice(); }), times:times.slice()}; },
       movedCount:function(){ return Object.keys(skips.g).length+Object.keys(skips.r).length; },
       resetMoves:function(){ skips={g:{},r:{}}; saveSkips(); render(); save(); },
       summary:function(){
@@ -5313,7 +5342,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     }
     out.hidden=!!st; inn.hidden=!st;
     var ad=document.getElementById('clubAdmin'), co=document.getElementById('clubCoach');
-    ad.hidden=!(st&&st.admin); co.hidden=!(st&&!st.admin);
+    ad.hidden=!(st&&st.admin); co.hidden=!(st&&!st.admin); var cwEl=document.getElementById('clubWeek'); if(cwEl){ cwEl.hidden=co.hidden; }
     if(st) renderPlans();
     if(st){ document.getElementById('clName').textContent=st.name+(st.admin?' (coach admin)':''); var mo=document.getElementById('clMono'); if(mo){ mo.textContent=st.name.charAt(0).toUpperCase(); if(st.def){ mo.style.background='var(--accent)'; mo.style.color='var(--accent-ink)'; } else { mo.style.background=st.c; mo.style.color=ink(st.c); } } document.getElementById('clColour').value=st.c; var hide=!!st.mono; document.getElementById('clColourRow').style.display=hide?'none':'flex'; document.getElementById('clColourLbl').style.display=hide?'none':'block'; }
   }
@@ -5572,6 +5601,68 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       }
     };
   }
+  // ---- My full week: the player's own planner and the coach's sessions in one view ----
+  var cwMode='week';
+  function cwBusy(g,d,b){
+    if(!g) return false; var RG=[[0,6],[6,8],[8,12],[12,16]], row=g[d]||[], run=0, ok=false;
+    for(var h=RG[b][0];h<RG[b][1];h++){ if(row[h]){ run=0; } else { run++; if(run>=2) ok=true; } }
+    return !ok;
+  }
+  function cwRows(who){
+    var rows=[[],[],[],[],[],[],[]], LLo=window.LL, g=null, tms=null, names={1:'Lecture',2:'Other',3:'Match'};
+    if(LLo&&LLo.lectures){ var info=LLo.lectures(); g=info.grid; tms=info.times; }
+    if(g){ for(var d=0;d<7;d++){ var s=0; while(s<g[d].length){ var v=g[d][s]; if(!v){ s++; continue; } var e=s; while(e+1<g[d].length&&g[d][e+1]===v) e++;
+        rows[d].push({k:'c'+v, tag:names[v]||'Other', when:tms[s]+'-'+(tms[e+1]||'22:00'), at:s, txt:(names[v]||'Other')+' ('+(e-s+1)+(e-s?' hours':' hour')+')'}); s=e+1; } } }
+    if(LLo&&LLo.week){ LLo.week().forEach(function(x){ rows[x.d].push({k:x.run?'r':'g', tag:x.run?'Run':'Gym', when:x.time, at:Math.max(0,parseInt(x.time,10)-6), txt:x.txt, done:x.done, key:x.key}); }); }
+    var RG=[6,12,14,18];
+    (plans[who]||[]).forEach(function(x){ var d=DAYS.indexOf(x.day), b=BLOCKS.indexOf(x.time); if(d<0||b<0) return;
+      rows[d].push({k:'club', tag:'Club', when:x.time, at:[0,6,8,12][b], txt:x.type+(x.note?' - '+x.note:''), done:!!x.done, id:x.id, clash:cwBusy(g,d,b)}); });
+    rows.forEach(function(r){ r.sort(function(a,b){ return (a.at-b.at)||(a.tag<b.tag?-1:1); }); });
+    return {rows:rows, g:g};
+  }
+  function renderWeek(){
+    var card=document.getElementById('clubWeek'), out=document.getElementById('cwList'); if(!card||!out||card.hidden) return;
+    var mp=document.getElementById('mbPlayer'), who=mp?mp.value:'';
+    var r=cwRows(who), rows=r.rows, today=(new Date().getDay()+6)%7;
+    document.getElementById('cwFor').textContent=who?('Club sessions shown for '+who+'.'):'';
+    var lec=0, gym=0, run=0, club=0, clash=0, dbl=0;
+    rows.forEach(function(day){ var ses=0; day.forEach(function(x){ if(x.k==='c1') lec++; if(x.k==='g'){ gym++; ses++; } if(x.k==='r'){ run++; ses++; } if(x.k==='club'){ club++; ses++; if(x.clash) clash++; } }); if(ses>1) dbl++; });
+    var bits=[gym+' gym',run+(run===1?' run':' runs'),club+' club '+(club===1?'session':'sessions')];
+    document.getElementById('cwSum').textContent='This week: '+bits.join(', ')+'.'+(clash?' '+clash+(clash===1?' club session is':' club sessions are')+' in a busy part of your day.':'')+(dbl?' '+dbl+(dbl===1?' day has':' days have')+' more than one session.':'');
+    out.innerHTML='';
+    var full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    for(var d=0;d<7;d++){
+      if(cwMode==='today'&&d!==today) continue;
+      var h=document.createElement('h4'); h.textContent=full[d]; if(d===today){ var t=document.createElement('span'); t.className='cwtoday'; t.textContent='Today'; h.appendChild(t); } out.appendChild(h);
+      var day=rows[d];
+      if(!day.length){ var p=document.createElement('p'); p.className='cwfree'; p.textContent='Nothing planned. A free day.'; out.appendChild(p); continue; }
+      var ul=document.createElement('ul'); var ses=day.filter(function(x){ return x.k==='g'||x.k==='r'||x.k==='club'; }).length;
+      day.forEach(function(x,i){
+        var li=document.createElement('li'); if(x.done) li.className='isdone';
+        var wh=document.createElement('span'); wh.className='cwwhen'; wh.textContent=x.when; li.appendChild(wh);
+        var body=document.createElement('span'); var tg=document.createElement('span'); tg.className='cwtag '+(x.k==='club'?'club':(x.k==='g'||x.k==='r'?x.k:'')); tg.textContent=x.tag;
+        var tx=document.createElement('span'); tx.className='cwtxt';
+        if(x.k==='g'||x.k==='r'||x.k==='club'){
+          var lab=document.createElement('label'); lab.className='tickrow'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!x.done; cb.setAttribute('aria-label','Done: '+x.tag+', '+full[d]+' '+x.when);
+          cb.addEventListener('change',function(){
+            if(x.k==='club'){ var it=(plans[who]||[]).filter(function(y){ return y.id===x.id; })[0]; if(it){ it.done=cb.checked; it.doneAt=cb.checked?Date.now():null; savePlans(); } renderPlans(); }
+            else if(window.LL&&window.LL.toggle){ window.LL.toggle(x.key); renderWeek(); }
+          });
+          tx.textContent=x.txt; lab.appendChild(cb); var inner=document.createElement('span'); inner.appendChild(tg); inner.appendChild(tx); lab.appendChild(inner); body.appendChild(lab);
+        } else { tx.textContent=x.txt; body.appendChild(tg); body.appendChild(tx); }
+        if(x.clash){ var w=document.createElement('span'); w.className='cwclash'; w.textContent='Busy part of your day: you have lectures or commitments here, so check you can make it.'; body.appendChild(w); }
+        if(x.k==='club'&&ses>1){ var w2=document.createElement('span'); w2.className='cwwarn'; w2.textContent='More than one session today. Keep one of them lighter.'; body.appendChild(w2); }
+        li.appendChild(body); ul.appendChild(li);
+      });
+      out.appendChild(ul);
+    }
+  }
+  (function(){
+    var a=document.getElementById('cwWeekBtn'), b=document.getElementById('cwTodayBtn'); if(!a||!b) return;
+    function set(m){ cwMode=m; a.setAttribute('aria-pressed',m==='week'?'true':'false'); b.setAttribute('aria-pressed',m==='today'?'true':'false'); renderWeek(); }
+    a.addEventListener('click',function(){ set('week'); }); b.addEventListener('click',function(){ set('today'); });
+    window.addEventListener('hashchange',function(){ if(location.hash==='#club'){ renderWeek(); } });
+  })();
   function renderPlans(){
     loadPlans();
     var mp=document.getElementById('mbPlayer');
@@ -5600,6 +5691,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     var stt=document.getElementById('adStats');
     stt.innerHTML='<div><strong>'+SQUAD.length+'</strong><span>players</span></div><div><strong>'+tot+'</strong><span>sessions set</span></div><div><strong>'+(tot?Math.round(don/tot*100):0)+'%</strong><span>done so far</span></div>';
     renderExtras();
+    renderWeek();
   }
   document.getElementById('adAdd').addEventListener('click',function(){
     if(!st||!st.admin) return; loadPlans();
