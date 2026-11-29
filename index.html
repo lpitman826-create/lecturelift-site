@@ -792,6 +792,12 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .outbtn{font:inherit; font-weight:700; font-size:.95rem; padding:.45rem .95rem; border-radius:2rem; border:0; background:none; cursor:pointer; color:var(--ink); white-space:nowrap}
 .outbtn:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
 .txt{display:block; width:100%; max-width:22rem; margin:.4rem 0 .4rem; font:inherit; padding:.7rem .9rem; border-radius:.8rem; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.pwwrap{position:relative; max-width:22rem; margin:.4rem 0}
+.pwwrap .txt{max-width:none; margin:0; padding-right:4.8rem}
+.pwshow{position:absolute; right:.25rem; top:50%; transform:translateY(-50%); min-height:44px; min-width:44px; padding:0 .8rem; border:0; background:none; color:var(--ink); font:inherit; font-weight:700; font-size:.85rem; text-decoration:underline; cursor:pointer; border-radius:.6rem}
+.capsnote{margin:.2rem 0 .4rem; font-size:.85rem; font-weight:600; color:var(--danger)}
+.pwhint{margin:.2rem 0 .4rem; font-size:.85rem; color:var(--muted)}
+.txt[aria-invalid=true]{border-color:var(--danger); box-shadow:0 0 0 1px var(--danger)}
 .txt:focus{outline:3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset:1px; border-color:var(--accent)}
 .plist{list-style:none; margin:.8rem 0 1rem; padding:0; display:grid; gap:.7rem}
 .plist li{padding:.7rem .85rem; border:1px solid var(--line); border-radius:.9rem; background:var(--bg)}
@@ -1859,6 +1865,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <ul>
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
         <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
+        <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
@@ -2422,6 +2429,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">29 November 2026</p>
     <ul class="wnlist">
+      <li><strong>Easier sign-in</strong><span>You can now show or hide your password, get a warning if Caps Lock is on, see how many characters you have typed, and tick “Remember my email on this device”. Mistakes in a form now highlight the exact field, and phone keyboards show Next or Go.</span></li>
       <li><strong>Match days in My full week</strong><span>Fixtures your coach adds now show in My full week, with a rest note the day before and a recovery note the day after. Training on those days gets a gentle reminder to keep it light.</span></li>
     </ul>
   </div>
@@ -3007,9 +3015,10 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <h3>Log in</h3>
       <form id="cpLoginForm" novalidate>
         <label class="per" for="cpLiEmail">Email</label>
-        <input type="email" id="cpLiEmail" class="txt" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+        <input type="email" id="cpLiEmail" class="txt" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
         <label class="per" for="cpLiPass">Password</label>
         <input type="password" id="cpLiPass" class="txt" autocomplete="current-password" placeholder="Your password">
+        <label class="per chk" for="cpLiRem"><input type="checkbox" id="cpLiRem"><span>Remember my email on this device</span></label>
         <p class="plan-note" id="cpLiMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpLiGo">Log in</button><button type="button" class="linkbtn" id="cpForgot">Forgot your password?</button></div>
       </form>
@@ -3024,7 +3033,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         <label class="per" for="cpSuEmail">Email</label>
         <input type="email" id="cpSuEmail" class="txt" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
         <label class="per" for="cpSuPass">Password</label>
-        <input type="password" id="cpSuPass" class="txt" autocomplete="new-password" placeholder="At least 8 characters">
+        <input type="password" id="cpSuPass" class="txt" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="cpSuHint">
+        <p class="pwhint" id="cpSuHint">Use at least 8 characters.</p>
         <label class="per chk" for="cpSuTerms"><input type="checkbox" id="cpSuTerms"><span>I agree to the <a href="#terms">Terms</a> and have read the <a href="#privacy">Privacy policy</a>.</span></label>
         <p class="plan-note" id="cpSuMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpSuGo">Create account</button></div>
@@ -3047,7 +3057,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <h3>Choose a new password</h3>
       <form id="cpNewPwForm" novalidate>
         <label class="per" for="cpNpPass">New password</label>
-        <input type="password" id="cpNpPass" class="txt" autocomplete="new-password" placeholder="At least 8 characters">
+        <input type="password" id="cpNpPass" class="txt" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="cpNpHint">
+        <p class="pwhint" id="cpNpHint">Use at least 8 characters.</p>
         <p class="plan-note" id="cpNpMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpNpGo">Save password</button></div>
       </form>
@@ -4733,7 +4744,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       }catch(e){}
       mem=null; memA=null; memB=null;
       if(signedIn){ try{ AC.signOut(); }catch(e){} }     // the login is stored on this device too, so it goes as well
-      try{ localStorage.removeItem('ll-sync-v1'); }catch(e){}
+      try{ localStorage.removeItem('ll-sync-v1'); localStorage.removeItem('ll-lastemail-v1'); }catch(e){}
       delStep(false);
       if(dMsg){ dMsg.textContent=signedIn?'Done. Everything LectureLift stored on this device has been deleted and you have been logged out. Your account and its saved plan are still there. To delete those too, log in and use “Delete my account” in My space. The page will reload in a moment.':'Done. Everything LectureLift stored on this device has been deleted. The page will reload in a moment.'; dMsg.hidden=false; }
       setTimeout(function(){ location.hash='#home'; location.reload(); },signedIn?2600:1400);
@@ -5872,6 +5883,12 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   function $(id){ return document.getElementById(id); }
   function hide(id, on){ var e = $(id); if (e) e.hidden = !!on; }
   function say(id, msg, ok){ var e = $(id); if (!e) return; e.textContent = msg || ''; e.hidden = !msg; e.classList.toggle('okmsg', !!ok); }
+  function bad(id, msgId){
+    var e = $(id); if (!e) return;
+    if (e.getAttribute('data-d0') === null) e.setAttribute('data-d0', e.getAttribute('aria-describedby') || '');
+    e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', (msgId + ' ' + e.getAttribute('data-d0')).trim()); e.focus();
+    if (!e._clr){ e._clr = 1; e.addEventListener('input', function(){ e.removeAttribute('aria-invalid'); var d = e.getAttribute('data-d0'); if (d) e.setAttribute('aria-describedby', d); else e.removeAttribute('aria-describedby'); }); }
+  }
   function busy(id, on){ var b = $(id); if (!b) return; b.disabled = !!on; if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); }
   function go(h){ if (location.hash === h) window.dispatchEvent(new Event('hashchange')); else location.hash = h; }
   function canon(o){
@@ -5954,7 +5971,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   if ($('cpLoginForm')) $('cpLoginForm').addEventListener('submit', function(e){
     e.preventDefault();
     var em = $('cpLiEmail').value.trim(), pw = $('cpLiPass').value;
-    if (!em || !pw){ say('cpLiMsg', 'Please type your email and password.'); return; }
+    if (!em || !pw){ say('cpLiMsg', 'Please type your email and password.'); bad(!em ? 'cpLiEmail' : 'cpLiPass', 'cpLiMsg'); return; }
     say('cpLiMsg', ''); busy('cpLiGo', true);
     A.signIn(em, pw).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); }).then(function(){ busy('cpLiGo', false); });
   });
@@ -5963,7 +5980,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   if ($('cpResetForm')) $('cpResetForm').addEventListener('submit', function(e){
     e.preventDefault();
     var em = $('cpRsEmail').value.trim();
-    if (em.indexOf('@') < 1){ say('cpRsMsg', 'Please type the email you signed up with.'); return; }
+    if (em.indexOf('@') < 1){ say('cpRsMsg', 'Please type the email you signed up with.'); bad('cpRsEmail', 'cpRsMsg'); return; }
     busy('cpRsGo', true);
     A.resetPassword(em).then(function(){ say('cpRsMsg', 'If there is an account for that email, we have sent a link to reset your password. Check your inbox.', true); })
       .catch(function(err){ say('cpRsMsg', err.message); }).then(function(){ busy('cpRsGo', false); });
@@ -5973,9 +5990,9 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   if ($('cpSignupForm')) $('cpSignupForm').addEventListener('submit', function(e){
     e.preventDefault();
     var nm = $('cpSuName').value.trim(), em = $('cpSuEmail').value.trim(), pw = $('cpSuPass').value;
-    if (!nm){ say('cpSuMsg', 'Please type your first name.'); $('cpSuName').focus(); return; }
-    if (em.indexOf('@') < 1){ say('cpSuMsg', 'That email address does not look right.'); $('cpSuEmail').focus(); return; }
-    if (pw.length < 8){ say('cpSuMsg', 'Please use a password with at least 8 characters.'); $('cpSuPass').focus(); return; }
+    if (!nm){ say('cpSuMsg', 'Please type your first name.'); bad('cpSuName', 'cpSuMsg'); return; }
+    if (em.indexOf('@') < 1){ say('cpSuMsg', 'That email address does not look right.'); bad('cpSuEmail', 'cpSuMsg'); return; }
+    if (pw.length < 8){ say('cpSuMsg', 'Please use a password with at least 8 characters.'); bad('cpSuPass', 'cpSuMsg'); return; }
     if (!$('cpSuTerms').checked){ say('cpSuMsg', 'Please tick the box to agree to the Terms and Privacy policy.'); return; }
     say('cpSuMsg', ''); busy('cpSuGo', true);
     A.signUp(em, pw, nm).then(function(r){
@@ -6001,7 +6018,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   if ($('cpNewPwForm')) $('cpNewPwForm').addEventListener('submit', function(e){
     e.preventDefault();
     var pw = $('cpNpPass').value;
-    if (pw.length < 8){ say('cpNpMsg', 'Please use a password with at least 8 characters.'); return; }
+    if (pw.length < 8){ say('cpNpMsg', 'Please use a password with at least 8 characters.'); bad('cpNpPass', 'cpNpMsg'); return; }
     busy('cpNpGo', true);
     A.setPassword(newPw.at, pw).then(function(){ return A.adoptTokens(newPw.at, newPw.rt, newPw.ex); })
       .then(function(){ newPw = null; return afterSignIn(); })
@@ -6339,6 +6356,41 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     }
     window.addEventListener('hashchange',function(){ setTimeout(setFb,0); }); setTimeout(setFb,0);
   }
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  // show or hide password, and a Caps Lock note
+  document.querySelectorAll('input[type=password]').forEach(function(inp){
+    var w=document.createElement('div'); w.className='pwwrap'; inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+    var b=document.createElement('button'); b.type='button'; b.className='pwshow'; b.textContent='Show'; b.setAttribute('aria-label','Show password'); b.setAttribute('aria-pressed','false');
+    function setShown(on){ inp.type=on?'text':'password'; b.textContent=on?'Hide':'Show'; b.setAttribute('aria-label',on?'Hide password':'Show password'); b.setAttribute('aria-pressed',on?'true':'false'); }
+    b.addEventListener('click',function(){ setShown(inp.type==='password'); inp.focus(); });
+    w.appendChild(b);
+    var cn=document.createElement('p'); cn.className='capsnote'; cn.setAttribute('role','status'); cn.hidden=true; cn.textContent='Caps Lock is on.'; w.parentNode.insertBefore(cn,w.nextSibling);
+    function caps(e){ var on=false; try{ on=!!(e.getModifierState&&e.getModifierState('CapsLock')); }catch(x){} cn.hidden=!on; }
+    inp.addEventListener('keydown',caps); inp.addEventListener('keyup',caps); inp.addEventListener('blur',function(){ cn.hidden=true; });
+    if(inp.form) inp.form.addEventListener('submit',function(){ setShown(false); });
+  });
+  // keyboard button labels on phones: Next on every field, Go on the last
+  document.querySelectorAll('form').forEach(function(f){
+    var ins=[].filter.call(f.querySelectorAll('input'),function(i){ return !/^(checkbox|radio|hidden|submit|button|range|file|date)$/.test(i.type); });
+    var hasGo=!!f.querySelector('button[type=submit],input[type=submit]');
+    ins.forEach(function(i,n){ if(i.hasAttribute('enterkeyhint')) return; i.setAttribute('enterkeyhint', i.type==='search'?'search':(hasGo?(n===ins.length-1?'go':'next'):'done')); });
+  });
+  document.querySelectorAll('input[type=search]:not([enterkeyhint])').forEach(function(i){ i.setAttribute('enterkeyhint','search'); });
+  // live password length hint
+  [['cpSuPass','cpSuHint'],['cpNpPass','cpNpHint']].forEach(function(pr){
+    var i=$(pr[0]), h=$(pr[1]); if(!i||!h) return;
+    function upd(){ var n=i.value.length; h.textContent=n>=8?'Long enough.':(n?n+' of 8 characters':'Use at least 8 characters.'); }
+    i.addEventListener('input',upd); i.addEventListener('focus',upd);
+    if(i.form) i.form.addEventListener('submit',function(){ setTimeout(upd,900); });
+  });
+  // remember my email on this device (email only, never the password)
+  var K='ll-lastemail-v1', em=$('cpLiEmail'), rem=$('cpLiRem');
+  try{ var v=localStorage.getItem(K); if(v&&em&&rem&&!em.value){ em.value=v; rem.checked=true; } }catch(e){}
+  if($('cpLoginForm')&&em&&rem) $('cpLoginForm').addEventListener('submit',function(){ try{ if(rem.checked&&em.value.trim()) localStorage.setItem(K,em.value.trim()); else localStorage.removeItem(K); }catch(e){} });
 })();
 </script>
 </body>
