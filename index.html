@@ -792,6 +792,10 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .outbtn{font:inherit; font-weight:700; font-size:.95rem; padding:.45rem .95rem; border-radius:2rem; border:0; background:none; cursor:pointer; color:var(--ink); white-space:nowrap}
 .outbtn:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
 .txt{display:block; width:100%; max-width:22rem; margin:.4rem 0 .4rem; font:inherit; padding:.7rem .9rem; border-radius:.8rem; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.qrow{display:flex; gap:.5rem; flex-wrap:wrap; margin:.4rem 0 .8rem}
+#capQ .chip{min-height:44px}
+#capQSend[aria-disabled=true]{opacity:.5; pointer-events:none}
+.cwnextnote{margin:.3rem 0 .6rem}
 .pwwrap{position:relative; max-width:22rem; margin:.4rem 0}
 .pwwrap .txt{max-width:none; margin:0; padding-right:4.8rem}
 .pwshow{position:absolute; right:.25rem; top:50%; transform:translateY(-50%); min-height:44px; min-width:44px; padding:0 .8rem; border:0; background:none; color:var(--ink); font:inherit; font-weight:700; font-size:.85rem; text-decoration:underline; cursor:pointer; border-radius:.6rem}
@@ -2135,6 +2139,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         <h3>See it in a minute</h3>
         <p class="plan-sub">Tap See it as a coach above, and you can look around an example squad. No sign-up and no payment details.</p>
         <p class="plan-note">Want to send it to your own captain? <a href="#captain">Here is a one-page summary</a> you can share.</p>
+        <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
+        <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
       </div>
     </div>
     <div class="pcard" id="clubIn" hidden>
@@ -2232,6 +2238,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
           <div class="adrow">
             <label class="per">Opponent <input type="text" id="fxOpp" class="txt" maxlength="40" placeholder="For example: Cardiff Uni 2nds" style="margin:.2rem 0 0"></label>
             <label class="per">Date <input type="date" id="fxDate" class="txt" style="margin:.2rem 0 0"></label>
+            <label class="per">Kick-off (optional) <input type="time" id="fxTime" class="txt" style="margin:.2rem 0 0"></label>
           </div>
           <div class="actions"><button type="button" class="btn" id="fxAdd">Add fixture</button></div>
           <ul id="fxList"></ul>
@@ -2287,12 +2294,18 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <h3>My full week</h3>
       <p class="plan-sub">Your own LectureLift planner, your club sessions and your coach's match days, together in one place. Your timetable stays on this device.</p>
       <p class="plan-note" id="cwFor"></p>
+      <div class="cwchips" role="group" aria-label="Which week">
+        <button type="button" class="chip" id="cwThisBtn" aria-pressed="true">This week</button>
+        <button type="button" class="chip" id="cwNextBtn" aria-pressed="false">Next week</button>
+      </div>
       <div class="cwchips" role="group" aria-label="What to show">
         <button type="button" class="chip" id="cwWeekBtn" aria-pressed="true">Whole week</button>
         <button type="button" class="chip" id="cwTodayBtn" aria-pressed="false">Today</button>
       </div>
       <p class="cwsum" id="cwSum" role="status" aria-live="polite"></p>
       <div id="cwList"></div>
+      <div class="actions"><button type="button" class="btn alt" id="cwCal">Add this week to my calendar</button></div>
+      <p class="plan-note" id="cwCalMsg" role="status" aria-live="polite"></p>
       <p class="plan-note">Lectures, matches and other commitments come from your planner on the Planner page. Gym and runs are your own sessions. Club sessions come from your coach. A warning shows when a club session lands in a busy part of your day.</p>
     </div>
     <div class="pcard" id="clubCoach" hidden>
@@ -2416,6 +2429,19 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     <h2>Try it, then tell me what you think</h2>
     <div class="btnrow"><a class="btn" href="#club">Try the club demo</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
     <p class="plan-note" id="capShareMsg" role="status" aria-live="polite"></p>
+    <div class="pcard" id="capQ">
+      <h2>One quick question</h2>
+      <p class="plan-sub">Would your club use something like this?</p>
+      <div class="qrow" role="group" aria-label="Your answer">
+        <button type="button" class="chip" data-a="Yes, we would try it" aria-pressed="false">Yes, we&rsquo;d try it</button>
+        <button type="button" class="chip" data-a="Maybe, if it did more" aria-pressed="false">Maybe</button>
+        <button type="button" class="chip" data-a="Not for us" aria-pressed="false">Not for us</button>
+      </div>
+      <label class="per" for="capQText">What would make it worth using? (optional)</label>
+      <input type="text" id="capQText" class="txt" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="For example: fixtures, or a squad chat">
+      <div class="actions"><a class="btn" id="capQSend" href="#captain" aria-disabled="true">Send my answer</a></div>
+      <p class="plan-note">This opens your email app with your answer ready to send to Lewis. Nothing is sent until you press send there.</p>
+    </div>
     <p class="plan-note">Built by Lewis, a student in Cardiff who plays rugby. If you&rsquo;d rather not hear from me again, just say and I won&rsquo;t email again.</p>
   </div>
 </main>
@@ -2429,6 +2455,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">29 November 2026</p>
     <ul class="wnlist">
+      <li><strong>Club mode: next week, calendar and kick-off times</strong><span>My full week can now show next week and add the week to your phone calendar (gym, runs, club sessions and matches; lectures are left out). Coaches can add a kick-off time to a fixture. The captain page has a one-tap question for captains, and shared links now show their own preview.</span></li>
       <li><strong>Easier sign-in</strong><span>You can now show or hide your password, get a warning if Caps Lock is on, see how many characters you have typed, and tick “Remember my email on this device”. Mistakes in a form now highlight the exact field, and phone keyboards show Next or Go.</span></li>
       <li><strong>Match days in My full week</strong><span>Fixtures your coach adds now show in My full week, with a rest note the day before and a recovery note the day after. Training on those days gets a gentle reminder to keep it light.</span></li>
     </ul>
@@ -4828,6 +4855,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       if(h==='signup'){ cur='login'; navKey='signup'; }
       var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'My space', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', 'plus-success':'Payment', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
       document.title=(cur==='home')?TITLES.home:(TITLES[cur]+' \u00b7 LectureLift');
+      var DESCS={captain:'Club mode for captains and coaches: find the training time most of the squad can make. Free to try, early version.', club:'Try club mode: a free, early tool for finding a training time around lectures and building one week for your squad.'};
+      var md=document.querySelector('meta[name=description]'); if(md){ if(md.getAttribute('data-d0')===null) md.setAttribute('data-d0',md.getAttribute('content')||''); md.setAttribute('content',DESCS[cur]||md.getAttribute('data-d0')); }
       var tabs=document.querySelectorAll('.chip[data-tab]');
       var wantTab=(h==='signup')?'signup':'login';
       if(h==='login'||h==='signup'){ showTab(wantTab); }
@@ -5373,7 +5402,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   function chTitle(){ var t=''; try{ t=localStorage.getItem(CH)||''; }catch(e){} return t||'Most sessions this month'; }
   function fmt(d){ return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
   function shift(str,n){ var d=new Date(str+'T12:00:00'); d.setDate(d.getDate()+n); return d; }
-  function fxText(f){ var d=new Date(f.date+'T12:00:00'); return 'Match: '+(f.opp||'Fixture')+' on '+fmt(d)+'. Rest day '+fmt(shift(f.date,-1))+', recovery day '+fmt(shift(f.date,1))+'.'; }
+  function fxText(f){ var d=new Date(f.date+'T12:00:00'); return 'Match: '+(f.opp||'Fixture')+' on '+fmt(d)+(f.time?' at '+f.time:'')+'. Rest day '+fmt(shift(f.date,-1))+', recovery day '+fmt(shift(f.date,1))+'.'; }
   function monthCount(name){ var now=new Date(), c=0; (plans[name]||[]).forEach(function(x){ if(x.done && x.doneAt){ var d=new Date(x.doneAt); if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()) c++; } }); return c; }
   function renderBoard(ol,emptyEl){
     ol.innerHTML=''; var rows=SQUAD.map(function(n){return {n:n,c:monthCount(n)};}).filter(function(r){return r.c>0;}).sort(function(a,b){return b.c-a.c;});
@@ -5622,29 +5651,30 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     };
   }
   // ---- My full week: the player's own planner and the coach's sessions in one view ----
-  var cwMode='week';
+  var cwMode='week', cwOff=0;
+  function hmOf(t){ var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'')); return m?('0'+m[1]).slice(-2)+':'+m[2]:''; }
   function cwBusy(g,d,b){
     if(!g) return false; var RG=[[0,6],[6,8],[8,12],[12,16]], row=g[d]||[], run=0, ok=false;
     for(var h=RG[b][0];h<RG[b][1];h++){ if(row[h]){ run=0; } else { run++; if(run>=2) ok=true; } }
     return !ok;
   }
-  function cwRows(who){
+  function cwRows(who,off){ off=off||0;
     var rows=[[],[],[],[],[],[],[]], LLo=window.LL, g=null, tms=null, names={1:'Lecture',2:'Other',3:'Match'};
     if(LLo&&LLo.lectures){ var info=LLo.lectures(); g=info.grid; tms=info.times; }
     if(g){ for(var d=0;d<7;d++){ var s=0; while(s<g[d].length){ var v=g[d][s]; if(!v){ s++; continue; } var e=s; while(e+1<g[d].length&&g[d][e+1]===v) e++;
         rows[d].push({k:'c'+v, tag:names[v]||'Other', when:tms[s]+'-'+(tms[e+1]||'22:00'), at:s, txt:(names[v]||'Other')+' ('+(e-s+1)+(e-s?' hours':' hour')+')'}); s=e+1; } } }
-    if(LLo&&LLo.week){ LLo.week().forEach(function(x){ rows[x.d].push({k:x.run?'r':'g', tag:x.run?'Run':'Gym', when:x.time, at:Math.max(0,parseInt(x.time,10)-6), txt:x.txt, done:x.done, key:x.key}); }); }
+    if(LLo&&LLo.week){ LLo.week().forEach(function(x){ rows[x.d].push({k:x.run?'r':'g', tag:x.run?'Run':'Gym', when:x.time, at:Math.max(0,parseInt(x.time,10)-6), txt:x.txt, done:off?false:x.done, key:x.key, ro:off>0, cal:true, hm:hmOf(x.time), dur:60}); }); }
     var RG=[6,12,14,18];
     (plans[who]||[]).forEach(function(x){ var d=DAYS.indexOf(x.day), b=BLOCKS.indexOf(x.time); if(d<0||b<0) return;
-      rows[d].push({k:'club', tag:'Club', when:x.time, at:[0,6,8,12][b], txt:x.type+(x.note?' - '+x.note:''), done:!!x.done, id:x.id, clash:cwBusy(g,d,b)}); });
+      rows[d].push({k:'club', tag:'Club', when:x.time, at:[0,6,8,12][b], txt:x.type+(x.note?' - '+x.note:''), done:off?false:!!x.done, id:x.id, clash:cwBusy(g,d,b), ro:off>0, cal:true, hm:['09:00','12:30','15:00','18:30'][b], dur:90}); });
     loadFx();
-    var mon=new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+    var mon=new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+7*off);
     function iso(dt){ return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2); }
     var wk=[]; for(var i=0;i<7;i++){ var dd=new Date(mon); dd.setDate(mon.getDate()+i); wk.push(iso(dd)); }
     var tag=[0,0,0,0,0,0,0];
     fixtures.forEach(function(f){
       var opp=f.opp||'a fixture', i=wk.indexOf(f.date), b=wk.indexOf(iso(shift(f.date,-1))), a=wk.indexOf(iso(shift(f.date,1)));
-      if(i>=0){ rows[i].push({k:'match', tag:'Match', when:'Match day', at:-2, txt:'Match: '+opp}); tag[i]=Math.max(tag[i],3); }
+      if(i>=0){ rows[i].push({k:'match', tag:'Match', when:f.time||'Match day', at:-2, txt:'Match: '+opp+(f.time?' at '+f.time:''), cal:true, hm:f.time||'', allday:!f.time, dur:120}); tag[i]=Math.max(tag[i],3); }
       if(b>=0){ rows[b].push({k:'fxnote', tag:'Rest', when:'Eve of match', at:-1, txt:'Match tomorrow against '+opp+'. Keep today light and rest well.'}); tag[b]=Math.max(tag[b],2); }
       if(a>=0){ rows[a].push({k:'fxnote', tag:'Recovery', when:'After match', at:-1, txt:'Match yesterday against '+opp+'. Easy movement only today.'}); tag[a]=Math.max(tag[a],1); }
     });
@@ -5656,13 +5686,14 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   function renderWeek(){
     var card=document.getElementById('clubWeek'), out=document.getElementById('cwList'); if(!card||!out||card.hidden) return;
     var mp=document.getElementById('mbPlayer'), who=mp?mp.value:'';
-    var r=cwRows(who), rows=r.rows, today=(new Date().getDay()+6)%7;
+    var r=cwRows(who,cwOff), rows=r.rows, today=cwOff?-1:(new Date().getDay()+6)%7;
     document.getElementById('cwFor').textContent=who?('Club sessions shown for '+who+'.'):'';
     var lec=0, gym=0, run=0, club=0, clash=0, dbl=0, mat=0;
     rows.forEach(function(day){ var ses=0; day.forEach(function(x){ if(x.k==='match') mat++; if(x.k==='c1') lec++; if(x.k==='g'){ gym++; ses++; } if(x.k==='r'){ run++; ses++; } if(x.k==='club'){ club++; ses++; if(x.clash) clash++; } }); if(ses>1) dbl++; });
     var bits=[gym+' gym',run+(run===1?' run':' runs'),club+' club '+(club===1?'session':'sessions')]; if(mat) bits.push(mat+(mat===1?' match':' matches'));
-    document.getElementById('cwSum').textContent='This week: '+bits.join(', ')+'.'+(clash?' '+clash+(clash===1?' club session is':' club sessions are')+' in a busy part of your day.':'')+(dbl?' '+dbl+(dbl===1?' day has':' days have')+' more than one session.':'');
+    document.getElementById('cwSum').textContent=(cwOff?'Next week: ':'This week: ')+bits.join(', ')+'.'+(clash?' '+clash+(clash===1?' club session is':' club sessions are')+' in a busy part of your day.':'')+(dbl?' '+dbl+(dbl===1?' day has':' days have')+' more than one session.':'');
     out.innerHTML='';
+    if(cwOff){ var nn=document.createElement('p'); nn.className='plan-note cwnextnote'; nn.textContent='Next week. Tick-boxes open when the week starts.'; out.appendChild(nn); }
     var full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
     for(var d=0;d<7;d++){
       if(cwMode==='today'&&d!==today) continue;
@@ -5675,7 +5706,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         var wh=document.createElement('span'); wh.className='cwwhen'; wh.textContent=x.when; li.appendChild(wh);
         var body=document.createElement('span'); var tg=document.createElement('span'); tg.className='cwtag '+(x.k==='club'?'club':(x.k==='g'||x.k==='r'||x.k==='match'?x.k:'')); tg.textContent=x.tag;
         var tx=document.createElement('span'); tx.className='cwtxt';
-        if(x.k==='g'||x.k==='r'||x.k==='club'){
+        if((x.k==='g'||x.k==='r'||x.k==='club')&&!x.ro){
           var lab=document.createElement('label'); lab.className='tickrow'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!x.done; cb.setAttribute('aria-label','Done: '+x.tag+', '+full[d]+' '+x.when);
           cb.addEventListener('change',function(){
             if(x.k==='club'){ var it=(plans[who]||[]).filter(function(y){ return y.id===x.id; })[0]; if(it){ it.done=cb.checked; it.doneAt=cb.checked?Date.now():null; savePlans(); } renderPlans(); }
@@ -5696,6 +5727,39 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     function set(m){ cwMode=m; a.setAttribute('aria-pressed',m==='week'?'true':'false'); b.setAttribute('aria-pressed',m==='today'?'true':'false'); renderWeek(); }
     a.addEventListener('click',function(){ set('week'); }); b.addEventListener('click',function(){ set('today'); });
     window.addEventListener('hashchange',function(){ if(location.hash==='#club'){ renderWeek(); } });
+  })();
+  (function(){
+    var t=document.getElementById('cwThisBtn'), n=document.getElementById('cwNextBtn'), td=document.getElementById('cwTodayBtn'), wk=document.getElementById('cwWeekBtn'), cal=document.getElementById('cwCal'), cm=document.getElementById('cwCalMsg');
+    if(!t||!n||!cal) return;
+    function pr(){ t.setAttribute('aria-pressed',cwOff?'false':'true'); n.setAttribute('aria-pressed',cwOff?'true':'false'); }
+    function setOff(o){ cwOff=o; cwMode='week'; wk.setAttribute('aria-pressed','true'); td.setAttribute('aria-pressed','false'); pr(); renderWeek(); }
+    t.addEventListener('click',function(){ setOff(0); }); n.addEventListener('click',function(){ setOff(1); });
+    td.addEventListener('click',function(){ cwOff=0; pr(); },true);
+    function pad(v){ return ('0'+v).slice(-2); }
+    function ds(dt){ return dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate()); }
+    function esc(x){ return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+    cal.addEventListener('click',function(){
+      var mp=document.getElementById('mbPlayer'), who=mp?mp.value:'', r=cwRows(who,cwOff), mon=new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+7*cwOff);
+      var nw=new Date(), stamp=nw.getUTCFullYear()+pad(nw.getUTCMonth()+1)+pad(nw.getUTCDate())+'T'+pad(nw.getUTCHours())+pad(nw.getUTCMinutes())+pad(nw.getUTCSeconds())+'Z';
+      var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LectureLift//Week//EN','CALSCALE:GREGORIAN'], cnt=0;
+      r.rows.forEach(function(day,d){ var dt=new Date(mon); dt.setDate(mon.getDate()+d);
+        day.forEach(function(x,i){ if(!x.cal) return; if(!x.allday&&!x.hm) return; cnt++;
+          L.push('BEGIN:VEVENT','UID:ll-'+ds(dt)+'-'+d+'-'+i+'-'+cnt+'@lecturelift.co.uk','DTSTAMP:'+stamp);
+          if(x.allday){ var nx=new Date(dt); nx.setDate(dt.getDate()+1); L.push('DTSTART;VALUE=DATE:'+ds(dt),'DTEND;VALUE=DATE:'+ds(nx)); }
+          else { var hh=parseInt(x.hm.slice(0,2),10), mm=parseInt(x.hm.slice(3),10), tot=hh*60+mm+(x.dur||60), eh=Math.min(23,Math.floor(tot/60)), em=tot>=1440?59:tot%60;
+            L.push('DTSTART:'+ds(dt)+'T'+pad(hh)+pad(mm)+'00','DTEND:'+ds(dt)+'T'+pad(eh)+pad(em)+'00'); }
+          L.push('SUMMARY:'+esc((x.k==='match'?x.txt:(x.tag+': '+x.txt)).slice(0,80)));
+          if(x.k==='club') L.push('DESCRIPTION:'+esc('Your coach set this for the '+x.when.toLowerCase()+'. Check the exact time with your coach.'));
+          L.push('END:VEVENT'); });
+      });
+      L.push('END:VCALENDAR');
+      if(!cnt){ cm.textContent=''; setTimeout(function(){ cm.textContent='Nothing to add yet for '+(cwOff?'next':'this')+' week.'; },30); return; }
+      try{
+        var blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lecturelift-week.ics'; document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+        cm.textContent=''; setTimeout(function(){ cm.textContent='Calendar file ready ('+cnt+(cnt===1?' event':' events')+'). Open it to add them. Lectures are not included.'; },30);
+      }catch(e){ cm.textContent='Sorry, your browser could not make the file.'; }
+    });
   })();
   function renderPlans(){
     loadPlans();
@@ -5767,8 +5831,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     if(!st||!st.admin) return; loadFx();
     var d=document.getElementById('fxDate').value, o=document.getElementById('fxOpp').value.trim().slice(0,40);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ adMsg('Pick a date for the fixture.'); return; }
-    fixtures.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),opp:o,date:d}); saveFx();
-    document.getElementById('fxOpp').value=''; renderPlans(); adMsg('Fixture added.');
+    var tm=document.getElementById('fxTime').value; fixtures.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),opp:o,date:d,time:/^\d{2}:\d{2}$/.test(tm)?tm:''}); saveFx();
+    document.getElementById('fxOpp').value=''; document.getElementById('fxTime').value=''; renderPlans(); adMsg('Fixture added.');
   });
   document.getElementById('chTitle').addEventListener('input',function(){ try{ localStorage.setItem(CH,this.value.trim().slice(0,50)); }catch(e){} document.getElementById('mbBoardTitle').textContent=chTitle(); });
   document.getElementById('cfSport').addEventListener('change',function(){
@@ -5838,7 +5902,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     var co=document.getElementById('clubCoach'); if(co&&co.scrollIntoView) co.scrollIntoView();
   });
   var shr=document.getElementById('clShare');
-  if(shr) shr.setAttribute('href','https://wa.me/?text='+encodeURIComponent('Found a free planner that fits training around lectures, and it has a club mode for squads: https://lecturelift.co.uk/#club'));
+  if(shr) shr.setAttribute('href','https://wa.me/?text='+encodeURIComponent('Found a free planner that fits training around lectures, and it has a club mode for squads: https://lecturelift.co.uk/club/'));
   load(); apply();
 })();
 </script>
@@ -6344,8 +6408,9 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     });
   }
   shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/','Free gym and running plans that fit around your lectures.');
-  shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/#captain','Club mode: find the training time most of the squad can make.');
-  shareLink($('capShareTop'),$('capShareMsg'),'https://lecturelift.co.uk/#captain','Club mode: find the training time most of the squad can make.');
+  shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
+  shareLink($('capShareTop'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
+  shareLink($('clShareTop'),$('clShareTopMsg'),'https://lecturelift.co.uk/club/','Club mode: a free tool to find the training time most of the squad can make.');
   var pp=$('printPlan'); if(pp){ pp.addEventListener('click',function(){ window.print(); }); }
   var fb=$('fbFoot');
   if(fb){
@@ -6391,6 +6456,21 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   var K='ll-lastemail-v1', em=$('cpLiEmail'), rem=$('cpLiRem');
   try{ var v=localStorage.getItem(K); if(v&&em&&rem&&!em.value){ em.value=v; rem.checked=true; } }catch(e){}
   if($('cpLoginForm')&&em&&rem) $('cpLoginForm').addEventListener('submit',function(){ try{ if(rem.checked&&em.value.trim()) localStorage.setItem(K,em.value.trim()); else localStorage.removeItem(K); }catch(e){} });
+})();
+</script>
+<script>
+(function(){
+  var q=document.getElementById('capQ'); if(!q) return;
+  var chips=[].slice.call(q.querySelectorAll('.chip')), send=document.getElementById('capQSend'), tx=document.getElementById('capQText'), ans='';
+  function upd(){
+    if(!ans){ send.setAttribute('aria-disabled','true'); send.setAttribute('href','#captain'); return; }
+    send.removeAttribute('aria-disabled');
+    var body='Would our club use it: '+ans+'\n\nWhat would make it worth using: '+(tx.value.trim()||'(not said)')+'\n\nClub and sport:\n';
+    send.setAttribute('href','mailto:hello@lecturelift.co.uk?subject='+encodeURIComponent('Club mode answer: '+ans)+'&body='+encodeURIComponent(body));
+  }
+  chips.forEach(function(c){ c.addEventListener('click',function(){ ans=c.getAttribute('data-a'); chips.forEach(function(o){ o.setAttribute('aria-pressed',o===c?'true':'false'); }); upd(); }); });
+  tx.addEventListener('input',upd);
+  send.addEventListener('click',function(e){ if(send.getAttribute('aria-disabled')==='true') e.preventDefault(); });
 })();
 </script>
 </body>
