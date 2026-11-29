@@ -54,7 +54,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/validate email|valid email|email_address_invalid|email address .* is invalid/.test(m)) return fail('bad_email', 'That email address does not look right, or cannot be used. Please check it for typos, or try a different one.');
     if (/different from the old|same_password/.test(m)) return fail('same_password', 'Please choose a different password from your old one.');
     if (/expired|jwt|session.*missing|otp/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
-    return fail('server', 'Something went wrong. Please try again.');
+    return fail('server', 'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.');
   }
 
   function api(path, opts){
@@ -1429,6 +1429,11 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   label:has(>input[type=checkbox]){min-height:44px; display:flex; align-items:center; gap:.6rem}
   .chip{min-width:44px}
 }
+html[data-ts=l]{font-size:100%}
+html[data-ts=xl]{font-size:112.5%}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
+.skip2{position:fixed; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; border-radius:.7rem; font-weight:600; text-decoration:none}
+.skip2:focus{left:.75rem}
 /* High contrast: let the system colours win, and keep every control visible */
 @media (forced-colors:active){
   :focus-visible{outline:3px solid Highlight; outline-offset:2px}
@@ -1460,6 +1465,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   .actions,.status,button.chip,.btnrow{display:none!important}
 }
 </style>
+<script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -1470,6 +1476,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <button type="button" class="rbtn" id="restSkip">Skip</button>
 </div>
 <span class="vh" id="restLive" role="status" aria-live="polite"></span>
+<span class="vh" id="pageLive" role="status" aria-live="polite"></span>
 <div class="llt" id="llToast" role="status" aria-live="polite" hidden><span id="llToastTxt"></span><button type="button" id="llToastBtn" hidden></button></div>
 <button type="button" id="toTop" class="totop" aria-label="Back to top" hidden>↑</button>
 <div class="wrap">
@@ -1911,6 +1918,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <ul>
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
         <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
+        <li>Your text size choice and the last page you used are kept on this device only, so the site can open where you left off. Delete your data here to remove them.</li>
         <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
@@ -2497,6 +2505,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   <div class="inst">
     <p class="wndate">29 November 2026</p>
     <ul class="wnlist">
+      <li><strong>Text size and picking up where you left off</strong><span>My space has a new Text size setting (Normal, Large, Extra large) that is remembered. The site now moves you to the top of each page and tells screen readers the page name, adds a skip link to your week, tells you plainly when you go offline, and opens on the page you used last when you come back.</span></li>
       <li><strong>Easier to read and tap</strong><span>The site now holds together when you make text much bigger, buttons and links are easier to hit, and it follows your phone’s high-contrast settings.</span></li>
       <li><strong>Club mode: next week, calendar and kick-off times</strong><span>My full week can now show next week and add the week to your phone calendar (gym, runs, club sessions and matches; lectures are left out). Coaches can add a kick-off time to a fixture. The captain page has a one-tap question for captains, and shared links now show their own preview.</span></li>
       <li><strong>Easier sign-in</strong><span>You can now show or hide your password, get a warning if Caps Lock is on, see how many characters you have typed, and tick “Remember my email on this device”. Mistakes in a form now highlight the exact field, and phone keyboards show Next or Go.</span></li>
@@ -3020,6 +3029,16 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       <div class="actions"><button type="button" class="btn ghost" id="acctDelGo">Yes, delete my account and data</button></div>
       <p class="plan-note" id="acctDelMsg" role="alert" hidden></p>
     </details>
+  </section>
+
+  <section class="pcard" id="tsCard" aria-labelledby="tsH">
+    <h3 id="tsH">Text size</h3>
+    <p class="plan-note">Make everything on LectureLift bigger. It is remembered on this device.</p>
+    <div class="chips" role="group" aria-label="Text size">
+      <button type="button" class="chip" data-ts="n" aria-pressed="true">Normal</button>
+      <button type="button" class="chip" data-ts="l" aria-pressed="false">Large</button>
+      <button type="button" class="chip" data-ts="xl" aria-pressed="false">Extra large</button>
+    </div>
   </section>
 
   <div class="profilebar">
@@ -4814,7 +4833,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       }catch(e){}
       mem=null; memA=null; memB=null;
       if(signedIn){ try{ AC.signOut(); }catch(e){} }     // the login is stored on this device too, so it goes as well
-      try{ localStorage.removeItem('ll-sync-v1'); localStorage.removeItem('ll-lastemail-v1'); }catch(e){}
+      try{ localStorage.removeItem('ll-sync-v1'); localStorage.removeItem('ll-lastemail-v1'); localStorage.removeItem('ll-lastview-v1'); localStorage.removeItem('ll-textsize-v1'); }catch(e){}
       delStep(false);
       if(dMsg){ dMsg.textContent=signedIn?'Done. Everything LectureLift stored on this device has been deleted and you have been logged out. Your account and its saved plan are still there. To delete those too, log in and use “Delete my account” in My space. The page will reload in a moment.':'Done. Everything LectureLift stored on this device has been deleted. The page will reload in a moment.'; dMsg.hidden=false; }
       setTimeout(function(){ location.hash='#home'; location.reload(); },signedIn?2600:1400);
@@ -4925,7 +4944,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     }
     window.LLApp=function(){ if(location.hash==='#app'){ renderApp(); } };
     window.addEventListener('hashchange',route);
-    if(!location.hash && getProfile()){ location.replace('#app'); }
+    if(!location.hash && getProfile()){ var lv=null; try{ lv=localStorage.getItem('ll-lastview-v1'); }catch(e){} if(lv && lv!=='app' && ({mate:1,exercises:1,tips:1,club:1,plus:1})[lv]){ window.__llWelcome=lv; location.replace('#'+lv); } else { location.replace('#app'); } }
     route();
     if('IntersectionObserver' in window){
       var io=new IntersectionObserver(function(entries){
@@ -5299,7 +5318,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
       $('quizMsg').textContent=(ans.goal==='sport' && !ans.sport && ans.days && ans.kit)?'Please pick your sport.':'Please answer all three questions first.';
       return;
     }
-    if(!window.LL || !window.LL.setup){ $('quizMsg').textContent='Something went wrong. Please refresh the page and try again.'; return; }
+    if(!window.LL || !window.LL.setup){ $('quizMsg').textContent='Something went wrong. Please refresh the page and try again. If it keeps happening, email hello@lecturelift.co.uk.'; return; }
     var p=plan(ans);
     window.LL.setup(p);
     try{ localStorage.setItem(QK,'1'); }catch(err){}
@@ -5801,7 +5820,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
         var blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lecturelift-week.ics'; document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
         cm.textContent=''; setTimeout(function(){ cm.textContent='Calendar file ready ('+cnt+(cnt===1?' event':' events')+'). Open it to add them. Lectures are not included.'; },30);
-      }catch(e){ cm.textContent='Sorry, your browser could not make the file.'; }
+      }catch(e){ cm.textContent='We couldn\u2019t make the file in this browser. Please try again in Chrome or Safari.'; }
     });
   })();
   function renderPlans(){
@@ -6050,7 +6069,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
     if (st && st.c === c) return Promise.resolve();
     status('Saving…');
     return A.push(d).then(function(r){ setSync(c, r.updatedAt); status('Saved to your account.'); })
-      .catch(function(){ status('We couldn\u2019t save just now. We will try again.'); });
+      .catch(function(){ status('We couldn\u2019t save just now. Your plan is kept on this device and we will try again.'); });
   }
   function afterSignIn(){
     var s = A.session(); if (!s) return Promise.resolve();
@@ -6514,6 +6533,50 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   chips.forEach(function(c){ c.addEventListener('click',function(){ ans=c.getAttribute('data-a'); chips.forEach(function(o){ o.setAttribute('aria-pressed',o===c?'true':'false'); }); upd(); }); });
   tx.addEventListener('input',upd);
   send.addEventListener('click',function(e){ if(send.getAttribute('aria-disabled')==='true') e.preventDefault(); });
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  var root=document.documentElement;
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function put(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  // Text size (My space)
+  var chips=document.querySelectorAll('#tsCard .chip[data-ts]');
+  function showTs(){ var z=root.getAttribute('data-ts')||'n'; Array.prototype.forEach.call(chips,function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-ts')===z?'true':'false'); }); }
+  Array.prototype.forEach.call(chips,function(c){ c.addEventListener('click',function(){
+    var z=c.getAttribute('data-ts');
+    if(z==='n'){ root.removeAttribute('data-ts'); try{ localStorage.removeItem('ll-textsize-v1'); }catch(e){} } else { root.setAttribute('data-ts',z); put('ll-textsize-v1',z); }
+    showTs(); if(window.LLToast){ window.LLToast('Text size changed'); }
+  }); });
+  showTs();
+  // Move focus to the page heading and announce the page after each page change
+  function titleNow(){ return (document.title||'').replace(/\s*\u00b7\s*LectureLift$/,''); }
+  window.addEventListener('hashchange',function(){ setTimeout(function(){
+    var h=location.hash.replace('#',''); if(h==='signup') h='login';
+    var v=$('view-'+h); if(!v || v.hidden) return;
+    var hd=v.querySelector('h1')||v.querySelector('h2'); if(hd){ hd.setAttribute('tabindex','-1'); try{ hd.focus({preventScroll:true}); }catch(e){} }
+    var pl=$('pageLive'); if(pl){ pl.textContent=''; setTimeout(function(){ pl.textContent=titleNow(); },30); }
+  },80); });
+  // Second skip link: straight to the week
+  [['view-app','appWeekH','Skip to your week'],['view-home','planner','Skip to the planner']].forEach(function(x){
+    var v=$(x[0]); if(!v || !$(x[1])) return;
+    var a=document.createElement('a'); a.className='skip2'; a.href='#'+x[1]; a.textContent=x[2];
+    a.addEventListener('click',function(ev){ ev.preventDefault(); var t=$(x[1]); t.setAttribute('tabindex','-1'); t.focus(); t.scrollIntoView(); });
+    v.insertBefore(a,v.firstChild);
+  });
+  // Offline and back online
+  window.addEventListener('offline',function(){ if(window.LLToast){ window.LLToast('You are offline. Everything you change is kept on this device.',null,null,5000); } });
+  window.addEventListener('online',function(){ if(window.LLToast){ window.LLToast('Back online.'); } });
+  // Welcome back: open on the page you used last
+  var KEEP={app:1,mate:1,exercises:1,tips:1,club:1,plus:1};
+  function remember(){ var h=location.hash.replace('#',''); if(KEEP[h]) put('ll-lastview-v1',h); }
+  window.addEventListener('hashchange',remember);
+  var prof=null; try{ prof=JSON.parse(get('lecturelift-profile-v1')||'null'); }catch(e){}
+  remember();
+  if(window.__llWelcome && prof && prof.name){
+    setTimeout(function(){ if(window.LLToast){ window.LLToast('Welcome back, '+prof.name+'. Picking up where you left off.','Go to My space',function(){ location.hash='#app'; },6000); } },500);
+  }
 })();
 </script>
 </body>
