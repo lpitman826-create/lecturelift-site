@@ -362,6 +362,9 @@ button.c.e:hover{background:var(--lecture)}
 select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .clubline{margin:.9rem 0 0; font-size:.95rem; color:var(--muted)}
 .clubline a{font-weight:600}
+.tellcap{font:inherit; font-weight:600; color:var(--accent); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
+.tellcap:hover{filter:brightness(.9)}
+#homeTellCapMsg{margin-left:.4rem}
 .chip[data-today]::after{content:' today'; font-size:.68em; font-weight:600; opacity:.85}
 .plusbar a{font-weight:700; color:var(--accent-ink); background:var(--accent); padding:.3rem .9rem; border-radius:2rem; text-decoration:none; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent)}
 .plusbar a:hover{filter:brightness(1.08)}
@@ -1518,6 +1521,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn alt" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
+       <p class="clubline pub">Not the captain? <button type="button" class="tellcap" id="homeTellCap">Send club mode to your captain</button> <span id="homeTellCapMsg" role="status" aria-live="polite"></span></p>
       <h1 class="mem">My planner</h1>
       <p class="lede mem">Mark your lectures and your training will fit around them. Tap a Gym or Run slot to see the session, then tick it off when it’s done.</p>
       <a class="btn alt mem" href="#checkout">Get Plus</a>
@@ -2505,6 +2509,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">29 November 2026</p>
     <ul class="wnlist">
+      <li><strong>Easier with a keyboard, and tell your captain</strong><span>The planner and With a mate grids now use the arrow keys, so you do not have to tab through every slot. The home page has a button to send club mode to your captain.</span></li>
       <li><strong>Text size and picking up where you left off</strong><span>My space has a new Text size setting (Normal, Large, Extra large) that is remembered. The site now moves you to the top of each page and tells screen readers the page name, adds a skip link to your week, tells you plainly when you go offline, and opens on the page you used last when you come back.</span></li>
       <li><strong>Easier to read and tap</strong><span>The site now holds together when you make text much bigger, buttons and links are easier to hit, and it follows your phone’s high-contrast settings.</span></li>
       <li><strong>Club mode: next week, calendar and kick-off times</strong><span>My full week can now show next week and add the week to your phone calendar (gym, runs, club sessions and matches; lectures are left out). Coaches can add a kick-off time to a fixture. The captain page has a one-tap question for captains, and shared links now show their own preview.</span></li>
@@ -6472,6 +6477,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/','Free gym and running plans that fit around your lectures.');
   shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
   shareLink($('capShareTop'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
+  shareLink($('homeTellCap'),$('homeTellCapMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
   shareLink($('clShareTop'),$('clShareTopMsg'),'https://lecturelift.co.uk/club/','Club mode: a free tool to find the training time most of the squad can make.');
   var pp=$('printPlan'); if(pp){ pp.addEventListener('click',function(){ window.print(); }); }
   var fb=$('fbFoot');
@@ -6577,6 +6583,34 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   if(window.__llWelcome && prof && prof.name){
     setTimeout(function(){ if(window.LLToast){ window.LLToast('Welcome back, '+prof.name+'. Picking up where you left off.','Go to My space',function(){ location.hash='#app'; },6000); } },500);
   }
+})();
+</script>
+<script>
+(function(){
+  // Arrow keys move around the planner and "With a mate" grids (one Tab stop per grid)
+  function rove(g){
+    if(!g) return;
+    var cols=7, cells=[].slice.call(g.querySelectorAll('button.c'));
+    if(!cells.length) return;
+    var cur=cells[0];
+    function mark(){ cells.forEach(function(b){ b.setAttribute('tabindex', b===cur?'0':'-1'); }); }
+    mark();
+    if(!g.hasAttribute('aria-describedby')){
+      var h=document.createElement('span'); h.className='vh'; h.id=g.id+'Hint'; h.textContent='Use the arrow keys to move between slots, Enter or Space to choose.';
+      g.parentNode.insertBefore(h,g); g.setAttribute('aria-describedby',h.id);
+    }
+    g.addEventListener('focusin',function(e){ var t=e.target.closest&&e.target.closest('button.c'); if(t&&t!==cur){ cur=t; mark(); } });
+    g.addEventListener('keydown',function(e){
+      var t=e.target.closest&&e.target.closest('button.c'); if(!t) return;
+      var i=cells.indexOf(t), n=i, k=e.key;
+      if(k==='ArrowRight') n=i+1; else if(k==='ArrowLeft') n=i-1; else if(k==='ArrowDown') n=i+cols; else if(k==='ArrowUp') n=i-cols;
+      else if(k==='Home') n=e.ctrlKey?0:i-(i%cols); else if(k==='End') n=e.ctrlKey?cells.length-1:i-(i%cols)+cols-1; else return;
+      if(n<0||n>=cells.length||n===i){ e.preventDefault(); return; }
+      e.preventDefault(); cur=cells[n]; mark(); cur.focus();
+    });
+  }
+  rove(document.getElementById('mateGrid'));
+  rove(document.getElementById('grid'));
 })();
 </script>
 </body>
