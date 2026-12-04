@@ -394,6 +394,7 @@ table.fw button{position:relative; overflow:hidden; width:100%; min-height:44px;
 table.fw button::after{content:''; position:absolute; left:0; bottom:0; height:6px; width:calc(var(--p) * 100%); background:var(--accent)}
 table.fw button[aria-pressed=true]{outline:3px solid var(--accent); outline-offset:1px}
 .fwbest{font-weight:600; margin:.7rem 0 0}
+.fwbest .btn{margin:.4rem 0 0; min-height:44px}
 details.adsec{border:1px solid var(--line); border-radius:1rem; margin:.8rem 0; background:var(--surface)}
 details.adsec>summary{list-style:none; cursor:pointer; padding:.85rem 1rem; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:44px; border-radius:1rem}
 details.adsec>summary::-webkit-details-marker{display:none}
@@ -2478,6 +2479,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. The demo uses an example squad on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
       <details><summary>What do you need from me?</summary><p>About a minute to try the demo, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
+      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are only planned.</p></details>
+      <details><summary>Does it only work for rugby?</summary><p>No. The demo has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
+      <details><summary>Do my players need to download anything?</summary><p>Not for the demo. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
       <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
     </div>
 
@@ -2506,6 +2510,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="eyebrow">What&rsquo;s new</p>
     <h1 class="about-h1">What&rsquo;s new in LectureLift</h1>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
+  </div>
+  <div class="inst">
+    <p class="wndate">4 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Club mode: the best time, at a glance</strong><span>The who-is-free grid now says who can&rsquo;t make the best time, and a Pick this time button selects it for you.</span></li>
+      <li><strong>More answers for captains</strong><span>The captain page FAQ now covers what happens if you switch phone, which sports the demo supports, and whether players need to download anything.</span></li>
+      <li><strong>Better link previews</strong><span>The captain and club pages now show their own picture when you share them in a chat.</span></li>
+    </ul>
   </div>
   <div class="inst">
     <p class="wndate">30 November 2026</p>
@@ -5718,7 +5730,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       h+='</tr>';
     });
     g.innerHTML=h+'</tbody>';
-    if(best) bt.textContent='Best weekday time: '+DAYS[best.d]+' '+BLOCKS[best.b].toLowerCase()+', with '+best.f+' of '+N+' free.';
+    if(best){
+      var miss=names.filter(function(n){ return (BUSY[n]||[]).indexOf(best.d+' '+best.b)>=0; });
+      if(mine&&mine.busy[best.d+' '+best.b]) miss.push('You');
+      bt.textContent='Best weekday time: '+DAYS[best.d]+' '+BLOCKS[best.b].toLowerCase()+', with '+best.f+' of '+N+' free.'+(miss.length?' Not free: '+miss.join(', ')+'.':' Everyone is free.')+' ';
+      var pb=document.createElement('button'); pb.type='button'; pb.className='btn alt'; pb.id='fwPickBest'; pb.textContent='Pick this time';
+      pb.onclick=function(){ var t=g.querySelector('button[data-d="'+best.d+'"][data-b="'+best.b+'"]'); if(t) t.click(); };
+      bt.appendChild(pb);
+    }
     g.onclick=function(e){
       var btn=e.target.closest?e.target.closest('button[data-d]'):null; if(!btn) return;
       var d=+btn.getAttribute('data-d'), b=+btn.getAttribute('data-b'); slot={d:d,b:b};
