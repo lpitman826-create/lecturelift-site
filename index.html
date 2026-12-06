@@ -908,16 +908,22 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 :root[data-accent="purple"]{--accent:#7a4dec; --accent-ink:#ffffff}
 :root[data-accent="orange"]{--accent:#c2610f; --accent-ink:#ffffff}
 :root[data-accent="pink"]{--accent:#d6336c; --accent-ink:#ffffff}
+:root[data-accent="green"]{--accent:#1f7a3d; --accent-ink:#ffffff}
+:root[data-accent="red"]{--accent:#c62828; --accent-ink:#ffffff}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"])[data-accent="teal"]{--accent:#5fd3c4; --accent-ink:#0e2b27}
   :root:not([data-theme="light"])[data-accent="purple"]{--accent:#b9a3ff; --accent-ink:#1f1448}
   :root:not([data-theme="light"])[data-accent="orange"]{--accent:#ffb26b; --accent-ink:#3a1c05}
   :root:not([data-theme="light"])[data-accent="pink"]{--accent:#ff8fb5; --accent-ink:#3d0a1e}
+  :root:not([data-theme="light"])[data-accent="green"]{--accent:#78d894; --accent-ink:#0b2a14}
+  :root:not([data-theme="light"])[data-accent="red"]{--accent:#ff8f8f; --accent-ink:#3d0a0a}
 }
 :root[data-theme="dark"][data-accent="teal"]{--accent:#5fd3c4; --accent-ink:#0e2b27}
 :root[data-theme="dark"][data-accent="purple"]{--accent:#b9a3ff; --accent-ink:#1f1448}
 :root[data-theme="dark"][data-accent="orange"]{--accent:#ffb26b; --accent-ink:#3a1c05}
 :root[data-theme="dark"][data-accent="pink"]{--accent:#ff8fb5; --accent-ink:#3d0a1e}
+:root[data-theme="dark"][data-accent="green"]{--accent:#78d894; --accent-ink:#0b2a14}
+:root[data-theme="dark"][data-accent="red"]{--accent:#ff8f8f; --accent-ink:#3d0a0a}
 .celebrate{display:flex; align-items:center; gap:.7rem; margin:0 0 1.25rem; padding:.85rem 1.1rem; border-radius:1.1rem; font-weight:600; color:var(--ink); background:color-mix(in srgb, var(--accent) 12%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .celebrate[hidden]{display:none}
 .cico{flex:none; width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--accent-ink); background:var(--accent)}
@@ -1591,6 +1597,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
             <button type="button" class="chip" id="clr">Clear all</button>
             <button type="button" class="chip" id="rst">Reset example</button>
           </div>
+          <details class="importbox" id="impBox">
+            <summary>Import lectures from a calendar file</summary>
+            <p class="plan-note">Export your uni timetable as an .ics file (Google Calendar, Outlook, Apple Calendar and most uni portals can do this), then choose it here. Timed events in one week become lectures. The file stays on your device and is not uploaded.</p>
+            <label class="per" for="impFile">Calendar file (.ics)</label>
+            <input type="file" id="impFile" accept=".ics,text/calendar">
+            <p class="plan-note" id="impMsg" role="status" aria-live="polite"></p>
+          </details>
           <div class="stephead"><span class="sn">2</span><div><strong>Choose your goal and days</strong><span>Your gym sessions and runs fill the gaps.</span></div></div>
           <div class="row"><span class="grp">Goal</span><div class="chips" role="group" aria-label="Goal">
             <button type="button" class="chip" data-goal="muscle" aria-pressed="true">Build muscle</button>
@@ -2497,6 +2510,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Import your timetable</strong><span>Choose a calendar (.ics) file from your uni timetable, Google Calendar or Outlook and the timed events in one week become your lecture slots. You can undo it. The file stays on your device.</span></li>
+      <li><strong>Two more colours</strong><span>Green and red join the colours you can pick for your space, which suits a lot of club colours.</span></li>
       <li><strong>Fewer wrong hints</strong><span>The “Nothing marked yet” lectures hint no longer shows on a day with no lectures when you have lectures on other days.</span></li>
       <li><strong>Club mode keeps your squad</strong><span>Your squad, busy times, sessions, matches and message now stay on your device when you open the site in a new tab, even without a free profile. Clear all club data in the coach view removes them.</span></li>
       <li><strong>Club mode starts empty</strong><span>The coach view now opens with an empty squad instead of an example one. Type in your own players, and everything you see is yours.</span></li>
@@ -2781,6 +2796,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="cloudonly">No. The site doesn’t set cookies and doesn’t use advertising or analytics tools. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
     </details>
     <details>
+      <summary>Can I import my uni timetable?</summary>
+      <p>Yes, from a calendar file. Export your timetable as an .ics file from Google Calendar, Outlook, Apple Calendar or your uni portal, then open it under &ldquo;Import lectures from a calendar file&rdquo; on the planner. Timed events in one week become lecture slots, and you can undo it. The file is read in your browser, so it is not uploaded or kept.</p>
+    </details>
+    <details>
       <summary>Can I switch to dark mode or change the colours?</summary>
       <p>Yes. Use the <strong>Dark mode</strong> button at the bottom of any page. It remembers your choice on that device. If you create a <span class="localonly">profile</span><span class="cloudonly">free account</span>, you can also pick an accent colour in your space.</p>
     </details>
@@ -3049,6 +3068,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <button type="button" class="sw" data-accent="purple" style="--sw:#7a4dec" aria-label="Purple" aria-pressed="false"></button>
       <button type="button" class="sw" data-accent="orange" style="--sw:#c2610f" aria-label="Orange" aria-pressed="false"></button>
       <button type="button" class="sw" data-accent="pink" style="--sw:#d6336c" aria-label="Pink" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="green" style="--sw:#1f7a3d" aria-label="Green" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="red" style="--sw:#c62828" aria-label="Red" aria-pressed="false"></button>
     </div>
   </section>
 
@@ -4114,6 +4135,113 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       render();
       showToast('Example week restored.',function(){ lect=prev; render(); });
     });
+    // ---- Import lectures from a calendar (.ics) file. Read in the browser only. ----
+    (function(){
+      var inp=el('impFile'), msg=el('impMsg'); if(!inp||!msg) return;
+      var WD=['SU','MO','TU','WE','TH','FR','SA'], DAY=864e5;
+      function pad(n){ return (n<10?'0':'')+n; }
+      function dk(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+      function sod(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+      function mondayOf(d){ var s=sod(d); return new Date(s.getFullYear(),s.getMonth(),s.getDate()-((s.getDay()+6)%7)); }
+      function pdate(v){
+        var m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z?)$/.exec(v); if(!m) return null;
+        var y=+m[1], mo=+m[2]-1, d=+m[3], h=+m[4], mi=+m[5], s=+(m[6]||0);
+        return m[7]==='Z'?new Date(Date.UTC(y,mo,d,h,mi,s)):new Date(y,mo,d,h,mi,s);
+      }
+      function parse(text){
+        var lines=text.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n'), evs=[], cur=null, any=false;
+        lines.forEach(function(ln){
+          if(ln==='BEGIN:VEVENT'){ cur={ex:{}}; any=true; return; }
+          if(ln==='END:VEVENT'){
+            if(cur){ if(!cur.e&&cur.s&&cur.dur) cur.e=new Date(cur.s.getTime()+cur.dur); if(cur.s&&cur.e&&cur.e>cur.s&&!cur.cancel&&evs.length<5000) evs.push(cur); }
+            cur=null; return;
+          }
+          if(!cur) return;
+          var i=ln.indexOf(':'); if(i<1) return;
+          var name=ln.slice(0,i).split(';')[0].toUpperCase(), val=ln.slice(i+1).trim();
+          if(name==='DTSTART') cur.s=pdate(val);
+          else if(name==='DTEND') cur.e=pdate(val);
+          else if(name==='DURATION'){ var dm=/^PT(?:(\d+)H)?(?:(\d+)M)?$/.exec(val); if(dm) cur.dur=((+dm[1]||0)*60+(+dm[2]||0))*6e4; }
+          else if(name==='RRULE') cur.r=val;
+          else if(name==='STATUS'&&/CANCELLED/i.test(val)) cur.cancel=true;
+          else if(name==='EXDATE') val.split(',').forEach(function(x){ var d=pdate(x); if(d) cur.ex[dk(d)]=1; else if(/^\d{8}$/.test(x)) cur.ex[x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6)]=1; });
+        });
+        return {evs:evs, any:any};
+      }
+      function rule(s){
+        var o={}; String(s||'').split(';').forEach(function(p){ var a=p.split('='); if(a.length===2) o[a[0].toUpperCase()]=a[1]; });
+        if(o.FREQ!=='WEEKLY'&&o.FREQ!=='DAILY') return null;
+        o.INT=Math.max(1,parseInt(o.INTERVAL,10)||1);
+        o.BY=o.BYDAY?o.BYDAY.split(',').map(function(x){ return x.replace(/[^A-Z]/g,''); }):null;
+        o.UNT=o.UNTIL?(pdate(o.UNTIL)||(/^\d{8}$/.test(o.UNTIL)?new Date(+o.UNTIL.slice(0,4),+o.UNTIL.slice(4,6)-1,+o.UNTIL.slice(6,8)):null)):null;
+        o.CNT=parseInt(o.COUNT,10)||0;
+        return o;
+      }
+      function matches(ev,r,day){
+        var s0=sod(ev.s); if(day<s0||ev.ex[dk(day)]) return false;
+        if(r.UNT&&day>sod(r.UNT)) return false;
+        if(r.FREQ==='DAILY'){ var n=Math.round((day-s0)/DAY); return n%r.INT===0; }
+        var by=r.BY||[WD[ev.s.getDay()]]; if(by.indexOf(WD[day.getDay()])<0) return false;
+        return Math.round((mondayOf(day)-mondayOf(s0))/(7*DAY))%r.INT===0;
+      }
+      function occurs(ev,day){
+        var nxt=new Date(day.getFullYear(),day.getMonth(),day.getDate()+1);
+        var r=ev.r?rule(ev.r):null;
+        if(!r) return (ev.e>day&&ev.s<nxt)?[[ev.s.getTime(),ev.e.getTime()]]:[];
+        if(!matches(ev,r,day)) return [];
+        if(r.CNT){ var c=0, d=sod(ev.s), g=0; while(d<=day&&g++<4000){ if(matches(ev,r,d)) c++; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); } if(c>r.CNT) return []; }
+        var st=new Date(day.getFullYear(),day.getMonth(),day.getDate(),ev.s.getHours(),ev.s.getMinutes(),ev.s.getSeconds()).getTime();
+        return [[st,st+(ev.e-ev.s)]];
+      }
+      function weekSlots(evs,mon){
+        var m=emptyWeek(), n=0;
+        for(var d=0; d<7; d++){
+          var day=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+d);
+          evs.forEach(function(ev){ occurs(ev,day).forEach(function(iv){
+            var hit=false;
+            for(var h=0; h<times.length; h++){
+              var a=new Date(day.getFullYear(),day.getMonth(),day.getDate(),6+h).getTime(), ov=Math.min(a+36e5,iv[1])-Math.max(a,iv[0]);
+              if(ov>=9e5){ m[d][h]=1; hit=true; }
+            }
+            if(hit) n++;
+          }); });
+        }
+        return {m:m,n:n};
+      }
+      function pick(evs){
+        var m0=mondayOf(new Date()), offs=[0], i;
+        for(i=1;i<=30;i++){ offs.push(i); } for(i=1;i<=30;i++){ offs.push(-i); }
+        for(i=0;i<offs.length;i++){
+          var mon=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+7*offs[i]), r=weekSlots(evs,mon);
+          if(r.n>0){ r.mon=mon; return r; }
+        }
+        return null;
+      }
+      function say(t){ msg.textContent=t; }
+      inp.addEventListener('change',function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        if(f.size>2*1024*1024){ say('That file is too big (over 2 MB). Try exporting just one term or week.'); inp.value=''; return; }
+        var rd=new FileReader();
+        rd.onerror=function(){ say('I could not read that file. Please try again.'); inp.value=''; };
+        rd.onload=function(){
+          inp.value='';
+          var res=parse(String(rd.result||''));
+          if(!res.any){ say('That does not look like a calendar file. Choose a file that ends in .ics.'); return; }
+          var w=pick(res.evs);
+          if(!w){ say('I could not find any timed events in that file, within a few weeks of today. All-day events are skipped.'); return; }
+          var prev=lect.map(function(r){ return r.slice(); }), marked=0;
+          lect=lect.map(function(r,d){ return r.map(function(v,h){
+            if(v===2||v===3) return v;
+            if(w.m[d][h]===1){ marked++; return 1; }
+            return 0;
+          }); });
+          render();
+          say('Imported '+w.n+(w.n===1?' event':' events')+' from the week of '+w.mon.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][w.mon.getMonth()]+': '+marked+(marked===1?' slot':' slots')+' marked as lectures. Other commitments and matches were kept.');
+          showToast('Lectures imported.',function(){ lect=prev; render(); say('Import undone.'); });
+        };
+        rd.readAsText(f);
+      });
+    })();
     document.getElementById('newweek').addEventListener('click',function(){
       var prevDone=JSON.parse(JSON.stringify(done));
       var logged=recordWeek();
@@ -4655,7 +4783,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     Array.prototype.forEach.call(document.querySelectorAll('.chip[data-tab]'),function(c){
       c.addEventListener('click',function(){ showTab(c.getAttribute('data-tab')); });
     });
-    var AK='lecturelift-accent-v1', BK='lecturelift-badges-v1', ACC=['blue','teal','purple','orange','pink'], memA=null, memB=null;
+    var AK='lecturelift-accent-v1', BK='lecturelift-badges-v1', ACC=['blue','teal','purple','orange','pink','green','red'], memA=null, memB=null;
     function getAccent(){
       var v=null; try{ v=localStorage.getItem(AK); }catch(e){ v=memA; }
       return ACC.indexOf(v)>-1?v:'blue';
