@@ -3,7 +3,8 @@
 <head>
 <script>
 /* Fresh start: when the site is opened (new tab or window) by someone who is not signed in
-   and not in club mode, clear any leftover theme or plan so they see the standard blue theme and the example plan. */
+   and not in club mode, clear any leftover theme or plan so they see the standard blue theme and the example plan.
+   Club mode data (the coach's squad, busy times, sessions, matches and message) is kept until the coach clears it. */
 try{ var llt=localStorage.getItem('ll-theme'); if(llt==='dark'||llt==='light'){ document.documentElement.setAttribute('data-theme',llt); } }catch(e){}
 try{
   if(!sessionStorage.getItem('lecturelift-session')){
@@ -11,7 +12,8 @@ try{
     localStorage.removeItem('lecturelift-club-v1'); /* a club login only lasts for one visit */
     try{ var au=JSON.parse(localStorage.getItem('ll-auth-v1')||'null'); if(au && au.access_token && !localStorage.getItem('lecturelift-profile-v1')){ localStorage.setItem('lecturelift-profile-v1',JSON.stringify({name:String(au.name||(au.email||'Me').split('@')[0]).slice(0,30)||'Me'})); } }catch(e2){}
     if(!localStorage.getItem('lecturelift-profile-v1')){
-      var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0){ ks.push(k); } }
+      /* keep the coach's club data (lecturelift-club...); the one-visit login key was already removed above */
+      var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0 && k.indexOf('lecturelift-club')!==0){ ks.push(k); } }
       ks.forEach(function(k){ localStorage.removeItem(k); });
     }
   }
@@ -1952,8 +1954,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <li>small settings, such as whether you closed the “How it works” guide;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
-    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan, settings and Club mode squad, and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
-    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan, settings and Club mode squad, and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan and settings, and starts from the example plan each time you open it in a new tab or window. Club mode is the exception: the squad, busy times, sessions, matches and message you type in stay on your device until you tap “Clear all club data” in the coach view, choose “Delete my data” below, or clear your browser data. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan and settings, and starts from the example plan each time you open it in a new tab or window. Club mode is the exception: the squad, busy times, sessions, matches and message you type in stay on your device until you tap “Clear all club data” in the coach view, choose “Delete my data” below, or clear your browser data. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
@@ -2198,8 +2200,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
           <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
           <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
-          <p class="plan-note">Names are kept on this device only.</p>
-          <p class="plan-note" id="sqKeep" hidden>Heads up: unless you have a free profile<span class="cloudonly"> or account</span>, the site clears your squad when you open it again in a new tab or window. <a href="#signup">Create a profile<span class="cloudonly"> or account</span></a> to keep it on this device.</p>
+          <p class="plan-note">Your squad is kept on this device only. It stays there until you tap Clear all club data at the bottom of the coach view.</p>
           <div id="sqMore" hidden>
           <details class="adopt" id="cfBox">
             <summary>Sport and positions (optional)</summary>
@@ -2461,7 +2462,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. Club mode only holds the squad and busy times you type in yourself, on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
       <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
-      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Without a free profile the site also clears it when you open the site again in a new tab. Shared squads are only planned.</p></details>
+      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. On the same phone and browser it stays until you clear it. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are only planned.</p></details>
       <details><summary>Does it only work for rugby?</summary><p>No. Club mode has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
       <details><summary>Do my players need to download anything?</summary><p>Not for club mode. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
       <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
@@ -2496,6 +2497,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Fewer wrong hints</strong><span>The “Nothing marked yet” lectures hint no longer shows on a day with no lectures when you have lectures on other days.</span></li>
+      <li><strong>Club mode keeps your squad</strong><span>Your squad, busy times, sessions, matches and message now stay on your device when you open the site in a new tab, even without a free profile. Clear all club data in the coach view removes them.</span></li>
       <li><strong>Club mode starts empty</strong><span>The coach view now opens with an empty squad instead of an example one. Type in your own players, and everything you see is yours.</span></li>
       <li><strong>Club mode: busy times</strong><span>Mark when each player is busy and the who-is-free grid shows when most of the squad can train. Anyone you have not marked shows as free, and the grid says how many players you have entered times for.</span></li>
       <li><strong>A simpler club page</strong><span>The club page is shorter and has one button, Open coach view. The example logins and the Club login tab are gone, and you can still preview what a player sees from inside the coach view.</span></li>
@@ -3680,7 +3683,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         (matchCount?', '+pl(matchCount,'hour')+' of match time':'')+
         ', and '+pl(free,'hour')+' of free time.';
 
-      var lhEl=document.getElementById('lecHint'); if(lhEl){ lhEl.hidden=lecCount>0; }
+      var lhEl=document.getElementById('lecHint'); if(lhEl){ var weekLec=0; lect.forEach(function(r){ r.forEach(function(v){ if(v===1) weekLec++; }); }); lhEl.hidden=weekLec>0; }
       var doneCount=all.filter(function(x){return done[x.key];}).length;
       document.getElementById('progress').textContent=all.length?(doneCount+' of '+all.length+' sessions done this week.'):'';
       var mnEl=document.getElementById('missNote');
@@ -5510,7 +5513,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   /* Earlier versions kept example-squad data under these keys. It is no longer used, so tidy it away. */
   try{ ['lecturelift-clubplans-v1','lecturelift-clubfix-v1','lecturelift-clubmsg-v1','lecturelift-clubsetup-v1'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   function clubName(){ return own.club||'Your club'; }
-  function hasProfile(){ try{ return !!localStorage.getItem('lecturelift-profile-v1'); }catch(e){ return false; } }
   var PK2='lecturelift-clubplans-v1', plans={};
   function loadPlans(){ try{ var r=JSON.parse(localStorage.getItem(K(PK2))||'{}'); plans=(r&&typeof r==='object'&&!Array.isArray(r))?r:{}; }catch(e){ plans={}; } }
   function savePlans(){ try{ localStorage.setItem(K(PK2),JSON.stringify(plans)); }catch(e){} }
@@ -5935,7 +5937,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     loadPlans();
     var mp=document.getElementById('mbPlayer');
     fillSquad(mp); buildWho(); if(!setupBuilt) buildSetup(); tpPreview(); showMsg(); posBadge();
-    var kp=document.getElementById('sqKeep'); if(kp) kp.hidden=hasProfile();
     var al=document.getElementById('adList'); al.innerHTML=''; var n=0;
     SQUAD.forEach(function(name){
       (plans[name]||[]).slice().sort(bySlot).forEach(function(x){
