@@ -365,7 +365,7 @@ button.c.e:hover{background:var(--lecture)}
 select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .clubline{margin:.9rem 0 0; font-size:.95rem; color:var(--muted)}
 .clubline a{font-weight:600}
-.tellcap{font:inherit; font-weight:600; color:var(--accent); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
+.tellcap{font:inherit; font-weight:600; color:color-mix(in srgb, var(--accent) 82%, var(--ink)); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
 .tellcap:hover{filter:brightness(.9)}
 #homeTellCapMsg{margin-left:.4rem}
 .chip[data-today]::after{content:' today'; font-size:.68em; font-weight:600; opacity:.85}
@@ -859,7 +859,7 @@ nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);
 .tags span.sp{background:color-mix(in srgb, #e08a3a 22%, transparent)}
 .excard.locked{border-style:dashed; background:color-mix(in srgb, var(--line) 30%, var(--surface))}
 .excard.locked h3::after{content:" \1F512"; font-size:.85em}
-.skip{position:absolute; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; border-radius:.7rem; font-weight:600}
+.skip{position:absolute; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; border-radius:.7rem; font-weight:600}
 .skip:focus{left:.75rem}
 .totop{position:fixed; right:.7rem; bottom:.9rem; z-index:40; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:blur(8px); color:var(--ink); font-size:1.2rem; cursor:pointer; box-shadow:0 6px 18px rgba(30,40,90,.15); transition:transform .2s, box-shadow .2s}
 .totop:hover{transform:translateY(-2px)}
@@ -1513,7 +1513,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 html[data-ts=l]{font-size:100%}
 html[data-ts=xl]{font-size:112.5%}
 h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
-.skip2{position:fixed; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; border-radius:.7rem; font-weight:600; text-decoration:none}
+.skip2{position:fixed; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; border-radius:.7rem; font-weight:600; text-decoration:none}
 .skip2:focus{left:.75rem}
 /* High contrast: let the system colours win, and keep every control visible */
 @media (forced-colors:active){
@@ -1669,7 +1669,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           <div class="actions">
             <button type="button" class="chip" id="sessDone"></button>
             <button type="button" class="chip" id="sessBlock">Block this slot</button>
+            <button type="button" class="chip" id="sessShare">Share this session</button>
           </div>
+          <p class="plan-note" id="sessShareMsg" role="status" aria-live="polite"></p>
+          <div id="sessShareBox" hidden><label class="plan-note" for="sessShareTxt">Copy this and send it to a mate:</label><textarea id="sessShareTxt" rows="6" readonly style="width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;margin-top:.3rem;padding:.5rem;border-radius:.6rem;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></textarea></div>
           <p class="plan-note" id="sessHint">Block this slot uses the “Mark slots as” choice below, and the session moves to another free slot.</p>
           <p class="plan-note">Not sure how to do a move? <a href="#exercises">Browse the exercise library</a>.</p>
         </div>
@@ -2597,6 +2600,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Share a session</strong><span>Open any session in your planner and tap Share this session to send the moves and sets to a mate. Nothing is sent to us.</span></li>
+      <li><strong>Small tidy-ups</strong><span>A friendlier page when a link is broken, a bigger skip link for keyboard users, and easier-to-read text on the home page.</span></li>
       <li><strong>A picture on the home page</strong><span>The home page now has an illustration of a phone showing a week of lectures, gym sessions and runs, with books, a dumbbell and a water bottle. It is our own artwork, so there are no photos of anyone and nothing to credit.</span></li>
       <li><strong>Icons and a little motion</strong><span>Gym, run, lecture, match and other commitments now have small icons in the planner, the session list and the Today card, so you can read your week at a glance. Ticking a session gives a small pop, the progress ring fills when you open My space, and finishing every session in the planner now gets the same celebration as in My space. Phones set to reduce motion see none of the movement.</span></li>
       <li><strong>A new logo</strong><span>LectureLift has a new mark: an L with a rising arrow. You will see it in the header, on your home screen icon and in the previews when a link is shared. If your phone still shows the old icon, it will update the next time you add the site to your home screen.</span></li>
@@ -3925,6 +3930,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     });
     var rd=el('restDur'); if(rd){ rd.addEventListener('change',function(){ restStart(+rd.value||60); }); }
 
+    var shareSess=null;
+    function shareText(){
+      if(!shareSess) return '';
+      var t=shareSess.title+'\n';
+      shareSess.lines.forEach(function(l){ t+='- '+l+'\n'; });
+      return t+'\nPlanned around my lectures with LectureLift, free: https://lecturelift.co.uk';
+    }
     function renderSess(all,p){
       var box=document.getElementById('sessInfo');
       if(!box) return;
@@ -3936,6 +3948,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         document.getElementById('sessTitle').textContent=fullDays[it.d]+' '+times[it.s]+': '+it.txt;
         document.getElementById('sessList').innerHTML=detailHtml(it.detail||['Pick a programme on the Plus page for exercises and sets.']);
         document.getElementById('sessDone').textContent=done[it.key]?'Mark as not done':'Mark as done';
+        if(!shareSess || shareSess.key!==it.key){ var sm=document.getElementById('sessShareMsg'), sbx=document.getElementById('sessShareBox'); if(sm){ sm.textContent=''; } if(sbx){ sbx.hidden=true; } }
+        shareSess={key:it.key, title:fullDays[it.d]+' '+times[it.s]+': '+it.txt, lines:(it.detail||[]).slice(0,14)};
       }
       times.forEach(function(t,si){
         days.forEach(function(d,di){
@@ -4137,6 +4151,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     });
     var sessClose=document.getElementById('sessClose'), sessDone=document.getElementById('sessDone'), sessBlock=document.getElementById('sessBlock');
     if(sessClose){ sessClose.addEventListener('click',function(){ selSess=null; render(); }); }
+    var sessShare=document.getElementById('sessShare');
+    if(sessShare){ sessShare.addEventListener('click',function(){
+      var txt=shareText(); if(!txt) return;
+      var msg=document.getElementById('sessShareMsg'), box=document.getElementById('sessShareBox'), ta=document.getElementById('sessShareTxt');
+      function manual(){ if(ta){ ta.value=txt; } if(box){ box.hidden=false; } if(msg){ msg.textContent='Copy the text below to share it.'; } if(ta){ ta.focus(); ta.select(); } }
+      function copy(){
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(function(){ if(box){ box.hidden=true; } if(msg){ msg.textContent='Copied. Paste it into a chat to send it to a mate.'; } },manual);
+        } else { manual(); }
+      }
+      if(navigator.share){
+        navigator.share({title:'My LectureLift session', text:txt}).then(function(){ if(msg){ msg.textContent=''; } },function(err){ if(err && err.name==='AbortError'){ return; } copy(); });
+      } else { copy(); }
+    }); }
     if(sessDone){
       sessDone.addEventListener('click',function(){
         if(!selSess) return;
