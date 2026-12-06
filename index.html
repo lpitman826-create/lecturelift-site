@@ -399,6 +399,14 @@ table.fw button[aria-pressed=true]{outline:3px solid var(--accent); outline-offs
 .pblist li{display:flex; gap:.6rem; align-items:baseline; padding:.45rem 0; border-top:1px solid var(--line)}
 .pblist li span:first-child{flex:1; min-width:0; overflow-wrap:anywhere}
 .pblist .pbd{color:var(--muted); font-size:.85rem}
+#adSec1 label[for=cfSport]{margin-top:.9rem}
+.adnext{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem .8rem; margin:.8rem 0 .2rem; padding:.75rem .9rem; border-radius:1rem; background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); font-weight:600}
+.adnext p{flex:1 1 12rem}
+.adnext .btn{min-height:44px; margin:0}
+.adjump{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.7rem 0 .2rem}
+.adjump .adjl{font-size:.85rem; color:var(--muted); font-weight:600; margin-right:.2rem}
+.adjump .chip{min-height:44px}
+details.adsec{scroll-margin-top:5.5rem}
 details.adsec{border:1px solid var(--line); border-radius:1rem; margin:.8rem 0; background:var(--surface)}
 details.adsec>summary{list-style:none; cursor:pointer; padding:.85rem 1rem; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:44px; border-radius:1rem}
 details.adsec>summary::-webkit-details-marker{display:none}
@@ -2224,9 +2232,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="plan-sub">Plan the squad&rsquo;s week in a few taps. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
       <p class="plan-note adtoast" id="adMsg" role="status" hidden></p>
       <div class="cstats" id="adStats" aria-label="Squad summary"></div>
+      <div class="adnext" id="adNextBox" aria-live="polite"><p id="adNext" style="margin:0"></p><button type="button" class="btn" id="adNextBtn" hidden>Go</button></div>
+      <nav class="adjump" aria-label="Jump to a section"><span class="adjl">Jump to</span>
+        <button type="button" class="chip" data-jump="adSec1">Squad</button>
+        <button type="button" class="chip" data-jump="adSec2">Free times</button>
+        <button type="button" class="chip" data-jump="adSec3">Sessions</button>
+        <button type="button" class="chip" data-jump="adSec5">Matches</button>
+        <button type="button" class="chip" data-jump="adSec7">Message</button>
+      </nav>
       <div class="btnrow"><button type="button" class="chip" id="adToggleAll">Close all sections</button></div>
 
-      <details class="adsec" open>
+      <details class="adsec" id="adSec1" open>
         <summary>1. Squad and positions</summary>
         <div class="adbody">
           <p class="plan-sub" style="margin:0 0 .4rem">Use the example squad, or type in your own players.</p>
@@ -2242,7 +2258,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           </div>
           <label class="per" for="cfSport">Sport</label>
           <select id="cfSport"><option value="rugby">Rugby</option><option value="football">Football</option><option value="hockey">Hockey</option><option value="netball">Netball</option><option value="basketball">Basketball</option><option value="cricket">Cricket</option></select>
-          <p class="plan-sub" style="margin:.8rem 0 .3rem">Positions. Change anyone&rsquo;s group if the guess is wrong.</p>
+          <p class="plan-sub" style="margin:.8rem 0 .3rem">Positions are guessed for you. Change anyone&rsquo;s group if it&rsquo;s wrong, or just leave them.</p>
           <div class="posgrid" id="cfPos"></div>
           <p style="margin:1rem 0 .3rem; font-weight:600">Who is it for?</p>
           <div class="btnrow" id="cfGroups" style="margin-bottom:.5rem"></div>
@@ -2252,7 +2268,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec" open>
+      <details class="adsec" id="adSec2" open>
         <summary>2. When is everyone free</summary>
         <div class="adbody">
           <p class="plan-sub" style="margin:0">Find the best time for a session. These example timetables stand in for a real squad. Real players&rsquo; own timetables would only ever be used with their permission.</p>
@@ -2266,7 +2282,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec" open>
+      <details class="adsec" id="adSec3" open>
         <summary>3. Add sessions</summary>
         <div class="adbody">
           <h4 style="margin:0">A whole week in one tap</h4>
@@ -2302,7 +2318,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec">
+      <details class="adsec" id="adSec5">
         <summary>5. Match days</summary>
         <div class="adbody">
           <p class="plan-sub" style="margin:0">Add fixtures and each player automatically gets a rest day before and a recovery day after.</p>
@@ -2317,7 +2333,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec">
+      <details class="adsec" id="adSec6">
         <summary>6. Attendance and challenge</summary>
         <div class="adbody">
           <p class="plan-sub" style="margin:0">Players tick off the sessions you set. Here is how the squad is doing.</p>
@@ -2330,7 +2346,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec">
+      <details class="adsec" id="adSec7">
         <summary>7. Message and share</summary>
         <div class="adbody">
           <h4 style="margin:0">Message to the squad</h4>
@@ -2352,7 +2368,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec">
+      <details class="adsec" id="adSec8">
         <summary>8. Try it with example data</summary>
         <div class="adbody">
           <div class="btnrow"><button type="button" class="btn alt" id="exLoad">Load example data</button><button type="button" class="btn alt" id="exReset">Clear all club data</button></div>
@@ -2525,6 +2541,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="eyebrow">What&rsquo;s new</p>
     <h1 class="about-h1">What&rsquo;s new in LectureLift</h1>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
+  </div>
+  <div class="inst">
+    <p class="wndate">7 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Club mode: always know what to do next</strong><span>The coach page now tells you your next step, with a button that takes you straight there.</span></li>
+      <li><strong>Club mode: jump to any section</strong><span>A Jump to bar (Squad, Free times, Sessions, Matches, Message) saves scrolling down a long page.</span></li>
+      <li><strong>Small club mode tidy-ups</strong><span>Clearer wording about positions, and better spacing in the squad section.</span></li>
+    </ul>
   </div>
   <div class="inst">
     <p class="wndate">6 December 2026</p>
@@ -5980,6 +6004,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var stt=document.getElementById('adStats');
     stt.innerHTML='<div><strong>'+SQUAD.length+'</strong><span>players</span></div><div><strong>'+tot+'</strong><span>sessions set</span></div><div><strong>'+(tot?Math.round(don/tot*100):0)+'%</strong><span>done so far</span></div>';
     renderExtras();
+    try{ renderNextStep(tot); }catch(e){}
     renderWeek();
   }
   document.getElementById('adAdd').addEventListener('click',function(){
@@ -6002,9 +6027,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   document.getElementById('msgPost').addEventListener('click',function(){
     if(!st||!st.admin) return; var v=document.getElementById('msgText').value.trim().slice(0,160);
     if(!v){ adMsg('Type a message first.'); return; }
-    try{ localStorage.setItem(K(MK),v); }catch(e){} document.getElementById('msgText').value=''; showMsg(); adMsg('Message posted to the squad.');
+    try{ localStorage.setItem(K(MK),v); }catch(e){} document.getElementById('msgText').value=''; showMsg(); refreshNext(); adMsg('Message posted to the squad.');
   });
-  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(K(MK)); }catch(e){} showMsg(); adMsg('Message removed.'); });
+  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(K(MK)); }catch(e){} showMsg(); refreshNext(); adMsg('Message removed.'); });
   document.getElementById('shBuild').addEventListener('click',function(){
     var t=buildSummary(); document.getElementById('shText').value=t; document.getElementById('shBox').hidden=false;
     document.getElementById('shWa').setAttribute('href','https://wa.me/?text='+encodeURIComponent(t));
@@ -6026,6 +6051,27 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     document.getElementById('fxOpp').value=''; document.getElementById('fxTime').value=''; renderPlans(); adMsg('Fixture added.');
   });
   document.getElementById('chTitle').addEventListener('input',function(){ try{ localStorage.setItem(CH,this.value.trim().slice(0,50)); }catch(e){} document.getElementById('mbBoardTitle').textContent=chTitle(); });
+  // ---- Jump bar and next-step hint (coach view) ----
+  function openSec(id){
+    var d=document.getElementById(id); if(!d) return;
+    d.open=true; try{ d.scrollIntoView({block:'start'}); }catch(e){}
+    var sm=d.querySelector('summary'); if(sm&&sm.focus){ try{ sm.focus({preventScroll:true}); }catch(e){} }
+  }
+  function renderNextStep(tot){
+    var p=document.getElementById('adNext'), b=document.getElementById('adNextBtn'); if(!p||!b) return;
+    var t, target, label;
+    if(!tot){
+      if(own.on){ t='Next: add a session for your players in step 3.'; target='adSec3'; label='Go to step 3'; }
+      else { t='Next: find the best time in step 2, then add a session in step 3.'; target='adSec2'; label='Go to step 2'; }
+    } else if(!getMsg()){ t='Next: post a short message to the squad in step 7.'; target='adSec7'; label='Go to step 7'; }
+    else { t='Your week is set. Copy the summary or share it to WhatsApp in step 7.'; target='adSec7'; label='Go to step 7'; }
+    p.textContent=t; b.textContent=label; b.hidden=false; b.setAttribute('data-jump',target);
+  }
+  function refreshNext(){ try{ loadPlans(); var t=0; SQUAD.forEach(function(n){ t+=(plans[n]||[]).length; }); renderNextStep(t); }catch(e){} }
+  (function(){
+    var box=document.getElementById('adNextBox'), nav=document.querySelector('.adjump');
+    [box,nav].forEach(function(c){ if(c) c.addEventListener('click',function(e){ var x=e.target.closest?e.target.closest('[data-jump]'):null; if(x) openSec(x.getAttribute('data-jump')); }); });
+  })();
   // ---- My own squad ----
   function sqSync(){
     var ex=document.getElementById('sqEx'), ow=document.getElementById('sqOwn'); if(!ex||!ow) return;
