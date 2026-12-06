@@ -395,6 +395,10 @@ table.fw button::after{content:''; position:absolute; left:0; bottom:0; height:6
 table.fw button[aria-pressed=true]{outline:3px solid var(--accent); outline-offset:1px}
 .fwbest{font-weight:600; margin:.7rem 0 0}
 .fwbest .btn{margin:.4rem 0 0; min-height:44px}
+.pblist{list-style:none; margin:0; padding:0}
+.pblist li{display:flex; gap:.6rem; align-items:baseline; padding:.45rem 0; border-top:1px solid var(--line)}
+.pblist li span:first-child{flex:1; min-width:0; overflow-wrap:anywhere}
+.pblist .pbd{color:var(--muted); font-size:.85rem}
 details.adsec{border:1px solid var(--line); border-radius:1rem; margin:.8rem 0; background:var(--surface)}
 details.adsec>summary{list-style:none; cursor:pointer; padding:.85rem 1rem; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:44px; border-radius:1rem}
 details.adsec>summary::-webkit-details-marker{display:none}
@@ -1916,7 +1920,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h1 class="about-h1">Privacy policy</h1>
-    <p class="lede">Last updated 30 November 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 6 December 2026. This explains what LectureLift does with your information, in plain English.</p>
   </div>
   <div class="legal">
     <div class="keybox">
@@ -1944,10 +1948,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <ul>
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
       <li>sessions you have ticked off, saved weeks and your progress history (Plus features);</li>
-      <li>weights you log for exercises, and the moves you save to “My moves”;</li>
+      <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
       <li>small settings, such as whether you closed the “How it works” guide;</li>
-      <li>if you try the Club mode preview, the club name, sessions, fixtures and ticks you enter there.</li>
+      <li>if you try the Club mode preview, the club name, sessions, fixtures and ticks you enter there, and the player names if you type in your own squad.</li>
     </ul>
     <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. A Club mode login lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan and settings and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). A Club mode login lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan and settings and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
@@ -2225,6 +2229,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <details class="adsec" open>
         <summary>1. Squad and positions</summary>
         <div class="adbody">
+          <p class="plan-sub" style="margin:0 0 .4rem">Use the example squad, or type in your own players.</p>
+          <div class="btnrow" role="group" aria-label="Which squad"><button type="button" class="chip" id="sqEx" aria-pressed="true">Example squad</button><button type="button" class="chip" id="sqOwn" aria-pressed="false">My own squad</button></div>
+          <div id="sqOwnBox" hidden>
+            <label class="per" for="sqClub">Club name (optional)</label>
+            <input type="text" id="sqClub" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Uni Rugby">
+            <label class="per" for="sqNames">Players, one name per line (up to 30)</label>
+            <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
+            <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
+            <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
+            <p class="plan-note">Names are kept on this device only, and your squad has its own plans, matches and message. Free times can&rsquo;t be worked out for your own squad yet, because that needs each player&rsquo;s own timetable. You pick the time yourself.</p>
+          </div>
           <label class="per" for="cfSport">Sport</label>
           <select id="cfSport"><option value="rugby">Rugby</option><option value="football">Football</option><option value="hockey">Hockey</option><option value="netball">Netball</option><option value="basketball">Basketball</option><option value="cricket">Cricket</option></select>
           <p class="plan-sub" style="margin:.8rem 0 .3rem">Positions. Change anyone&rsquo;s group if the guess is wrong.</p>
@@ -2510,6 +2525,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="eyebrow">What&rsquo;s new</p>
     <h1 class="about-h1">What&rsquo;s new in LectureLift</h1>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
+  </div>
+  <div class="inst">
+    <p class="wndate">6 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Club mode: your own squad</strong><span>Coaches can now type in their own players and club name instead of using the example squad. It is kept on your device only, with its own plans, matches and message. Free times still need each player&rsquo;s timetable, so for your own squad you pick the time yourself.</span></li>
+      <li><strong>Personal bests</strong><span>When you log a weight, LectureLift remembers your best for each exercise, tells you when you beat it, and lists your bests on the Plus page.</span></li>
+      <li><strong>Remind me about my next session</strong><span>One tap on the Plus page adds your next session to Google Calendar.</span></li>
+    </ul>
   </div>
   <div class="inst">
     <p class="wndate">4 December 2026</p>
@@ -2869,6 +2892,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <div class="pcard">
       <h3><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></i>Reminders</h3>
       <p class="plan-sub">Put your sessions into your calendar so your phone reminds you. Add them one tap at a time to Google Calendar, or copy a calendar file for Apple or Outlook.</p>
+      <p class="plan-sub" id="nextRemTxt" style="margin:0 0 .4rem; font-weight:600" hidden></p>
+      <p style="margin:0 0 .8rem"><a class="chip" id="nextRemLink" target="_blank" rel="noopener" href="#" hidden>Remind me about my next session</a></p>
       <div class="row">
         <label class="per">Reminder in the calendar file <select id="remMins"><option value="10">10 min before</option><option value="30" selected>30 min before</option><option value="60">1 hour before</option></select></label>
         <label class="per"><input type="checkbox" id="remRepeat"> Repeat for 12 weeks</label>
@@ -2891,6 +2916,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <button type="button" class="chip" id="finishWeek">Finish this week</button>
         <button type="button" class="chip" id="pgReset">Clear history</button>
       </div>
+      <h4 style="margin:1rem 0 .3rem">Personal bests</h4>
+      <ul class="pblist" id="pbList" aria-label="Your best weight for each exercise"></ul>
+      <p class="plan-note" id="pbEmpty">Log a weight on an exercise in a session and your best for it shows here. Kept on this device only.</p>
       <p class="status" id="pgStatus" role="status"></p>
       <p class="plan-note">The streak counts weeks in a row where you did at least half your plan.</p>
     </div>
@@ -3711,14 +3739,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     // ---------- Session helpers: weight log, rest timer ----------
     var LOGK='lecturelift-log-v1';
+    function cleanEntry(e){
+      if(!e || typeof e!=='object' || typeof e.w!=='string' || e.w.length>10 || typeof e.d!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.d)) return null;
+      var o={w:e.w,d:e.d};
+      if(typeof e.b==='number' && isFinite(e.b) && e.b>0 && e.b<=2000 && typeof e.bd==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.bd)){ o.b=e.b; o.bd=e.bd; }
+      return o;
+    }
     function loadLog(){
       var out=Object.create(null);
       try{
         var o=JSON.parse(localStorage.getItem(LOGK)||'{}');
         if(o && typeof o==='object' && !Array.isArray(o)){
           Object.keys(o).slice(0,300).forEach(function(k){
-            var e=o[k];
-            if(e && typeof e.w==='string' && e.w.length<=10 && typeof e.d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.d)){ out[k.slice(0,60)]={w:e.w,d:e.d}; }
+            var e=cleanEntry(o[k]);
+            if(e){ out[k.slice(0,60)]=e; }
           });
         }
       }catch(e){}
@@ -3727,7 +3761,18 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var wlog=loadLog();
     function saveLog(){ try{ var o={}; Object.keys(wlog).forEach(function(k){ o[k]=wlog[k]; }); localStorage.setItem(LOGK,JSON.stringify(o)); }catch(e){} }
     function fmtW(w){ return /^[0-9]+([.,][0-9]+)?$/.test(w)?(w+' kg'):w; }
-    function lastTxt(n){ var e=wlog[n]; return e?('Last: '+fmtW(e.w)+' \u00b7 '+shortDate(e.d)):''; }
+    function lastTxt(n){
+      var e=wlog[n]; if(!e) return '';
+      var best=(typeof e.b==='number')?('Best: '+e.b+' kg'):'';
+      if(e.w==='') return best;
+      return 'Last: '+fmtW(e.w)+' \u00b7 '+shortDate(e.d)+(best?' \u00b7 '+best:'');
+    }
+    function renderBests(){
+      var ul=el('pbList'), em=el('pbEmpty'); if(!ul||!em) return;
+      var rows=Object.keys(wlog).filter(function(k){ return typeof wlog[k].b==='number'; }).sort(function(a,b){ return wlog[b].bd<wlog[a].bd?-1:(wlog[b].bd>wlog[a].bd?1:(a<b?-1:1)); }).slice(0,12);
+      ul.innerHTML=rows.map(function(k){ return '<li><span>'+esc(k)+'</span><strong>'+wlog[k].b+' kg</strong><span class="pbd">'+esc(shortDate(wlog[k].bd))+'</span></li>'; }).join('');
+      em.hidden=rows.length>0;
+    }
     function detailHtml(lines){
       return lines.map(function(t){
         var m=/^([^:]+):\s*(.+)$/.exec(t);
@@ -3736,7 +3781,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         var h='<li class="ex"><span class="extxt">'+esc(t)+'</span><span class="exact">';
         if(canLog){ h+='<input class="wlog" type="text" inputmode="decimal" maxlength="10" data-ex="'+esc(n)+'" placeholder="kg" value="'+esc(e?e.w:'')+'" aria-label="Weight lifted for '+esc(n)+'">'; }
         h+='<button type="button" class="restbtn" aria-label="Start rest timer">Rest</button></span>';
-        if(canLog){ h+='<span class="wlast">'+esc(lastTxt(n))+'</span>'; }
+        if(canLog){ h+='<span class="wlast" aria-live="polite">'+esc(lastTxt(n))+'</span>'; }
         return h+'</li>';
       }).join('');
     }
@@ -3745,10 +3790,21 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(!t || !t.classList || !t.classList.contains('wlog')) return;
       var n=t.getAttribute('data-ex'), v=(t.value||'').replace(/[^0-9a-zA-Z.,\s\/+-]/g,'').trim().slice(0,10);
       t.value=v;
-      if(v===''){ delete wlog[n]; } else { wlog[n]={w:v,d:isoDate(new Date())}; }
-      saveLog();
+      var prev=wlog[n], today=isoDate(new Date()), newBest=false;
+      if(v===''){
+        if(prev && typeof prev.b==='number'){ wlog[n]={w:'',d:prev.d,b:prev.b,bd:prev.bd}; } else { delete wlog[n]; }
+      } else {
+        var ent={w:v,d:today};
+        if(prev && typeof prev.b==='number'){ ent.b=prev.b; ent.bd=prev.bd; }
+        if(/^[0-9]+([.,][0-9]+)?$/.test(v)){
+          var num=parseFloat(v.replace(',','.'));
+          if(isFinite(num) && num>0 && num<=2000 && (typeof ent.b!=='number' || num>ent.b)){ newBest=(typeof ent.b==='number'); ent.b=num; ent.bd=today; }
+        }
+        wlog[n]=ent;
+      }
+      saveLog(); renderBests();
       var li=t.closest?t.closest('li'):null, last=li?li.querySelector('.wlast'):null;
-      if(last){ last.textContent=lastTxt(n); }
+      if(last){ last.textContent=lastTxt(n)+(newBest?' \u00b7 New best!':''); }
     });
     var rest={dur:60,end:0,timer:null,ctx:null};
     function restEls(){ return {bar:el('restBar'), time:el('restTime'), live:el('restLive'), lab:el('restLabel')}; }
@@ -4324,6 +4380,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         '&details='+encodeURIComponent(x.detail?x.detail.join('\n'):'Planned with LectureLift')+
         (rep?'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;COUNT=12'):'');
     }
+    function renderNext(){
+      var tx=el('nextRemTxt'), a=el('nextRemLink'); if(!tx||!a) return;
+      var items=buildItems(place()), now=new Date(), best=null;
+      items.forEach(function(x){ var t=sessionTimes(x,now); if(!best||t.start<best.t.start) best={x:x,t:t}; });
+      if(!best){ tx.hidden=true; a.hidden=true; return; }
+      tx.textContent='Next session: '+days[best.x.d]+' '+times[best.x.s]+', '+best.x.txt+'.';
+      a.setAttribute('href',gcalUrl(best.x,false,now));
+      tx.hidden=false; a.hidden=false;
+    }
     var lastICS='';
     var icsBtn=el('icsBtn');
     if(icsBtn){
@@ -4383,6 +4448,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     function renderProgress(){
       var stats=el('pgStats'), bars=el('pgBars');
       if(!stats||!bars) return;
+      try{ renderBests(); }catch(e){}
+      try{ renderNext(); }catch(e){}
       var c=currentStats(), sessions=c.done, mins=c.mins, h=plus.history;
       h.forEach(function(x){ sessions+=x.done; mins+=x.mins; });
       var s=streak();
@@ -4398,7 +4465,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }).join(''):'<p class="note">Finish a week to see your progress here. Tick off sessions in the planner, then press Finish this week.</p>';
     }
     // Plus-only features: once payments are live, free accounts see them locked.
-    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','finishWeek','pgReset'];
+    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','pgReset'];
     function paintLocks(){
       var on=plusLocked(), bar=el('plusLock');
       if(bar){ bar.hidden=!on; }
@@ -4407,7 +4474,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       progInfo();
     }
     // The friendly message when someone reaches for a Plus feature.
-    var NUDGE_FOR={gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',finishWeek:'Progress tracking',pgReset:'Progress tracking'};
+    var NUDGE_FOR={gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',nextRemLink:'Calendar reminders',finishWeek:'Progress tracking',pgReset:'Progress tracking'};
     var nudgeFrom=null;
     function hideNudge(){ var n=el('plusNudge'); if(n&&!n.hidden){ n.hidden=true; if(nudgeFrom&&nudgeFrom.focus){ try{ nudgeFrom.focus({preventScroll:true}); }catch(x){} } nudgeFrom=null; } }
     function showNudge(feature,from){
@@ -4420,7 +4487,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     }
     function lockedHit(t){
       if(!t||!t.closest) return null;
-      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#finishWeek,#pgReset'); if(c) return c;
+      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#nextRemLink,#finishWeek,#pgReset'); if(c) return c;
       var lab=t.closest('label'); if(lab){ var inner=lab.querySelector('#gymProg,#runProg,#remMins,#remRepeat'); if(inner) return inner; }
       if(t.id==='wkName') return t;
       return null;
@@ -4486,7 +4553,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         try{
           if(obj.log && typeof obj.log==='object' && !Array.isArray(obj.log)){
             wlog=Object.create(null);
-            Object.keys(obj.log).slice(0,300).forEach(function(k){ var e=obj.log[k]; if(e && typeof e.w==='string' && e.w.length<=10 && typeof e.d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.d)){ wlog[k.slice(0,60)]={w:e.w,d:e.d}; } });
+            Object.keys(obj.log).slice(0,300).forEach(function(k){ var e=cleanEntry(obj.log[k]); if(e){ wlog[k.slice(0,60)]=e; } });
             saveLog();
           }
           if(Array.isArray(obj.favs)){
@@ -5464,10 +5531,30 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     {name:'Example club', email:'player', pw:'player', c:'#4868ee', def:true},
     {name:'Example club', email:'coach', pw:'coach', c:'#4868ee', def:true, admin:true}
   ];
-  var SQUAD=['Alex','Ben','Callum','Dan','Eli','Finn','Gareth','Harry'];
+  var EXAMPLE=['Alex','Ben','Callum','Dan','Eli','Finn','Gareth','Harry'];
+  var SQUAD=EXAMPLE.slice();
+  /* My own squad: names typed by the coach, kept on this device only, with their own plans, fixtures, message and positions */
+  var OWNK='lecturelift-clubown-v1', own={on:false,club:'',names:[]};
+  function cleanNames(list){
+    var seen={}, out=[];
+    (Array.isArray(list)?list:[]).forEach(function(x){
+      var t=String(x==null?'':x).replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,20);
+      var k=t.toLowerCase(); if(!t||seen[k]||/^(__proto__|constructor|prototype)$/.test(k)||out.length>=30) return;
+      seen[k]=1; out.push(t);
+    });
+    return out;
+  }
+  function loadOwn(){
+    try{ var r=JSON.parse(localStorage.getItem(OWNK)||'null');
+      if(r&&typeof r==='object'){ own.names=cleanNames(r.names); own.club=String(r.club||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').trim().slice(0,40); own.on=(r.on===true&&own.names.length>0); }
+    }catch(e){}
+  }
+  function saveOwn(){ try{ localStorage.setItem(OWNK,JSON.stringify(own)); }catch(e){} }
+  function K(k){ return own.on?k.replace(/-v1$/,'-own-v1'):k; }
+  loadOwn(); if(own.on){ SQUAD.length=0; own.names.forEach(function(x){ SQUAD.push(x); }); }
   var PK2='lecturelift-clubplans-v1', plans={};
-  function loadPlans(){ try{ var r=JSON.parse(localStorage.getItem(PK2)||'{}'); plans=(r&&typeof r==='object'&&!Array.isArray(r))?r:{}; }catch(e){ plans={}; } }
-  function savePlans(){ try{ localStorage.setItem(PK2,JSON.stringify(plans)); }catch(e){} }
+  function loadPlans(){ try{ var r=JSON.parse(localStorage.getItem(K(PK2))||'{}'); plans=(r&&typeof r==='object'&&!Array.isArray(r))?r:{}; }catch(e){ plans={}; } }
+  function savePlans(){ try{ localStorage.setItem(K(PK2),JSON.stringify(plans)); }catch(e){} }
   var root=document.documentElement, st=null;
   var out=document.getElementById('clubOut'), inn=document.getElementById('clubIn');
   if(!out||!inn) return;
@@ -5493,8 +5580,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   }
   function fillSquad(sel){ if(sel.options.length) return; SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }); }
   var FX='lecturelift-clubfix-v1', CH='lecturelift-clubchal-v1', fixtures=[];
-  function loadFx(){ try{ var r=JSON.parse(localStorage.getItem(FX)||'[]'); fixtures=Array.isArray(r)?r.filter(function(f){return f&&typeof f.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.date);}):[]; }catch(e){ fixtures=[]; } fixtures.sort(function(a,b){return a.date<b.date?-1:1;}); }
-  function saveFx(){ try{ localStorage.setItem(FX,JSON.stringify(fixtures)); }catch(e){} }
+  function loadFx(){ try{ var r=JSON.parse(localStorage.getItem(K(FX))||'[]'); fixtures=Array.isArray(r)?r.filter(function(f){return f&&typeof f.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.date);}):[]; }catch(e){ fixtures=[]; } fixtures.sort(function(a,b){return a.date<b.date?-1:1;}); }
+  function saveFx(){ try{ localStorage.setItem(K(FX),JSON.stringify(fixtures)); }catch(e){} }
   function chTitle(){ var t=''; try{ t=localStorage.getItem(CH)||''; }catch(e){} return t||'Most sessions this month'; }
   function fmt(d){ return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
   function shift(str,n){ var d=new Date(str+'T12:00:00'); d.setDate(d.getDate()+n); return d; }
@@ -5554,14 +5641,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     cricket:{'Batters':['Gym','Core and rotational strength'],'Bowlers':['Gym','Shoulder, core and leg strength'],'All-rounders':['Run','Fitness and fielding speed']}
   };
   var RUGBY_DEF=['Forwards','Forwards','Forwards','Backs','Backs','Backs','Forwards','Backs'];
-  function defaultPos(sport){ var g=GROUPS[sport], o={}; SQUAD.forEach(function(n,i){ o[n]=(sport==='rugby')?RUGBY_DEF[i]:g[i%g.length]; }); return o; }
+  function defaultPos(sport){ var g=GROUPS[sport], o={}; SQUAD.forEach(function(n,i){ o[n]=(sport==='rugby')?RUGBY_DEF[i%RUGBY_DEF.length]:g[i%g.length]; }); return o; }
   function loadSetup(){
-    var r=null; try{ r=JSON.parse(localStorage.getItem(SK)||'null'); }catch(e){}
+    var r=null; try{ r=JSON.parse(localStorage.getItem(K(SK))||'null'); }catch(e){}
     var sp=(r&&typeof r.sport==='string'&&GROUPS[r.sport])?r.sport:'rugby';
     var pos=defaultPos(sp); if(r&&r.pos&&typeof r.pos==='object'){ SQUAD.forEach(function(n){ if(GROUPS[sp].indexOf(r.pos[n])>=0) pos[n]=r.pos[n]; }); }
     setup={sport:sp,pos:pos};
   }
-  function saveSetup(){ try{ localStorage.setItem(SK,JSON.stringify(setup)); }catch(e){} }
+  function saveSetup(){ try{ localStorage.setItem(K(SK),JSON.stringify(setup)); }catch(e){} }
   function members(g){ return SQUAD.filter(function(n){ return setup.pos[n]===g; }); }
   function syncChips(){ var bs=document.querySelectorAll('#adWho .chip'); for(var j=0;j<bs.length;j++){ bs[j].setAttribute('aria-pressed',picked[SQUAD[j]]?'true':'false'); } count(); }
   var setupBuilt=false;
@@ -5666,7 +5753,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     exam:[['Tue','Lunchtime','Run','Easy 20 minutes'],['Thu','Afternoon','Gym','Short full body, 30 minutes']]
   };
   var MK='lecturelift-clubmsg-v1';
-  function getMsg(){ try{ var m=localStorage.getItem(MK); return m?String(m).slice(0,160):''; }catch(e){ return ''; } }
+  function getMsg(){ try{ var m=localStorage.getItem(K(MK)); return m?String(m).slice(0,160):''; }catch(e){ return ''; } }
   function showMsg(){
     var m=getMsg(), pl=document.getElementById('mbMsg'), cur=document.getElementById('msgCur');
     if(pl){ pl.hidden=!m; pl.textContent=m?('Message from your coach: '+m):''; }
@@ -5693,7 +5780,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       groups[k].who.push(n);
     }); });
     order.sort(function(a,b){ var A=groups[a],B=groups[b]; return (dayIdx(A.day)-dayIdx(B.day))||(blockIdx(A.time)-blockIdx(B.time)); });
-    var lines=[(st&&st.name?st.name:'Club')+' training this week'];
+    var lines=[((own.on&&own.club)?own.club:(st&&st.name?st.name:'Club'))+' training this week'];
     var msg=getMsg(); if(msg) lines.push('Message: '+msg);
     lines.push('');
     if(!order.length) lines.push('No sessions added yet.');
@@ -5716,6 +5803,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var N=names.length+(mine?1:0);
     function freeList(d,b){ var f=names.filter(function(n){ return (BUSY[n]||[]).indexOf(d+' '+b)<0; }); if(mine&&!mine.busy[d+' '+b]) f.push('You'); return f; }
     var bt=document.getElementById('fwBest');
+    if(own.on){ g.innerHTML=''; g.setAttribute('aria-label','Not available for your own squad'); bt.textContent='Free times need each player\u2019s own timetable, and this early version cannot collect those. For your own squad, choose the training time yourself in step 3.'; if(note) note.hidden=true; return; }
     if(!N){ g.innerHTML=''; bt.textContent='Pick some players in step 1 to see when they are free.'; return; }
     g.setAttribute('aria-label','How many of the '+N+' people are free, by day and time of day');
     var h='<thead><tr><td></td>'+BLOCKS.map(function(bn){return '<th scope="col">'+bn.replace('Lunchtime','Lunch').replace('Afternoon','Aftn')+'</th>';}).join('')+'</tr></thead><tbody>';
@@ -5914,9 +6002,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   document.getElementById('msgPost').addEventListener('click',function(){
     if(!st||!st.admin) return; var v=document.getElementById('msgText').value.trim().slice(0,160);
     if(!v){ adMsg('Type a message first.'); return; }
-    try{ localStorage.setItem(MK,v); }catch(e){} document.getElementById('msgText').value=''; showMsg(); adMsg('Message posted to the squad.');
+    try{ localStorage.setItem(K(MK),v); }catch(e){} document.getElementById('msgText').value=''; showMsg(); adMsg('Message posted to the squad.');
   });
-  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(MK); }catch(e){} showMsg(); adMsg('Message removed.'); });
+  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(K(MK)); }catch(e){} showMsg(); adMsg('Message removed.'); });
   document.getElementById('shBuild').addEventListener('click',function(){
     var t=buildSummary(); document.getElementById('shText').value=t; document.getElementById('shBox').hidden=false;
     document.getElementById('shWa').setAttribute('href','https://wa.me/?text='+encodeURIComponent(t));
@@ -5938,6 +6026,32 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     document.getElementById('fxOpp').value=''; document.getElementById('fxTime').value=''; renderPlans(); adMsg('Fixture added.');
   });
   document.getElementById('chTitle').addEventListener('input',function(){ try{ localStorage.setItem(CH,this.value.trim().slice(0,50)); }catch(e){} document.getElementById('mbBoardTitle').textContent=chTitle(); });
+  // ---- My own squad ----
+  function sqSync(){
+    var ex=document.getElementById('sqEx'), ow=document.getElementById('sqOwn'); if(!ex||!ow) return;
+    ex.setAttribute('aria-pressed',own.on?'false':'true'); ow.setAttribute('aria-pressed',own.on?'true':'false');
+    if(own.on) document.getElementById('sqOwnBox').hidden=false;
+  }
+  function applySquad(){
+    SQUAD.length=0; (own.on?own.names:EXAMPLE).forEach(function(x){ SQUAD.push(x); });
+    picked={}; document.getElementById('adWho').innerHTML=''; var mp=document.getElementById('mbPlayer'); mp.innerHTML='';
+    loadPlans(); loadFx(); setupBuilt=false; renderPlans(); syncChips(); sqSync();
+  }
+  (function(){
+    var ex=document.getElementById('sqEx'), ow=document.getElementById('sqOwn'), box=document.getElementById('sqOwnBox'), ta=document.getElementById('sqNames'), cn=document.getElementById('sqClub'), msg=document.getElementById('sqMsg');
+    if(!ex||!ow||!box||!ta||!cn||!msg) return;
+    function fill(){ ta.value=own.names.join('\n'); cn.value=own.club; }
+    ex.addEventListener('click',function(){ if(!own.on){ box.hidden=true; sqSync(); return; } own.on=false; saveOwn(); box.hidden=true; applySquad(); msg.textContent=''; adMsg('Switched to the example squad.'); });
+    ow.addEventListener('click',function(){ box.hidden=false; fill(); sqSync(); ta.focus(); });
+    document.getElementById('sqSave').addEventListener('click',function(){
+      var names=cleanNames(ta.value.split(/[\n,;]+/));
+      if(!names.length){ msg.textContent='Add at least one player name first, one per line.'; return; }
+      own.names=names; own.club=cn.value.replace(/[\u0000-\u001f\u007f<>]/g,' ').trim().slice(0,40); own.on=true; saveOwn(); fill();
+      applySquad(); msg.textContent='Saved '+names.length+(names.length===1?' player.':' players.')+' Your squad is kept on this device only.';
+      adMsg('Now using your own squad of '+names.length+(names.length===1?' player.':' players.'));
+    });
+    fill(); sqSync();
+  })();
   document.getElementById('cfSport').addEventListener('change',function(){
     setup={sport:this.value,pos:defaultPos(this.value)}; saveSetup(); buildSetup(); adMsg('Sport changed to '+this.value+'. Check each player\u2019s position group.');
   });
@@ -5952,16 +6066,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     savePlans(); renderPlans(); adMsg('Added a position session on '+day+' '+time.toLowerCase()+' for '+who.length+(who.length===1?' player.':' players.'));
   });
   document.getElementById('exLoad').addEventListener('click',function(){
-    if(!st||!st.admin) return; loadPlans(); loadFx();
+    if(!st||!st.admin) return; if(own.on){ adMsg('Example data is only for the example squad. Switch back to the example squad in step 1 to use it.'); return; } loadPlans(); loadFx();
     var base=[['Mon','Morning','Gym','Lower body'],['Wed','Lunchtime','Run','Easy 5k'],['Fri','Afternoon','Gym','Upper body']];
     SQUAD.forEach(function(n,pi){ plans[n]=base.map(function(b,i){ var done=((pi*7+i*3)%4)!==0; return {id:'ex-'+n+'-'+i,day:b[0],time:b[1],type:b[2],note:b[3],done:done,doneAt:done?Date.now():null}; }); });
     savePlans();
     if(!fixtures.length){ var d=new Date(); d.setDate(d.getDate()+((6-d.getDay()+7)%7||7)); fixtures.push({id:'ex-fx',opp:'Cardiff Uni 2nds',date:d.toISOString().slice(0,10)}); saveFx(); }
-    if(!getMsg()){ try{ localStorage.setItem(MK,'Pitch session moved to 6pm on Thursday. Bring both kits.'); }catch(e){} }
+    if(!getMsg()){ try{ localStorage.setItem(K(MK),'Pitch session moved to 6pm on Thursday. Bring both kits.'); }catch(e){} }
     renderPlans(); adMsg('Example data loaded.');
   });
   document.getElementById('exReset').addEventListener('click',function(){
-    if(!st||!st.admin) return; if(!armed(this,'')) return; plans={}; fixtures=[]; savePlans(); saveFx(); try{ localStorage.removeItem(CH); localStorage.removeItem(MK); localStorage.removeItem(SK); }catch(e){} buildSetup(); renderPlans(); adMsg('Club data cleared.');
+    if(!st||!st.admin) return; if(!armed(this,'')) return; plans={}; fixtures=[]; savePlans(); saveFx(); try{ localStorage.removeItem(CH); localStorage.removeItem(K(MK)); localStorage.removeItem(K(SK)); }catch(e){} buildSetup(); renderPlans(); adMsg('Club data cleared.');
   });
   [['msgText','msgPost'],['adNote','adAdd'],['fxOpp','fxAdd']].forEach(function(pr){
     document.getElementById(pr[0]).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); document.getElementById(pr[1]).click(); } });
@@ -5994,13 +6108,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var tryBtn=document.getElementById('clTry');
   if(tryBtn) tryBtn.addEventListener('click',function(){
     var d=DEMO[1]; st={name:d.name,c:d.c,mono:!!d.mono,def:!!d.def,admin:true}; save(); apply();
-    var ex=document.getElementById('exLoad'); if(ex) ex.click();
+    var ex=document.getElementById('exLoad'); if(ex&&!own.on) ex.click();
     var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
   });
   var tryP=document.getElementById('clTryP');
   if(tryP) tryP.addEventListener('click',function(){
     var a=DEMO[1], pl=DEMO[0]; st={name:a.name,c:a.c,mono:!!a.mono,def:!!a.def,admin:true}; apply();
-    var ex=document.getElementById('exLoad'); if(ex) ex.click();
+    var ex=document.getElementById('exLoad'); if(ex&&!own.on) ex.click();
     st={name:pl.name,c:pl.c,mono:!!pl.mono,def:!!pl.def,admin:false}; save(); apply();
     var co=document.getElementById('clubCoach'); if(co&&co.scrollIntoView) co.scrollIntoView();
   });
