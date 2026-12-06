@@ -383,10 +383,6 @@ select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .clubplan ul.feat li{position:relative; padding-left:1.5rem; font-size:.95rem}
 .clubplan ul.feat li::before{content:"\2713"; position:absolute; left:0; top:0; font-weight:800; color:var(--accent)}
 input[type=color]{width:3rem; height:2.4rem; padding:0; border:1px solid var(--line); border-radius:.5rem; background:var(--bg); cursor:pointer}
-.clubdemo{margin-top:1.2rem; padding:1rem; border-radius:1rem; border:1px dashed var(--line); background:var(--bg)}
-.clubdemo h4{margin:0 0 .5rem; font-size:.95rem}
-.tryrow{display:grid; gap:.6rem; margin:0 0 1rem}
-.tryrow .plan-note{margin:0}
 table.fw{width:100%; border-collapse:separate; border-spacing:4px; table-layout:fixed; margin:.4rem 0 .2rem; font-size:.85rem}
 table.fw th{font-weight:600; color:var(--muted); padding:.1rem .1rem .3rem; font-size:.78rem}
 table.fw th[scope=row]{text-align:left; width:2.6rem; padding:0 .2rem 0 0}
@@ -395,6 +391,12 @@ table.fw button::after{content:''; position:absolute; left:0; bottom:0; height:6
 table.fw button[aria-pressed=true]{outline:3px solid var(--accent); outline-offset:1px}
 .fwbest{font-weight:600; margin:.7rem 0 0}
 .fwbest .btn{margin:.4rem 0 0; min-height:44px}
+table.bz button::after{display:none}
+table.bz button{display:block; font-size:.8rem; font-weight:700; padding-bottom:0}
+table.bz button[aria-pressed=true]{background:var(--ink); color:var(--bg); border-color:var(--ink); outline:none}
+table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.bznote{margin:.4rem 0 0}
+#bzWho,#fwScope{font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:.45rem; padding:.3rem .5rem; margin:.2rem 0 .5rem; max-width:100%}
 .pblist{list-style:none; margin:0; padding:0}
 .pblist li{display:flex; gap:.6rem; align-items:baseline; padding:.45rem 0; border-top:1px solid var(--line)}
 .pblist li span:first-child{flex:1; min-width:0; overflow-wrap:anywhere}
@@ -429,12 +431,6 @@ details.adsec .adbody>h4:first-child{margin-top:0}
 .cstats span{font-size:.78rem; color:var(--muted)}
 #mbMsg.callout{color:var(--ink); padding:.7rem .9rem; border-left:4px solid var(--accent); background:var(--bg); border-radius:.6rem}
 #clubCoach li.isdone label span{color:var(--muted); text-decoration:line-through}
-.tryrow .btn{width:100%; justify-content:center; text-align:center}
-.clubdemo strong.role{min-width:3.4rem}
-.clubdemo ul{list-style:none; margin:0; padding:0; display:grid; gap:.5rem; font-size:.9rem}
-.clubdemo li{display:flex; flex-wrap:wrap; gap:.2rem .6rem; align-items:center}
-.clubdemo .sw{width:.9rem; height:.9rem; border-radius:50%; flex:none; border:1px solid var(--line)}
-.clubdemo code{background:var(--surface); padding:.1rem .4rem; border-radius:.4rem}
 .clsteps{list-style:none; margin:1.1rem 0 0; padding:0; display:grid; gap:.6rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
 .clsteps li{display:flex; gap:.7rem; align-items:flex-start; padding:.8rem .9rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); font-size:.92rem; line-height:1.4}
 .clpitch{display:grid; gap:1rem}
@@ -445,16 +441,11 @@ details.adsec .adbody>h4:first-child{margin-top:0}
 .cpoints li{padding:.85rem 1rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); line-height:1.5}
 .cpoints strong{display:block; margin-bottom:.15rem}
 .cpoints span{color:var(--muted); font-size:.95rem}
-.cweek{list-style:none; margin:.8rem 0 0; padding:0; display:grid; gap:.5rem}
-.cweek li{display:flex; gap:.7rem; align-items:flex-start; line-height:1.45}
-.cweek b{flex:none; min-width:3.2rem; padding:.15rem .5rem; border-radius:.6rem; background:color-mix(in srgb, var(--accent) 14%, var(--surface)); color:var(--ink); font-size:.8rem; text-align:center}
 .clsteps b{flex:none; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-size:.85rem}
 .clmono{display:inline-grid; place-items:center; width:2.3rem; height:2.3rem; border-radius:50%; margin-right:.65rem; font-size:1rem; vertical-align:middle; border:1px solid var(--line)}
-.bigtry{display:grid; gap:.6rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin:.4rem 0 .6rem}
-.bigtry .btn{width:100%; text-align:center}
-details.cllogin{margin-top:1.2rem; border-top:1px solid var(--line); padding-top:.4rem}
-details.cllogin > summary{cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center}
-.clubdemo button{font:inherit; font-size:.8rem; padding:.2rem .7rem; border-radius:2rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+details.adopt{margin-top:1.2rem; border-top:1px solid var(--line); padding-top:.4rem}
+details.adopt > summary{cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center}
+#clubAdmin [hidden],#clubCoach [hidden]{display:none!important}
 #clubAdmin ul,#clubCoach ul{list-style:none; margin:.6rem 0 0; padding:0; display:grid; gap:.5rem}
 #clubAdmin li,#clubCoach li{padding:.6rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--bg); font-size:.92rem; display:flex; flex-wrap:wrap; gap:.3rem .6rem; align-items:center; justify-content:space-between}
 #clubAdmin .adrow{display:flex; flex-wrap:wrap; gap:.6rem .9rem; margin:.6rem 0}
@@ -487,7 +478,7 @@ details.cllogin > summary{cursor:pointer; font-weight:600; min-height:44px; disp
   select,.per select{min-height:2.6rem}
   .exhead{min-height:2.6rem}
   .chip{min-height:2.4rem}
-  .clubdemo button,#clubAdmin li button{min-height:2.2rem; padding:.3rem .9rem}
+  #clubAdmin li button{min-height:2.2rem; padding:.3rem .9rem}
   .txt,input[type=text],input[type=email],input[type=password],input[type=date]{min-height:2.6rem}
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]),select,textarea{font-size:16px!important}
   .per,.per select,.per input{min-width:0}
@@ -1412,7 +1403,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 @media (pointer:coarse),(max-width:820px){
   header nav a{min-height:44px; display:inline-flex; align-items:center}
   .chip{min-height:44px}
-  #clubAdmin li button,.clubdemo button{min-height:44px}
+  #clubAdmin li button{min-height:44px}
   button.sw{width:44px; height:44px}
   .fav{min-width:44px; min-height:44px}
   .exhead{min-height:44px}
@@ -1433,7 +1424,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
   body select,body .per select,body .pcard select{min-height:44px}
   .setup-steps a{display:inline-block; padding:.45rem 0; min-height:44px}
   input[type=checkbox]{min-width:1.4rem; min-height:1.4rem}
-  #clubAdmin button,.adrow button,#clDemo button,li > button:not(.mvbtn){min-height:44px}
+  #clubAdmin button,.adrow button,li > button:not(.mvbtn){min-height:44px}
   .fcol a,.sitefoot .fcol a{display:flex; align-items:center; min-height:44px}
   button.c{min-height:44px; min-width:44px}
   .fcol a,.sitefoot .fcol a{min-width:44px}
@@ -1959,10 +1950,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
       <li>small settings, such as whether you closed the “How it works” guide;</li>
-      <li>if you try the Club mode preview, the club name, sessions, fixtures and ticks you enter there, and the player names if you type in your own squad.</li>
+      <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
-    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. A Club mode login lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan and settings and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
-    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). A Club mode login lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan and settings and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan, settings and Club mode squad, and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan, settings and Club mode squad, and starts from the example plan each time you open it in a new tab or window. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
@@ -2149,10 +2140,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="about-top">
     <p class="eyebrow">Club mode</p>
     <h1 class="about-h1">Who&rsquo;s free on Tuesday? <span class="soon">Early version</span></h1>
-    <p class="lede">Find out in one tap, and plan the week around everyone&rsquo;s lectures. Club mode shows who is free, helps you pick the time most of the squad can make, and lets a coach send one message to the team.</p>
+    <p class="lede">Plan a squad&rsquo;s training around everyone&rsquo;s lectures. Club mode shows who is free, helps you pick the time most of the squad can make, and gives you one message to send to the team.</p>
     <ol class="clsteps">
-      <li><b>1</b><span>Add your squad and their positions.</span></li>
-      <li><b>2</b><span>See when everyone is free and pick the best time.</span></li>
+      <li><b>1</b><span>Add your squad. Positions are optional.</span></li>
+      <li><b>2</b><span>Mark when players are busy, see when most of the squad is free and pick the best time.</span></li>
       <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
     </ol>
     <p class="plan-note">Sending this to a captain? <a href="#captain">Here is a one-page summary</a>.</p>
@@ -2161,75 +2152,31 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="auth">
     <div class="pcard" id="clubOut">
       <h3>Try club mode</h3>
-      <p class="plan-sub">Pick a side to see how it works, using an example squad. It takes one tap.</p>
-      <div class="tryrow" id="clTryRow">
-        <div class="bigtry">
-          <button type="button" class="btn" id="clTry">See it as a coach</button>
-          <button type="button" class="btn alt" id="clTryP">See it as a player</button>
-        </div>
-        <p class="plan-note">Coaches plan the week and players tick sessions off. This early version saves everything on your device only, so shared squads across phones are not live yet.</p>
-      </div>
-      <details class="cllogin">
-        <summary>I have club login details</summary>
-        <form id="clForm" novalidate>
-          <label class="per" for="clEmail">Club email</label>
-          <input type="text" id="clEmail" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Club email">
-          <label class="per" for="clPass">Club password</label>
-          <input type="password" id="clPass" class="txt" autocomplete="off" placeholder="Password">
-          <p class="plan-note" id="clErr" role="alert" hidden>Those details don’t match. Check them, or use the example logins below.</p>
-          <div class="actions"><button type="submit" class="btn">Log in to club mode</button></div>
-        </form>
-        <div class="clubdemo">
-          <h4>Example club logins</h4>
-          <ul id="clDemo"></ul>
-          <p class="plan-note" style="margin:.7rem 0 0">Real club logins are not open yet, so these example details are for trying it out. Please don’t type a real password.</p>
-        </div>
-      </details>
+      <p class="plan-sub">The coach view opens empty, so you fill it in with your own players. It takes a minute. No sign-up and no payment details.</p>
+      <div class="actions"><button type="button" class="btn" id="clTry">Open coach view</button></div>
+      <p class="plan-note">Early version: everything is saved on this device only, so a squad is not shared across phones yet.</p>
+      <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
+      <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
     </div>
     <div class="clpitch" id="clPitch">
       <h2>Why a captain would use it</h2>
       <ul class="cpoints">
-        <li><strong>Stop chasing the group chat</strong><span>Instead of asking &ldquo;who&rsquo;s free Tuesday?&rdquo; and scrolling through replies, you see who is free in one grid and pick the time most of the squad can make.</span></li>
+        <li><strong>Stop chasing the group chat</strong><span>Instead of asking &ldquo;who&rsquo;s free Tuesday?&rdquo; and scrolling through replies, mark when players are busy once and see who is free in one grid.</span></li>
         <li><strong>Built around lectures, not against them</strong><span>Students&rsquo; timetables are all different. LectureLift starts from lectures and fits training in the gaps, so sessions don&rsquo;t clash with seminars.</span></li>
         <li><strong>One message, ready to send</strong><span>Add the sessions for the week and get a message you can paste straight into the squad chat, or share to WhatsApp in one tap.</span></li>
-        <li><strong>Players tick it off</strong><span>Each player ticks their sessions off, so you can see who is keeping up with the plan.</span></li>
-        <li><strong>Training and lectures in one week</strong><span>Players get one combined planner that puts the club sessions next to their lectures and their own gym and runs, and warns when something clashes.</span></li>
-        <li><strong>Made for team sports</strong><span>Position groups for rugby, football, hockey, netball, basketball and cricket, with sessions for forwards and backs and other groups.</span></li>
       </ul>
-      <h2>A week in club mode</h2>
-      <ul class="cweek">
-        <li><b>Mon</b><span>The captain adds the squad and their positions.</span></li>
-        <li><b>Tue</b><span>The grid shows when everyone is free. Pick the slot most of the squad can make.</span></li>
-        <li><b>Wed</b><span>Add the week&rsquo;s sessions and a short message for the squad.</span></li>
-        <li><b>Thu</b><span>Share it to the group chat. Players tick sessions off as they do them.</span></li>
-      </ul>
-      <div class="pcard">
-        <h3>See it in a minute</h3>
-        <p class="plan-sub">Tap See it as a coach above, and you can look around an example squad. No sign-up and no payment details.</p>
-        <p class="plan-note">Want to send it to your own captain? <a href="#captain">Here is a one-page summary</a> you can share.</p>
-        <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
-        <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
-      </div>
     </div>
     <div class="pcard" id="clubIn" hidden>
       <h3><span class="clmono" id="clMono" aria-hidden="true"></span><span id="clName">Club</span></h3>
-      <p class="plan-sub">Club mode is on. Pick a colour below if you want the site to match your club.</p>
-      <dl class="plan-dl">
-        <dt>Plan</dt><dd>Club plan (early version)</dd>
-        <dt>Squad</dt><dd>Up to 30 players</dd>
-        <dt>Features</dt><dd>Everything in Plus</dd>
-        <dt>Planned price</dt><dd>£30 a month for the club (nothing is charged yet)</dd>
-      </dl>
-      <label class="per" for="clColour" id="clColourLbl">Club colour</label>
-      <div id="clColourRow" style="display:flex; align-items:center; gap:.7rem; margin-bottom:1rem"><input type="color" id="clColour" aria-label="Club colour"><span class="plan-note" style="margin:0">Pick your club’s main colour to see the site change.</span></div>
-      <div class="actions"><a class="btn" href="#app">Open my space</a><a class="btn alt" href="#plus">See Plus features</a><button type="button" class="btn alt" id="clLeave">Leave club mode</button></div>
+      <label class="per" for="clColour" id="clColourLbl">Club colour (optional)</label>
+      <div id="clColourRow" style="display:flex; align-items:center; gap:.7rem; margin-bottom:1rem"><input type="color" id="clColour" aria-label="Club colour"><span class="plan-note" style="margin:0">Pick your club&rsquo;s main colour to see the site change.</span></div>
+      <div class="actions"><button type="button" class="btn alt" id="clLeave">Leave club mode</button></div>
       <p class="plan-note" style="margin-top:1rem">Know a club captain? <a id="clShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Send this page to them on WhatsApp</a></p>
-      <p class="plan-note">Players will log in with the club details and get their own plan built around their own lectures. For now, this early version lives on one device.</p>
     </div>
 
     <div class="pcard" id="clubAdmin" hidden>
-      <h3>Coach admin</h3>
-      <p class="plan-sub">Plan the squad&rsquo;s week in a few taps. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
+      <h3>Coach view</h3>
+      <p class="plan-sub">This starts empty, so everything here is yours. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
       <p class="plan-note adtoast" id="adMsg" role="status" hidden></p>
       <div class="cstats" id="adStats" aria-label="Squad summary"></div>
       <div class="adnext" id="adNextBox" aria-live="polite"><p id="adNext" style="margin:0"></p><button type="button" class="btn" id="adNextBtn" hidden>Go</button></div>
@@ -2240,49 +2187,57 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <button type="button" class="chip" data-jump="adSec5">Matches</button>
         <button type="button" class="chip" data-jump="adSec7">Message</button>
       </nav>
-      <div class="btnrow"><button type="button" class="chip" id="adToggleAll">Close all sections</button></div>
+      <div class="btnrow"><button type="button" class="chip" id="adToggleAll">Close all sections</button><button type="button" class="chip" id="adPreview">See what a player sees</button></div>
 
       <details class="adsec" id="adSec1" open>
-        <summary>1. Squad and positions</summary>
+        <summary>1. Your squad</summary>
         <div class="adbody">
-          <p class="plan-sub" style="margin:0 0 .4rem">Use the example squad, or type in your own players.</p>
-          <div class="btnrow" role="group" aria-label="Which squad"><button type="button" class="chip" id="sqEx" aria-pressed="true">Example squad</button><button type="button" class="chip" id="sqOwn" aria-pressed="false">My own squad</button></div>
-          <div id="sqOwnBox" hidden>
-            <label class="per" for="sqClub">Club name (optional)</label>
-            <input type="text" id="sqClub" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Uni Rugby">
-            <label class="per" for="sqNames">Players, one name per line (up to 30)</label>
-            <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
-            <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
-            <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
-            <p class="plan-note">Names are kept on this device only, and your squad has its own plans, matches and message. Free times can&rsquo;t be worked out for your own squad yet, because that needs each player&rsquo;s own timetable. You pick the time yourself.</p>
-          </div>
-          <label class="per" for="cfSport">Sport</label>
-          <select id="cfSport"><option value="rugby">Rugby</option><option value="football">Football</option><option value="hockey">Hockey</option><option value="netball">Netball</option><option value="basketball">Basketball</option><option value="cricket">Cricket</option></select>
-          <p class="plan-sub" style="margin:.8rem 0 .3rem">Positions are guessed for you. Change anyone&rsquo;s group if it&rsquo;s wrong, or just leave them.</p>
-          <div class="posgrid" id="cfPos"></div>
+          <label class="per" for="sqClub">Club name (optional)</label>
+          <input type="text" id="sqClub" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Uni Rugby">
+          <label class="per" for="sqNames">Players, one name per line (up to 30)</label>
+          <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
+          <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
+          <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
+          <p class="plan-note">Names are kept on this device only.</p>
+          <p class="plan-note" id="sqKeep" hidden>Heads up: unless you have a free profile<span class="cloudonly"> or account</span>, the site clears your squad when you open it again in a new tab or window. <a href="#signup">Create a profile<span class="cloudonly"> or account</span></a> to keep it on this device.</p>
+          <div id="sqMore" hidden>
+          <details class="adopt" id="cfBox">
+            <summary>Sport and positions (optional)</summary>
+            <label class="per" for="cfSport">Sport</label>
+            <select id="cfSport"><option value="rugby">Rugby</option><option value="football">Football</option><option value="hockey">Hockey</option><option value="netball">Netball</option><option value="basketball">Basketball</option><option value="cricket">Cricket</option></select>
+            <p class="plan-sub" style="margin:.8rem 0 .3rem">Give a player a position group if you want a session made for each position. Leave them as they are if you don&rsquo;t.</p>
+            <div class="posgrid" id="cfPos"></div>
+          </details>
           <p style="margin:1rem 0 .3rem; font-weight:600">Who is it for?</p>
           <div class="btnrow" id="cfGroups" style="margin-bottom:.5rem"></div>
           <div class="chips" id="adWho" role="group" aria-label="Players"></div>
           <div class="btnrow" style="margin-top:.5rem"><button type="button" class="chip" id="adAll">Select everyone</button><button type="button" class="chip" id="adNone">Clear selection</button></div>
-          <p class="plan-note" id="adCount" style="margin:.4rem 0 0">No one selected.</p>
+          <p class="plan-note" id="adCount" style="margin:.4rem 0 0">No players yet. Add them above.</p>
+          </div>
         </div>
       </details>
 
-      <details class="adsec" id="adSec2" open>
+      <details class="adsec" id="adSec2">
         <summary>2. When is everyone free</summary>
         <div class="adbody">
-          <p class="plan-sub" style="margin:0">Find the best time for a session. These example timetables stand in for a real squad. Real players&rsquo; own timetables would only ever be used with their permission.</p>
+          <p class="plan-sub" style="margin:0">Mark when each player is busy (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.</p>
+          <h4>Busy times</h4>
+          <label class="per" for="bzWho">Player</label>
+          <select id="bzWho"></select>
+          <table class="fw bz" id="bzGrid"></table>
+          <p class="plan-note bznote" id="bzNote" role="status" aria-live="polite"></p>
+          <div class="actions"><button type="button" class="btn alt" id="bzClear">Clear this player&rsquo;s busy times</button></div>
+          <h4>Who is free</h4>
           <label class="per" for="fwScope">Show availability for</label>
           <select id="fwScope"></select>
-          <label class="tickrow" style="margin-top:.6rem"><input type="checkbox" id="fwMine"><span>Add me, using the timetable in my own planner (this device only)</span></label>
-          <p class="plan-note" id="fwMineNote" style="margin:.2rem 0 0" hidden></p>
           <p class="fwbest" id="fwBest"></p>
           <table class="fw" id="fwGrid"></table>
           <p class="plan-note" style="margin:.2rem 0 0" id="fwHelp">Tap a time to pick it and select everyone who is free then. The number is how many players are free, and the bar under it shows the same.</p>
+          <p class="plan-note" style="margin:.2rem 0 0" id="fwCov"></p>
         </div>
       </details>
 
-      <details class="adsec" id="adSec3" open>
+      <details class="adsec" id="adSec3">
         <summary>3. Add sessions</summary>
         <div class="adbody">
           <h4 style="margin:0">A whole week in one tap</h4>
@@ -2314,7 +2269,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <summary id="adSessSum">4. Sessions added</summary>
         <div class="adbody">
           <ul id="adList"></ul>
-          <p class="plan-note" id="adEmpty">Nothing added yet. Use step 3, or load example data in step 8.</p>
+          <p class="plan-note" id="adEmpty">Nothing added yet. Use step 3.</p>
         </div>
       </details>
 
@@ -2368,13 +2323,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </details>
 
-      <details class="adsec" id="adSec8">
-        <summary>8. Try it with example data</summary>
-        <div class="adbody">
-          <div class="btnrow"><button type="button" class="btn alt" id="exLoad">Load example data</button><button type="button" class="btn alt" id="exReset">Clear all club data</button></div>
-          <p class="plan-note">Example data adds sample sessions, ticks, a message and a fixture for the example squad so you can see how it looks.</p>
-        </div>
-      </details>
+      <div class="actions" style="margin-top:1.2rem"><button type="button" class="btn alt" id="exReset">Clear all club data</button></div>
+      <p class="plan-note">Removes your squad, busy times, sessions, matches and message from this device.</p>
     </div>
 
     <div class="pcard" id="clubWeek" hidden>
@@ -2397,6 +2347,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </div>
     <div class="pcard" id="clubCoach" hidden>
       <h3>From your coach</h3>
+      <div class="adnext" id="pvBar"><p style="margin:0">You are previewing what a player sees. It only shows on this device.</p><button type="button" class="btn alt" id="clBackCoach">Back to coach view</button></div>
       <p class="plan-sub">Sessions your coach has added to your plan.</p>
       <p class="plan-note callout" id="mbMsg" hidden style="font-weight:600"></p>
       <label class="per">Showing the plan for <select id="mbPlayer"></select></label>
@@ -2462,7 +2413,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="eyebrow">For captains and coaches</p>
     <h1 class="about-h1">Find the training time most of your squad can make <span class="soon">Early version</span></h1>
     <p class="lede">Every player has a different timetable, so picking a training time usually means a long group chat and a lot of guessing. LectureLift is a free planner that fits gym and running around a student&rsquo;s lectures. Club mode takes that to a squad: see who is free, pick the time, send one message.</p>
-    <div class="btnrow"><a class="btn" href="#club">Try the club demo</a> <button type="button" class="btn ghost" id="capShareTop">Send this page to a captain</button></div>
+    <div class="btnrow"><a class="btn" href="#club">Try club mode</a> <button type="button" class="btn ghost" id="capShareTop">Send this page to a captain</button></div>
   </div>
   <div class="inst cap-sec">
     <h2>The problem it solves</h2>
@@ -2474,8 +2425,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     <h2>How club mode works</h2>
     <ol class="clsteps">
-      <li><b>1</b><span>Add your squad and their positions.</span></li>
-      <li><b>2</b><span>See when everyone is free and pick the best time.</span></li>
+      <li><b>1</b><span>Add your squad. Positions are optional.</span></li>
+      <li><b>2</b><span>Mark when players are busy, see when most of the squad is free and pick the best time.</span></li>
       <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
     </ol>
 
@@ -2499,25 +2450,25 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     <h2>Where it is, honestly</h2>
     <ul class="wnlist">
-      <li><strong>Ready to try</strong><span>The free planner for each player, and a club mode demo with an example squad, as a coach or as a player.</span></li>
+      <li><strong>Ready to try</strong><span>The free planner for each player, and club mode, which opens empty so you can type in your own squad and plan a week.</span></li>
       <li><strong>Early version</strong><span>Club mode saves everything on one device only. Shared squads across phones, and real club logins, are not live yet.</span></li>
       <li><strong>Planned</strong><span>Shared squads, so a captain and players see the same plan on their own phones, if captains tell me it would be useful.</span></li>
     </ul>
 
     <h2>Questions captains ask</h2>
     <div class="faq">
-      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and the club demo needs none. Real shared squads would be a later step.</p></details>
-      <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. The demo uses an example squad on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
+      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and club mode needs none. Real shared squads would be a later step.</p></details>
+      <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. Club mode only holds the squad and busy times you type in yourself, on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
-      <details><summary>What do you need from me?</summary><p>About a minute to try the demo, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
-      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are only planned.</p></details>
-      <details><summary>Does it only work for rugby?</summary><p>No. The demo has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
-      <details><summary>Do my players need to download anything?</summary><p>Not for the demo. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
+      <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
+      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Without a free profile the site also clears it when you open the site again in a new tab. Shared squads are only planned.</p></details>
+      <details><summary>Does it only work for rugby?</summary><p>No. Club mode has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
+      <details><summary>Do my players need to download anything?</summary><p>Not for club mode. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
       <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
     </div>
 
     <h2>Try it, then tell me what you think</h2>
-    <div class="btnrow"><a class="btn" href="#club">Try the club demo</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
+    <div class="btnrow"><a class="btn" href="#club">Try club mode</a> <a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a> <button type="button" class="btn ghost" id="capShare">Send this page to a captain</button></div>
     <p class="plan-note" id="capShareMsg" role="status" aria-live="polite"></p>
     <div class="pcard" id="capQ">
       <h2>One quick question</h2>
@@ -2543,16 +2494,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
-    <p class="wndate">7 December 2026</p>
+    <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Club mode starts empty</strong><span>The coach view now opens with an empty squad instead of an example one. Type in your own players, and everything you see is yours.</span></li>
+      <li><strong>Club mode: busy times</strong><span>Mark when each player is busy and the who-is-free grid shows when most of the squad can train. Anyone you have not marked shows as free, and the grid says how many players you have entered times for.</span></li>
+      <li><strong>A simpler club page</strong><span>The club page is shorter and has one button, Open coach view. The example logins and the Club login tab are gone, and you can still preview what a player sees from inside the coach view.</span></li>
+      <li><strong>Positions are optional</strong><span>Positions now start as Not set, so nothing is guessed about your players. Add them under Sport and positions if you want a session made for each position.</span></li>
       <li><strong>Club mode: always know what to do next</strong><span>The coach page now tells you your next step, with a button that takes you straight there.</span></li>
       <li><strong>Club mode: jump to any section</strong><span>A Jump to bar (Squad, Free times, Sessions, Matches, Message) saves scrolling down a long page.</span></li>
       <li><strong>Small club mode tidy-ups</strong><span>Clearer wording about positions, and better spacing in the squad section.</span></li>
-    </ul>
-  </div>
-  <div class="inst">
-    <p class="wndate">6 December 2026</p>
-    <ul class="wnlist">
       <li><strong>Club mode: your own squad</strong><span>Coaches can now type in their own players and club name instead of using the example squad. It is kept on your device only, with its own plans, matches and message. Free times still need each player&rsquo;s timetable, so for your own squad you pick the time yourself.</span></li>
       <li><strong>Personal bests</strong><span>When you log a weight, LectureLift remembers your best for each exercise, tells you when you beat it, and lists your bests on the Plus page.</span></li>
       <li><strong>Remind me about my next session</strong><span>One tap on the Plus page adds your next session to Google Calendar.</span></li>
@@ -2794,15 +2744,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </details>
     <details>
       <summary>What is club mode?</summary>
-      <p>Club mode is an early version of a tool for captains and coaches. You add your squad, see when everyone is free, pick the time most of the squad can make, add a week of sessions and a message, and players tick sessions off. For now it saves everything on one device only, so shared squads across phones are not live yet. You can try it with an example squad on the <a href="#club">Club mode page</a>.</p>
+      <p>Club mode is an early version of a tool for captains and coaches. You add your squad, see when everyone is free, pick the time most of the squad can make, add a week of sessions and a message, and players tick sessions off. For now it saves everything on one device only, so shared squads across phones are not live yet. You can try it on the <a href="#club">Club mode page</a>, which opens with an empty squad for you to fill in.</p>
     </details>
     <details>
       <summary>Is there a plan for clubs and teams?</summary>
-      <p>A club plan is planned at £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ is planned at £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. Neither is open yet. You can see a preview on the <a href="#club">Club mode page</a>, and register your club’s interest on the Pricing page.</p>
+      <p>A club plan is planned at £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ is planned at £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. Neither is open yet. You can try club mode on the <a href="#club">Club mode page</a>, and register your club’s interest on the Pricing page.</p>
     </details>
     <details>
       <summary>Can my coach or captain see my timetable?</summary>
-      <p>Not in this early version. Your own timetable stays on your device, and the squad in club mode is an example one. If shared squads are built later, a player’s own timetable would only ever be shared with their permission.</p>
+      <p>Not in this early version. Your own timetable stays on your device, and club mode only holds the squad and busy times a coach types in. If shared squads are built later, a player’s own timetable would only ever be shared with their permission.</p>
     </details>
     <details>
       <summary>Does it plan runs as well as gym sessions?</summary>
@@ -3144,7 +3094,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <div class="chips" role="group" aria-label="Log in or sign up">
       <button type="button" class="chip" id="tabLogin" data-tab="login" aria-pressed="true">Log in</button>
       <button type="button" class="chip" id="tabSignup" data-tab="signup" aria-pressed="false">Sign up</button>
-      <button type="button" class="chip" id="tabClub" data-tab="club" aria-pressed="false">Club login</button>
     </div>
 
     <div class="pcard" id="panelLogin">
@@ -3158,20 +3107,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <div class="actions"><a class="btn" href="#app">Open my space</a></div>
       </div>
       <p class="plan-note">Real passwords and logins on every device come later. We won’t ask for a password until we can store it safely. To move to a new device now, use the backup code on the Plus page.</p>
-    </div>
-
-    <div class="pcard" id="panelClub" hidden>
-      <h3>Club login</h3>
-      <p class="plan-sub">For clubs and teams. Log in with your club’s email and password to use club mode, with every Plus feature for the squad and your club’s colours.</p>
-      <form id="lgClForm" novalidate>
-        <label class="per" for="lgClEmail">Club email</label>
-        <input type="text" id="lgClEmail" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Club email">
-        <label class="per" for="lgClPass">Club password</label>
-        <input type="password" id="lgClPass" class="txt" autocomplete="off" placeholder="Password">
-        <p class="plan-note" id="lgClErr" role="alert" hidden>Those details don’t match. Try again, or see the example logins on the Club mode page.</p>
-        <div class="actions"><button type="submit" class="btn">Log in to club mode</button></div>
-      </form>
-      <p class="plan-note">Real club logins aren’t open yet, so please don’t type a real password. <a href="#club">See the Club mode page</a> for the example logins.</p>
     </div>
 
     <div class="pcard" id="panelSignup" hidden>
@@ -3197,7 +3132,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <p class="plan-note" id="cpLiMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpLiGo">Log in</button><button type="button" class="linkbtn" id="cpForgot">Forgot your password?</button></div>
       </form>
-      <p class="plan-note">New here? <a href="#signup">Create an account</a>. Running a club? Use the Club login tab.</p>
+      <p class="plan-note">New here? <a href="#signup">Create an account</a>. Running a club? See <a href="#club">club mode</a>.</p>
     </div>
 
     <div class="pcard cloudonly" id="cpSignup" hidden>
@@ -3368,7 +3303,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <a href="#plus">Plus</a>
         <a class="pub" href="#pricing">Pricing</a>
         <a href="#checkout">Get Plus</a>
-        <a href="#club">Club login</a>
+        <a href="#club">Club mode</a>
         <a href="#start">Starter plan quiz</a>
         <a class="instlink" href="#install">Get the app</a>
       </div>
@@ -4707,10 +4642,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(n){ n.addEventListener('scroll',navEnd); window.addEventListener('resize',navEnd); }
     })();
     function showTab(t){
-      var pl=document.getElementById('panelLogin'), ps=document.getElementById('panelSignup'), pc=document.getElementById('panelClub');
+      var pl=document.getElementById('panelLogin'), ps=document.getElementById('panelSignup');
       if(pl){ pl.hidden=(t!=='login'); }
       if(ps){ ps.hidden=(t!=='signup'); }
-      if(pc){ pc.hidden=(t!=='club'); }
       Array.prototype.forEach.call(document.querySelectorAll('.chip[data-tab]'),function(c){
         c.setAttribute('aria-pressed',c.getAttribute('data-tab')===t?'true':'false');
       });
@@ -5551,31 +5485,32 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 <script>
 (function(){
   var KEY='lecturelift-club-v1';
-  var DEMO=[
-    {name:'Example club', email:'player', pw:'player', c:'#4868ee', def:true},
-    {name:'Example club', email:'coach', pw:'coach', c:'#4868ee', def:true, admin:true}
-  ];
-  var EXAMPLE=['Alex','Ben','Callum','Dan','Eli','Finn','Gareth','Harry'];
-  var SQUAD=EXAMPLE.slice();
-  /* My own squad: names typed by the coach, kept on this device only, with their own plans, fixtures, message and positions */
-  var OWNK='lecturelift-clubown-v1', own={on:false,club:'',names:[]};
+  /* Club mode starts empty. The coach types in their own squad. It is kept on this device only, with its own plans, busy times, fixtures, message and positions. */
+  var SQUAD=[];
+  var OWNK='lecturelift-clubown-v1', own={club:'',names:[]};
+  var BAD=/^(__proto__|constructor|prototype|tostring|valueof|hasownproperty|isprototypeof|propertyisenumerable|tolocalestring|__definegetter__|__definesetter__|__lookupgetter__|__lookupsetter__)$/;
   function cleanNames(list){
     var seen={}, out=[];
     (Array.isArray(list)?list:[]).forEach(function(x){
       var t=String(x==null?'':x).replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,20);
-      var k=t.toLowerCase(); if(!t||seen[k]||/^(__proto__|constructor|prototype)$/.test(k)||out.length>=30) return;
+      var k=t.toLowerCase(); if(!t||seen[k]||BAD.test(k)||out.length>=30) return;
       seen[k]=1; out.push(t);
     });
     return out;
   }
+  function cleanClub(v){ return String(v==null?'':v).replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,40); }
   function loadOwn(){
     try{ var r=JSON.parse(localStorage.getItem(OWNK)||'null');
-      if(r&&typeof r==='object'){ own.names=cleanNames(r.names); own.club=String(r.club||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').trim().slice(0,40); own.on=(r.on===true&&own.names.length>0); }
+      if(r&&typeof r==='object'){ own.names=cleanNames(r.names); own.club=cleanClub(r.club); }
     }catch(e){}
   }
-  function saveOwn(){ try{ localStorage.setItem(OWNK,JSON.stringify(own)); }catch(e){} }
-  function K(k){ return own.on?k.replace(/-v1$/,'-own-v1'):k; }
-  loadOwn(); if(own.on){ SQUAD.length=0; own.names.forEach(function(x){ SQUAD.push(x); }); }
+  function saveOwn(){ try{ localStorage.setItem(OWNK,JSON.stringify({club:own.club,names:own.names})); }catch(e){} }
+  function K(k){ return k.replace(/-v1$/,'-own-v1'); }
+  loadOwn(); own.names.forEach(function(x){ SQUAD.push(x); });
+  /* Earlier versions kept example-squad data under these keys. It is no longer used, so tidy it away. */
+  try{ ['lecturelift-clubplans-v1','lecturelift-clubfix-v1','lecturelift-clubmsg-v1','lecturelift-clubsetup-v1'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  function clubName(){ return own.club||'Your club'; }
+  function hasProfile(){ try{ return !!localStorage.getItem('lecturelift-profile-v1'); }catch(e){ return false; } }
   var PK2='lecturelift-clubplans-v1', plans={};
   function loadPlans(){ try{ var r=JSON.parse(localStorage.getItem(K(PK2))||'{}'); plans=(r&&typeof r==='object'&&!Array.isArray(r))?r:{}; }catch(e){ plans={}; } }
   function savePlans(){ try{ localStorage.setItem(K(PK2),JSON.stringify(plans)); }catch(e){} }
@@ -5585,22 +5520,22 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function load(){ try{ var r=localStorage.getItem(KEY); st=r?JSON.parse(r):null; }catch(e){ st=null; } if(st&&!/^#[0-9a-f]{6}$/i.test(st.c)) st=null; if(st&&st.mono!==true) st.mono=false; if(st) st.def=(st.def===true); if(st) st.admin=(st.admin===true); }
   function save(){ try{ if(st) localStorage.setItem(KEY,JSON.stringify(st)); else localStorage.removeItem(KEY); }catch(e){} }
   function ink(hex){ var n=parseInt(hex.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255; var l=(0.299*r+0.587*g+0.114*b)/255; return l>0.6?'#14213d':'#ffffff'; }
+  function setHead(){
+    var nm=clubName(), el=document.getElementById('clName'), mo=document.getElementById('clMono');
+    if(el) el.textContent=nm+(st&&st.admin?' (coach)':' (player preview)');
+    if(mo&&st){ mo.textContent=nm.charAt(0).toUpperCase(); if(st.def){ mo.style.background='var(--accent)'; mo.style.color='var(--accent-ink)'; } else { mo.style.background=st.c; mo.style.color=ink(st.c); } }
+  }
   function apply(){
     var t=document.getElementById('plusBarTxt'), a=document.getElementById('plusBarLink');
     root.removeAttribute('data-club'); root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
-    if(st){
-      if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); }
-      if(t) t.textContent='Club mode: '+st.name+'. Plus is unlocked for the squad.';
-      if(a){ a.textContent='Club space'; a.setAttribute('href','#club'); }
-    } else {
-      if(t) t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':'Plus is free to try right now.';
-      if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
-    }
+    if(st){ if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); } }
+    if(t) t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':'Plus is free to try right now.';
+    if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
     out.hidden=!!st; inn.hidden=!st;
     var ad=document.getElementById('clubAdmin'), co=document.getElementById('clubCoach');
     ad.hidden=!(st&&st.admin); co.hidden=!(st&&!st.admin); var cwEl=document.getElementById('clubWeek'); if(cwEl){ cwEl.hidden=co.hidden; }
     if(st) renderPlans();
-    if(st){ document.getElementById('clName').textContent=st.name+(st.admin?' (coach admin)':''); var mo=document.getElementById('clMono'); if(mo){ mo.textContent=st.name.charAt(0).toUpperCase(); if(st.def){ mo.style.background='var(--accent)'; mo.style.color='var(--accent-ink)'; } else { mo.style.background=st.c; mo.style.color=ink(st.c); } } document.getElementById('clColour').value=st.c; var hide=!!st.mono; document.getElementById('clColourRow').style.display=hide?'none':'flex'; document.getElementById('clColourLbl').style.display=hide?'none':'block'; }
+    if(st){ setHead(); document.getElementById('clColour').value=st.c; var hide=!!st.mono; document.getElementById('clColourRow').style.display=hide?'none':'flex'; document.getElementById('clColourLbl').style.display=hide?'none':'block'; }
   }
   function fillSquad(sel){ if(sel.options.length) return; SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }); }
   var FX='lecturelift-clubfix-v1', CH='lecturelift-clubchal-v1', fixtures=[];
@@ -5638,14 +5573,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var picked={};
   function buildWho(){
     var w=document.getElementById('adWho'); if(!w.children.length){
-      SQUAD.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.setAttribute('aria-pressed','false');
+      SQUAD.forEach(function(n){ if(picked[n]===undefined) picked[n]=true; var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.setAttribute('aria-pressed',picked[n]?'true':'false');
         b.addEventListener('click',function(){ picked[n]=!picked[n]; b.setAttribute('aria-pressed',picked[n]?'true':'false'); count(); });
         w.appendChild(b); });
+      count();
     }
   }
   function count(){
+    var more=document.getElementById('sqMore'); if(more) more.hidden=!SQUAD.length;
     var n=SQUAD.filter(function(x){return picked[x];}).length;
-    document.getElementById('adCount').textContent=n?(n+(n===1?' player selected.':' players selected.')):'No one selected.';
+    document.getElementById('adCount').textContent=!SQUAD.length?'No players yet. Add them above.':(n?(n+(n===1?' player selected.':' players selected.')):'No one selected.');
     if(typeof afterPick==='function') afterPick();
   }
   function setAll(v){ SQUAD.forEach(function(n){ picked[n]=v; }); var bs=document.querySelectorAll('#adWho .chip'); for(var i=0;i<bs.length;i++){ bs[i].setAttribute('aria-pressed',v?'true':'false'); } count(); }
@@ -5664,8 +5601,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     basketball:{'Guards':['Run','Agility and sprints'],'Forwards':['Gym','Lower body power'],'Centres':['Gym','Strength and jumping']},
     cricket:{'Batters':['Gym','Core and rotational strength'],'Bowlers':['Gym','Shoulder, core and leg strength'],'All-rounders':['Run','Fitness and fielding speed']}
   };
-  var RUGBY_DEF=['Forwards','Forwards','Forwards','Backs','Backs','Backs','Forwards','Backs'];
-  function defaultPos(sport){ var g=GROUPS[sport], o={}; SQUAD.forEach(function(n,i){ o[n]=(sport==='rugby')?RUGBY_DEF[i%RUGBY_DEF.length]:g[i%g.length]; }); return o; }
+  function defaultPos(sport){ var o={}; SQUAD.forEach(function(n){ o[n]=''; }); return o; }
   function loadSetup(){
     var r=null; try{ r=JSON.parse(localStorage.getItem(K(SK))||'null'); }catch(e){}
     var sp=(r&&typeof r.sport==='string'&&GROUPS[r.sport])?r.sport:'rugby';
@@ -5677,18 +5613,19 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function syncChips(){ var bs=document.querySelectorAll('#adWho .chip'); for(var j=0;j<bs.length;j++){ bs[j].setAttribute('aria-pressed',picked[SQUAD[j]]?'true':'false'); } count(); }
   var setupBuilt=false;
   function buildSetup(){
-    loadSetup(); setupBuilt=true;
+    loadSetup(); loadBusy(); setupBuilt=true;
     document.getElementById('cfSport').value=setup.sport;
     var pg=document.getElementById('cfPos'); pg.innerHTML='';
     SQUAD.forEach(function(n){
       var lab=document.createElement('label'); lab.appendChild(document.createTextNode(n));
       var sel=document.createElement('select'); sel.setAttribute('aria-label',n+' position group');
+      var none=document.createElement('option'); none.value=''; none.textContent='Not set'; sel.appendChild(none);
       GROUPS[setup.sport].forEach(function(g){ var o=document.createElement('option'); o.textContent=g; sel.appendChild(o); });
-      sel.value=setup.pos[n];
+      sel.value=setup.pos[n]||'';
       sel.addEventListener('change',function(){ setup.pos[n]=sel.value; saveSetup(); buildGroupBtns(); buildScope(); buildFree(); posPreview(); posBadge(); });
       lab.appendChild(sel); pg.appendChild(lab);
     });
-    buildGroupBtns(); buildScope(); buildFree(); posPreview(); posBadge();
+    buildGroupBtns(); buildScope(); buildBusy(); buildFree(); posPreview(); posBadge();
   }
   function buildGroupBtns(){
     var gb=document.getElementById('cfGroups'); gb.innerHTML='';
@@ -5700,20 +5637,21 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       });
       gb.appendChild(b);
     });
+    gb.hidden=!SQUAD.some(function(n){ return !!setup.pos[n]; });
   }
   function buildScope(){
     var sc=document.getElementById('fwScope'), keep=sc.value||'all'; sc.innerHTML='';
     function add(v,t){ var o=document.createElement('option'); o.value=v; o.textContent=t; sc.appendChild(o); }
     add('all','Whole squad ('+SQUAD.length+')');
-    GROUPS[setup.sport].forEach(function(g){ add('g:'+g,g+' ('+members(g).length+')'); });
+    GROUPS[setup.sport].forEach(function(g){ if(members(g).length) add('g:'+g,g+' ('+members(g).length+')'); });
     add('sel','Players I have selected');
     var ok=false; for(var i=0;i<sc.options.length;i++){ if(sc.options[i].value===keep) ok=true; }
     sc.value=ok?keep:'all';
   }
   function posPreview(){
     var el=document.getElementById('adPosPreview'); if(!el) return;
-    var who=SQUAD.filter(function(n){return picked[n];}), gs=GROUPS[setup.sport].filter(function(g){ return !who.length || who.some(function(n){return setup.pos[n]===g;}); });
-    el.textContent=gs.map(function(g){ var x=POSSESS[setup.sport][g]; return g+': '+x[0].toLowerCase()+', '+x[1].toLowerCase(); }).join('. ')+'.';
+    var who=SQUAD.filter(function(n){return picked[n];}), gs=GROUPS[setup.sport].filter(function(g){ return who.some(function(n){return setup.pos[n]===g;}); });
+    el.textContent=gs.length?(gs.map(function(g){ var x=POSSESS[setup.sport][g]; return g+': '+x[0].toLowerCase()+', '+x[1].toLowerCase(); }).join('. ')+'.'):'Set a position group for your players (step 1, Sport and positions) to make a session for each position.';
   }
   function posBadge(){
     var el=document.getElementById('mbPos'), mp=document.getElementById('mbPlayer'); if(!el||!mp) return;
@@ -5721,26 +5659,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   }
   // ---- Availability: scope and optional own timetable ----
   var slot=null;
-  function mineBusy(){
-    try{
-      var r=JSON.parse(localStorage.getItem('lecturelift-week-v3')||'null'), L=r&&r.lect;
-      if(!Array.isArray(L)||L.length<7) return null;
-      var RG=[[0,6],[6,8],[8,12],[12,16]], busy={}, any=false;
-      for(var d=0;d<7;d++){ var row=Array.isArray(L[d])?L[d]:[];
-        RG.forEach(function(rg,b){ var run=0, ok=false;
-          for(var h=rg[0];h<rg[1];h++){ var v=row[h]; if(v&&v!==0){ any=true; run=0; } else { run++; if(run>=2) ok=true; } }
-          if(!ok) busy[d+' '+b]=1; });
-      }
-      return {busy:busy,any:any};
-    }catch(e){ return null; }
-  }
   function scopeNames(){
     var v=document.getElementById('fwScope').value;
     if(v==='sel') return SQUAD.filter(function(n){return picked[n];});
     if(v.indexOf('g:')===0) return members(v.slice(2));
     return SQUAD.slice();
   }
-  function includeMine(){ var c=document.getElementById('fwMine'); return !!(c&&c.checked&&document.getElementById('fwScope').value==='all'); }
   function afterPick(){ posPreview(); if(setupBuilt&&document.getElementById('fwScope').value==='sel') buildFree(); }
   document.getElementById('adAll').addEventListener('click',function(){ setAll(true); });
   document.getElementById('adNone').addEventListener('click',function(){ setAll(false); });
@@ -5758,18 +5682,55 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function bySlot(a,b){ return (DAYS.indexOf(a.day)-DAYS.indexOf(b.day))||(BLOCKS.indexOf(a.time)-BLOCKS.indexOf(b.time)); }
   function itemText(x){ return x.day+', '+x.time+': '+x.type+(x.note?' - '+x.note:''); }
   var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], BLOCKS=['Morning','Lunchtime','Afternoon','Evening'];
-  // Made-up lectures and commitments for the demo squad: 'day block' pairs that are busy. Weekends are free.
-  var BUSY={
-    Alex:['0 0','0 1','1 0','1 2','2 2','3 0','3 1','4 0','4 3'],
-    Ben:['0 0','0 2','0 3','1 1','2 2','3 0','3 2','4 0','4 1'],
-    Callum:['0 1','0 2','0 3','1 0','1 1','2 2','3 1','4 2'],
-    Dan:['0 0','1 0','1 2','1 3','2 0','2 2','3 0','3 1','3 2'],
-    Eli:['0 0','0 1','0 2','1 1','2 2','3 2','3 3','4 0','4 1'],
-    Finn:['0 2','1 0','1 1','2 2','2 3','3 0','3 1','4 0'],
-    Gareth:['0 0','0 1','1 2','2 1','2 2','3 0','3 3','4 0','4 2'],
-    Harry:['0 1','0 2','1 0','1 2','2 2','3 1','3 2','4 1']
-  };
-  function freeFor(d,b){ return SQUAD.filter(function(n){ return (BUSY[n]||[]).indexOf(d+' '+b)<0; }); }
+  // Busy times the coach types in, per player, as 'day block' pairs (day 0 = Mon, block 0 = Morning). Anyone not marked shows as free.
+  var BZ='lecturelift-clubbusy-v1', busy={};
+  function loadBusy(){
+    var r=null; try{ r=JSON.parse(localStorage.getItem(K(BZ))||'null'); }catch(e){}
+    busy={};
+    if(r&&typeof r==='object'&&!Array.isArray(r)){ SQUAD.forEach(function(n){
+      var a=Object.prototype.hasOwnProperty.call(r,n)?r[n]:null; if(!Array.isArray(a)) return;
+      var seen={}, o=[]; a.forEach(function(c){ if(typeof c==='string'&&/^[0-6] [0-3]$/.test(c)&&!seen[c]){ seen[c]=1; o.push(c); } });
+      if(o.length) busy[n]=o; }); }
+  }
+  function saveBusy(){ try{ localStorage.setItem(K(BZ),JSON.stringify(busy)); }catch(e){} }
+  function busyList(n){ return Object.prototype.hasOwnProperty.call(busy,n)?busy[n]:[]; }
+  function isBusy(n,d,b){ return busyList(n).indexOf(d+' '+b)>=0; }
+  function busyTotal(){ var t=0; SQUAD.forEach(function(n){ t+=busyList(n).length; }); return t; }
+  function busyPlayers(){ return SQUAD.filter(function(n){ return busyList(n).length>0; }).length; }
+  function busyNote(){
+    var sel=document.getElementById('bzWho'), note=document.getElementById('bzNote'), clr=document.getElementById('bzClear'); if(!sel||!note) return;
+    var n=sel.value;
+    if(!n){ note.textContent='Add your players in step 1 first.'; if(clr) clr.hidden=true; return; }
+    var c=busyList(n).length;
+    note.textContent=c?(n+' is busy at '+c+(c===1?' time. ':' times. ')+'Busy times entered for '+busyPlayers()+' of '+SQUAD.length+(SQUAD.length===1?' player':' players')+' so far.'):('Tap a time when '+n+' is busy. Tap it again to clear it.');
+    if(clr) clr.hidden=!c;
+  }
+  function buildBusy(){
+    var sel=document.getElementById('bzWho'); if(!sel) return;
+    var keep=sel.value; sel.innerHTML='';
+    SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+    if(keep&&SQUAD.indexOf(keep)>=0) sel.value=keep;
+    drawBusy();
+  }
+  function drawBusy(){
+    var sel=document.getElementById('bzWho'), g=document.getElementById('bzGrid'); if(!sel||!g) return;
+    var n=sel.value; g.innerHTML='';
+    if(!n){ busyNote(); return; }
+    var head=document.createElement('thead'), hr=document.createElement('tr'); hr.appendChild(document.createElement('td'));
+    BLOCKS.forEach(function(bn){ var th=document.createElement('th'); th.setAttribute('scope','col'); th.textContent=bn.replace('Lunchtime','Lunch').replace('Afternoon','Aftn'); hr.appendChild(th); });
+    head.appendChild(hr); g.appendChild(head);
+    var body=document.createElement('tbody');
+    DAYS.forEach(function(dn,d){
+      var tr=document.createElement('tr'), th=document.createElement('th'); th.setAttribute('scope','row'); th.textContent=dn; tr.appendChild(th);
+      BLOCKS.forEach(function(bn,b){
+        var td=document.createElement('td'), btn=document.createElement('button'), on=isBusy(n,d,b);
+        btn.type='button'; btn.setAttribute('data-d',d); btn.setAttribute('data-b',b); btn.setAttribute('aria-pressed',on?'true':'false');
+        btn.setAttribute('aria-label',n+' is busy on '+dn+' '+bn.toLowerCase()); btn.textContent=on?'Busy':''; td.appendChild(btn); tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+    g.appendChild(body); g.setAttribute('aria-label','When '+n+' is busy, by day and time of day');
+    busyNote();
+  }
   // Ready-made weeks for the coach
   var TEMPLATES={
     pre:[['Mon','Morning','Gym','Lower body strength'],['Tue','Evening','Run','Intervals'],['Wed','Lunchtime','Gym','Upper body'],['Thu','Evening','Run','Easy 5k'],['Fri','Morning','Gym','Full body and mobility']],
@@ -5804,7 +5765,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       groups[k].who.push(n);
     }); });
     order.sort(function(a,b){ var A=groups[a],B=groups[b]; return (dayIdx(A.day)-dayIdx(B.day))||(blockIdx(A.time)-blockIdx(B.time)); });
-    var lines=[((own.on&&own.club)?own.club:(st&&st.name?st.name:'Club'))+' training this week'];
+    var lines=[(own.club||'Club')+' training this week'];
     var msg=getMsg(); if(msg) lines.push('Message: '+msg);
     lines.push('');
     if(!order.length) lines.push('No sessions added yet.');
@@ -5816,19 +5777,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   }
   function buildFree(){
     var g=document.getElementById('fwGrid'); if(!g) return;
-    var names=scopeNames(), mine=null, note=document.getElementById('fwMineNote'), chk=document.getElementById('fwMine'), v=document.getElementById('fwScope').value;
-    if(chk&&chk.checked){
-      if(v!=='all'){ note.textContent='Your own timetable is only added when you look at the whole squad.'; note.hidden=false; }
-      else { mine=mineBusy();
-        if(!mine||!mine.any){ note.textContent='Your planner has no lectures or commitments yet, so you show as free all week. Fill in the planner and it will show here.'; mine=mine||{busy:{},any:false}; }
-        else { note.textContent='Your own planner timetable is included as "You". It stays on this device. Real squads would need each player to share theirs.'; }
-        note.hidden=false; }
-    } else if(note){ note.hidden=true; }
-    var N=names.length+(mine?1:0);
-    function freeList(d,b){ var f=names.filter(function(n){ return (BUSY[n]||[]).indexOf(d+' '+b)<0; }); if(mine&&!mine.busy[d+' '+b]) f.push('You'); return f; }
-    var bt=document.getElementById('fwBest');
-    if(own.on){ g.innerHTML=''; g.setAttribute('aria-label','Not available for your own squad'); bt.textContent='Free times need each player\u2019s own timetable, and this early version cannot collect those. For your own squad, choose the training time yourself in step 3.'; if(note) note.hidden=true; return; }
-    if(!N){ g.innerHTML=''; bt.textContent='Pick some players in step 1 to see when they are free.'; return; }
+    var names=scopeNames(), v=document.getElementById('fwScope').value, bt=document.getElementById('fwBest'), cov=document.getElementById('fwCov'), N=names.length;
+    if(cov) cov.textContent='';
+    if(!SQUAD.length){ g.innerHTML=''; g.setAttribute('aria-label','Add players first'); bt.textContent='Add your players in step 1, then mark when they are busy to see when they are free.'; return; }
+    if(!N){ g.innerHTML=''; bt.textContent=(v==='sel')?'Pick some players in step 1 to see when they are free.':'No players are in this group yet.'; return; }
+    var withTimes=names.filter(function(n){ return busyList(n).length>0; }).length;
+    if(!withTimes){ g.innerHTML=''; bt.textContent='No busy times added yet, so everyone shows as free. Mark when players are busy above and the best time will show here.'; return; }
+    if(cov) cov.textContent='Busy times entered for '+withTimes+' of '+N+(N===1?' player':' players')+'. Anyone without busy times shows as free.';
+    function freeList(d,b){ return names.filter(function(n){ return !isBusy(n,d,b); }); }
     g.setAttribute('aria-label','How many of the '+N+' people are free, by day and time of day');
     var h='<thead><tr><td></td>'+BLOCKS.map(function(bn){return '<th scope="col">'+bn.replace('Lunchtime','Lunch').replace('Afternoon','Aftn')+'</th>';}).join('')+'</tr></thead><tbody>';
     var best=null;
@@ -5843,8 +5799,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     });
     g.innerHTML=h+'</tbody>';
     if(best){
-      var miss=names.filter(function(n){ return (BUSY[n]||[]).indexOf(best.d+' '+best.b)>=0; });
-      if(mine&&mine.busy[best.d+' '+best.b]) miss.push('You');
+      var miss=names.filter(function(n){ return isBusy(n,best.d,best.b); });
       bt.textContent='Best weekday time: '+DAYS[best.d]+' '+BLOCKS[best.b].toLowerCase()+', with '+best.f+' of '+N+' free.'+(miss.length?' Not free: '+miss.join(', ')+'.':' Everyone is free.')+' ';
       var pb=document.createElement('button'); pb.type='button'; pb.className='btn alt'; pb.id='fwPickBest'; pb.textContent='Pick this time';
       pb.onclick=function(){ var t=g.querySelector('button[data-d="'+best.d+'"][data-b="'+best.b+'"]'); if(t) t.click(); };
@@ -5856,11 +5811,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var all=g.querySelectorAll('button[aria-pressed=true]'); for(var i=0;i<all.length;i++) all[i].setAttribute('aria-pressed','false');
       btn.setAttribute('aria-pressed','true');
       document.getElementById('adDay').value=DAYS[d]; document.getElementById('adTime').value=BLOCKS[b];
-      var fr=freeList(d,b), real=fr.filter(function(n){return n!=='You';});
+      var fr=freeList(d,b);
       if(document.getElementById('fwScope').value==='sel'){
-        adMsg('Picked '+DAYS[d]+' '+BLOCKS[b].toLowerCase()+': '+real.length+' of '+N+' selected players are free. Choose a type and tap Add to selected plans.');
+        adMsg('Picked '+DAYS[d]+' '+BLOCKS[b].toLowerCase()+': '+fr.length+' of '+N+' selected players are free. Choose a type and tap Add to selected plans.');
       } else {
-        SQUAD.forEach(function(n){ picked[n]=real.indexOf(n)>=0; }); syncChips();
+        SQUAD.forEach(function(n){ picked[n]=fr.indexOf(n)>=0; }); syncChips();
         adMsg('Picked '+DAYS[d]+' '+BLOCKS[b].toLowerCase()+': '+fr.length+' of '+N+' free, and the free players are selected. Choose a type and tap Add to selected plans.');
       }
     };
@@ -5980,6 +5935,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     loadPlans();
     var mp=document.getElementById('mbPlayer');
     fillSquad(mp); buildWho(); if(!setupBuilt) buildSetup(); tpPreview(); showMsg(); posBadge();
+    var kp=document.getElementById('sqKeep'); if(kp) kp.hidden=hasProfile();
     var al=document.getElementById('adList'); al.innerHTML=''; var n=0;
     SQUAD.forEach(function(name){
       (plans[name]||[]).slice().sort(bySlot).forEach(function(x){
@@ -6041,7 +5997,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(function(){done(true);},function(){ ta.select(); done(false); }); return; } }catch(e){}
     try{ ta.select(); done(document.execCommand('copy')); }catch(e){ done(false); }
   });
-  window.LLClub=function(em,pw){ var e=document.getElementById('clEmail'), p=document.getElementById('clPass'); e.value=em; p.value=pw; document.getElementById('clForm').dispatchEvent(new Event('submit',{cancelable:true})); p.value=''; e.value=''; return !!st; };
   document.getElementById('mbPlayer').addEventListener('change',renderPlans);
   document.getElementById('fxAdd').addEventListener('click',function(){
     if(!st||!st.admin) return; loadFx();
@@ -6060,8 +6015,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function renderNextStep(tot){
     var p=document.getElementById('adNext'), b=document.getElementById('adNextBtn'); if(!p||!b) return;
     var t, target, label;
-    if(!tot){
-      if(own.on){ t='Next: add a session for your players in step 3.'; target='adSec3'; label='Go to step 3'; }
+    if(!SQUAD.length){ t='Next: add your players in step 1.'; target='adSec1'; label='Go to step 1'; }
+    else if(!tot){
+      if(!busyTotal()){ t='Next: mark when your players are busy in step 2 to see the best time, or add a session in step 3.'; target='adSec2'; label='Go to step 2'; }
       else { t='Next: find the best time in step 2, then add a session in step 3.'; target='adSec2'; label='Go to step 2'; }
     } else if(!getMsg()){ t='Next: post a short message to the squad in step 7.'; target='adSec7'; label='Go to step 7'; }
     else { t='Your week is set. Copy the summary or share it to WhatsApp in step 7.'; target='adSec7'; label='Go to step 7'; }
@@ -6072,56 +6028,62 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var box=document.getElementById('adNextBox'), nav=document.querySelector('.adjump');
     [box,nav].forEach(function(c){ if(c) c.addEventListener('click',function(e){ var x=e.target.closest?e.target.closest('[data-jump]'):null; if(x) openSec(x.getAttribute('data-jump')); }); });
   })();
-  // ---- My own squad ----
-  function sqSync(){
-    var ex=document.getElementById('sqEx'), ow=document.getElementById('sqOwn'); if(!ex||!ow) return;
-    ex.setAttribute('aria-pressed',own.on?'false':'true'); ow.setAttribute('aria-pressed',own.on?'true':'false');
-    if(own.on) document.getElementById('sqOwnBox').hidden=false;
-  }
+  // ---- Your squad ----
+  function fillSquadForm(){ var ta=document.getElementById('sqNames'), cn=document.getElementById('sqClub'); if(ta) ta.value=own.names.join('\n'); if(cn) cn.value=own.club; }
   function applySquad(){
-    SQUAD.length=0; (own.on?own.names:EXAMPLE).forEach(function(x){ SQUAD.push(x); });
+    SQUAD.length=0; own.names.forEach(function(x){ SQUAD.push(x); });
     picked={}; document.getElementById('adWho').innerHTML=''; var mp=document.getElementById('mbPlayer'); mp.innerHTML='';
-    loadPlans(); loadFx(); setupBuilt=false; renderPlans(); syncChips(); sqSync();
+    loadPlans(); loadFx(); loadBusy(); setupBuilt=false; renderPlans(); syncChips();
   }
   (function(){
-    var ex=document.getElementById('sqEx'), ow=document.getElementById('sqOwn'), box=document.getElementById('sqOwnBox'), ta=document.getElementById('sqNames'), cn=document.getElementById('sqClub'), msg=document.getElementById('sqMsg');
-    if(!ex||!ow||!box||!ta||!cn||!msg) return;
-    function fill(){ ta.value=own.names.join('\n'); cn.value=own.club; }
-    ex.addEventListener('click',function(){ if(!own.on){ box.hidden=true; sqSync(); return; } own.on=false; saveOwn(); box.hidden=true; applySquad(); msg.textContent=''; adMsg('Switched to the example squad.'); });
-    ow.addEventListener('click',function(){ box.hidden=false; fill(); sqSync(); ta.focus(); });
+    var ta=document.getElementById('sqNames'), cn=document.getElementById('sqClub'), msg=document.getElementById('sqMsg');
+    if(!ta||!cn||!msg) return;
     document.getElementById('sqSave').addEventListener('click',function(){
-      var names=cleanNames(ta.value.split(/[\n,;]+/));
+      var parts=ta.value.split(/[\n,;]+/), raw=parts.filter(function(x){ return x.trim(); }).length, names=cleanNames(parts);
       if(!names.length){ msg.textContent='Add at least one player name first, one per line.'; return; }
-      own.names=names; own.club=cn.value.replace(/[\u0000-\u001f\u007f<>]/g,' ').trim().slice(0,40); own.on=true; saveOwn(); fill();
-      applySquad(); msg.textContent='Saved '+names.length+(names.length===1?' player.':' players.')+' Your squad is kept on this device only.';
-      adMsg('Now using your own squad of '+names.length+(names.length===1?' player.':' players.'));
+      own.names=names; own.club=cleanClub(cn.value); saveOwn(); fillSquadForm();
+      applySquad(); setHead();
+      msg.textContent='Saved '+names.length+(names.length===1?' player.':' players.')+(raw>names.length?' '+(raw-names.length)+' left out (repeats, or more than 30).':'')+' Your squad is kept on this device only.';
+      adMsg('Squad saved: '+names.length+(names.length===1?' player.':' players.'));
     });
-    fill(); sqSync();
+    fillSquadForm();
+  })();
+  // ---- Busy times ----
+  (function(){
+    var sel=document.getElementById('bzWho'), g=document.getElementById('bzGrid'), clr=document.getElementById('bzClear'); if(!sel||!g||!clr) return;
+    sel.addEventListener('change',drawBusy);
+    g.addEventListener('click',function(e){
+      var btn=e.target.closest?e.target.closest('button[data-d]'):null; if(!btn) return;
+      var n=sel.value; if(!n) return;
+      var d=+btn.getAttribute('data-d'), b=+btn.getAttribute('data-b'), k=d+' '+b, a=busyList(n).slice(), i=a.indexOf(k);
+      if(i>=0) a.splice(i,1); else a.push(k);
+      if(a.length) busy[n]=a; else delete busy[n];
+      saveBusy(); var on=i<0; btn.setAttribute('aria-pressed',on?'true':'false'); btn.textContent=on?'Busy':'';
+      busyNote(); buildFree(); refreshNext();
+    });
+    clr.addEventListener('click',function(){
+      var n=sel.value; if(!n) return; if(!armed(this,'')) return;
+      delete busy[n]; saveBusy(); drawBusy(); buildFree(); refreshNext(); adMsg('Cleared '+n+'’s busy times.');
+    });
   })();
   document.getElementById('cfSport').addEventListener('change',function(){
-    setup={sport:this.value,pos:defaultPos(this.value)}; saveSetup(); buildSetup(); adMsg('Sport changed to '+this.value+'. Check each player\u2019s position group.');
+    setup={sport:this.value,pos:defaultPos(this.value)}; saveSetup(); buildSetup(); adMsg('Sport changed to '+this.value+'. Position groups are different for each sport, so set them again if you want position sessions.');
   });
   document.getElementById('fwScope').addEventListener('change',buildFree);
-  document.getElementById('fwMine').addEventListener('change',buildFree);
   document.getElementById('adPos').addEventListener('click',function(){
     if(!st||!st.admin) return; loadPlans();
     var who=SQUAD.filter(function(x){return picked[x];}); if(!who.length){ adMsg('Pick at least one player first.'); return; }
-    var day=document.getElementById('adDay').value, time=document.getElementById('adTime').value;
+    var day=document.getElementById('adDay').value, time=document.getElementById('adTime').value, added=0;
     who.forEach(function(n){ var x=POSSESS[setup.sport][setup.pos[n]]; if(!x) return;
-      (plans[n]=plans[n]||[]).push({id:Date.now()+'-'+Math.floor(Math.random()*1e6), day:day, time:time, type:x[0], note:x[1]}); });
-    savePlans(); renderPlans(); adMsg('Added a position session on '+day+' '+time.toLowerCase()+' for '+who.length+(who.length===1?' player.':' players.'));
-  });
-  document.getElementById('exLoad').addEventListener('click',function(){
-    if(!st||!st.admin) return; if(own.on){ adMsg('Example data is only for the example squad. Switch back to the example squad in step 1 to use it.'); return; } loadPlans(); loadFx();
-    var base=[['Mon','Morning','Gym','Lower body'],['Wed','Lunchtime','Run','Easy 5k'],['Fri','Afternoon','Gym','Upper body']];
-    SQUAD.forEach(function(n,pi){ plans[n]=base.map(function(b,i){ var done=((pi*7+i*3)%4)!==0; return {id:'ex-'+n+'-'+i,day:b[0],time:b[1],type:b[2],note:b[3],done:done,doneAt:done?Date.now():null}; }); });
-    savePlans();
-    if(!fixtures.length){ var d=new Date(); d.setDate(d.getDate()+((6-d.getDay()+7)%7||7)); fixtures.push({id:'ex-fx',opp:'Cardiff Uni 2nds',date:d.toISOString().slice(0,10)}); saveFx(); }
-    if(!getMsg()){ try{ localStorage.setItem(K(MK),'Pitch session moved to 6pm on Thursday. Bring both kits.'); }catch(e){} }
-    renderPlans(); adMsg('Example data loaded.');
+      (plans[n]=plans[n]||[]).push({id:Date.now()+'-'+Math.floor(Math.random()*1e6), day:day, time:time, type:x[0], note:x[1]}); added++; });
+    if(!added){ adMsg('None of the selected players has a position group yet. Set them in step 1 under Sport and positions.'); return; }
+    savePlans(); renderPlans(); adMsg('Added a position session on '+day+' '+time.toLowerCase()+' for '+added+(added===1?' player.':' players.')+(added<who.length?' '+(who.length-added)+' without a position group were skipped.':''));
   });
   document.getElementById('exReset').addEventListener('click',function(){
-    if(!st||!st.admin) return; if(!armed(this,'')) return; plans={}; fixtures=[]; savePlans(); saveFx(); try{ localStorage.removeItem(CH); localStorage.removeItem(K(MK)); localStorage.removeItem(K(SK)); }catch(e){} buildSetup(); renderPlans(); adMsg('Club data cleared.');
+    if(!st||!st.admin) return; if(!armed(this,'')) return;
+    own.names=[]; own.club=''; plans={}; fixtures=[]; busy={};
+    try{ [OWNK,K(PK2),K(FX),K(MK),K(SK),K(BZ),CH].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+    fillSquadForm(); applySquad(); setHead(); adMsg('Club data cleared.');
   });
   [['msgText','msgPost'],['adNote','adAdd'],['fxOpp','fxAdd']].forEach(function(pr){
     document.getElementById(pr[0]).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); document.getElementById(pr[1]).click(); } });
@@ -6132,37 +6094,24 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   tg.addEventListener('click',function(){ var open=tg.textContent==='Open all sections'; for(var i=0;i<secs().length;i++) secs()[i].open=open; tgLabel(); });
   for(var si=0;si<secs().length;si++) secs()[si].addEventListener('toggle',tgLabel);
   tgLabel();
-  var list=document.getElementById('clDemo');
-  DEMO.forEach(function(d,i){
-    var li=document.createElement('li');
-    li.innerHTML='<span class="sw" style="background:'+d.c+'"></span><strong class="role">'+(d.admin?'Coach':'Player')+'</strong> <code>'+d.email+'</code> <code>'+d.pw+'</code> ';
-    var b=document.createElement('button'); b.type='button'; b.textContent='Fill in';
-    b.addEventListener('click',function(){ document.getElementById('clEmail').value=d.email; document.getElementById('clPass').value=d.pw; });
-    li.appendChild(b); list.appendChild(li);
-  });
-  document.getElementById('clForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    var em=document.getElementById('clEmail').value.trim().toLowerCase(), pw=document.getElementById('clPass').value;
-    var hit=null; DEMO.forEach(function(d){ if(d.email===em && d.pw===pw) hit=d; });
-    var err=document.getElementById('clErr');
-    if(!hit){ err.hidden=false; return; }
-    err.hidden=true; st={name:hit.name,c:hit.c,mono:!!hit.mono,def:!!hit.def,admin:!!hit.admin}; save();
-    document.getElementById('clPass').value=''; apply();
-  });
   document.getElementById('clColour').addEventListener('input',function(){ if(!st) return; st.c=this.value; st.def=false; save(); apply(); });
   document.getElementById('clLeave').addEventListener('click',function(){ st=null; save(); apply(); });
   var tryBtn=document.getElementById('clTry');
   if(tryBtn) tryBtn.addEventListener('click',function(){
-    var d=DEMO[1]; st={name:d.name,c:d.c,mono:!!d.mono,def:!!d.def,admin:true}; save(); apply();
-    var ex=document.getElementById('exLoad'); if(ex&&!own.on) ex.click();
+    st={name:clubName(),c:'#4868ee',mono:false,def:true,admin:true}; save(); apply();
     var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
   });
-  var tryP=document.getElementById('clTryP');
-  if(tryP) tryP.addEventListener('click',function(){
-    var a=DEMO[1], pl=DEMO[0]; st={name:a.name,c:a.c,mono:!!a.mono,def:!!a.def,admin:true}; apply();
-    var ex=document.getElementById('exLoad'); if(ex&&!own.on) ex.click();
-    st={name:pl.name,c:pl.c,mono:!!pl.mono,def:!!pl.def,admin:false}; save(); apply();
+  var pvBtn=document.getElementById('adPreview');
+  if(pvBtn) pvBtn.addEventListener('click',function(){
+    if(!st||!st.admin) return;
+    if(!SQUAD.length){ adMsg('Add your players in step 1 first, then you can see what a player sees.'); return; }
+    st.admin=false; save(); apply();
     var co=document.getElementById('clubCoach'); if(co&&co.scrollIntoView) co.scrollIntoView();
+  });
+  var bkBtn=document.getElementById('clBackCoach');
+  if(bkBtn) bkBtn.addEventListener('click',function(){
+    if(!st) return; st.admin=true; save(); apply();
+    var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
   });
   var shr=document.getElementById('clShare');
   if(shr) shr.setAttribute('href','https://wa.me/?text='+encodeURIComponent('Found a free planner that fits training around lectures, and it has a club mode for squads: https://lecturelift.co.uk/club/'));
@@ -6184,18 +6133,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(gone) bar.setAttribute('data-gone','1');
     x.addEventListener('click',function(){ bar.setAttribute('data-gone','1'); try{ sessionStorage.setItem('lecturelift-bar-hidden','1'); }catch(e){} });
   }
-})();
-</script>
-<script>
-(function(){
-  var f=document.getElementById('lgClForm'); if(!f) return;
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var err=document.getElementById('lgClErr'), em=document.getElementById('lgClEmail'), pw=document.getElementById('lgClPass');
-    var ok=window.LLClub?window.LLClub(em.value.trim().toLowerCase(),pw.value):false;
-    pw.value='';
-    if(ok){ err.hidden=true; em.value=''; location.hash='#club'; } else { err.hidden=false; }
-  });
 })();
 </script>
 <script id="llCloudUi">
