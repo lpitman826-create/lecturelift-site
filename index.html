@@ -591,6 +591,34 @@ nav a[aria-current="page"]{color:var(--ink); border-bottom-color:var(--accent)}
 .tick input{margin-top:.3rem; accent-color:var(--accent); width:1.05rem; height:1.05rem; flex:none}
 .tick input:checked + span{opacity:.6; text-decoration:line-through}
 .progress{margin:.5rem 0 0; font-size:.9rem; color:var(--muted); font-weight:600}
+:root{--ic-gym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5v11M17.5 6.5v11M3.5 9.2v5.6M20.5 9.2v5.6M6.5 12h11'/%3E%3C/svg%3E");--ic-run:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15.2' cy='4.6' r='1.9' fill='black' stroke='none'/%3E%3Cpath d='M13.4 8.4l-2.6 4.2 3.2 2.4 1.2 5M10.8 12.6l-3.1 1.1-1.6 3M13.6 8.6l3.2 2.2 2.4-.6M12.6 8.3l-2.7.9-1.4 2.6'/%3E%3C/svg%3E");--ic-lecture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 5.8c2.8-1.1 5.6-.9 8.5 1 2.9-1.9 5.7-2.1 8.5-1v12.4c-2.8-1.1-5.6-.9-8.5 1-2.9-1.9-5.7-2.1-8.5-1zM12 6.8v12.4'/%3E%3C/svg%3E");--ic-other:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V5.8h6V8M4 13h16'/%3E%3C/svg%3E");--ic-match:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v5.2a4 4 0 0 1-8 0zM8 6.2H5v1a3 3 0 0 0 3 3M16 6.2h3v1a3 3 0 0 1-3 3M12 13.2V17M9 20h6M10 17h4'/%3E%3C/svg%3E")}
+/* session icons */
+button.c.g,button.c.r,button.c.l,button.c.o,button.c.mt{flex-direction:column; gap:.12rem}
+button.c.g::before,button.c.r::before,button.c.l::before,button.c.o::before,button.c.mt::before{content:""; flex:none; width:.95rem; height:.95rem; background:currentColor}
+button.c.g::before{-webkit-mask:var(--ic-gym) center/contain no-repeat; mask:var(--ic-gym) center/contain no-repeat}
+button.c.r::before{-webkit-mask:var(--ic-run) center/contain no-repeat; mask:var(--ic-run) center/contain no-repeat}
+button.c.l::before{-webkit-mask:var(--ic-lecture) center/contain no-repeat; mask:var(--ic-lecture) center/contain no-repeat}
+button.c.o::before{-webkit-mask:var(--ic-other) center/contain no-repeat; mask:var(--ic-other) center/contain no-repeat}
+button.c.mt::before{-webkit-mask:var(--ic-match) center/contain no-repeat; mask:var(--ic-match) center/contain no-repeat}
+.plan li label.tick span::before,.tc-list li span::before,#appDayList li label.tick span::before{content:""; display:inline-block; width:1.05em; height:1.05em; margin-right:.4em; vertical-align:-.17em; background:var(--accent); -webkit-mask:var(--ic-gym) center/contain no-repeat; mask:var(--ic-gym) center/contain no-repeat}
+.plan li.run label.tick span::before,.tc-list li.run span::before,#appDayList li.run label.tick span::before{background:#e07a2e; -webkit-mask:var(--ic-run) center/contain no-repeat; mask:var(--ic-run) center/contain no-repeat}
+.key .kl,.key .ko,.key .km,.key .kg,.key .kr{display:inline-flex; align-items:center; justify-content:center; width:1.2rem; height:1.2rem; vertical-align:-.3rem; border-radius:.35rem}
+.key .kf{width:1.2rem; height:1.2rem; vertical-align:-.3rem; border-radius:.35rem}
+.key .kl::after,.key .ko::after,.key .km::after,.key .kg::after,.key .kr::after{content:""; width:.8rem; height:.8rem; background:var(--ink)}
+.key .kl::after{-webkit-mask:var(--ic-lecture) center/contain no-repeat; mask:var(--ic-lecture) center/contain no-repeat}
+.key .ko::after{-webkit-mask:var(--ic-other) center/contain no-repeat; mask:var(--ic-other) center/contain no-repeat}
+.key .km::after{-webkit-mask:var(--ic-match) center/contain no-repeat; mask:var(--ic-match) center/contain no-repeat}
+.key .kg::after{background:var(--accent-ink); -webkit-mask:var(--ic-gym) center/contain no-repeat; mask:var(--ic-gym) center/contain no-repeat}
+.key .kr::after{background:#2b1405; -webkit-mask:var(--ic-run) center/contain no-repeat; mask:var(--ic-run) center/contain no-repeat}
+/* gentle motion */
+@keyframes tickpop{0%{transform:scale(1)} 40%{transform:scale(1.22)} 100%{transform:scale(1)}}
+@keyframes cellpop{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); transform:scale(1)} 35%{transform:scale(1.08)} 100%{box-shadow:0 0 0 14px transparent; transform:scale(1)}}
+@keyframes ringfill{from{stroke-dashoffset:264}}
+@media (prefers-reduced-motion:no-preference){
+  .tick input.pop,.tc-btn.pop{animation:tickpop .45s ease-out}
+  button.c.pop{animation:cellpop .7s ease-out}
+  .ah-ring.anim svg circle:last-of-type{animation:ringfill 1.1s cubic-bezier(.3,.7,.2,1) both}
+}
 .todaycard{display:none; margin:0 0 1.1rem; padding:1rem 1.1rem; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:1.1rem; background:var(--surface)}
 .signedin .todaycard:not([hidden]){display:block}
 .todaycard h3{margin:0; font-size:1.1rem}
@@ -2527,6 +2555,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Icons and a little motion</strong><span>Gym, run, lecture, match and other commitments now have small icons in the planner, the session list and the Today card, so you can read your week at a glance. Ticking a session gives a small pop, the progress ring fills when you open My space, and finishing every session in the planner now gets the same celebration as in My space. Phones set to reduce motion see none of the movement.</span></li>
       <li><strong>A new logo</strong><span>LectureLift has a new mark: an L with a rising arrow. You will see it in the header, on your home screen icon and in the previews when a link is shared. If your phone still shows the old icon, it will update the next time you add the site to your home screen.</span></li>
       <li><strong>A Today card and automatic weeks</strong><span>When you have a free profile, your planner now starts with a Today card: what is planned today, a Mark done button, and your week streak. A new week now starts by itself on Monday, and last week is counted towards your streak without you pressing Finish this week.</span></li>
       <li><strong>Import your timetable</strong><span>Choose a calendar (.ics) file from your uni timetable, Google Calendar or Outlook and the timed events in one week become your lecture slots. You can undo it. The file stays on your device.</span></li>
@@ -3737,6 +3766,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       renderMate();
       renderProgress();
       try{ renderToday(all); }catch(eT){}
+      try{ popTicks(all); }catch(eP){}
       renderSess(all,p);
     }
 
@@ -4524,6 +4554,30 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       });
     }
 
+    // Gentle feedback when a session is ticked
+    var prevDone=null;
+    function popTicks(all){
+      var now={}; Object.keys(done).forEach(function(k){ now[k]=1; });
+      if(prevDone){
+        var fresh=Object.keys(now).filter(function(k){ return !prevDone[k]; });
+        fresh.forEach(function(k){
+          var q=[], m=k.split(':'), di=+m[0], si=+m[1];
+          var cb=plan.querySelector('input[data-key="'+k+'"]'); if(cb) q.push(cb);
+          var tb=document.querySelector('#todayList button[data-key="'+k+'"]'); if(tb) q.push(tb);
+          var ce=cells[si*days.length+di]; if(ce) q.push(ce);
+          q.forEach(function(n){ n.classList.add('pop'); setTimeout(function(){ n.classList.remove('pop'); },900); });
+        });
+        var was=all.length>0 && all.every(function(x){ return prevDone[x.key]; });
+        var is=all.length>0 && all.every(function(x){ return now[x.key]; });
+        var av=document.getElementById('view-app');
+        if(fresh.length===1 && is && !was && av && av.hidden){
+          showToast('Week complete. Every session done. Nice work.');
+          if(window.llConfetti){ window.llConfetti(); }
+        }
+      }
+      prevDone=now;
+    }
+
     // Today card and automatic new week
     var tcFocus=null;
     function renderToday(all){
@@ -4538,6 +4592,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var mine=all.filter(function(x){return x.d===ti;});
       mine.forEach(function(x){
         var li=document.createElement('li'), sp=document.createElement('span'), b=document.createElement('button');
+        li.className=x.run?'run':'gymi';
         sp.textContent=times[x.s]+' · '+x.txt;
         b.type='button'; b.className='tc-btn'; b.setAttribute('data-key',x.key);
         var d=!!done[x.key]; b.setAttribute('aria-pressed',d?'true':'false');
@@ -4967,6 +5022,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }
       var C=2*Math.PI*42, off=C*(1-pct/100);
       var ring=$('appRing');
+      if(!window.__llRing){ window.__llRing=1; ring.classList.add('anim'); } else { ring.classList.remove('anim'); }
       ring.setAttribute('role','img'); ring.setAttribute('aria-label',st.done+' of '+st.planned+' sessions done this week');
       ring.innerHTML='<svg viewBox="0 0 100 100" width="132" height="132" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 50 50)"/></svg><div class="ring-in"><strong>'+st.done+'/'+st.planned+'</strong><span>this week</span></div>';
 
