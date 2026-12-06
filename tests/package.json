@@ -1,0 +1,12 @@
+{
+  "name": "lecturelift-tests",
+  "private": true,
+  "description": "Browser tests for lecturelift.co.uk. Run: cd tests && npm ci && npx playwright install chromium && npm test",
+  "scripts": {
+    "test": "playwright test",
+    "test:quick": "playwright test --grep @quick"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

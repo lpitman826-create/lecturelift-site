@@ -23,3 +23,15 @@ Then open http://localhost:8000 in a browser.
 ## Contact
 
 Questions or feedback: hello@lecturelift.co.uk, or @LectureLifts on Instagram.
+
+## Tests
+
+Browser tests live in `tests/` and run on a phone-sized screen in light and dark mode. GitHub runs them automatically on every push (see the Actions tab).
+
+```
+cd tests
+npm ci
+npx playwright install chromium
+npm test              # everything, about 15 seconds
+npm run test:quick    # just the @quick page checks
+```
