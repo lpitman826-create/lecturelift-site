@@ -272,7 +272,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LectureLift">
@@ -293,8 +293,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta property="og:locale" content="en_GB">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LectureLift","url":"https://lecturelift.co.uk/","description":"A free student planner that fits gym sessions and runs around your lecture timetable.","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en-GB","image":"https://lecturelift.co.uk/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"author":{"@type":"Person","name":"Lewis"},"sameAs":["https://www.instagram.com/lecturelifts/"]}</script>
 <meta name="twitter:image" content="https://lecturelift.co.uk/og-image.png">
-<link rel="icon" href="favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <style>
 :root{
   --bg:#f7f9ff; --surface:#ffffff; --ink:#34436b; --muted:#5f6c8b; --line:#e6ebf7;
@@ -591,6 +591,18 @@ nav a[aria-current="page"]{color:var(--ink); border-bottom-color:var(--accent)}
 .tick input{margin-top:.3rem; accent-color:var(--accent); width:1.05rem; height:1.05rem; flex:none}
 .tick input:checked + span{opacity:.6; text-decoration:line-through}
 .progress{margin:.5rem 0 0; font-size:.9rem; color:var(--muted); font-weight:600}
+.todaycard{display:none; margin:0 0 1.1rem; padding:1rem 1.1rem; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:1.1rem; background:var(--surface)}
+.signedin .todaycard:not([hidden]){display:block}
+.todaycard h3{margin:0; font-size:1.1rem}
+.tc-head{display:flex; flex-wrap:wrap; gap:.15rem .75rem; align-items:baseline; justify-content:space-between}
+.tc-meta{font-size:.85rem; color:var(--muted); font-weight:600}
+.tc-list{list-style:none; margin:.7rem 0 0; padding:0; display:grid; gap:.5rem}
+.tc-list li{display:flex; flex-wrap:wrap; gap:.4rem .75rem; align-items:center; justify-content:space-between}
+.tc-list li span{flex:1 1 11rem; font-weight:600}
+.tc-btn{min-height:44px; min-width:44px; padding:.5rem 1.1rem; border-radius:999px; border:2px solid var(--accent); background:transparent; color:var(--ink); font:inherit; font-weight:700; cursor:pointer}
+.tc-btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.tc-next{margin:.7rem 0 0; font-size:.92rem; color:var(--muted)}
+.tc-next:empty{display:none}
 .actions{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:1rem}
 .status{font-size:.9rem; color:var(--muted)}
 .box{width:100%; margin-top:.7rem; font:inherit; font-size:.9rem; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:.7rem}
@@ -1068,7 +1080,7 @@ html{scroll-padding-top:6rem}
 /* Brand mark: the same peak line as the app icon, in the accent colour */
 .brand{position:relative}
 .brand::before{width:1.75rem; height:1.75rem; margin-right:.6rem; border-radius:.55rem; transform:none; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 85%, transparent), inset 0 0 0 1px color-mix(in srgb, #ffffff 20%, transparent)}
-.brand::after{content:""; position:absolute; left:0; top:50%; width:1.75rem; height:1.75rem; margin-top:-.875rem; background:var(--accent-ink); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 40l10-16 8 10 6-8 6 14' fill='none' stroke='black' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 40l10-16 8 10 6-8 6 14' fill='none' stroke='black' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; pointer-events:none; transition:transform .3s ease}
+.brand::after{content:""; position:absolute; left:0; top:50%; width:1.75rem; height:1.75rem; margin-top:-.875rem; background:var(--accent-ink); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M19 16V48H43M31 34.5L38 26.5L45 34.5' fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M19 16V48H43M31 34.5L38 26.5L45 34.5' fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; pointer-events:none; transition:transform .3s ease}
 .brand:hover::before,.brand:hover::after{transform:rotate(-6deg) scale(1.07)}
 
 /* Plus banner: slimmer, centred, and hidden where it repeats the page */
@@ -1550,6 +1562,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           </ol>
         </details>
         <p class="plan-note pub" id="keepTip">Tip: <a href="#signup">create a free profile</a> to keep your plan next time. Without one, the site resets to this example week when you open it again.</p>
+        <section class="todaycard" id="todayCard" aria-labelledby="todayH" hidden>
+          <div class="tc-head"><h3 id="todayH">Today</h3><span class="tc-meta" id="todayMeta"></span></div>
+          <ul class="tc-list" id="todayList"></ul>
+          <p class="tc-next" id="todayNext"></p>
+        </section>
         <div class="stephead first"><span class="sn">1</span><div><strong>Add your lectures</strong><span>Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches or other commitments.</span></div></div>
         <p class="lechint" id="lecHint" hidden>Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.</p>
         <div class="row viewbar">
@@ -2510,6 +2527,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
+      <li><strong>A new logo</strong><span>LectureLift has a new mark: an L with a rising arrow. You will see it in the header, on your home screen icon and in the previews when a link is shared. If your phone still shows the old icon, it will update the next time you add the site to your home screen.</span></li>
+      <li><strong>A Today card and automatic weeks</strong><span>When you have a free profile, your planner now starts with a Today card: what is planned today, a Mark done button, and your week streak. A new week now starts by itself on Monday, and last week is counted towards your streak without you pressing Finish this week.</span></li>
       <li><strong>Import your timetable</strong><span>Choose a calendar (.ics) file from your uni timetable, Google Calendar or Outlook and the timed events in one week become your lecture slots. You can undo it. The file stays on your device.</span></li>
       <li><strong>Two more colours</strong><span>Green and red join the colours you can pick for your space, which suits a lot of club colours.</span></li>
       <li><strong>Fewer wrong hints</strong><span>The “Nothing marked yet” lectures hint no longer shows on a day with no lectures when you have lectures on other days.</span></li>
@@ -3717,6 +3736,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       save();
       renderMate();
       renderProgress();
+      try{ renderToday(all); }catch(eT){}
       renderSess(all,p);
     }
 
@@ -4504,6 +4524,67 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       });
     }
 
+    // Today card and automatic new week
+    var tcFocus=null;
+    function renderToday(all){
+      var c=el('todayCard'); if(!c) return;
+      if(!all.length){ c.hidden=true; return; }
+      c.hidden=false;
+      var ti=(new Date().getDay()+6)%7;
+      el('todayH').textContent='Today, '+fullDays[ti];
+      var dn=all.filter(function(x){return done[x.key];}).length, s=plusLocked()?0:streak();
+      el('todayMeta').textContent=dn+' of '+all.length+' done this week'+(s>0?' · '+s+'-week streak':'');
+      var ul=el('todayList'); ul.textContent='';
+      var mine=all.filter(function(x){return x.d===ti;});
+      mine.forEach(function(x){
+        var li=document.createElement('li'), sp=document.createElement('span'), b=document.createElement('button');
+        sp.textContent=times[x.s]+' · '+x.txt;
+        b.type='button'; b.className='tc-btn'; b.setAttribute('data-key',x.key);
+        var d=!!done[x.key]; b.setAttribute('aria-pressed',d?'true':'false');
+        b.textContent=d?'Done ✓':'Mark done';
+        b.setAttribute('aria-label',(d?'Done: ':'Mark done: ')+times[x.s]+' '+x.txt);
+        li.appendChild(sp); li.appendChild(b); ul.appendChild(li);
+      });
+      var nx=null; all.forEach(function(x){ if(!nx && !done[x.key] && x.d>ti){ nx=x; } });
+      var allDone=mine.length>0 && mine.every(function(x){return done[x.key];});
+      var msg='';
+      if(!mine.length){ msg='Rest day today.'+(nx?' Next up: '+fullDays[nx.d]+' '+times[nx.s]+', '+nx.txt+'.':''); }
+      else if(allDone){ msg='Done for today. Nice work.'+(nx?' Next up: '+fullDays[nx.d]+' '+times[nx.s]+', '+nx.txt+'.':''); }
+      el('todayNext').textContent=msg;
+      if(tcFocus){ var f=ul.querySelector('button[data-key="'+tcFocus+'"]'); if(f){ f.focus(); } tcFocus=null; }
+    }
+    (function(){
+      var ul=el('todayList'); if(!ul) return;
+      ul.addEventListener('click',function(e){
+        var b=e.target && e.target.closest ? e.target.closest('button[data-key]') : null;
+        if(!b) return;
+        var k=b.getAttribute('data-key');
+        if(done[k]){ delete done[k]; } else { done[k]=true; }
+        tcFocus=k; render();
+      });
+    })();
+    var WSK='lecturelift-wkstart-v1', rollMsg='';
+    function mondayIso(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return isoDate(x); }
+    function rollWeek(){
+      var cur=mondayIso(new Date()), prev=null;
+      try{ prev=localStorage.getItem(WSK); }catch(e){}
+      if(prev && /^\d{4}-\d{2}-\d{2}$/.test(prev) && prev<cur){
+        var c=currentStats(), had=Object.keys(done).length>0;
+        if(c.planned && c.done && !plusLocked()){
+          var pp=prev.split('-'), sun=new Date(+pp[0],+pp[1]-1,+pp[2]+6), sunIso=isoDate(sun), last=plus.history[plus.history.length-1];
+          if(!last || last.on<prev){
+            plus.history.push({on:sunIso, planned:c.planned, done:c.done, mins:c.mins});
+            plus.history=plus.history.slice(-52); savePlus();
+          }
+        }
+        if(had){
+          done={};
+          rollMsg=c.planned?('Last week: '+c.done+' of '+c.planned+' sessions done. Fresh week started.'):'New week. Your ticks are cleared.';
+        }
+      }
+      try{ localStorage.setItem(WSK,cur); }catch(e2){}
+    }
+
     // Progress tracking
     function currentStats(){
       var all=buildItems(place()), d=0, m=0;
@@ -4753,10 +4834,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var sampleLect=JSON.stringify(lect);
     loadPlus();
     load();
+    rollWeek();
     syncUI();
     renderWeeks();
     progInfo();
     applyView();
+    render();
+    if(rollMsg){ showToast(rollMsg); rollMsg=''; }
   })();
 </script>
 <script>
