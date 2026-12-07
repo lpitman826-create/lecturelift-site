@@ -975,6 +975,10 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 :root[data-accent="pink"]{--accent:#d6336c; --accent-ink:#ffffff}
 :root[data-accent="green"]{--accent:#1f7a3d; --accent-ink:#ffffff}
 :root[data-accent="red"]{--accent:#c62828; --accent-ink:#ffffff}
+:root[data-accent="navy"]{--accent:#1e3a6e; --accent-ink:#ffffff}
+:root[data-accent="maroon"]{--accent:#8b1e3f; --accent-ink:#ffffff}
+:root[data-accent="gold"]{--accent:#8a5a00; --accent-ink:#ffffff}
+:root[data-accent="black"]{--accent:#1f2430; --accent-ink:#ffffff}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"])[data-accent="teal"]{--accent:#5fd3c4; --accent-ink:#0e2b27}
   :root:not([data-theme="light"])[data-accent="purple"]{--accent:#b9a3ff; --accent-ink:#1f1448}
@@ -982,6 +986,10 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
   :root:not([data-theme="light"])[data-accent="pink"]{--accent:#ff8fb5; --accent-ink:#3d0a1e}
   :root:not([data-theme="light"])[data-accent="green"]{--accent:#78d894; --accent-ink:#0b2a14}
   :root:not([data-theme="light"])[data-accent="red"]{--accent:#ff8f8f; --accent-ink:#3d0a0a}
+  :root:not([data-theme="light"])[data-accent="navy"]{--accent:#a9c1ef; --accent-ink:#0f1d38}
+  :root:not([data-theme="light"])[data-accent="maroon"]{--accent:#f29ab6; --accent-ink:#3d0a1e}
+  :root:not([data-theme="light"])[data-accent="gold"]{--accent:#f5c451; --accent-ink:#2e2003}
+  :root:not([data-theme="light"])[data-accent="black"]{--accent:#d5d9e2; --accent-ink:#141821}
 }
 :root[data-theme="dark"][data-accent="teal"]{--accent:#5fd3c4; --accent-ink:#0e2b27}
 :root[data-theme="dark"][data-accent="purple"]{--accent:#b9a3ff; --accent-ink:#1f1448}
@@ -989,6 +997,10 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 :root[data-theme="dark"][data-accent="pink"]{--accent:#ff8fb5; --accent-ink:#3d0a1e}
 :root[data-theme="dark"][data-accent="green"]{--accent:#78d894; --accent-ink:#0b2a14}
 :root[data-theme="dark"][data-accent="red"]{--accent:#ff8f8f; --accent-ink:#3d0a0a}
+:root[data-theme="dark"][data-accent="navy"]{--accent:#a9c1ef; --accent-ink:#0f1d38}
+:root[data-theme="dark"][data-accent="maroon"]{--accent:#f29ab6; --accent-ink:#3d0a1e}
+:root[data-theme="dark"][data-accent="gold"]{--accent:#f5c451; --accent-ink:#2e2003}
+:root[data-theme="dark"][data-accent="black"]{--accent:#d5d9e2; --accent-ink:#141821}
 .celebrate{display:flex; align-items:center; gap:.7rem; margin:0 0 1.25rem; padding:.85rem 1.1rem; border-radius:1.1rem; font-weight:600; color:var(--ink); background:color-mix(in srgb, var(--accent) 12%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .celebrate[hidden]{display:none}
 .cico{flex:none; width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--accent-ink); background:var(--accent)}
@@ -1004,6 +1016,11 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .sw{width:2.6rem; height:2.6rem; border-radius:50%; border:3px solid var(--surface); background:var(--sw); cursor:pointer; box-shadow:0 0 0 2px var(--line); transition:transform .15s, box-shadow .2s}
 .sw:hover{transform:scale(1.08)}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--sw)}
+.clubsw{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.6rem}
+.pairbtn{display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:.35rem .85rem .35rem .45rem; border-radius:2rem; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:.9rem; cursor:pointer}
+.pairbtn .pdot{width:1.6rem; height:1.6rem; border-radius:50%; background:linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%); box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent)}
+.pairbtn[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); font-weight:600}
+:root[data-pair] header::after{content:""; position:absolute; z-index:-1; bottom:0; left:50%; width:100vw; height:4px; transform:translateX(-50%); background:linear-gradient(90deg, var(--c1) 0 50%, var(--c2) 50% 100%); box-shadow:0 1px 0 color-mix(in srgb, var(--ink) 15%, transparent)}
 .btn[hidden]{display:none!important}
 .quiz{max-width:46rem; padding-bottom:2rem}
 .quiz .qq{border:0; padding:0; margin:0 0 1.6rem}
@@ -2598,6 +2615,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">7 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Club colours</strong><span>Your profile in My space now has navy, maroon, gold and black, plus eight club colour pairs such as Navy and gold or Red and black. The second colour shows as a stripe under the top bar.</span></li>
+    </ul>
+  </div>
+  <div class="inst">
     <p class="wndate">6 December 2026</p>
     <ul class="wnlist">
       <li><strong>New price ideas</strong><span>The Pricing page now shows two ideas we’re testing: a £7.99 term pass for Plus (one payment for 12 weeks, no subscription) and a licence for students’ unions that covers all their clubs. Neither is open yet, and nothing is charged.</span></li>
@@ -3167,7 +3190,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <button type="button" class="sw" data-accent="pink" style="--sw:#d6336c" aria-label="Pink" aria-pressed="false"></button>
       <button type="button" class="sw" data-accent="green" style="--sw:#1f7a3d" aria-label="Green" aria-pressed="false"></button>
       <button type="button" class="sw" data-accent="red" style="--sw:#c62828" aria-label="Red" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="navy" style="--sw:#1e3a6e" aria-label="Navy" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="maroon" style="--sw:#8b1e3f" aria-label="Maroon" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="gold" style="--sw:#8a5a00" aria-label="Gold" aria-pressed="false"></button>
+      <button type="button" class="sw" data-accent="black" style="--sw:#1f2430" aria-label="Black" aria-pressed="false"></button>
     </div>
+    <p class="plan-sub" style="margin-top:1rem" id="clubColH">Or wear your club colours. The second colour shows as a stripe under the top bar.</p>
+    <div class="clubsw" id="appPairs" role="group" aria-labelledby="clubColH"></div>
   </section>
 
   <section class="pcard cloudonly" id="acctCard" aria-labelledby="acctH">
@@ -5008,7 +5037,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     Array.prototype.forEach.call(document.querySelectorAll('.chip[data-tab]'),function(c){
       c.addEventListener('click',function(){ showTab(c.getAttribute('data-tab')); });
     });
-    var AK='lecturelift-accent-v1', BK='lecturelift-badges-v1', ACC=['blue','teal','purple','orange','pink','green','red'], memA=null, memB=null;
+    var AK='lecturelift-accent-v1', BK='lecturelift-badges-v1', ACC=['blue','teal','purple','orange','pink','green','red','navy','maroon','gold','black'], memA=null, memB=null;
+    var PRK='lecturelift-pair-v1', memP=null;
+    // Club colour pairs: [id, name, main accent, stripe colour 1, stripe colour 2]
+    var PAIRS=[['navy-gold','Navy and gold','navy','#1e3a6e','#e0a800'],['maroon-gold','Maroon and gold','maroon','#8b1e3f','#e0a800'],['black-gold','Black and gold','black','#1f2430','#e0a800'],['green-white','Green and white','green','#1f7a3d','#ffffff'],['red-black','Red and black','red','#c62828','#1f2430'],['blue-white','Blue and white','blue','#4868ee','#ffffff'],['claret-blue','Claret and blue','maroon','#8b1e3f','#5b9bd5'],['purple-gold','Purple and gold','purple','#7a4dec','#e0a800']];
+    function findPair(id){ for(var i=0;i<PAIRS.length;i++){ if(PAIRS[i][0]===id) return PAIRS[i]; } return null; }
+    function getPair(){ var v=null; try{ v=localStorage.getItem(PRK); }catch(e){ v=memP; } return findPair(v)?v:null; }
+    function setPair(v){ try{ if(v){ localStorage.setItem(PRK,v); } else { localStorage.removeItem(PRK); } }catch(e){ memP=v; } }
     function getAccent(){
       var v=null; try{ v=localStorage.getItem(AK); }catch(e){ v=memA; }
       return ACC.indexOf(v)>-1?v:'blue';
@@ -5017,6 +5052,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     function applyAccent(on){
       var v=on?getAccent():'blue', r=document.documentElement;
       if(v==='blue'){ r.removeAttribute('data-accent'); } else { r.setAttribute('data-accent',v); }
+      var pr=on?findPair(getPair()):null;
+      if(pr){ r.setAttribute('data-pair',pr[0]); r.style.setProperty('--c1',pr[3]); r.style.setProperty('--c2',pr[4]); }
+      else { r.removeAttribute('data-pair'); r.style.removeProperty('--c1'); r.style.removeProperty('--c2'); }
     }
     function getBadges(){
       var raw=null; try{ raw=localStorage.getItem(BK); }catch(e){ raw=memB; }
@@ -5201,7 +5239,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }
       // colour swatches
       var cur=getAccent();
-      Array.prototype.forEach.call(document.querySelectorAll('#appSwatches .sw'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-accent')===cur?'true':'false'); });
+      var curP=getPair();
+      Array.prototype.forEach.call(document.querySelectorAll('#appSwatches .sw'),function(b){ b.setAttribute('aria-pressed',(!curP && b.getAttribute('data-accent')===cur)?'true':'false'); });
+      var pw=$('appPairs');
+      if(pw){
+        if(!pw.firstChild){ PAIRS.forEach(function(pr){ var b=el2('button','pairbtn'); b.type='button'; b.setAttribute('data-pair',pr[0]); var d=el2('span','pdot'); d.setAttribute('aria-hidden','true'); d.style.setProperty('--c1',pr[3]); d.style.setProperty('--c2',pr[4]); b.appendChild(d); b.appendChild(el2('span',null,pr[1])); pw.appendChild(b); }); }
+        Array.prototype.forEach.call(pw.querySelectorAll('.pairbtn'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-pair')===curP?'true':'false'); });
+      }
 
       renderMoves();
       // plan summary
@@ -5224,7 +5268,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var b=e.target.closest?e.target.closest('.daybtn'):null;
       if(b){ appDay=+b.getAttribute('data-day'); renderApp(); }
       var sw=e.target.closest?e.target.closest('.sw'):null;
-      if(sw){ setAccent(sw.getAttribute('data-accent')); applyAccent(true); renderApp(); }
+      if(sw){ setAccent(sw.getAttribute('data-accent')); setPair(null); applyAccent(true); renderApp(); }
+      var pb=e.target.closest?e.target.closest('.pairbtn'):null;
+      if(pb){ var prr=findPair(pb.getAttribute('data-pair')); if(prr){ setAccent(prr[2]); setPair(prr[0]); applyAccent(true); renderApp(); } }
       var mvb=e.target.closest?e.target.closest('.mvbtn'):null;
       if(mvb){ var okm=window.LL.move(mvb.getAttribute('data-move')); window.__llMoveMsg=okm?'Moved to the next free gap that day.':'No other free gap that day, so it stays where it is.'; renderApp(); }
       var mrb=e.target.closest?e.target.closest('#appMoveReset'):null;
@@ -5247,7 +5293,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0){ ks.push(k); } }
         ks.forEach(function(k){ localStorage.removeItem(k); });
       }catch(e){}
-      mem=null; memA=null; memB=null;
+      mem=null; memA=null; memB=null; memP=null;
       if(signedIn){ try{ AC.signOut(); }catch(e){} }     // the login is stored on this device too, so it goes as well
       try{ var k2=[]; for(var j=0;j<localStorage.length;j++){ var kk=localStorage.key(j); if(kk && kk.indexOf('ll-')===0){ k2.push(kk); } } k2.forEach(function(kk){ localStorage.removeItem(kk); }); }catch(e){}   // every ll- item: saved email, text size, last page, light or dark choice, welcome flag, chosen day and so on
       delStep(false);
