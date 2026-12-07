@@ -3177,7 +3177,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <h3 id="appRefH">Invite a friend, get a free month</h3>
     <p class="plan-note">Send a friend your invite link. For each friend who joins with it, you get one free month of Plus, up to 12 months. Your friend gets a free month too.</p>
     <p class="plan-note"><span class="soon">Coming soon</span> Free months are added when accounts open. Invite people now and they will count then.</p>
-    <p class="refcode">Your invite code: <strong id="refCode">------</strong></p>
+    <p class="refcode">Your invite code: <strong id="refCode" data-notr>------</strong></p>
     <div class="actions"><button type="button" class="btn" id="refShare">Send my invite link</button> <a class="btn wa" id="refWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp<span class="vh"> (opens in a new tab)</span></a></div>
     <p class="plan-note" id="refMsg" role="status" aria-live="polite"></p>
     <textarea class="txt refbox" id="refBox" rows="2" readonly aria-label="Your invite link" hidden></textarea>
@@ -4665,12 +4665,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var end=new Date(start.getTime()+(x.run?runLen:len)*60000);
       return {start:start, end:end};
     }
+    function gcT(t){ return window.LLLang?LLLang.trText(t):t; }
     function gcalUrl(x,rep,now){
       var t=sessionTimes(x,now);
       return 'https://calendar.google.com/calendar/render?action=TEMPLATE'+
-        '&text='+encodeURIComponent('LectureLift: '+x.txt)+
+        '&text='+encodeURIComponent(gcT('LectureLift: '+x.txt))+
         '&dates='+icsStamp(t.start)+'/'+icsStamp(t.end)+
-        '&details='+encodeURIComponent(x.detail?x.detail.join('\n'):'Planned with LectureLift')+
+        '&details='+encodeURIComponent(gcT(x.detail?x.detail.join('\n'):'Planned with LectureLift'))+
         (rep?'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;COUNT=12'):'');
     }
     function renderNext(){
@@ -7255,6 +7256,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(!on || !D || s==null) return s;
     return String(s).split('\n').map(function(line){
       if(!/[A-Za-z]/.test(line)) return line;
+      /* calendar-file lines (SUMMARY:, DTSTART:...) and long codes with no spaces (backup codes) stay as they are */
+      if(/^(BEGIN|END|VERSION|PRODID|CALSCALE|METHOD|UID|DTSTAMP|DTSTART|DTEND|RRULE|SUMMARY|DESCRIPTION|ACTION|TRIGGER|LOCATION|X-[A-Z-]+)[:;]/.test(line) || /^\s*\S{40,}\s*$/.test(line)) return line;
       var m=line.match(/^(\s*)(.*?)(\s+)(https?:\/\/\S+)$/);
       if(m && /[A-Za-z]/.test(m[2])){ var a=tr(m[2]); if(a==null) miss('gen',m[2]); return m[1]+(a!=null?a:m[2])+m[3]+m[4]; }
       if(/^\s*https?:\/\/\S+\s*$/.test(line)) return line;
@@ -7272,6 +7275,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var p=n.parentNode; if(!p || p.nodeType!==1) return;
     if(p.nodeName.toUpperCase()==='TITLE'){ doTitle(); return; }
     if(textDone.get(n)===n.nodeValue || skipEl(p)) return;
+    /* an option with no value attribute uses its text as its value: keep that in English so the page code still works */
+    if(p.nodeName.toUpperCase()==='OPTION' && !p.hasAttribute('value')) p.setAttribute('value',p.textContent);
     var v=n.nodeValue, w=tr(v);
     if(w==null){ if(/[A-Za-z]/.test(v)) miss('text',nk(v),p); return; }
     var nv=v.match(/^\s*/)[0]+w+v.match(/\s*$/)[0];
