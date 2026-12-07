@@ -5,7 +5,7 @@ Sources for sports terms: North Wales Fire and Rescue Welsh fitness guide (2024)
 Welsh Sports Association "Termau Chwaraeon", Bangor University spelling dictionary (hunspell cy_GB).
 
 ## Style
-- Register: polite "chi" throughout (eich, -wch imperatives). Never "ti".
+- Register: polite "chi" throughout (eich, -wch imperatives). The one exception is a message a person sends to a friend from the site (share texts), which uses "ti" as a friend would write it.
 - Buttons, links and menu items: verb-noun (berfenw): Cadw, Agor, Rhannu, Cael Plus, Rhoi cynnig ar…
 - Instructions in sentences and headings that tell the reader to do something: imperative -wch: Dewiswch, Tapiwch, Marciwch.
 - Keep the English site's tone: short, plain, friendly. No exclamation marks unless the English has one.
@@ -14,6 +14,11 @@ Welsh Sports Association "Termau Chwaraeon", Bangor University spelling dictiona
 - Brand and product names stay: LectureLift, Plus, Instagram, WhatsApp, Google Calendar, Outlook, Apple Calendar, Stripe, Supabase.
 - Tier names: Free = Am ddim; Plus = Plus; Club = Clwb; Club+ = Clwb+.
 - Numbers: digits with a singular noun for counts (3 sesiwn, 30 munud, 12 mis); "o" + plural for large fixed counts in prose (165 o symudiadau).
+- After a figure the noun is singular and takes the mutation the number would give when said: 2 funud, 2 ddiwrnod, 2 rediad, 2 gynllun, 3 chynllun.
+- "and" before a figure is "ac" when the number starts with a vowel sound when said (1, 8, 11, 80–89): ac 8 awr, ac 11 awr; otherwise "a" (a 18 awr).
+- Times of day with a day: bore Llun, amser cinio dydd Llun, prynhawn Llun, nos Lun (nos + soft mutation: nos Fawrth, nos Fercher, nos Wener).
+- Short dates: 7 Rhag; days in lists and grids: Llun, Maw, Mer, Iau, Gwe, Sad, Sul.
+- Names people type (players, opponents, notes, saved week names) stay exactly as typed.
 - Days: Dydd Llun… (long), Llun, Maw, Mer, Iau, Gwe, Sad, Sul (short). Months: Ionawr… Rhagfyr. Dates: Dydd Llun, 7 Rhagfyr.
 - Times: as the English shows them (the site uses 24-hour or plain hours).
 - Money: £2.99 y mis, £19.99 y flwyddyn, £7.99 y tymor.
@@ -106,4 +111,12 @@ Welsh Sports Association "Termau Chwaraeon", Bangor University spelling dictiona
 | privacy policy / terms of use | polisi preifatrwydd / telerau defnyddio | |
 | health and safety | iechyd a diogelwch | |
 | What’s new | Beth sy’n newydd | |
+| position group | grŵp safle | Forwards = Blaenwyr, Backs = Olwyr, Defenders = Amddiffynwyr, Midfielders = Chwaraewyr canol cae, Attackers = Ymosodwyr, Defence = Amddiffyn, Centre court = Canol y cwrt, Attack = Ymosod, Guards = Gwarchodwyr, Centres = Canolwyr, Batters = Batwyr, Bowlers = Bowlwyr, All-rounders = Chwaraewyr amryddawn |
+| fixture | gêm (f) | Fixtures: = Gemau: |
+| sprint (noun) | gwib (f), gwibiau | |
+| club colours | Navy and gold = Glas tywyll ac aur; Maroon = Marŵn; Claret and blue = Clared a glas | |
+| milestone earned | Wedi’i hennill | carreg filltir is feminine |
+| Done / Mark done | Wedi gorffen / Marcio’n gyflawn | |
+| Rest over | Gorffwys ar ben | |
+| tip | awgrym | Tip: = Awgrym: |
 | FAQ | Cwestiynau cyffredin | |

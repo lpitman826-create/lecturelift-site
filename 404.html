@@ -46,5 +46,22 @@
   </nav>
   <p class="small">Followed a link from us? <a href="mailto:hello@lecturelift.co.uk?subject=Broken%20link%20on%20LectureLift">Tell us</a> and we&rsquo;ll fix it.</p>
 </main>
+<script>
+/* Cymraeg: if Welsh was picked on the site, show this page in Welsh too */
+try{ if(localStorage.getItem('ll-lang-v1')==='cy'){
+  document.documentElement.lang='cy';
+  document.title='Tudalen heb ei chanfod | LectureLift';
+  var q=function(s){ return document.querySelector(s); };
+  q('h1').textContent='Dydy’r dudalen hon ddim yn bodoli';
+  q('main > p').textContent='Efallai fod y ddolen yn hen neu wedi’i theipio’n anghywir.';
+  q('.btn').textContent='Agor y cynllunydd';
+  q('nav').setAttribute('aria-label','Tudalennau poblogaidd');
+  q('nav h2').textContent='Neu rhowch gynnig ar un o’r rhain';
+  var w={'/#exercises':'Ymarferion','/#faq':'Cwestiynau cyffredin','/#club':'Modd clwb','/#contact':'Cysylltu'};
+  Array.prototype.forEach.call(document.querySelectorAll('nav a'),function(a){ var t=w[a.getAttribute('href')]; if(t) a.textContent=t; });
+  var sm=q('.small'), l=sm.querySelector('a');
+  sm.textContent='Wedi dilyn dolen gennym ni? '; l.textContent='Dywedwch wrthym ni'; sm.appendChild(l); sm.appendChild(document.createTextNode(' a byddwn ni’n ei thrwsio.'));
+} }catch(e){}
+</script>
 </body>
 </html>
