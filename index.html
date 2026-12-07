@@ -489,7 +489,7 @@ details.adopt > summary{cursor:pointer; font-weight:600; min-height:44px; displa
 #clubWeek li{padding:.55rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--bg); font-size:.92rem; display:grid; grid-template-columns:5.2rem 1fr; gap:.2rem .6rem; align-items:start}
 #clubWeek li.isdone .cwtxt{color:var(--muted); text-decoration:line-through}
 #clubWeek .cwwhen{font-size:.8rem; color:var(--muted); padding-top:.1rem}
-#clubWeek .cwtag{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.02em; padding:.05rem .5rem; border-radius:2rem; margin-right:.4rem; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+#clubWeek .cwtag{display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.02em; padding:.05rem .5rem; border-radius:2rem; margin-right:.4rem; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
 #clubWeek .cwtag.club{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
 #clubWeek .cwtag.g,#clubWeek .cwtag.r{border-color:var(--accent)}
 #clubWeek .cwtag.match{background:var(--ink); color:var(--bg); border-color:var(--ink)}
@@ -729,7 +729,7 @@ main:not([hidden]){animation:viewIn .45s cubic-bezier(.2,.7,.2,1) both}
 .plan-card ul.feat li{position:relative; padding-left:1.5rem; font-size:.95rem}
 .plan-card ul.feat li::before{content:"\2713"; position:absolute; left:0; top:0; font-weight:800; color:var(--accent)}
 .plan-card.plus{border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
-.soon{display:inline-block; vertical-align:middle; margin-left:.4rem; padding:.15rem .55rem; border-radius:999px; font-size:.7rem; font-weight:700; letter-spacing:.02em; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent)}
+.soon{display:inline-block; vertical-align:middle; margin-left:.4rem; padding:.15rem .55rem; border-radius:999px; font-size:.75rem; font-weight:700; letter-spacing:.02em; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent)}
 .plan-note{margin:1rem 0 0; font-size:.85rem; color:var(--muted)}
 .pgrid{display:grid; gap:1.25rem; margin-bottom:2rem}
 @media (min-width:760px){.pgrid{grid-template-columns:1fr 1fr}.pcard.wide{grid-column:1/-1}}
@@ -757,7 +757,7 @@ main:not([hidden]){animation:viewIn .45s cubic-bezier(.2,.7,.2,1) both}
 .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:7.5rem; min-width:0}
 .bar{width:100%; max-width:2.4rem; background:var(--accent); border-radius:.4rem .4rem .15rem .15rem; transition:height .4s ease}
 .bar-n{font-size:.75rem; font-weight:700; margin-top:.25rem}
-.bar-d{font-size:.7rem; color:var(--muted)}
+.bar-d{font-size:.75rem; color:var(--muted)}
 .det{margin:.3rem 0 0 1.6rem}
 .det summary{cursor:pointer; font-size:.85rem; color:var(--accent); font-weight:600}
 .det ul{margin:.4rem 0 .2rem; padding-left:1.1rem; color:var(--muted); font-size:.9rem; display:grid; gap:.2rem}
@@ -872,7 +872,7 @@ nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);
 .excard .swap{font-size:.85rem}
 .excard .swap strong{color:var(--ink)}
 .tags{display:flex; gap:.35rem; flex-wrap:wrap}
-.tags span{font-size:.72rem; font-weight:700; padding:.15rem .6rem; border-radius:2rem; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--ink)}
+.tags span{font-size:.75rem; font-weight:700; padding:.15rem .6rem; border-radius:2rem; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--ink)}
 .tags span:nth-child(2){background:color-mix(in srgb, var(--muted) 14%, transparent)}
 .exfilters{display:flex; flex-wrap:wrap; gap:.6rem 1.2rem}
 .exbanner{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem 1rem; padding:.8rem 1rem; margin:0 0 .8rem; border-radius:.9rem; border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background:color-mix(in srgb, var(--accent) 6%, var(--surface))}
@@ -955,7 +955,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .daybtn:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
 .daybtn[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
 .daybtn .dn{font-weight:700; font-size:.85rem}
-.daybtn .tg{font-size:.62rem; min-height:.8rem; opacity:.85; font-weight:600}
+.daybtn .tg{font-size:.7rem; min-height:.8rem; opacity:.85; font-weight:600}
 .daybtn .dots{display:flex; gap:.2rem; min-height:.55rem}
 .dot{width:.5rem; height:.5rem; border-radius:50%; background:var(--accent); opacity:.4}
 .dot.run{background:#e08a3a}
@@ -976,7 +976,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .ah-sub{margin:0 0 1rem; font-size:1.05rem; opacity:.92}
 .ah-next{display:grid; gap:.25rem; justify-items:start; padding:.85rem 1rem; border-radius:1.1rem; background:color-mix(in srgb, #ffffff 20%, transparent); backdrop-filter:blur(6px); max-width:28rem}
 .ah-next:empty{display:none}
-.ah-label{font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85}
+.ah-label{font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85}
 .ah-next strong{font-size:1.05rem}
 .ah-btn{margin-top:.35rem; font:inherit; font-weight:700; font-size:.9rem; padding:.45rem 1rem; border-radius:2rem; border:0; cursor:pointer; background:var(--accent-ink); color:var(--accent); transition:transform .15s, box-shadow .2s}
 .ah-btn:hover{transform:translateY(-1px); box-shadow:0 8px 16px -8px rgba(0,0,0,.35)}
@@ -986,7 +986,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .ring-in strong{font-size:1.7rem; line-height:1}
 .ring-in span{font-size:.75rem; opacity:.85}
 .ah-ring svg circle:last-child{transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
-.pill{display:inline-block; vertical-align:middle; margin-left:.4rem; font-size:.72rem; font-weight:700; padding:.15rem .6rem; border-radius:99px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent)}
+.pill{display:inline-block; vertical-align:middle; margin-left:.4rem; font-size:.75rem; font-weight:700; padding:.15rem .6rem; border-radius:99px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent)}
 .statsx li{display:flex; align-items:center; gap:.7rem; padding:.7rem .8rem}
 .statsx li div{display:grid; min-width:0}
 .statsx .ico{flex:none; width:2.2rem; height:2.2rem; border-radius:.8rem; display:grid; place-items:center; color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent)}
@@ -1229,6 +1229,10 @@ h2{margin-bottom:.7rem}
 .hero .week{border-color:var(--card-bd)}
 
 /* Planner steps: a clear 1, 2, 3 inside the card */
+.startbar{margin:0 0 1rem; padding:1rem 1.1rem; border-radius:1rem; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--card,transparent))}
+.startbar p{margin:0 0 .4rem}
+.startbar ol{margin:0 0 .8rem; padding-left:1.3rem}
+.startbar .actions{display:flex; flex-wrap:wrap; gap:.6rem}
 .stephead{display:flex; align-items:flex-start; gap:.75rem; margin:1.5rem 0 .9rem}
 .stephead.first{margin-top:.9rem}
 .stephead .sn{flex:none; display:grid; place-items:center; width:1.75rem; height:1.75rem; border-radius:50%; font-weight:800; font-size:.85rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 6px 12px -6px color-mix(in srgb, var(--accent) 80%, transparent)}
@@ -1438,7 +1442,7 @@ main a:not(.btn):not(.chip):not(.fcard){color:var(--link)}
 .ah-next{background:color-mix(in srgb, var(--ink) 20%, transparent)}
 .ah-date,.ah-sub,.ah-label,.ring-in span{opacity:1}
 .ah-label{letter-spacing:.07em}
-.daybtn .tg{opacity:1; font-size:.7rem}
+.daybtn .tg{opacity:1; font-size:.75rem}
 .badge{opacity:1}
 .badge:not(.on) .bico{opacity:.75}
 .badge:not(.on) strong{color:var(--ink)}
@@ -1682,6 +1686,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </div>
     <div>
       <div class="week" id="planner">
+        <div class="startbar pub" id="startBar" hidden>
+          <p><strong>New here? Start in 3 steps</strong></p>
+          <ol><li>Tap your lecture slots</li><li>Pick your goal and days</li><li>Get your week of sessions</li></ol>
+          <div class="actions"><a class="btn go" href="#planner" id="sbGo">Start with my lectures</a><button type="button" class="btn ghost" id="sbX">Got it</button></div>
+        </div>
         <details class="howto pub" id="howto">
           <summary>How it works</summary>
           <ol>
@@ -2329,7 +2338,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <h3>Try club mode</h3>
       <p class="plan-sub">The coach view opens empty, so you fill it in with your own players. It takes a minute. No sign-up and no payment details.</p>
       <div class="actions"><button type="button" class="btn" id="clTry">Open coach view</button></div>
-      <p class="plan-note">Early version: everything is saved on this device only, so a squad is not shared across phones yet.</p>
+      <p class="plan-note">Early version: your squad list is saved on this device only. Players can share busy times through a shared squad, an early pilot.</p>
       <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
       <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
     </div>
@@ -2652,17 +2661,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <h2>Where it is, honestly</h2>
     <ul class="wnlist">
       <li><strong>Ready to try</strong><span>The free planner for each player, and club mode, which opens empty so you can type in your own squad and plan a week.</span></li>
-      <li><strong>Early version</strong><span>Club mode saves everything on one device only. Shared squads across phones, and real club logins, are not live yet.</span></li>
-      <li><strong>Planned</strong><span>Shared squads, so a captain and players see the same plan on their own phones, if captains tell me it would be useful.</span></li>
+      <li><strong>Early version</strong><span>Club mode on its own saves everything on one device only. Shared squads are an early pilot that players opt in to with a code, and real club logins are not live yet.</span></li>
+      <li><strong>Planned</strong><span>Sending a week of sessions from the coach to each player, and real club logins, if captains tell me it would be useful.</span></li>
     </ul>
 
     <h2>Questions captains ask</h2>
     <div class="faq">
-      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and club mode needs none. Real shared squads would be a later step.</p></details>
+      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and club mode needs none. Joining a shared squad (an early pilot) does need a free account.</p></details>
       <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Only if a player chooses to. Players join a shared squad with a code and tap to share when they are busy, such as Monday morning. You never see lecture names, modules or rooms, and a player can leave at any time, which deletes what they shared. Without shared squads, club mode only holds the squad and busy times you type in yourself, on your own device.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
       <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
-      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. On the same phone and browser it stays until you clear it. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are only planned.</p></details>
+      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. On the same phone and browser it stays until you clear it. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are an early pilot: players can opt in with a code and you can load them into the coach view.</p></details>
       <details><summary>Does it only work for rugby?</summary><p>No. Club mode has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
       <details><summary>Do my players need to download anything?</summary><p>Not for club mode. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
       <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
@@ -2697,6 +2706,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">7 December 2026</p>
     <ul class="wnlist">
+      <li><strong>A quick start for new visitors</strong><span>First time here? A short three-step card now sits above the planner. Tap Got it and it stays away.</span></li>
+      <li><strong>Share your recap</strong><span>Tap Share my recap on your dashboard to make a picture of your sessions, training time, streak and this week.</span></li>
+      <li><strong>Easier to read</strong><span>The smallest labels on phones are a little bigger, and the club pages now say that shared squads are an early pilot.</span></li>
       <li><strong>Cymraeg</strong><span>Tap Cymraeg at the bottom of any page to use the whole site in Welsh, from the planner and exercises to club mode and the help pages. Tap English to switch back. If any of the Welsh reads oddly, please tell us.</span></li>
       <li><strong>Sponsor LectureLift</strong><span>Pricing now has a sponsor option for local gyms, physios and brands: a place in a small “Supported by” section, one sponsor of each type, with no tracking or cookies.</span></li>
       <li><strong>Invite a friend</strong><span>My space now has your own invite link. For each friend who joins with it, you get a free month of Plus when accounts open, up to 12 months, and your friend gets one too.</span></li>
@@ -3181,6 +3193,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
   <div class="quickbar" role="group" aria-label="Share and updates">
     <button type="button" class="btn" id="shareWeekBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share my week</button>
+    <button type="button" class="btn alt" id="shareRecapBtn">Share my recap</button>
     <a class="btn wa" id="waApp" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>Tell a mate<span class="vh"> (opens in a new tab)</span></a>
     <a class="btn ghost" href="#whatsnew">What&rsquo;s new</a>
   </div>
@@ -7228,21 +7241,52 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     x.font='500 34px '+F; x.textAlign='right'; x.fillText('lecturelift.co.uk',990,H-92); x.textAlign='left';
     return c;
   }
-  var sw=$('shareWeekBtn'), sm=$('shareWeekMsg');
+  // Share my recap as a picture (sessions, time, streak, this week)
+  function drawRecap(){
+    var LL=window.LL; if(!LL || !LL.stats) return null;
+    var st=LL.stats(), W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H;
+    var x=c.getContext('2d'), F='Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+    var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#5b7bf5'); g.addColorStop(.45,'#4868ee'); g.addColorStop(1,'#3a55d8'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    function rr(px,py,w,h,r){ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); }
+    x.textBaseline='alphabetic';
+    x.fillStyle='#fff'; x.font='800 46px '+F; x.fillText('LectureLift',90,128);
+    x.font='800 96px '+F; x.fillText('My recap',90,260);
+    var cards=[[String(st.sessions),'sessions done'],[st.time,'total training time'],[String(st.streak),'week streak'],[st.done+' / '+st.planned,'done this week']];
+    cards.forEach(function(cd,i){
+      var px=90+(i%2)*460, py=340+Math.floor(i/2)*400;
+      x.fillStyle='rgba(31,42,74,.92)'; rr(px,py,440,370,36); x.fill();
+      x.fillStyle='#fff'; x.font='800 120px '+F; x.fillText(cd[0],px+36,py+190);
+      x.fillStyle='#9db1ff'; x.font='700 34px '+F; x.fillText(cd[1],px+36,py+270);
+    });
+    x.fillStyle='#fff'; x.font='800 34px '+F; x.fillText('Free student planner',90,H-92);
+    x.font='500 34px '+F; x.textAlign='right'; x.fillText('lecturelift.co.uk',990,H-92); x.textAlign='left';
+    return c;
+  }
+  var sw=$('shareWeekBtn'), sr=$('shareRecapBtn'), sm=$('shareWeekMsg');
   function say(t){ if(sm){ sm.textContent=''; setTimeout(function(){ sm.textContent=t; },30); } }
-  if(sw){ sw.addEventListener('click',function(){
-    var c=drawWeek(); if(!c){ say('Add your week first.'); return; }
+  function shareImg(draw,file,title,empty){
+    var c=draw(); if(!c){ say(empty); return; }
     c.toBlob(function(b){
       if(!b){ say('We couldn\u2019t make the picture. Please try again.'); return; }
-      var f=null; try{ f=new File([b],'my-week-lecturelift.png',{type:'image/png'}); }catch(e){}
+      var f=null; try{ f=new File([b],file,{type:'image/png'}); }catch(e){}
       if(f && navigator.canShare && navigator.canShare({files:[f]}) && navigator.share){
-        navigator.share({files:[f],title:'My week',text:'My week, planned with LectureLift. '+URL}).catch(function(){});
+        navigator.share({files:[f],title:title,text:title+', made with LectureLift. '+URL}).catch(function(){});
         return;
       }
-      var u=URL_.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download='my-week-lecturelift.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      var u=URL_.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=file; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ URL_.revokeObjectURL(u); },4000); say('Picture saved to your downloads.');
     },'image/png');
-  }); }
+  }
+  if(sw){ sw.addEventListener('click',function(){ shareImg(drawWeek,'my-week-lecturelift.png','My week','Add your week first.'); }); }
+  if(sr){ sr.addEventListener('click',function(){ shareImg(drawRecap,'my-recap-lecturelift.png','My recap','Add your week first.'); }); }
+  // First-visit "start here" banner
+  (function(){
+    var sb=$('startBar'); if(!sb) return;
+    var k='ll-start-v1', seen=false; try{ seen=!!localStorage.getItem(k); }catch(e){ seen=!!window.__llSb; }
+    if(seen) return; sb.hidden=false;
+    function hide(){ try{ localStorage.setItem(k,'1'); }catch(e){ window.__llSb=1; } sb.hidden=true; }
+    var x1=$('sbX'), g1=$('sbGo'); if(x1) x1.addEventListener('click',hide); if(g1) g1.addEventListener('click',hide);
+  })();
   var URL_=window.URL||window.webkitURL;
 
   // Add to home screen nudge (dashboard only, phones, once in a while)
