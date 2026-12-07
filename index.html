@@ -1075,6 +1075,12 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .restbtn:hover{background:color-mix(in srgb, var(--accent) 16%, var(--surface))}
 .wlast{flex-basis:100%; font-size:.75rem; color:var(--muted); min-height:0}
 .wlast:empty{display:none}
+.sets{flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem}
+.setb{font:inherit; font-size:.8rem; font-weight:700; width:2.2rem; height:2.2rem; border-radius:50%; border:2px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer}
+.setb[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.swapbtn{font:inherit; font-size:.8rem; font-weight:700; padding:.3rem .8rem; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--link); cursor:pointer; margin-left:auto}
+.swapmsg{flex-basis:100%; font-size:.85rem; color:var(--ink); margin:0}
+.swapmsg:empty{display:none}
 .restbar{position:fixed; left:.75rem; right:4.6rem; bottom:.75rem; z-index:45; display:flex; align-items:center; gap:.5rem; padding:.55rem .8rem; border-radius:1.2rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 14px 34px -10px rgba(20,30,80,.5); max-width:32rem}
 @media (min-width:700px){.restbar{left:50%; right:auto; transform:translateX(-50%); width:max-content}}
 .restbar[hidden]{display:none}
@@ -3952,9 +3958,43 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         if(canLog){ h+='<input class="wlog" type="text" inputmode="decimal" maxlength="10" data-ex="'+esc(n)+'" placeholder="kg" value="'+esc(e?e.w:'')+'" aria-label="Weight lifted for '+esc(n)+'">'; }
         h+='<button type="button" class="restbtn" aria-label="Start rest timer">Rest</button></span>';
         if(canLog){ h+='<span class="wlast" aria-live="polite">'+esc(lastTxt(n))+'</span>'; }
+        var ns=Math.min(6,parseInt(m[2],10)||0), st=setTicks(n);
+        if(ns>0){
+          h+='<span class="sets" role="group" aria-label="Sets done">';
+          for(var k=0;k<ns;k++){ h+='<button type="button" class="setb" data-ex="'+esc(n)+'" data-i="'+k+'" aria-pressed="'+(st[k]?'true':'false')+'" aria-label="Set '+(k+1)+'">'+(k+1)+'</button>'; }
+          h+='<button type="button" class="swapbtn" data-ex="'+esc(n)+'" aria-expanded="false">Swap</button></span><p class="swapmsg" aria-live="polite"></p>';
+        }
         return h+'</li>';
       }).join('');
     }
+    var SETK='lecturelift-sets-v1', sets=null;
+    function loadSets(){
+      var today=isoDate(new Date());
+      if(sets && sets.d===today) return sets;
+      sets={d:today,t:{}};
+      try{ var o=JSON.parse(localStorage.getItem(SETK)||'null'); if(o && o.d===today && o.t && typeof o.t==='object'){ sets.t=o.t; } }catch(e){}
+      return sets;
+    }
+    function setTicks(n){ var a=loadSets().t[n]; return Array.isArray(a)?a:[]; }
+    document.addEventListener('click',function(ev){
+      var t=ev.target, b=t && t.closest?t.closest('.setb'):null;
+      if(b){
+        var n=b.getAttribute('data-ex'), i=+b.getAttribute('data-i'), S=loadSets(), a=Array.isArray(S.t[n])?S.t[n]:[];
+        a[i]=!a[i]; S.t[n]=a;
+        try{ localStorage.setItem(SETK,JSON.stringify(S)); }catch(e){}
+        Array.prototype.forEach.call(document.querySelectorAll('.setb'),function(x){ if(x.getAttribute('data-ex')===n && +x.getAttribute('data-i')===i){ x.setAttribute('aria-pressed',a[i]?'true':'false'); } });
+        return;
+      }
+      var w=t && t.closest?t.closest('.swapbtn'):null;
+      if(!w) return;
+      var li=w.closest('li'), msg=li?li.querySelector('.swapmsg'):null; if(!msg) return;
+      if(w.getAttribute('aria-expanded')==='true'){ msg.textContent=''; w.setAttribute('aria-expanded','false'); return; }
+      var sw=window.LLX && window.LLX.swap ? window.LLX.swap(w.getAttribute('data-ex')) : null;
+      msg.textContent='';
+      if(sw){ msg.appendChild(document.createTextNode('Kit taken? Do this instead: ')); var st=document.createElement('strong'); st.textContent=sw; msg.appendChild(st); }
+      else { msg.appendChild(document.createTextNode('No set swap for this one. ')); var a2=document.createElement('a'); a2.href='#exercises'; a2.textContent='Find a similar move in the library'; msg.appendChild(a2); }
+      w.setAttribute('aria-expanded','true');
+    });
     document.addEventListener('change',function(ev){
       var t=ev.target;
       if(!t || !t.classList || !t.classList.contains('wlog')) return;
@@ -5714,7 +5754,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function saveFavs(){ try{ localStorage.setItem(FK,JSON.stringify(Object.keys(favs))); }catch(e){} }
   function favCount(){ return Object.keys(favs).filter(function(n){ return list.some(function(x){return x.n===n;}); }).length; }
   loadFavs();
+  function findEx(name){
+    var c=String(name||'').toLowerCase().replace(/\s*\([^)]*\)/g,'').trim(), tries=[c];
+    c.split(/\s+or\s+/).forEach(function(x){ tries.push(x.trim()); });
+    c=c.replace(/\s+(holding a dumbbell|hold)$/,''); tries.push(c); tries.push(c.replace(/^(\S+(?: \S+)?) or (\S+ )?(\S+)$/,'$1 $3'));
+    tries.slice().forEach(function(x){ tries.push(x.replace(/s$/,'')); tries.push('bodyweight '+x); tries.push('dumbbell '+x); tries.push(x.replace(/^cable or band /,'cable ')); tries.push(x.replace(/^(single-arm|one-arm|seated|standing|barbell|dumbbell|machine)\s+/,'')); });
+    for(var i=0;i<tries.length;i++){ for(var j=0;j<list.length;j++){ if(list[j].n.toLowerCase()===tries[i]){ return list[j]; } } }
+    return null;
+  }
   window.LLX={
+    swap:function(n){ var x=findEx(n); return x&&x.swap?x.swap:null; },
     names:function(){ return list.map(function(x){ return {n:x.n,g:x.g}; }); },
     favs:function(){ return list.filter(function(x){return favs[x.n];}).map(function(x){ return {n:x.n,g:x.g,eq:x.eq,cue:x.cue,swap:x.swap}; }); },
     toggle:function(n){ if(favs[n]){ delete favs[n]; } else { favs[n]=true; } saveFavs(); window.dispatchEvent(new Event('ll-favs')); }

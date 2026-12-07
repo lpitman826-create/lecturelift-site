@@ -325,5 +325,16 @@
  "Simple (default)": "Syml (diofyn)",
  "10 min before": "10 munud ymlaen llaw",
  "30 min before": "30 munud ymlaen llaw",
- "1 hour before": "1 awr ymlaen llaw"
+ "1 hour before": "1 awr ymlaen llaw",
+ "Sets done": "Setiau wedi’u gwneud",
+ "Swap": "Newid",
+ "Kit taken? Do this instead:": "Offer yn cael ei ddefnyddio? Gwnewch hwn yn lle:",
+ "No set swap for this one.": "Does dim dewis arall penodol ar gyfer hwn.",
+ "Find a similar move in the library": "Dewch o hyd i symudiad tebyg yn y llyfrgell",
+ "Set 1": "Set 1",
+ "Set 2": "Set 2",
+ "Set 3": "Set 3",
+ "Set 4": "Set 4",
+ "Set 5": "Set 5",
+ "Set 6": "Set 6"
 }
