@@ -1223,6 +1223,8 @@ h2{margin-bottom:.7rem}
 :root[data-club="mono"] .hero h1 .hl{background:none; color:inherit; -webkit-text-fill-color:currentColor}
 .hero .btnrow{gap:.7rem}
 .hero .btnrow .btn{padding:.95rem 1.7rem}
+.usageline{margin:.8rem 0 0; font-size:.9rem; color:var(--muted)}
+.usageline strong{color:var(--ink)}
 .trust{list-style:none; display:flex; flex-wrap:wrap; gap:.45rem 1.3rem; margin:1.5rem 0 0; padding:0; font-size:.95rem; font-weight:600; color:var(--muted)}
 .trust li{display:inline-flex; align-items:center; gap:.5rem}
 .trust li::before{content:"\2713"; flex:none; display:grid; place-items:center; width:1.25rem; height:1.25rem; border-radius:50%; font-size:.72rem; font-weight:800; color:var(--accent-ink); background:var(--accent)}
@@ -1661,6 +1663,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="lede pub">Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.</p>
       <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn alt" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
+      <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
        <p class="clubline pub">Not the captain? <button type="button" class="tellcap" id="homeTellCap">Send club mode to your captain</button> <span id="homeTellCapMsg" role="status" aria-live="polite"></span></p>
       <div class="heroart pub" aria-hidden="true"><svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -7836,6 +7839,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 })();
 </script>
 <script>
+/* Visit count on the home page: only shows once stats.json (updated weekly from Cloudflare) reaches 100. */
+(function(){ var el=document.getElementById('usageLine'); if(!el||!window.fetch) return;
+  fetch('stats.json?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(s){
+    if(s && s.visits30>=100){ document.getElementById('usageN').textContent=Number(s.visits30).toLocaleString('en-GB'); el.hidden=false; }
+  }).catch(function(){});
+})();
 /* Cloudflare Web Analytics: cookie-free visit counts (see the Privacy page). Paste the token from Cloudflare into CF_TOKEN.
    Only runs on lecturelift.co.uk, so local tests and previews are never counted. */
 (function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
