@@ -202,6 +202,7 @@ add(D3+' (Morning|Lunchtime|Afternoon|Evening): (\\d+) of (\\d+) free\\. Pick th
 add('Best weekday time: '+D3+' (morning|lunchtime|afternoon|evening), with (\\d+) of (\\d+) free\\.(?: Not free: (.+)\\.| (Everyone is free)\\.)', function(m){
   return 'Yr amser gorau yn ystod yr wythnos: '+dayBlock(m[1],m[2])+', gyda '+m[3]+' o '+m[4]+' yn rhydd.'+(m[5]?' Ddim yn rhydd: '+m[5]+'.':' Mae pawb yn rhydd.');
 });
+add('(.+?) ?\\{(\\d+)\\}Pick this time\\{/\\2\\}', function(m,L){ return K(L,m[1])+' {'+m[2]+'}Dewis yr amser hwn{/'+m[2]+'}'; });
 add('Picked '+D3+' (morning|lunchtime|afternoon|evening): (\\d+) of (\\d+) selected players are free\\. Choose a type and tap Add to selected plans\\.', function(m){
   return 'Wedi dewis '+dayBlock(m[1],m[2])+': mae '+m[3]+' o’r '+plr(m[4])+' a ddewiswyd yn rhydd. Dewiswch fath a thapiwch “Ychwanegu at y cynlluniau a ddewiswyd”.';
 });
@@ -224,8 +225,8 @@ add('Posted: ([\\s\\S]+)', function(m){ return 'Wedi’i phostio: '+m[1]; });
 add('Message: ([\\s\\S]+)', function(m){ return 'Neges: '+m[1]; });
 add('Club sessions shown for (.+)\\.', function(m){ return 'Sesiynau clwb ar gyfer '+m[1]+'.'; });
 add('(This week|Next week): (\\d+) gym, (\\d+) runs?, (\\d+) club sessions?(?:, (\\d+) match(?:es)?)?\\.(?: (\\d+) club sessions? (?:is|are) in a busy part of your day\\.)?(?: (\\d+) days? (?:has|have) more than one session\\.)?', function(m){
-  var t=(m[1]==='This week'?'Yr wythnos hon':'Wythnos nesaf')+': '+m[2]+' sesiwn gampfa, '+runs(m[3])+', '+m[4]+' sesiwn clwb'+(m[5]?', '+m[5]+' gêm':'')+'.';
-  if(m[6]) t+=' Mae '+m[6]+' sesiwn clwb mewn rhan brysur o’ch diwrnod.';
+  var t=(m[1]==='This week'?'Yr wythnos hon':'Wythnos nesaf')+': '+m[2]+' sesiwn gampfa, '+runs(m[3])+', '+m[4]+' sesiwn glwb'+(m[5]?', '+m[5]+' gêm':'')+'.';
+  if(m[6]) t+=' Mae '+m[6]+' sesiwn glwb mewn rhan brysur o’ch diwrnod.';
   if(m[7]) t+=' Mae gan '+days(m[7])+' fwy nag un sesiwn.';
   return t;
 });
@@ -236,9 +237,9 @@ add('Match: (.+) on '+D3+' (\\d{1,2}) '+M3+'(?: at '+TM+')?\\. Rest day '+D3+' (
 });
 add('Match: (.+?)(?: at '+TM+')?', function(m){ return (m[1]==='a fixture'?'Gêm':'Gêm: '+m[1])+(m[2]?' am '+m[2]:''); });
 /* a club session with the coach's note: "Gym - bring boots" (the note stays as typed) */
-add('(Gym|Run|Match|Other) - (.+)', function(m,L){ return L.t(m[1])+' - '+m[2]; });
+add('(Gym|Run|Match|Other) - (.+)', function(m,L){ return L.t(m[1])+' - '+K(L,m[2]); });
 /* the coach's list: "Alex | Mon, Morning: Gym - bring boots" */
-add('(.+) \\| '+D3+', (Morning|Lunchtime|Afternoon|Evening): (Gym|Run|Match|Other)(?: - (.+))?', function(m,L){ return m[1]+' | '+uc1(dayBlock(m[2],m[3]))+': '+L.t(m[4])+(m[5]?' - '+m[5]:''); });
+add('(.+) \\| '+D3+', (Morning|Lunchtime|Afternoon|Evening): (Gym|Run|Match|Other)(?: - (.+))?', function(m,L){ return m[1]+' | '+uc1(dayBlock(m[2],m[3]))+': '+L.t(m[4])+(m[5]?' - '+K(L,m[5]):''); });
 /* the player's week: day headings and tick boxes */
 add(DF+'\\{(\\d+)\\}Today\\{/\\2\\}', function(m){ return DAY[m[1]]+'{'+m[2]+'}Heddiw{/'+m[2]+'}'; });
 add('Done: (.+?), '+DF+' (.+)', function(m,L){
@@ -250,13 +251,13 @@ add('Your coach set this for the (morning|lunchtime|afternoon|evening)\\. Check 
   return 'Mae eich hyfforddwr wedi gosod y sesiwn hon '+({morning:'yn y bore',lunchtime:'amser cinio',afternoon:'yn y prynhawn',evening:'gyda’r nos'})[m[1]]+'. Gwiriwch yr union amser gyda’ch hyfforddwr.';
 });
 add('Nothing to add yet for (this|next) week\\.', function(m){ return 'Does dim i’w ychwanegu eto ar gyfer '+(m[1]==='this'?'yr wythnos hon':'wythnos nesaf')+'.'; });
-add('Calendar file ready \\((\\d+) events?\\)\\. Open it to add them\\. Lectures are not included\\.', function(m){ return 'Mae’r ffeil calendr yn barod ('+events(m[1])+'). Agorwch hi i’w hychwanegu. Dydy darlithoedd ddim wedi’u cynnwys.'; });
+add('Calendar file ready \\((\\d+) events?\\)\\. Open it to add them\\. Lectures are not included\\.', function(m){ return 'Mae’r ffeil galendr yn barod ('+events(m[1])+'). Agorwch hi i’w hychwanegu. Dydy darlithoedd ddim wedi’u cynnwys.'; });
 add('(\\d+)\\. Sessions added \\((\\d+)\\)', function(m){ return m[1]+'. Sesiynau wedi’u hychwanegu ('+m[2]+')'; });
 add('(.+) \\((\\d+) hours?\\)', function(m,L){ var a=T(L,m[1]); return a==null?null:a+' ('+hrs(m[2])+')'; });
 add('(.+) training this week', function(m){ return m[1]==='Club'?'Hyfforddiant y clwb yr wythnos hon':'Hyfforddiant '+m[1]+' yr wythnos hon'; });
 add(D3+' (morning|lunchtime|afternoon|evening), (gym|run|match|other)(?: \\((.+?)\\))?: (.+)', function(m,L){
   var who=m[5]==='whole squad'?'y garfan gyfan':K(L,m[5]);
-  return uc1(dayBlock(m[1],m[2]))+', '+({gym:'campfa',run:'rhedeg',match:'gêm',other:'arall'})[m[3]]+(m[4]?' ('+m[4]+')':'')+': '+who;
+  return uc1(dayBlock(m[1],m[2]))+', '+({gym:'campfa',run:'rhedeg',match:'gêm',other:'arall'})[m[3]]+(m[4]?' ('+K(L,m[4])+')':'')+': '+who;
 });
 
 /* ---------- odds and ends ---------- */

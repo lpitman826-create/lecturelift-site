@@ -6015,7 +6015,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(st) renderPlans();
     if(st){ setHead(); document.getElementById('clColour').value=st.c; var hide=!!st.mono; document.getElementById('clColourRow').style.display=hide?'none':'flex'; document.getElementById('clColourLbl').style.display=hide?'none':'block'; }
   }
-  function fillSquad(sel){ if(sel.options.length) return; SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }); }
+  function fillSquad(sel){ if(sel.options.length) return; SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; o.setAttribute('data-notr',''); sel.appendChild(o); }); }
   var FX='lecturelift-clubfix-v1', CH='lecturelift-clubchal-v1', fixtures=[];
   function loadFx(){ try{ var r=JSON.parse(localStorage.getItem(K(FX))||'[]'); fixtures=Array.isArray(r)?r.filter(function(f){return f&&typeof f.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.date);}):[]; }catch(e){ fixtures=[]; } fixtures.sort(function(a,b){return a.date<b.date?-1:1;}); }
   function saveFx(){ try{ localStorage.setItem(K(FX),JSON.stringify(fixtures)); }catch(e){} }
@@ -6026,7 +6026,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function monthCount(name){ var now=new Date(), c=0; (plans[name]||[]).forEach(function(x){ if(x.done && x.doneAt){ var d=new Date(x.doneAt); if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()) c++; } }); return c; }
   function renderBoard(ol,emptyEl){
     ol.innerHTML=''; var rows=SQUAD.map(function(n){return {n:n,c:monthCount(n)};}).filter(function(r){return r.c>0;}).sort(function(a,b){return b.c-a.c;});
-    rows.forEach(function(r,i){ var li=document.createElement('li'); var a=document.createElement('span'); a.textContent=(i+1)+'. '+r.n; var b=document.createElement('strong'); b.textContent=r.c+(r.c===1?' session':' sessions'); li.appendChild(a); li.appendChild(b); ol.appendChild(li); });
+    rows.forEach(function(r,i){ var li=document.createElement('li'); var a=document.createElement('span'); a.textContent=(i+1)+'. '+r.n; a.setAttribute('data-notr',''); var b=document.createElement('strong'); b.textContent=r.c+(r.c===1?' session':' sessions'); li.appendChild(a); li.appendChild(b); ol.appendChild(li); });
     emptyEl.hidden=rows.length>0;
   }
   function renderExtras(){
@@ -6041,7 +6041,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var al=document.getElementById('atList'); al.innerHTML='';
     SQUAD.forEach(function(n){ var items=plans[n]||[], d=items.filter(function(x){return x.done;}).length, t=items.length;
       var li=document.createElement('li'); li.style.display='block'; var top=document.createElement('div'); top.style.cssText='display:flex; justify-content:space-between; gap:.5rem';
-      var a=document.createElement('span'); a.textContent=n; var b=document.createElement('strong'); b.textContent=t?(d+' of '+t+' done'):'No sessions set'; top.appendChild(a); top.appendChild(b); li.appendChild(top);
+      var a=document.createElement('span'); a.textContent=n; a.setAttribute('data-notr',''); var b=document.createElement('strong'); b.textContent=t?(d+' of '+t+' done'):'No sessions set'; top.appendChild(a); top.appendChild(b); li.appendChild(top);
       var bar=document.createElement('span'); bar.className='cbar'; var i=document.createElement('i'); i.style.width=(t?Math.round(d/t*100):0)+'%'; bar.appendChild(i); li.appendChild(bar); al.appendChild(li); });
     var ct=chTitle(); var ti=document.getElementById('chTitle'); if(document.activeElement!==ti) ti.value=(ct==='Most sessions this month'?'':ct);
     document.getElementById('mbBoardTitle').textContent=ct;
@@ -6051,7 +6051,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var picked={};
   function buildWho(){
     var w=document.getElementById('adWho'); if(!w.children.length){
-      SQUAD.forEach(function(n){ if(picked[n]===undefined) picked[n]=true; var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.setAttribute('aria-pressed',picked[n]?'true':'false');
+      SQUAD.forEach(function(n){ if(picked[n]===undefined) picked[n]=true; var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.setAttribute('data-notr',''); b.setAttribute('aria-pressed',picked[n]?'true':'false');
         b.addEventListener('click',function(){ picked[n]=!picked[n]; b.setAttribute('aria-pressed',picked[n]?'true':'false'); count(); });
         w.appendChild(b); });
       count();
@@ -6095,7 +6095,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     document.getElementById('cfSport').value=setup.sport;
     var pg=document.getElementById('cfPos'); pg.innerHTML='';
     SQUAD.forEach(function(n){
-      var lab=document.createElement('label'); lab.appendChild(document.createTextNode(n));
+      var lab=document.createElement('label'); var nm=document.createElement('span'); nm.textContent=n; nm.setAttribute('data-notr',''); lab.appendChild(nm);
       var sel=document.createElement('select'); sel.setAttribute('aria-label',n+' position group');
       var none=document.createElement('option'); none.value=''; none.textContent='Not set'; sel.appendChild(none);
       GROUPS[setup.sport].forEach(function(g){ var o=document.createElement('option'); o.textContent=g; sel.appendChild(o); });
@@ -6186,7 +6186,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function buildBusy(){
     var sel=document.getElementById('bzWho'); if(!sel) return;
     var keep=sel.value; sel.innerHTML='';
-    SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+    SQUAD.forEach(function(n){ var o=document.createElement('option'); o.textContent=n; o.setAttribute('data-notr',''); sel.appendChild(o); });
     if(keep&&SQUAD.indexOf(keep)>=0) sel.value=keep;
     drawBusy();
   }
@@ -7241,14 +7241,22 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function nk(s){ return String(s).replace(/\s+/g,' ').trim(); }
   function miss(kind,k,el){
     if(quiet || !window.__cyMiss) return;
+    if(String(k).replace(/[^A-Za-z]/g,'').length<2 || /^\S+@\S+$/.test(k)) return;
     var v=el && el.closest ? el.closest('main[id^="view-"]') : null;
     try{ window.__cyMiss(kind,k,v?v.id.slice(5):(location.hash||'#').slice(1)); }catch(e){}
+  }
+  /* Text that is already Welsh (the page sometimes copies a translated title or label) is left as it is. */
+  var CYV=null;
+  function isCy(k){
+    if(!CYV){ CYV={}; for(var x in D.t){ if(own.call(D.t,x)) CYV[nk(D.t[x])]=1; } }
+    return own.call(CYV,k);
   }
   /* Look up one string: exact match first, then the pattern rules in cy.js. */
   function tr(s){
     if(!D) return null;
     var k=nk(s); if(!k || !/[A-Za-z]/.test(k)) return null;
     if(own.call(D.t,k)) return D.t[k];
+    if(isCy(k)) return k;
     for(var i=0;i<D.r.length;i++){
       var m=k.match(D.r[i][0]);
       if(m){ var o=D.r[i][1](m,api); if(o!=null) return o; }
@@ -7258,6 +7266,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   /* Several lines, each with an optional link at the end (share messages, copied plans). */
   function trText(s){
     if(!on || !D || s==null) return s;
+    if(/^BEGIN:VCALENDAR/.test(String(s))) return s;   /* a calendar file: its text was put in Welsh as it was made */
     return String(s).split('\n').map(function(line){
       if(!/[A-Za-z]/.test(line)) return line;
       /* calendar-file lines (SUMMARY:, DTSTART:...) and long codes with no spaces (backup codes) stay as they are */
@@ -7384,7 +7393,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(w==null){ miss('block',k,el); return false; }
     fill(el,parseT(w),ctx.els);
     var c2={n:0,els:[]}; blockDone.set(el,nk(tpl(el,c2)));
-    for(var i=1;i<ctx.els.length;i++){ if(ctx.els[i] && ctx.els[i].nodeType===1) attrsIn(ctx.els[i]); }
+    for(var i=1;i<ctx.els.length;i++){
+      var e=ctx.els[i]; if(!e || e.nodeType!==1) continue;
+      attrsIn(e);
+      if(e.nodeName.toUpperCase()==='SELECT') kids(e);   /* a drop-down inside a label: its options need Welsh too */
+    }
     return true;
   }
   function attrsIn(el){
