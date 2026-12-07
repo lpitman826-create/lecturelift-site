@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
   if (seen.status === 409) return new Response("duplicate", { status: 200 });
   try { await handle(ev); } catch (e) {
     await sb(`stripe_events?id=eq.${ev.id}`, { method: "DELETE" }); // let Stripe retry
-    console.error(e); return new Response("error", { status: 500 });
+    console.error(e); return new Response("error: " + String(e), { status: 500 });
   }
   return new Response("ok", { status: 200 });
 });
