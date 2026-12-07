@@ -875,6 +875,7 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .exhead{all:unset; box-sizing:border-box; display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem; width:100%; cursor:pointer; border-radius:.5rem}
 .exhead:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
 .exhead h3{margin:0 0 .45rem}
+html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; font-size:.78rem; font-weight:500; color:var(--muted); margin-top:.1rem}
 .chev{flex:none; width:.55rem; height:.55rem; margin-top:.4rem; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .25s}
 .excard.open .chev{transform:rotate(-135deg); margin-top:.6rem}
 .authlinks [hidden],nav [hidden]{display:none!important}
@@ -898,9 +899,6 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .plist li.gymi{border-left:4px solid var(--accent)}
 .plist li.empty{border-style:dashed; color:var(--muted)}
 .qlinks{display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin-top:.6rem}
-.cynote{margin:.75rem auto 0; max-width:1100px; width:calc(100% - 2rem); box-sizing:border-box; padding:.7rem 1rem; border-radius:.8rem; background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); font-size:.92rem; color:var(--ink)}
-.cynote[hidden]{display:none}
-.cynote a{color:var(--accent); font-weight:600}
 .refcode{margin:.5rem 0 .75rem; font-size:1rem}
 .refcode strong{font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.12em; font-size:1.15rem; color:var(--accent)}
 .refbox{width:100%; box-sizing:border-box; margin-top:.5rem; font-size:.9rem}
@@ -1572,6 +1570,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=77';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -1615,7 +1615,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   </header>
   <div class="plusbar" id="plusBar"><span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span><span id="plusBarTxt">Plus is free to try right now.</span><a id="plusBarLink" href="#checkout">Get Plus</a><button type="button" class="pbx" id="plusBarX" aria-label="Hide this message">×</button></div>
 
-<p class="cynote" id="cyNote" lang="cy" role="note" hidden>Dim ond rhai tudalennau sydd yn Gymraeg hyd yn hyn, felly mae’r dudalen hon yn Saesneg ar hyn o bryd. <a href="#home">Yn ôl i’r cynllunydd</a></p>
 
 <main id="view-home">
   <div class="hero">
@@ -4618,7 +4617,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     }
 
     // Reminders: calendar file with alerts
-    function icsEsc(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+    function icsEsc(t){ return String(window.LLLang?LLLang.trText(String(t)):t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
     function fold(l){
       // RFC 5545: a line is at most 75 bytes (not characters); never split inside a multi-byte character
       var out=[], cur='', n=0;
@@ -4653,7 +4652,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         if(repeat){ L.push('RRULE:FREQ=WEEKLY;COUNT=12'); }
         L.push('SUMMARY:'+icsEsc('LectureLift: '+x.txt));
         L.push('DESCRIPTION:'+icsEsc(x.detail?x.detail.join('\n'):'Planned with LectureLift'));
-        L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time to train','TRIGGER:-PT'+mins+'M','END:VALARM');
+        L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Time to train'),'TRIGGER:-PT'+mins+'M','END:VALARM');
         L.push('END:VEVENT');
       });
       L.push('END:VCALENDAR');
@@ -5723,15 +5722,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       return '<article class="excard locked"><h3>'+esc(x.n)+'</h3><div class="tags">'+tags+'</div><p>Included with Plus. <a href="#pricing">See Plus</a></p></article>';
     }
     var o=!!openCard[x.n];
-    return '<article class="excard'+(o?' open':'')+'"><div class="exrow"><button type="button" class="exhead" data-card="'+esc(x.n)+'" aria-expanded="'+(o?'true':'false')+'"><h3>'+esc(x.n)+'</h3><span class="chev" aria-hidden="true"></span></button>'+favBtn(x)+'</div><div class="tags">'+tags+'</div>'+(o?'<p>'+esc(x.cue)+'</p><p class="swap"><strong>Swap for:</strong> '+esc(x.swap)+'</p>':'')+'</article>';
+    return '<article class="excard'+(o?' open':'')+'"><div class="exrow"><button type="button" class="exhead" data-card="'+esc(x.n)+'" aria-expanded="'+(o?'true':'false')+'"><h3 data-en="'+esc(x.n)+'">'+esc(x.n)+'</h3><span class="chev" aria-hidden="true"></span></button>'+favBtn(x)+'</div><div class="tags">'+tags+'</div>'+(o?'<p>'+esc(x.cue)+'</p><p class="swap"><strong>Swap for:</strong> '+esc(x.swap)+'</p>':'')+'</article>';
   }
   function draw(){
-    var term=q.trim().toLowerCase();
+    var L=window.LLLang, term=L?L.q(q):q.trim().toLowerCase(); function hay(t){ return L?L.hay(t):String(t).toLowerCase(); }
     var out=list.filter(function(x){
       var locked=isLocked(x);
       var okG=(g==='All'||x.g===g), okE=(e==='Any equipment'||x.eq===e), okS=(sp==='Any sport'||('|'+x.sp+'|').indexOf('|'+sp+'|')>-1);
       var okF=!savedOnly||!!favs[x.n];
-      var okQ=!term || x.n.toLowerCase().indexOf(term)>-1 || (!locked && x.cue.toLowerCase().indexOf(term)>-1);
+      var okQ=!term || hay(x.n).indexOf(term)>-1 || (!locked && hay(x.cue).indexOf(term)>-1);
       return okG&&okE&&okS&&okQ&&okF;
     });
     var by={}; out.forEach(function(x){ (by[x.g]=by[x.g]||[]).push(x); });
@@ -6381,7 +6380,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     td.addEventListener('click',function(){ cwOff=0; pr(); },true);
     function pad(v){ return ('0'+v).slice(-2); }
     function ds(dt){ return dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate()); }
-    function esc(x){ return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+    function esc(x){ return String(window.LLLang?LLLang.trText(String(x)):x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
     cal.addEventListener('click',function(){
       var mp=document.getElementById('mbPlayer'), who=mp?mp.value:'', r=cwRows(who,cwOff), mon=new Date(); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+7*cwOff);
       var nw=new Date(), stamp=nw.getUTCFullYear()+pad(nw.getUTCMonth()+1)+pad(nw.getUTCDate())+'T'+pad(nw.getUTCHours())+pad(nw.getUTCMinutes())+pad(nw.getUTCSeconds())+'Z';
@@ -6564,7 +6563,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var tg=document.getElementById('adToggleAll');
   function secs(){ return document.querySelectorAll('details.adsec'); }
   function tgLabel(){ var any=false; for(var i=0;i<secs().length;i++){ if(!secs()[i].open) any=true; } tg.textContent=any?'Open all sections':'Close all sections'; }
-  tg.addEventListener('click',function(){ var open=tg.textContent==='Open all sections'; for(var i=0;i<secs().length;i++) secs()[i].open=open; tgLabel(); });
+  tg.addEventListener('click',function(){ var open=false; for(var j=0;j<secs().length;j++){ if(!secs()[j].open) open=true; } for(var i=0;i<secs().length;i++) secs()[i].open=open; tgLabel(); });
   for(var si=0;si<secs().length;si++) secs()[si].addEventListener('toggle',tgLabel);
   tgLabel();
   document.getElementById('clColour').addEventListener('input',function(){ if(!st) return; st.c=this.value; st.def=false; save(); apply(); });
@@ -6851,7 +6850,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
     hide('plusSoon', true); hide('prSoon', true); hide('termsRefIntro', true);
     var bt = $('plusBarTxt'); var fo = P.founding ? P.founding() : { active: false };
-    if (bt && !/^Club mode/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : 'Get Plus from £2.99 a month.';
+    if (bt && !/^(Club mode|Modd clwb)/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : 'Get Plus from £2.99 a month.';
     if (fo.configured) hide('termsFounding', false);
     hide('coAgreeRow', false);
     var agBox = $('coAgree'); if (agBox){ agBox.addEventListener('change', function(){ var am = $('coAgreeMsg'); if (am && agBox.checked) am.textContent = ''; }); }
@@ -6994,11 +6993,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var q=$('dsQ'), res=$('dsRes'); if(!q||!res) return;
   function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function find(v){
-    v=v.trim().toLowerCase(); if(!v) return [];
+    var L=window.LLLang; function hay(t){ return L?L.hay(t):String(t).toLowerCase(); } v=L?L.q(v):v.trim().toLowerCase(); if(!v) return [];
     var out=[];
-    PAGES.forEach(function(p){ if((p[0]+' '+p[2]).toLowerCase().indexOf(v)>-1){ out.push({t:p[0],h:p[1],k:'Page'}); } });
+    PAGES.forEach(function(p){ if((hay(p[0])+' '+hay(p[2])).indexOf(v)>-1){ out.push({t:p[0],h:p[1],k:'Page'}); } });
     var ms=[]; try{ ms=(window.LLX&&window.LLX.names)?window.LLX.names():[]; }catch(e){}
-    var c=0; ms.forEach(function(m){ if(c<5 && m.n.toLowerCase().indexOf(v)>-1){ out.push({t:m.n,h:'#exercises',k:m.g||'Move',q:m.n}); c++; } });
+    var c=0; ms.forEach(function(m){ if(c<5 && hay(m.n).indexOf(v)>-1){ out.push({t:m.n,h:'#exercises',k:m.g||'Move',q:m.n}); c++; } });
     return out.slice(0,8);
   }
   function show(){
@@ -7220,94 +7219,269 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 })();
 </script>
 <script>
-/* Cymraeg: a Welsh option for the main pages. Text that has a Welsh version is swapped in place;
-   anything without one stays in English. The choice is kept on this device (ll-lang-v1). */
+/* Cymraeg. The Welsh text lives in cy.js, which only loads when someone picks Cymraeg.
+   Every piece of English on the page (text, mixed text with links or bold, labels, page titles,
+   share messages and the share image) is looked up there and swapped in place. Anything without
+   a Welsh version stays in English. Emails to hello@ stay in English so Lewis can read them.
+   Going back to English reloads the page. The choice is kept on this device (ll-lang-v1). */
 (function(){
-  var LK='ll-lang-v1', CY={"My space": "Fy ngofod", "Planner": "Cynllunydd", "Home": "Hafan", "With a mate": "Gyda ffrind", "Exercises": "Ymarferion", "Tips": "Awgrymiadau", "About": "Amdanom", "FAQ": "Cwestiynau cyffredin", "Plus": "Plus", "Pricing": "Prisiau", "Clubs": "Clybiau", "Get Plus": "Cael Plus", "Log in": "Mewngofnodi", "Sign up": "Cofrestru", "Sign out": "Allgofnodi", "Main": "Prif ddewislen", "Plus is free to try right now.": "Mae Plus am ddim i roi cynnig arno nawr.", "Hide this message": "Cuddio’r neges hon", "Skip to the planner": "Neidio i’r cynllunydd", "Skip to your week": "Neidio i’ch wythnos", "Free student planner · Built in Cardiff": "Cynllunydd am ddim i fyfyrwyr · Wedi’i greu yng Nghaerdydd", "Gym plans that fit": "Cynlluniau campfa sy’n ffitio", "around your lectures": "o gwmpas eich darlithoedd", ", not the other way round.": ", nid y ffordd arall.", "Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.": "Cynlluniau ymarfer syml a fforddiadwy i fyfyrwyr, wedi’u creu o gwmpas eich amserlen, eich cyllideb a’ch nodau.", "Try the planner": "Rhowch gynnig ar y cynllunydd", "Make a free account": "Creu cyfrif am ddim", "Why students use it": "Pam mae myfyrwyr yn ei ddefnyddio", "Free to use": "Am ddim i’w ddefnyddio", "No account needed": "Dim angen cyfrif", "Works on your phone": "Yn gweithio ar eich ffôn", "Run a team?": "Yn rhedeg tîm?", "Try club mode": "Rhowch gynnig ar y modd clwb", "Not the captain?": "Ddim yn gapten?", "Send club mode to your captain": "Anfon y modd clwb at eich capten", "My planner": "Fy nghynllunydd", "Mark your lectures and your training will fit around them. Tap a Gym or Run slot to see the session, then tick it off when it’s done.": "Marciwch eich darlithoedd a bydd eich hyfforddiant yn ffitio o’u cwmpas. Tapiwch slot Campfa neu Rhedeg i weld y sesiwn, yna ticiwch hi pan fydd wedi’i gwneud.", "How it works": "Sut mae’n gweithio", "Mark your week.": "Marciwch eich wythnos.", "Pick Lecture, then tap the slots when you have lectures.": "Dewiswch Darlith, yna tapiwch y slotiau pan fydd gennych ddarlithoedd.", "Choose your goal and days.": "Dewiswch eich nod a’ch diwrnodau.", "Your gym sessions and runs fill the gaps.": "Mae eich sesiynau campfa a’ch rhediadau’n llenwi’r bylchau.", "Tap a Gym or Run slot": "Tapiwch slot Campfa neu Rhedeg", "to see the session, then tick it off when it’s done.": "i weld y sesiwn, yna ticiwch hi pan fydd wedi’i gwneud.", "Tip:": "Awgrym:", "create a free profile": "crëwch broffil am ddim", "to keep your plan next time. Without one, the site resets to this example week when you open it again.": "i gadw’ch cynllun y tro nesaf. Heb un, mae’r wefan yn mynd yn ôl i’r wythnos enghreifftiol hon pan fyddwch yn ei hagor eto.", "Today": "Heddiw", "Up next today": "Nesaf heddiw", "Add your lectures": "Ychwanegwch eich darlithoedd", "Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches or other commitments.": "Tapiwch slot pan fyddwch yn brysur. Defnyddiwch “Marcio slotiau fel” o dan y grid ar gyfer gemau neu ymrwymiadau eraill.", "Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.": "Does dim wedi’i farcio eto. Tapiwch y slotiau pan fydd gennych ddarlithoedd, a bydd eich sesiynau’n ffitio o’u cwmpas.", "View": "Golwg", "Week": "Wythnos", "Day": "Diwrnod", "My plan ↓": "Fy nghynllun ↓", "Day to show": "Diwrnod i’w ddangos", "Mon": "Llun", "Tue": "Maw", "Wed": "Mer", "Thu": "Iau", "Fri": "Gwe", "Sat": "Sad", "Sun": "Sul", "Mon (today)": "Llun (heddiw)", "Lecture": "Darlith", "Seminar": "Seminar", "Gym": "Campfa", "Run": "Rhedeg", "Match": "Gêm", "Other commitment": "Ymrwymiad arall", "Other": "Arall", "Free time": "Amser rhydd", "Swipe sideways to see the whole week.": "Llithrwch i’r ochr i weld yr wythnos gyfan.", "Use the arrow keys to move between slots, Enter or Space to choose.": "Defnyddiwch y bysellau saeth i symud rhwng slotiau, ac Enter neu’r Bylchwr i ddewis.", "Session details": "Manylion y sesiwn", "Close": "Cau", "Close session details": "Cau manylion y sesiwn", "Block this slot": "Blocio’r slot hwn", "Share this session": "Rhannu’r sesiwn hon", "Copy this and send it to a mate:": "Copïwch hwn a’i anfon at ffrind:", "Mark as done": "Marcio’n gyflawn", "Mark done": "Marcio’n gyflawn", "Block this slot uses the “Mark slots as” choice below, and the session moves to another free slot.": "Mae Blocio’r slot hwn yn defnyddio’r dewis “Marcio slotiau fel” isod, ac mae’r sesiwn yn symud i slot rhydd arall.", "Not sure how to do a move?": "Ddim yn siŵr sut i wneud symudiad?", "Browse the exercise library": "Porwch y llyfrgell ymarferion", "Mark slots as": "Marcio slotiau fel", "Clear all": "Clirio’r cyfan", "Reset example": "Ailosod yr enghraifft", "Import lectures from a calendar file": "Mewnforio darlithoedd o ffeil calendr", "Export your uni timetable as an .ics file (Google Calendar, Outlook, Apple Calendar and most uni portals can do this), then choose it here. Timed events in one week become lectures. The file stays on your device and is not uploaded.": "Allforiwch amserlen eich prifysgol fel ffeil .ics (gall Google Calendar, Outlook, Apple Calendar a’r rhan fwyaf o byrth prifysgol wneud hyn), yna dewiswch hi yma. Mae digwyddiadau ag amser mewn un wythnos yn troi’n ddarlithoedd. Mae’r ffeil yn aros ar eich dyfais ac nid yw’n cael ei huwchlwytho.", "Calendar file (.ics)": "Ffeil calendr (.ics)", "Choose your goal and days": "Dewiswch eich nod a’ch diwrnodau", "Goal": "Nod", "Build muscle": "Magu cyhyrau", "Get fitter": "Dod yn fwy heini", "Sport training": "Hyfforddi ar gyfer camp", "Train on": "Hyfforddi ar", "Preferred time": "Hoff amser", "Any time": "Unrhyw bryd", "Morning": "Bore", "Midday": "Canol dydd", "Afternoon": "Prynhawn", "Evening": "Noswaith", "Sport": "Camp", "General": "Cyffredinol", "Rugby": "Rygbi", "Football": "Pêl-droed", "Hockey": "Hoci", "Netball": "Pêl-rwyd", "Basketball": "Pêl-fasged", "Cricket": "Criced", "More options": "Rhagor o ddewisiadau", "Rest days": "Diwrnodau gorffwys", "Smart rest days": "Diwrnodau gorffwys call", "No training on a match day or the day before, easy sessions the day after, and no more than two gym days in a row.": "Dim hyfforddi ar ddiwrnod gêm na’r diwrnod cynt, sesiynau ysgafn y diwrnod wedyn, a dim mwy na dau ddiwrnod campfa yn olynol.", "Run on": "Rhedeg ar", "Session length": "Hyd y sesiwn", "Run length": "Hyd y rhediad", "Your week is saved in this browser only. This is an example plan, so clear it or edit it to match your own timetable.": "Mae eich wythnos wedi’i chadw yn y porwr hwn yn unig. Cynllun enghreifftiol yw hwn, felly cliriwch ef neu ei olygu i gyd-fynd â’ch amserlen chi.", "Your plan": "Eich cynllun", "Tap a Gym or Run slot to see the session, then tick it off when it’s done.": "Tapiwch slot Campfa neu Rhedeg i weld y sesiwn, yna ticiwch hi pan fydd wedi’i gwneud.", "Copy my plan": "Copïo fy nghynllun", "Print my plan": "Argraffu fy nghynllun", "Start a new week": "Dechrau wythnos newydd", "Plan text to copy": "Testun y cynllun i’w gopïo", "Want ready-made sessions, calendar reminders, saved weeks and progress tracking?": "Eisiau sesiynau parod, nodiadau atgoffa yn y calendr, wythnosau wedi’u cadw ac olrhain cynnydd?", "Try Plus (free preview)": "Rhowch gynnig ar Plus (rhagolwg am ddim)", "LectureLift at a glance": "LectureLift yn gryno", "exercises with how-tos and easy swaps": "ymarfer gyda chyfarwyddiadau a dewisiadau hawdd yn eu lle", "ready-made gym and running programmes": "rhaglen gampfa a rhedeg parod", "sports covered, from rugby to cricket": "camp wedi’u cynnwys, o rygbi i griced", "to plan your week, no card needed": "i gynllunio’ch wythnos, dim angen cerdyn", "Getting to the gym is the hard part": "Cyrraedd y gampfa yw’r rhan anodd", "Between lectures, deadlines, and a tight budget, training consistently is difficult. And when you do get there, it’s easy to wander around not knowing what to do.": "Rhwng darlithoedd, terfynau amser a chyllideb dynn, mae’n anodd hyfforddi’n gyson. A phan fyddwch yn cyrraedd, mae’n hawdd crwydro o gwmpas heb wybod beth i’w wneud.", "Three simple steps from timetable to training plan.": "Tri cham syml o amserlen i gynllun hyfforddi.", "Tap the slots when you are busy. We find the gaps that actually work for you.": "Tapiwch y slotiau pan fyddwch yn brysur. Rydym yn dod o hyd i’r bylchau sy’n gweithio i chi.", "Build muscle, get fitter, or train for your sport.": "Magwch gyhyrau, dewch yn fwy heini, neu hyfforddwch ar gyfer eich camp.", "Get your plan": "Cael eich cynllun", "Short, structured sessions of 30 to 45 minutes, with no guesswork.": "Sesiynau byr a threfnus o 30 i 45 munud, heb ddyfalu.", "Everything in one place": "Popeth mewn un lle", "The planner is free to use. Here is the rest of LectureLift to explore.": "Mae’r cynllunydd am ddim i’w ddefnyddio. Dyma weddill LectureLift i chi ei archwilio.", "Exercise library": "Llyfrgell ymarferion", "Search 165 moves by muscle group, equipment or sport. Each one has a how-to and an easy swap.": "Chwiliwch 165 o symudiadau yn ôl grŵp cyhyrau, offer neu gamp. Mae gan bob un gyfarwyddiadau a dewis hawdd yn ei le.", "Browse exercises": "Pori ymarferion", "Train with a mate": "Hyfforddi gyda ffrind", "Find the hours you and a friend are both free, then pick a session to do together.": "Dewch o hyd i’r oriau pan fyddwch chi a ffrind yn rhydd, yna dewiswch sesiwn i’w gwneud gyda’ch gilydd.", "Find shared time": "Dod o hyd i amser ar y cyd", "30-minute sessions": "Sesiynau 30 munud", "Five short gym sessions you can fit between lectures, with no guesswork.": "Pum sesiwn gampfa fer y gallwch eu ffitio rhwng darlithoedd, heb ddyfalu.", "See the sessions": "Gweld y sesiynau", "Plus extras": "Pethau ychwanegol Plus", "Ready-made programmes, saved weeks, calendar reminders and progress. Free to try right now.": "Rhaglenni parod, wythnosau wedi’u cadw, nodiadau atgoffa yn y calendr a chynnydd. Am ddim i roi cynnig arno nawr.", "Try Plus": "Rhowch gynnig ar Plus", "Club mode": "Modd clwb", "One login for a whole squad, every Plus feature unlocked and the site in your club’s colours. Try the preview.": "Un mewngofnodiad i garfan gyfan, pob nodwedd Plus ar agor a’r wefan yn lliwiau eich clwb. Rhowch gynnig ar y rhagolwg.", "Built for how students really train": "Wedi’i greu ar gyfer y ffordd mae myfyrwyr yn hyfforddi go iawn", "Affordable": "Fforddiadwy", "Made with a student budget in mind.": "Wedi’i wneud gyda chyllideb myfyriwr mewn golwg.", "Time-smart": "Call gydag amser", "Sessions built around your week, including busy and exam periods.": "Sesiynau wedi’u creu o gwmpas eich wythnos, gan gynnwys cyfnodau prysur ac arholiadau.", "Clear": "Clir", "Know exactly what to do from the moment you walk in.": "Gwybod yn union beth i’w wneud o’r eiliad y byddwch yn cerdded i mewn.", "Help shape it": "Helpwch i’w siapio", "We’re building this now and want your input. Join the list to hear about new features first. It takes under a minute: add your email and tell us your biggest struggle with the gym.": "Rydym yn adeiladu hwn nawr ac eisiau eich barn. Ymunwch â’r rhestr i glywed am nodweddion newydd yn gyntaf. Mae’n cymryd llai na munud: ychwanegwch eich e-bost a dywedwch wrthym beth yw’ch her fwyaf gyda’r gampfa.", "Join the list": "Ymuno â’r rhestr", "Welcome to LectureLift": "Croeso i LectureLift", "Tick a session off when you finish it.": "Ticiwch sesiwn pan fyddwch wedi’i gorffen.", "Lecture ran late? Tap": "Darlith wedi rhedeg yn hwyr? Tapiwch", "Move": "Symud", "on a session to find another gap that day.": "ar sesiwn i ddod o hyd i fwlch arall y diwrnod hwnnw.", "Send your week to a mate with": "Anfonwch eich wythnos at ffrind gyda", "Share my week": "Rhannu fy wythnos", "Got it": "Iawn", "Open my planner": "Agor fy nghynllunydd", "Share and updates": "Rhannu a diweddariadau", "Tell a mate": "Dweud wrth ffrind", "What’s new": "Beth sy’n newydd", "Search moves and pages": "Chwilio symudiadau a thudalennau", "Search moves and pages, for example squat": "Chwilio symudiadau a thudalennau, er enghraifft sgwat", "Your week and progress": "Eich wythnos a’ch cynnydd", "Your week": "Eich wythnos", "Progress": "Cynnydd", "Milestones": "Cerrig milltir", "this week": "yr wythnos hon", "done this week": "wedi’u gwneud yr wythnos hon", "sessions completed": "sesiwn wedi’u cwblhau", "total training time": "cyfanswm amser hyfforddi", "week streak": "wythnos yn olynol", "Edit my week": "Golygu fy wythnos", "See the session": "Gweld y sesiwn", "View session": "Gweld y sesiwn", "Show me how": "Dangoswch i mi sut", "Put sessions back": "Rhoi’r sesiynau’n ôl", "Choose a day": "Dewiswch ddiwrnod", "Days to train": "Diwrnodau hyfforddi", "Days to run": "Diwrnodau rhedeg", "Runs": "Rhediadau", "Gym programme": "Rhaglen gampfa", "Run programme": "Rhaglen redeg", "Change programme": "Newid rhaglen", "Simple plan": "Cynllun syml", "Shortcuts": "Llwybrau byr", "Edit lectures, goals and days": "Golygu darlithoedd, nodau a diwrnodau", "Search moves, filter by sport": "Chwilio symudiadau, hidlo yn ôl camp", "Find a time you both can train": "Dod o hyd i amser y gall y ddau ohonoch hyfforddi", "Programmes, saved weeks, reminders": "Rhaglenni, wythnosau wedi’u cadw, nodiadau atgoffa", "See how Plus works and what it costs": "Gweld sut mae Plus yn gweithio a faint mae’n ei gostio", "Starter plan quiz": "Cwis cynllun cychwynnol", "Three questions, a plan built for you": "Tri chwestiwn, cynllun wedi’i greu i chi", "Latest updates to LectureLift": "Y diweddariadau diweddaraf i LectureLift", "Get the app": "Cael yr ap", "Add LectureLift to your home screen": "Ychwanegu LectureLift at eich sgrin gartref", "Your profile": "Eich proffil", "First name": "Enw cyntaf", "Save": "Cadw", "Pick the colour that makes your space feel like yours.": "Dewiswch y lliw sy’n gwneud i’ch gofod deimlo fel eich un chi.", "Accent colour": "Lliw acen", "Or wear your club colours. The second colour shows as a stripe under the top bar.": "Neu gwisgwch liwiau eich clwb. Mae’r ail liw yn dangos fel streipen o dan y bar uchaf.", "Blue": "Glas", "Teal": "Gwyrddlas", "Purple": "Porffor", "Orange": "Oren", "Pink": "Pinc", "Green": "Gwyrdd", "Red": "Coch", "Navy": "Glas tywyll", "Maroon": "Marŵn", "Gold": "Aur", "Black": "Du", "Navy and gold": "Glas tywyll ac aur", "Maroon and gold": "Marŵn ac aur", "Black and gold": "Du ac aur", "Green and white": "Gwyrdd a gwyn", "Red and black": "Coch a du", "Blue and white": "Glas a gwyn", "Claret and blue": "Clared a glas", "Purple and gold": "Porffor ac aur", "Text size": "Maint y testun", "Normal": "Arferol", "Large": "Mawr", "Extra large": "Mawr iawn", "Make everything on LectureLift bigger. It is remembered on this device.": "Gwneud popeth ar LectureLift yn fwy. Caiff ei gofio ar y ddyfais hon.", "Invite a friend, get a free month": "Gwahodd ffrind, cael mis am ddim", "Coming soon": "Yn dod cyn bo hir", "Send a friend your invite link. For each friend who joins with it, you get one free month of Plus, up to 12 months. Your friend gets a free month too.": "Anfonwch eich dolen wahodd at ffrind. Am bob ffrind sy’n ymuno gyda hi, cewch un mis o Plus am ddim, hyd at 12 mis. Mae eich ffrind yn cael mis am ddim hefyd.", "Free months are added when accounts open. Invite people now and they will count then.": "Bydd misoedd am ddim yn cael eu hychwanegu pan fydd cyfrifon yn agor. Gwahoddwch bobl nawr a byddant yn cyfrif bryd hynny.", "Your invite code:": "Eich cod gwahodd:", "Send my invite link": "Anfon fy nolen wahodd", "Your invite link": "Eich dolen wahodd", "My moves": "Fy symudiadau", "Tap the star on any move in the Exercise library to keep it here.": "Tapiwch y seren ar unrhyw symudiad yn y Llyfrgell ymarferion i’w gadw yma.", "Open the library": "Agor y llyfrgell", "None yet. This space is only on this device.": "Dim eto. Mae’r gofod hwn ar y ddyfais hon yn unig.", "Privacy and your data": "Preifatrwydd a’ch data", "Account": "Cyfrif", "Your account": "Eich cyfrif", "Create an account": "Creu cyfrif", "Manage subscription": "Rheoli tanysgrifiad", "Delete my account": "Dileu fy nghyfrif", "Yes, delete my account and data": "Ydw, dileu fy nghyfrif a’m data", "Not now": "Nid nawr", "Saved to your account.": "Wedi’i gadw i’ch cyfrif.", "This space is only on this device. Make a free account to keep your plan safe and use it on your phone, laptop and anywhere else.": "Mae’r gofod hwn ar y ddyfais hon yn unig. Crëwch gyfrif am ddim i gadw’ch cynllun yn ddiogel a’i ddefnyddio ar eich ffôn, gliniadur ac unrhyw le arall.", "Get set up": "Paratoi", "Three quick steps and your week is ready to go.": "Tri cham cyflym ac mae eich wythnos yn barod.", "Mark when you’re busy so sessions fit around you.": "Marciwch pan fyddwch yn brysur fel bod sesiynau’n ffitio o’ch cwmpas.", "Choose your goal and training days": "Dewiswch eich nod a’ch diwrnodau hyfforddi", "Your gym sessions and runs fill the free gaps.": "Mae eich sesiynau campfa a’ch rhediadau’n llenwi’r bylchau rhydd.", "Complete your first session": "Cwblhewch eich sesiwn gyntaf", "Tick it off here once it’s done.": "Ticiwch hi yma pan fydd wedi’i gwneud.", "First session": "Sesiwn gyntaf", "Perfect week": "Wythnos berffaith", "Finish every planned session in a week": "Gorffen pob sesiwn sydd wedi’i chynllunio mewn wythnos", "Build your starter plan in 20 seconds": "Creu eich cynllun cychwynnol mewn 20 eiliad", "Answer three quick questions and LectureLift picks your training days and a ready-made programme.": "Atebwch dri chwestiwn cyflym ac mae LectureLift yn dewis eich diwrnodau hyfforddi a rhaglen barod.", "Start the quiz": "Dechrau’r cwis", "It opens like an app, with no app store.": "Mae’n agor fel ap, heb siop apiau.", "Gym plans that fit around your lectures.": "Cynlluniau campfa sy’n ffitio o gwmpas eich darlithoedd.", "Share LectureLift": "Rhannu LectureLift", "Send feedback": "Anfon adborth", "Dark mode": "Modd tywyll", "Light mode": "Modd golau", "Product": "Cynnyrch", "Company": "Cwmni", "Legal": "Cyfreithiol", "Privacy policy": "Polisi preifatrwydd", "Terms of use": "Telerau defnyddio", "Health and safety": "Iechyd a diogelwch", "Contact": "Cysylltu", "LectureLift. Made by Lewis, a uni student in Cardiff, for students.": "LectureLift. Wedi’i wneud gan Lewis, myfyriwr prifysgol yng Nghaerdydd, i fyfyrwyr.", "(opens in a new tab)": "(yn agor mewn tab newydd)", "LectureLifts on Instagram (opens in a new tab)": "LectureLifts ar Instagram (yn agor mewn tab newydd)", "Share LectureLift on WhatsApp (opens in a new tab)": "Rhannu LectureLift ar WhatsApp (yn agor mewn tab newydd)"}, DAYS={"Monday": "Dydd Llun", "Tuesday": "Dydd Mawrth", "Wednesday": "Dydd Mercher", "Thursday": "Dydd Iau", "Friday": "Dydd Gwener", "Saturday": "Dydd Sadwrn", "Sunday": "Dydd Sul"}, MONTHS={"January": "Ionawr", "February": "Chwefror", "March": "Mawrth", "April": "Ebrill", "May": "Mai", "June": "Mehefin", "July": "Gorffennaf", "August": "Awst", "September": "Medi", "October": "Hydref", "November": "Tachwedd", "December": "Rhagfyr"}, SHORT={Mon:'Llun',Tue:'Maw',Wed:'Mer',Thu:'Iau',Fri:'Gwe',Sat:'Sad',Sun:'Sul'};
-  var ATTRS=['aria-label','placeholder','title'], orig=new WeakMap(), on=false, obs=null, busy=false;
-  var RULES=[
-    [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun): (\d+) sessions?$/, function(m){ return SHORT[m[1]]+': '+m[2]+' sesiwn'; }],
-    [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun): rest day$/, function(m){ return SHORT[m[1]]+': diwrnod gorffwys'; }],
-    [/^Good morning, (.+)$/, function(m){ return 'Bore da, '+m[1]; }],
-    [/^Good afternoon, (.+)$/, function(m){ return 'Prynhawn da, '+m[1]; }],
-    [/^Good evening, (.+)$/, function(m){ return 'Noswaith dda, '+m[1]; }],
-    [/^Hi, (.+)$/, function(m){ return 'Shwmae, '+m[1]; }],
-    [/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})$/, function(m){ return DAYS[m[1]]+', '+m[3]+' '+MONTHS[m[2]]; }],
-    [/^Today, (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/, function(m){ return 'Heddiw, '+DAYS[m[1]]; }],
-    [/^(\d+) of (\d+) sessions done this week(\.?)$/, function(m){ return m[1]+' o '+m[2]+' sesiwn wedi’u gwneud yr wythnos hon'+m[3]; }],
-    [/^(\d+) sessions? to go this week\.$/, function(m){ return m[1]+' sesiwn ar ôl yr wythnos hon.'; }],
-    [/^(\d+) min$/, function(m){ return m[1]+' munud'; }],
-    [/^(\d+)-week streak$/, function(m){ return m[1]+' wythnos yn olynol'; }],
-    [/^(\d+) of (\d+)$/, function(m){ return m[1]+' o '+m[2]; }],
-    [/^Your first session is today at (.+)\.$/, function(m){ return 'Mae eich sesiwn gyntaf heddiw am '+m[1]+'.'; }]
-  ];
-  function tr(t){
-    var k=t.replace(/\s+/g,' ').trim(); if(!k) return null;
-    if(Object.prototype.hasOwnProperty.call(CY,k)) return CY[k];
-    for(var i=0;i<RULES.length;i++){ var m=k.match(RULES[i][0]); if(m) return RULES[i][1](m); }
+  var LK='ll-lang-v1', root=document.documentElement, own=Object.prototype.hasOwnProperty;
+  var D=null, on=false, obs=null, hooked=false, quiet=0;
+  var ATTRS=['aria-label','placeholder','title','alt'];
+  var INL=/^(A|ABBR|B|BDI|BUTTON|CITE|CODE|DATA|DFN|EM|I|KBD|LABEL|MARK|Q|S|SMALL|SPAN|STRONG|SUB|SUP|TIME|U|VAR)$/;
+  var ATOM=/^(BR|WBR|IMG|SVG|INPUT|SELECT|TEXTAREA|CANVAS|PROGRESS|METER)$/;
+  var SKIP=/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA|SVG)$/;
+  var SHARE_BOX={sessShareTxt:1, copyBox:1, mateBox:1, shText:1};
+  var textDone=new WeakMap(), attrDone=new WeakMap(), blockDone=new WeakMap(), lastTitle=null;
+  function nk(s){ return String(s).replace(/\s+/g,' ').trim(); }
+  function miss(kind,k,el){
+    if(quiet || !window.__cyMiss) return;
+    var v=el && el.closest ? el.closest('main[id^="view-"]') : null;
+    try{ window.__cyMiss(kind,k,v?v.id.slice(5):(location.hash||'#').slice(1)); }catch(e){}
+  }
+  /* Look up one string: exact match first, then the pattern rules in cy.js. */
+  function tr(s){
+    if(!D) return null;
+    var k=nk(s); if(!k || !/[A-Za-z]/.test(k)) return null;
+    if(own.call(D.t,k)) return D.t[k];
+    for(var i=0;i<D.r.length;i++){
+      var m=k.match(D.r[i][0]);
+      if(m){ var o=D.r[i][1](m,api); if(o!=null) return o; }
+    }
     return null;
   }
-  function skip(el){ return !el || (el.closest && el.closest('script,style,textarea,svg,[data-notr]')); }
+  /* Several lines, each with an optional link at the end (share messages, copied plans). */
+  function trText(s){
+    if(!on || !D || s==null) return s;
+    return String(s).split('\n').map(function(line){
+      if(!/[A-Za-z]/.test(line)) return line;
+      var m=line.match(/^(\s*)(.*?)(\s+)(https?:\/\/\S+)$/);
+      if(m && /[A-Za-z]/.test(m[2])){ var a=tr(m[2]); if(a==null) miss('gen',m[2]); return m[1]+(a!=null?a:m[2])+m[3]+m[4]; }
+      if(/^\s*https?:\/\/\S+\s*$/.test(line)) return line;
+      var w=tr(line); if(w==null){ miss('gen',nk(line)); return line; }
+      return line.match(/^\s*/)[0]+w;
+    }).join('\n');
+  }
+  function skipEl(el){
+    for(var e=el; e && e.nodeType===1; e=e.parentNode){
+      if(SKIP.test(e.nodeName.toUpperCase()) || e.hasAttribute('data-notr') || e.isContentEditable) return true;
+    }
+    return false;
+  }
   function doText(n){
-    if(skip(n.parentElement)) return;
-    var v=n.nodeValue, w=tr(v); if(w===null) return;
-    var lead=v.match(/^\s*/)[0], tail=v.match(/\s*$/)[0], nv=lead+w+tail;
-    if(nv!==v){ orig.set(n,{en:v,cy:nv}); n.nodeValue=nv; }
+    var p=n.parentNode; if(!p || p.nodeType!==1) return;
+    if(p.nodeName.toUpperCase()==='TITLE'){ doTitle(); return; }
+    if(textDone.get(n)===n.nodeValue || skipEl(p)) return;
+    var v=n.nodeValue, w=tr(v);
+    if(w==null){ if(/[A-Za-z]/.test(v)) miss('text',nk(v),p); return; }
+    var nv=v.match(/^\s*/)[0]+w+v.match(/\s*$/)[0];
+    if(nv!==v) n.nodeValue=nv;
+    textDone.set(n,nv);
   }
-  function doEl(el){
-    if(skip(el)) return;
-    for(var i=0;i<ATTRS.length;i++){ var a=ATTRS[i], v=el.getAttribute(a); if(!v) continue;
-      var w=tr(v); if(w!==null && w!==v){ el.setAttribute('data-en-'+a,v); el.setAttribute(a,w); } }
+  function doTitle(){
+    var t=document.title; if(t===lastTitle) return;
+    var w=tr(t); if(w==null){ miss('title',nk(t)); lastTitle=t; return; }
+    lastTitle=w; if(w!==t) document.title=w;
   }
-  function walk(root){
-    if(root.nodeType===3){ doText(root); return; }
-    if(root.nodeType!==1) return;
-    doEl(root);
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT), n;
-    while((n=w.nextNode())){ if(n.nodeType===3) doText(n); else doEl(n); }
+  function waText(href){
+    var m=/^(https:\/\/wa\.me\/\?text=)(.*)$/.exec(href||''); if(!m) return null;
+    var t; try{ t=decodeURIComponent(m[2]); }catch(e){ return null; }
+    var w=trText(t); return w===t ? null : m[1]+encodeURIComponent(w);
   }
-  function unwalk(){
-    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT), n;
-    while((n=w.nextNode())){
-      if(n.nodeType===3){ var o=orig.get(n); if(o && n.nodeValue===o.cy){ n.nodeValue=o.en; } orig.delete(n); }
-      else { for(var i=0;i<ATTRS.length;i++){ var a=ATTRS[i], e=n.getAttribute('data-en-'+a); if(e!==null){ n.setAttribute(a,e); n.removeAttribute('data-en-'+a); } } }
+  function doAttrs(el){
+    var d=attrDone.get(el);
+    for(var i=0;i<ATTRS.length;i++){
+      var a=ATTRS[i], v=el.getAttribute(a); if(!v || (d && d[a]===v)) continue;
+      var w=tr(v);
+      if(w==null){ if(/[A-Za-z]/.test(v)) miss('attr',nk(v),el); continue; }
+      if(!d){ d={}; attrDone.set(el,d); }
+      d[a]=w; if(w!==v) el.setAttribute(a,w);
+    }
+    if(el.nodeName.toUpperCase()==='A'){
+      var h=el.getAttribute('href'); if(!h || (d && d.href===h)) return;
+      var nh=waText(h); if(nh==null) return;
+      if(!d){ d={}; attrDone.set(el,d); }
+      d.href=nh; el.setAttribute('href',nh);
     }
   }
-  function watch(){
-    obs=new MutationObserver(function(list){
-      if(busy) return; busy=true;
-      try{ list.forEach(function(m){
-        if(m.type==='characterData'){ doText(m.target); }
-        else if(m.type==='attributes'){ var el=m.target, a=m.attributeName; if(el.hasAttribute('data-en-'+a) && tr(el.getAttribute(a))===null){ el.removeAttribute('data-en-'+a); } doEl(el); }
-        else { m.addedNodes.forEach(walk); }
-      }); }finally{ busy=false; }
-    });
-    obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  /* Mixed text: a paragraph or label whose words sit around links, bold text or inputs. The whole
+     thing is looked up as one template so the Welsh word order can differ from the English. */
+  function inlineOK(el){
+    var n=el.nodeName.toUpperCase(); if(ATOM.test(n)) return true; if(!INL.test(n)) return false;
+    for(var c=el.firstElementChild;c;c=c.nextElementSibling){ if(!inlineOK(c)) return false; }
+    return true;
   }
-  var NOTE_OK={home:1,planner:1,app:1,'':1};
-  function note(){
-    var el=document.getElementById('cyNote'); if(!el) return;
-    var h=(location.hash||'').replace('#','').split(/[?&]/)[0];
-    el.hidden=!on || !!NOTE_OK[h] || !document.getElementById('view-'+h);
+  function isBlock(el){
+    var t=false, e=false;
+    for(var c=el.firstChild;c;c=c.nextSibling){
+      if(c.nodeType===3){ if(/\S/.test(c.nodeValue)) t=true; }
+      else if(c.nodeType===1){ e=true; if(!inlineOK(c)) return false; }
+    }
+    return t && e;
+  }
+  function tpl(el,ctx){
+    var out='';
+    for(var c=el.firstChild;c;c=c.nextSibling){
+      if(c.nodeType===3){ out+=c.nodeValue; continue; }
+      if(c.nodeType!==1) continue;
+      var i=++ctx.n; ctx.els[i]=c;
+      if(ATOM.test(c.nodeName.toUpperCase()) || c.hasAttribute('data-notr') || !/[A-Za-z]/.test(c.textContent)) out+='{'+i+'/}';
+      else out+='{'+i+'}'+tpl(c,ctx)+'{/'+i+'}';
+    }
+    return out;
+  }
+  function parseT(s){
+    var re=/\{(\d+)\/\}|\{(\d+)\}|\{\/(\d+)\}/g, top={kids:[]}, stack=[top], last=0, m;
+    while((m=re.exec(s))){
+      var cur=stack[stack.length-1];
+      if(m.index>last) cur.kids.push(s.slice(last,m.index));
+      if(m[1]) cur.kids.push({i:+m[1],kids:null});
+      else if(m[2]){ var nd={i:+m[2],kids:[]}; cur.kids.push(nd); stack.push(nd); }
+      else if(stack.length>1) stack.pop();
+      last=re.lastIndex;
+    }
+    if(last<s.length) stack[stack.length-1].kids.push(s.slice(last));
+    return top.kids;
+  }
+  function fill(el,kids,els){
+    var want=[], have=[];
+    kids.forEach(function(k){ if(typeof k!=='string' && els[k.i]) want.push(els[k.i]); });
+    for(var c=el.firstChild;c;c=c.nextSibling){ if(c.nodeType===1) have.push(c); }
+    var same=want.length===have.length && want.every(function(x,i){ return x===have[i]; });
+    kids.forEach(function(k){ if(typeof k!=='string' && k.kids && els[k.i]) fill(els[k.i],k.kids,els); });
+    if(same){
+      /* same order: only change the words between the elements, so buttons and inputs stay put */
+      var gaps=[''], g=0;
+      kids.forEach(function(k){ if(typeof k==='string') gaps[g]+=k; else if(els[k.i]){ g++; gaps[g]=''; } });
+      var idx=0, firstText=null;
+      var nodes=[]; for(var c2=el.firstChild;c2;c2=c2.nextSibling) nodes.push(c2);
+      nodes.forEach(function(n){
+        if(n.nodeType===1){ if(firstText===null && gaps[idx]) el.insertBefore(document.createTextNode(gaps[idx]),n); idx++; firstText=null; return; }
+        if(n.nodeType!==3) return;
+        if(firstText===null){ firstText=n; n.nodeValue=gaps[idx]; textDone.set(n,n.nodeValue); } else { el.removeChild(n); }
+      });
+      if(firstText===null && gaps[idx]) el.appendChild(document.createTextNode(gaps[idx]));
+      return;
+    }
+    var out=[];
+    kids.forEach(function(k){ if(typeof k==='string') out.push(document.createTextNode(k)); else if(els[k.i]) out.push(els[k.i]); });
+    while(el.firstChild) el.removeChild(el.firstChild);
+    out.forEach(function(n){ el.appendChild(n); if(n.nodeType===3) textDone.set(n,n.nodeValue); });
+  }
+  function doBlock(el){
+    var ctx={n:0,els:[]}, k=nk(tpl(el,ctx));
+    if(blockDone.get(el)===k) return true;
+    var w=tr(k);
+    if(w==null){ miss('block',k,el); return false; }
+    fill(el,parseT(w),ctx.els);
+    var c2={n:0,els:[]}; blockDone.set(el,nk(tpl(el,c2)));
+    for(var i=1;i<ctx.els.length;i++){ if(ctx.els[i] && ctx.els[i].nodeType===1) attrsIn(ctx.els[i]); }
+    return true;
+  }
+  function attrsIn(el){
+    doAttrs(el);
+    var all=el.getElementsByTagName('*');
+    for(var i=0;i<all.length;i++){ if(!skipEl(all[i])) doAttrs(all[i]); }
+  }
+  function walk(node){
+    if(node.nodeType===3){ doText(node); return; }
+    if(node.nodeType!==1) return;
+    var nm=node.nodeName.toUpperCase();
+    if(nm==='TITLE'){ doTitle(); return; }
+    if(SKIP.test(nm) || node.hasAttribute('data-notr')) return;
+    if(node.parentNode && node.parentNode.nodeType===1 && skipEl(node.parentNode)) return;
+    doAttrs(node);
+    if(isBlock(node)){ if(doBlock(node)) return; quiet++; try{ kids(node); } finally{ quiet--; } return; }
+    kids(node);
+  }
+  function kids(node){ var c=node.firstChild; while(c){ var nx=c.nextSibling; walk(c); c=nx; } }
+  function onMut(list){
+    for(var i=0;i<list.length;i++){
+      var m=list[i], t=m.target;
+      if(m.type==='characterData'){ doText(t); continue; }
+      if(m.type==='attributes'){ if(t.nodeType===1 && !skipEl(t)) doAttrs(t); continue; }
+      if(t.nodeType!==1) continue;
+      if(t.nodeName.toUpperCase()==='TITLE'){ doTitle(); continue; }
+      if(skipEl(t)) continue;
+      if(isBlock(t) && doBlock(t)) continue;
+      for(var j=0;j<m.addedNodes.length;j++){ if(m.addedNodes[j].parentNode===t) walk(m.addedNodes[j]); }
+    }
+    if(obs) obs.takeRecords();
+  }
+  /* Text made by the page's code rather than shown on it: share messages, the share image, copied text. */
+  function hooks(){
+    if(hooked) return; hooked=true;
+    try{
+      var C=window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+      if(C){ ['fillText','strokeText','measureText'].forEach(function(f){
+        var o=C[f]; if(!o) return;
+        C[f]=function(t){ var a=Array.prototype.slice.call(arguments); if(on && t!=null){ var w=tr(String(t)); if(w!=null) a[0]=w; else if(/[A-Za-z]{2}/.test(String(t))) miss('canvas',nk(t)); } return o.apply(this,a); };
+      }); }
+    }catch(e){}
+    try{
+      var P=HTMLTextAreaElement.prototype, TV=Object.getOwnPropertyDescriptor(P,'value');
+      Object.defineProperty(P,'value',{configurable:true, enumerable:TV.enumerable,
+        get:function(){ return TV.get.call(this); },
+        set:function(v){ if(on && v && own.call(SHARE_BOX,this.id)) v=trText(v); TV.set.call(this,v); }});
+    }catch(e){}
+    try{
+      if(navigator.share){ var sh=navigator.share; navigator.share=function(d){
+        if(on && d){ var c={}; for(var k in d){ if(own.call(d,k)) c[k]=d[k]; } if(c.title){ var tt=tr(c.title); if(tt!=null) c.title=tt; } if(c.text) c.text=trText(c.text); d=c; }
+        return sh.call(navigator,d); }; }
+    }catch(e){}
+    try{
+      var cb=navigator.clipboard;
+      if(cb && cb.writeText){ var wt=cb.writeText; cb.writeText=function(t){ return wt.call(cb, on?trText(t):t); }; }
+    }catch(e){}
+    try{
+      var wo=window.open; window.open=function(u){ var a=Array.prototype.slice.call(arguments); if(on && typeof u==='string'){ var nu=waText(u); if(nu!=null) a[0]=nu; } return wo.apply(window,a); };
+    }catch(e){}
   }
   function label(){
     var b=document.getElementById('langBtn'); if(!b) return;
-    b.lastChild.nodeValue=on?'English':'Cymraeg';
+    var t=b.lastChild; if(t && t.nodeType===3) t.nodeValue=on?'English':'Cymraeg';
     b.setAttribute('lang',on?'en-GB':'cy'); b.setAttribute('aria-pressed',on?'true':'false');
   }
-  function set(cy,save){
-    if(cy===on){ label(); note(); return; }
-    on=cy; document.documentElement.lang=cy?'cy':'en-GB';
-    if(save){ try{ if(cy){ localStorage.setItem(LK,'cy'); } else { localStorage.removeItem(LK); } }catch(e){} }
-    if(cy){ walk(document.body); watch(); } else { if(obs){ obs.disconnect(); obs=null; } unwalk(); }
-    label(); note();
+  function reveal(){ root.classList.remove('cy-wait'); if(!on) root.lang='en-GB'; }
+  function start(){
+    if(on || !D) return;
+    on=true; root.lang='cy'; hooks();
+    walk(document.documentElement);
+    obs=new MutationObserver(onMut);
+    obs.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS.concat(['href'])});
+    label(); reveal();
   }
-  window.LLLang={set:function(c){ set(!!c,true); }, on:function(){ return on; }, tr:tr};
+  function got(){ if(window.LL_CY && !D){ D=window.LL_CY; } if(D && want) start(); }
+  var want=false;
+  window.__cyReady=got;
+  function load(){
+    if(window.LL_CY){ got(); return; }
+    if(document.querySelector('script[data-cy]')) return;
+    var s=document.createElement('script'); s.src='cy.js?v=77'; s.setAttribute('data-cy','');
+    s.onerror=reveal; document.head.appendChild(s);
+  }
+  function set(cy){
+    try{ if(cy) localStorage.setItem(LK,'cy'); else localStorage.removeItem(LK); }catch(e){}
+    if(cy){ want=true; load(); }
+    else if(on){ location.reload(); }
+    else { want=false; reveal(); }
+  }
+  var api={t:function(s){ var w=tr(s); return w==null?null:w; }, nk:nk};
+  window.LLLang={
+    on:function(){ return on; },
+    set:function(c){ set(!!c); },
+    tr:function(s){ return on?tr(s):null; },
+    t:function(s){ var w=on?tr(s):null; return w==null?s:w; },
+    trText:trText,
+    /* search text: English plus Welsh, lower case, without accents, so "sgwat" and "ymestyn" find moves */
+    hay:function(s){ s=String(s==null?'':s); var w=on?tr(s):null; return (s+(w?' '+w:'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); },
+    q:function(s){ return String(s==null?'':s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  };
   var b=document.getElementById('langBtn');
-  if(b){ b.addEventListener('click',function(){ set(!on,true); }); }
-  window.addEventListener('hashchange',note);
-  var want=null; try{ want=localStorage.getItem(LK); }catch(e){}
-  set(want==='cy',false); label();
+  if(b){ b.addEventListener('click',function(){ set(!on); }); }
+  var saved=null; try{ saved=localStorage.getItem(LK); }catch(e){}
+  if(saved==='cy'){ want=true; load(); setTimeout(reveal,3000); } else { reveal(); }
+  label();
 })();
 </script>
 </body>
