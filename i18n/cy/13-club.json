@@ -190,5 +190,21 @@
  "Message removed.": "Neges wedi’i thynnu.",
  "No sessions added yet.": "Dim sesiynau wedi’u hychwanegu eto.",
  "Made with LectureLift: lecturelift.co.uk": "Wedi’i wneud gyda LectureLift: lecturelift.co.uk",
- "Copied. Paste it into your group chat.": "Wedi’i gopïo. Gludwch yn eich sgwrs grŵp."
+ "Copied. Paste it into your group chat.": "Wedi’i gopïo. Gludwch yn eich sgwrs grŵp.",
+ "Shared squad": "Carfan a rennir",
+ "Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.": "Mae chwaraewyr yn ymuno â dolen ac yn dewis rhannu pryd maen nhw’n brysur. Mae hyfforddwyr yn gweld y garfan gyfan heb deipio dim. Mae angen cyfrif am ddim ar y ddau.",
+ "Log in or sign up to use shared squads": "Mewngofnodi neu gofrestru i ddefnyddio carfannau a rennir",
+ "Join your team’s squad": "Ymuno â charfan eich tîm",
+ "Squad code": "Cod y garfan",
+ "Find squad": "Dod o hyd i’r garfan",
+ "If you join, your coach will see your first name and the times of day you are busy, such as Monday morning. They will not see lecture names, modules or rooms. Leave the squad at any time and your shared times are deleted straight away.": "Os byddwch yn ymuno, bydd eich hyfforddwr yn gweld eich enw cyntaf a’r adegau o’r dydd rydych yn brysur, fel bore Llun. Fyddan nhw ddim yn gweld enwau darlithoedd, modiwlau nac ystafelloedd. Gadewch y garfan unrhyw bryd a bydd yr amseroedd rydych wedi’u rhannu’n cael eu dileu ar unwaith.",
+ "Your first name": "Eich enw cyntaf",
+ "Share my busy times and join": "Rhannu fy amseroedd prysur ac ymuno",
+ "Your squads": "Eich carfannau",
+ "Coach a squad": "Hyfforddi carfan",
+ "Create a squad, send players the link, and load their busy times into the coach view above.": "Crëwch garfan, anfonwch y ddolen at y chwaraewyr, a llwythwch eu hamseroedd prysur i’r olwg hyfforddwr uchod.",
+ "Squad name": "Enw’r garfan",
+ "For example: Cardiff Met Rugby": "Er enghraifft: Rygbi Met Caerdydd",
+ "Create shared squad": "Creu carfan a rennir",
+ "You are joining: {1/}": "Rydych yn ymuno â: {1/}"
 }

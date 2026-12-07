@@ -55,6 +55,9 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/rate limit|too many|over_email_send_rate_limit/.test(m) || status === 429) return fail('rate_limit', 'Too many tries. Please wait a minute and try again.');
     if (/validate email|valid email|email_address_invalid|email address .* is invalid/.test(m)) return fail('bad_email', 'That email address does not look right, or cannot be used. Please check it for typos, or try a different one.');
     if (/different from the old|same_password/.test(m)) return fail('same_password', 'Please choose a different password from your old one.');
+    if (/bad_code/.test(m)) return fail('bad_code', 'No squad has that code. Check it and try again.');
+    if (/squad_full/.test(m)) return fail('squad_full', 'The squad is full.');
+    if (/too_many_squads/.test(m)) return fail('too_many_squads', 'You can create up to 5 squads.');
     if (/expired|jwt|session.*missing|otp/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
     return fail('server', 'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.');
   }
@@ -166,6 +169,17 @@ window.LL_CONFIG = window.LL_CONFIG || {
         if (c && c.data && Object.keys(c.data).length){ applyCloud(c.data); return 'downloaded'; }
         return A.push(localData).then(function(){ return 'uploaded'; });
       });
+    },
+
+    // Shared squads: signed-in calls to the database functions and tables (see tools/supabase-squads.sql).
+    rpc: function(name, body){
+      return needConfig() || freshToken().then(function(t){ return api('/rest/v1/rpc/' + name, { method: 'POST', token: t, body: body || {} }); });
+    },
+    rpcAnon: function(name, body){
+      return needConfig() || api('/rest/v1/rpc/' + name, { method: 'POST', token: S && S.access_token, body: body || {} });
+    },
+    rest: function(path, method){
+      return needConfig() || freshToken().then(function(t){ return api('/rest/v1/' + path, { method: method || 'GET', token: t }); });
     },
 
     deleteAccount: function(){
@@ -410,6 +424,10 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .adnext{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem .8rem; margin:.8rem 0 .2rem; padding:.75rem .9rem; border-radius:1rem; background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); font-weight:600}
 .adnext p{flex:1 1 12rem}
 .adnext .btn{min-height:44px; margin:0}
+.shrow{border:1px solid var(--line,#d9dcea); border-radius:12px; padding:.8rem; margin:.6rem 0}
+.shrow h5{margin:0 0 .3rem; font-size:1rem}
+.shrow .shmeta{display:flex; flex-wrap:wrap; gap:.3rem .9rem; font-size:.9rem; color:var(--muted); margin:.2rem 0 .5rem}
+.shrow input[readonly]{width:100%; font-size:.85rem; margin:.2rem 0 .5rem}
 .adjump{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.7rem 0 .2rem}
 .adjump .adjl{font-size:.85rem; color:var(--muted); font-weight:600; margin-right:.2rem}
 .adjump .chip{min-height:44px}
@@ -2103,6 +2121,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly or yearly, and when it renews, so we know to switch Plus on for you.</p>
       <p>We keep your account and its data until you delete your account. You can do that yourself at any time with the “Delete my account” button in My space, which removes your login and the data saved with it. You can also email us and we will do it for you.</p>
     </div>
+    <div class="cloudonly" id="privSquad">
+      <h3>If you join or coach a shared squad</h3>
+      <p>A squad is optional. If you join one with a code from your coach, we store your first name and the times of day you have marked as busy (for example Monday morning). We do not store lecture names, modules, rooms or your plan. Your coach, who created the squad, can see these and nobody else can, apart from us as the service provider. You can update or leave the squad at any time and your shared times are deleted straight away. We rely on your consent, which you give by tapping “Share my busy times and join”, and you can withdraw it by leaving.</p>
+      <p>If you create a squad, we store its name and a join code, and the first names and busy times of players who join. A coach is responsible for using these only to plan training. Deleting your account removes your squads and the times you shared.</p>
+    </div>
     <h3>When you join the early list</h3>
     <p>The early list uses a Google Form. It asks for your email address and, if you choose to answer, what you find hardest about the gym. These details are collected by Google Forms and shared with us. We use them to:</p>
     <ul>
@@ -2506,6 +2529,33 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <ol class="board" id="mbBoard"></ol>
       <p class="plan-note" id="mbBoardEmpty">No sessions ticked off yet this month.</p>
     </div>
+    <div class="pcard cloudonly" id="clShared" aria-labelledby="ssH">
+      <h3 id="ssH">Shared squad</h3>
+      <p class="plan-sub">Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.</p>
+      <div id="ssOut"><p class="plan-note"><a href="#login">Log in or sign up to use shared squads</a></p></div>
+      <div id="ssIn" hidden>
+        <h4>Join your team&rsquo;s squad</h4>
+        <label class="per" for="jnCode">Squad code</label>
+        <input type="text" id="jnCode" class="txt" maxlength="8" autocomplete="off" autocapitalize="characters" data-notr>
+        <div class="actions"><button type="button" class="btn alt" id="jnLook">Find squad</button></div>
+        <div id="jnFound" hidden>
+          <p class="plan-sub" style="margin:.8rem 0 .2rem">You are joining: <strong id="jnSquad" data-notr></strong></p>
+          <p class="plan-note callout">If you join, your coach will see your first name and the times of day you are busy, such as Monday morning. They will not see lecture names, modules or rooms. Leave the squad at any time and your shared times are deleted straight away.</p>
+          <label class="per" for="jnName">Your first name</label>
+          <input type="text" id="jnName" class="txt" maxlength="20" autocomplete="given-name" data-notr>
+          <div class="actions"><button type="button" class="btn" id="jnGo">Share my busy times and join</button></div>
+        </div>
+        <p class="plan-note" id="jnMsg" role="status" aria-live="polite"></p>
+        <div id="jnMine" hidden><h4>Your squads</h4><div id="jnList"></div></div>
+        <h4>Coach a squad</h4>
+        <p class="plan-sub">Create a squad, send players the link, and load their busy times into the coach view above.</p>
+        <label class="per" for="ssName">Squad name</label>
+        <input type="text" id="ssName" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Met Rugby" data-notr>
+        <div class="actions"><button type="button" class="btn" id="ssCreate">Create shared squad</button></div>
+        <p class="plan-note" id="ssMsg" role="status" aria-live="polite"></p>
+        <div id="ssList"></div>
+      </div>
+    </div>
     <div class="pcard" id="clubCapt">
       <h3>Captain or coach?</h3>
       <p class="plan-sub">Club mode is an early version, built by one student. I&rsquo;m shaping it around what clubs actually need, so I&rsquo;d love to hear what would make it worth using for yours.</p>
@@ -2602,7 +2652,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <h2>Questions captains ask</h2>
     <div class="faq">
       <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and club mode needs none. Real shared squads would be a later step.</p></details>
-      <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Not today. Club mode only holds the squad and busy times you type in yourself, on your own device. If real shared squads are built, each player would have to choose to share, and I&rsquo;d say so clearly first.</p></details>
+      <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Only if a player chooses to. Players join a shared squad with a code and tap to share when they are busy, such as Monday morning. You never see lecture names, modules or rooms, and a player can leave at any time, which deletes what they shared. Without shared squads, club mode only holds the squad and busy times you type in yourself, on your own device.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. A paid club plan is only a plan for now, and nothing is charged.</p></details>
       <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
       <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. On the same phone and browser it stays until you clear it. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are only planned.</p></details>
@@ -2916,7 +2966,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </details>
     <details>
       <summary>Can my coach or captain see my timetable?</summary>
-      <p>Not in this early version. Your own timetable stays on your device, and club mode only holds the squad and busy times a coach types in. If shared squads are built later, a player’s own timetable would only ever be shared with their permission.</p>
+      <p>Only the times of day you are busy, and only if you join a shared squad and choose to share. They never see lecture names, modules or rooms. If you don’t join a squad, your timetable stays on your device. You can leave a squad at any time and what you shared is deleted.</p>
     </details>
     <details>
       <summary>Does it plan runs as well as gym sessions?</summary>
@@ -6645,6 +6695,140 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   });
   var shr=document.getElementById('clShare');
   if(shr) shr.setAttribute('href','https://wa.me/?text='+encodeURIComponent('Found a free planner that fits training around lectures, and it has a club mode for squads: https://lecturelift.co.uk/club/'));
+
+  // ---- Shared squads: players join with a code and share only when they are busy; coaches load the squad ----
+  (function(){
+    var card=document.getElementById('clShared'); if(!card) return;
+    var JK='ll-join-code-v1', CODE=/^[A-Z0-9]{8}$/;
+    function $(i){ return document.getElementById(i); }
+    function A(){ return window.LLAccounts; }
+    function me(){ var a=A(); return a&&a.enabled&&a.enabled()&&a.session?a.session():null; }
+    function say(id,t){ var e=$(id); if(!e) return; e.textContent=''; setTimeout(function(){ e.textContent=t; },30); }
+    function btn(label,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn '+(cls||'alt'); b.textContent=label; b.addEventListener('click',fn); return b; }
+    function put(k,v){ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){} }
+    function get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+    function joinLink(c){ return 'https://lecturelift.co.uk/?join='+c; }
+    // A link with ?join=CODE: remember the code, tidy the address, and open the squad card.
+    try{
+      var q=new URLSearchParams(location.search);
+      if(q.has('join')){
+        var jc=(q.get('join')||'').toUpperCase(); if(CODE.test(jc)) put(JK,jc);
+        q.delete('join'); var qs=q.toString();
+        if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); }
+        if(location.hash!=='#club') location.hash='#club'; else window.dispatchEvent(new Event('hashchange'));
+      }
+    }catch(e){}
+    function myBusy(){
+      var L=window.LL; if(!L||!L.lectures||(L.isSample&&L.isSample())) return null;
+      var g=L.lectures().grid, out=[];
+      for(var d=0;d<7;d++) for(var b=0;b<4;b++) if(cwBusy(g,d,b)) out.push(d+' '+b);
+      return out;
+    }
+    function err(id,e){ say(id,e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.'); }
+    // ---- player side ----
+    var found=null;
+    function look(){
+      var c=($('jnCode').value||'').toUpperCase().replace(/\s/g,'');
+      $('jnFound').hidden=true; found=null;
+      if(!CODE.test(c)){ say('jnMsg','Enter the code your coach gave you.'); return; }
+      A().rpcAnon('squad_by_code',{p_code:c}).then(function(r){
+        if(!r||!r[0]){ say('jnMsg','No squad has that code. Check it and try again.'); return; }
+        found=c; $('jnSquad').textContent=r[0].name; $('jnFound').hidden=false; say('jnMsg','');
+        var n=$('jnName'); if(!n.value){ var s=me(); n.value=((s&&s.name)||'').slice(0,20); }
+      }).catch(function(e){ err('jnMsg',e); });
+    }
+    function join(code,name,done){
+      var b=myBusy();
+      if(!b){ say('jnMsg','Set up your own timetable in the planner first, so the times you share are real.'); return; }
+      if(!name){ say('jnMsg','Enter your first name.'); return; }
+      A().rpc('join_squad',{p_code:code,p_name:name,p_busy:b}).then(function(){ done(); loadMine(); }).catch(function(e){ err('jnMsg',e); });
+    }
+    function loadMine(){
+      var s=me(); if(!s) return;
+      A().rest('squad_members?select=squad_id,display_name,squads(name,join_code)&user_id=eq.'+s.userId).then(function(rows){
+        var box=$('jnList'); box.textContent=''; rows=rows||[];
+        $('jnMine').hidden=!rows.length;
+        rows.forEach(function(r){
+          var sq=r.squads||{}, row=document.createElement('div'); row.className='shrow';
+          var h=document.createElement('h5'); h.textContent=sq.name||''; h.setAttribute('data-notr',''); row.appendChild(h);
+          var act=document.createElement('div'); act.className='btnrow';
+          act.appendChild(btn('Update my shared times','alt',function(){ join(sq.join_code,r.display_name,function(){ say('jnMsg','Updated. Your coach sees your latest busy times.'); }); }));
+          act.appendChild(btn('Leave squad','alt',function(){
+            if(!armed(this,'')) return;
+            A().rest('squad_members?squad_id=eq.'+r.squad_id+'&user_id=eq.'+s.userId,'DELETE').then(function(){ say('jnMsg','You have left the squad. Your shared times are deleted.'); loadMine(); }).catch(function(e){ err('jnMsg',e); });
+          }));
+          row.appendChild(act); box.appendChild(row);
+        });
+      }).catch(function(){});
+    }
+    // ---- coach side ----
+    function loadCoach(){
+      var s=me(); if(!s) return;
+      A().rest('squads?select=id,name,join_code,squad_members(count)&coach_id=eq.'+s.userId+'&order=created_at').then(function(rows){
+        var box=$('ssList'); box.textContent=''; rows=rows||[];
+        rows.forEach(function(r){
+          var row=document.createElement('div'); row.className='shrow';
+          var h=document.createElement('h5'); h.textContent=r.name; h.setAttribute('data-notr',''); row.appendChild(h);
+          var n=(r.squad_members&&r.squad_members[0]&&r.squad_members[0].count)||0;
+          var meta=document.createElement('div'); meta.className='shmeta';
+          var a=document.createElement('span'); a.textContent='Players joined'; var b=document.createElement('strong'); b.textContent=String(n);
+          var c1=document.createElement('span'); c1.textContent='Code'; var c2=document.createElement('strong'); c2.textContent=r.join_code; c2.setAttribute('data-notr','');
+          [a,b,c1,c2].forEach(function(x){ meta.appendChild(x); }); row.appendChild(meta);
+          var lab=document.createElement('label'); lab.className='per'; lab.textContent='Join link'; row.appendChild(lab);
+          var inp=document.createElement('input'); inp.type='text'; inp.readOnly=true; inp.className='txt'; inp.value=joinLink(r.join_code); inp.setAttribute('data-notr',''); inp.setAttribute('aria-label','Join link'); lab.setAttribute('for','ssl'+r.id); inp.id='ssl'+r.id; row.appendChild(inp);
+          var act=document.createElement('div'); act.className='btnrow';
+          act.appendChild(btn('Copy link','alt',function(){
+            inp.select();
+            var ok=function(){ say('ssMsg','Link copied.'); };
+            try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(inp.value).then(ok,function(){}); return; } }catch(e){}
+            try{ if(document.execCommand('copy')) ok(); }catch(e){}
+          }));
+          act.appendChild(btn('Load into coach view','',function(){ loadSquad(r); }));
+          act.appendChild(btn('Delete squad','alt',function(){
+            if(!armed(this,'')) return;
+            A().rest('squads?id=eq.'+r.id,'DELETE').then(function(){ say('ssMsg','Squad deleted.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
+          }));
+          row.appendChild(act); box.appendChild(row);
+        });
+      }).catch(function(){});
+    }
+    function loadSquad(r){
+      A().rest('squad_members?select=display_name,busy&squad_id=eq.'+r.id+'&order=display_name').then(function(rows){
+        rows=rows||[];
+        if(!rows.length){ say('ssMsg','No players have joined yet.'); return; }
+        var names=[], bz={}, seen={};
+        rows.forEach(function(m){
+          var base=cleanNames([m.display_name])[0]; if(!base) return;
+          var nm=base, i=2; while(seen[nm.toLowerCase()]){ nm=base.slice(0,17)+' '+i; i++; } seen[nm.toLowerCase()]=1;
+          names.push(nm); var a=(m.busy||[]).filter(function(c){ return /^[0-6] [0-3]$/.test(c); }); if(a.length) bz[nm]=a;
+        });
+        var cut=names.length>30; names=names.slice(0,30);
+        var keep={}; names.forEach(function(n){ if(bz[n]) keep[n]=bz[n]; });
+        try{ localStorage.setItem(K(BZ),JSON.stringify(keep)); }catch(e){}
+        own.names=names; own.club=cleanClub(r.name); saveOwn();
+        fillSquadForm(); applySquad(); setHead();
+        if(!st||!st.admin){ st={name:clubName(),c:'#4868ee',mono:false,def:true,admin:true}; save(); apply(); }
+        say('ssMsg',cut?'Only the first 30 players can be loaded.':'Players and busy times are loaded into the coach view.');
+        var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
+      }).catch(function(e){ err('ssMsg',e); });
+    }
+    function render(){
+      var s=me(); $('ssOut').hidden=!!s; $('ssIn').hidden=!s;
+      if(!s) return;
+      var c=get(JK); if(c&&!$('jnCode').value){ $('jnCode').value=c; look(); }
+      loadMine(); loadCoach();
+    }
+    $('jnLook').addEventListener('click',look);
+    $('jnGo').addEventListener('click',function(){ if(found) join(found,($('jnName').value||'').trim(),function(){ put(JK,''); $('jnFound').hidden=true; $('jnCode').value=''; say('jnMsg','You have joined. Your coach can now see when you are busy.'); }); });
+    $('ssCreate').addEventListener('click',function(){
+      var nm=($('ssName').value||'').trim(); if(!nm){ say('ssMsg','Enter a name for the squad.'); return; }
+      A().rpc('create_squad',{p_name:nm}).then(function(){ $('ssName').value=''; say('ssMsg','Squad created. Send players the link.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
+    });
+    if(A()&&A().onChange) A().onChange(render);
+    document.addEventListener('DOMContentLoaded',render);
+    window.addEventListener('hashchange',function(){ if(location.hash==='#club') render(); });
+    render();
+  })();
   load(); apply();
 })();
 </script>

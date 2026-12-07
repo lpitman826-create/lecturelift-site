@@ -1,0 +1,76 @@
+// Shared squads: a player joins with a code and shares only busy times; a coach creates a squad and loads it.
+// The database is mocked, so these tests never touch Supabase.
+const { test, expect } = require('@playwright/test');
+const { watchErrors, withProfile, noSidewaysScroll } = require('./helpers');
+
+async function setup(page, state) {
+  await withProfile(page, 'Sam');
+  await page.addInitScript(() => {
+    localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 'x', refresh_token: 'y', user_id: 'u-1', email: 's@example.com', name: 'Sam', expires_at: Date.now() + 3600000 }));
+  });
+  await page.route(/supabase\.co\//, async (route) => {
+    const u = route.request().url(), m = route.request().method();
+    const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    if (u.includes('/rpc/squad_by_code')) return json([{ name: 'Met Rugby' }]);
+    if (u.includes('/rpc/join_squad')) { state.joined = JSON.parse(route.request().postData()); return json([{ squad_id: 's1', name: 'Met Rugby' }]); }
+    if (u.includes('/rpc/create_squad')) { state.created = JSON.parse(route.request().postData()); return json([{ id: 's1', name: 'Met Rugby', join_code: 'ABCD2345' }]); }
+    if (u.includes('/rest/v1/squads') && m === 'GET') return json(state.created ? [{ id: 's1', name: 'Met Rugby', join_code: 'ABCD2345', squad_members: [{ count: 2 }] }] : []);
+    if (u.includes('squad_members?select=display_name,busy')) return json([{ display_name: 'Sam', busy: ['0 1', '2 3'] }, { display_name: 'Sam', busy: ['9 9', '1 0'] }, { display_name: 'Priya', busy: [] }]);
+    if (u.includes('/rest/v1/squad_members') && m === 'GET') return json(state.joined ? [{ squad_id: 's1', display_name: 'Sam', squads: { name: 'Met Rugby', join_code: 'ABCD2345' } }] : []);
+    if (u.includes('/rest/v1/squad_members') && m === 'DELETE') { state.left = true; return route.fulfill({ status: 204, body: '' }); }
+    return json([]);
+  });
+}
+
+test('a join link is remembered, tidied, and a player joins sharing only busy times', async ({ page }) => {
+  const errors = watchErrors(page), state = {};
+  await setup(page, state);
+  await page.goto('/?join=abcd2345');
+  expect(page.url()).not.toContain('join=');
+  expect(page.url()).toContain('#club');
+  await expect(page.locator('#jnCode')).toHaveValue('ABCD2345');
+  await expect(page.locator('#jnSquad')).toHaveText('Met Rugby');
+  // the example plan is not real, so it must not be shared
+  await page.fill('#jnName', 'Sam');
+  await page.click('#jnGo');
+  await expect(page.locator('#jnMsg')).toContainText('Set up your own timetable');
+  expect(state.joined).toBeUndefined();
+  await page.evaluate(() => window.LL.blank());
+  await page.click('#jnGo');
+  await expect(page.locator('#jnMsg')).toContainText('You have joined');
+  expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: [] });
+  await expect(page.locator('#jnList')).toContainText('Met Rugby');
+  await page.click('#jnList button:has-text("Leave squad")');
+  await page.click('#jnList button:has-text("Tap again to confirm")');
+  await expect(page.locator('#jnMsg')).toContainText('You have left');
+  expect(state.left).toBe(true);
+  await noSidewaysScroll(page);
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('a coach creates a squad, copies the link and loads the players into the coach view', async ({ page }) => {
+  const errors = watchErrors(page), state = {};
+  await setup(page, state);
+  await page.goto('/#club');
+  await page.fill('#ssName', 'Met Rugby');
+  await page.click('#ssCreate');
+  await expect.poll(() => state.created).toEqual({ p_name: 'Met Rugby' });
+  const row = page.locator('#ssList .shrow');
+  await expect(row).toContainText('ABCD2345');
+  await expect(row.locator('input')).toHaveValue('https://lecturelift.co.uk/?join=ABCD2345');
+  await row.locator('button:has-text("Load into coach view")').click();
+  await expect(page.locator('#sqNames')).toHaveValue(/Priya/);
+  const names = (await page.locator('#sqNames').inputValue()).split('\n');
+  expect(names.sort()).toEqual(['Priya', 'Sam', 'Sam 2']);
+  const bz = await page.evaluate(() => JSON.parse(localStorage.getItem('lecturelift-clubbusy-own-v1')));
+  expect(bz['Sam']).toEqual(['0 1', '2 3']);
+  expect(bz['Sam 2']).toEqual(['1 0']);   // an invalid block is dropped
+  await expect(page.locator('#clubAdmin')).toBeVisible();
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('signed out, the squad card points to log in', async ({ page }) => {
+  await page.goto('/#club');
+  await expect(page.locator('#ssOut a')).toBeVisible();
+  await expect(page.locator('#ssIn')).toBeHidden();
+});
