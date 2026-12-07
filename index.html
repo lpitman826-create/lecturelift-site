@@ -371,6 +371,7 @@ select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .tellcap:hover{filter:brightness(.9)}
 #homeTellCapMsg{margin-left:.4rem}
 .chip[data-today]::after{content:' today'; font-size:.68em; font-weight:600; opacity:.85}
+html[lang="cy"] .chip[data-today]::after{content:' heddiw'}
 .plusbar a{font-weight:700; color:var(--accent-ink); background:var(--accent); padding:.3rem .9rem; border-radius:2rem; text-decoration:none; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent)}
 .plusbar a:hover{filter:brightness(1.08)}
 .authstack{display:flex; flex-direction:column; align-items:flex-end; gap:.3rem}
@@ -4060,7 +4061,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }
       return lines.join('\n');
     }
-    function copyText(text,statusEl,boxEl){
+    function copyText(text,statusEl,boxEl,okMsg){
       function fallback(){
         if(boxEl){ boxEl.hidden=false; boxEl.value=text; if(boxEl.focus){ boxEl.focus(); } if(boxEl.select){ boxEl.select(); } }
         statusEl.textContent='Select the text below and copy it.';
@@ -4068,7 +4069,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       try{
         if(navigator.clipboard && navigator.clipboard.writeText){
           navigator.clipboard.writeText(text).then(function(){
-            statusEl.textContent='Copied. Paste it into a message.';
+            statusEl.textContent=okMsg||'Copied. Paste it into a message.';
             if(boxEl){ boxEl.hidden=true; }
           },fallback);
         } else { fallback(); }
@@ -4575,7 +4576,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(!ul) return;
       if(!plus.weeks.length){ ul.innerHTML='<li class="note">No saved weeks yet.</li>'; return; }
       ul.innerHTML=plus.weeks.map(function(w){
-        return '<li><span class="wk-name">'+esc(w.name)+'</span> <span class="wk-btns"><button type="button" class="chip" data-act="load" data-id="'+esc(w.id)+'">Load</button><button type="button" class="chip" data-act="del" data-id="'+esc(w.id)+'">Delete</button></span></li>';
+        return '<li><span class="wk-name" data-notr>'+esc(w.name)+'</span> <span class="wk-btns"><button type="button" class="chip" data-act="load" data-id="'+esc(w.id)+'">Load</button><button type="button" class="chip" data-act="del" data-id="'+esc(w.id)+'">Delete</button></span></li>';
       }).join('');
     }
     var wkSave=el('wkSave');
@@ -4669,13 +4670,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var end=new Date(start.getTime()+(x.run?runLen:len)*60000);
       return {start:start, end:end};
     }
-    function gcT(t){ return window.LLLang?LLLang.trText(t):t; }
+    /* built in English: with Cymraeg on, the link's title and notes are put in Welsh like a WhatsApp link */
     function gcalUrl(x,rep,now){
       var t=sessionTimes(x,now);
       return 'https://calendar.google.com/calendar/render?action=TEMPLATE'+
-        '&text='+encodeURIComponent(gcT('LectureLift: '+x.txt))+
+        '&text='+encodeURIComponent('LectureLift: '+x.txt)+
         '&dates='+icsStamp(t.start)+'/'+icsStamp(t.end)+
-        '&details='+encodeURIComponent(gcT(x.detail?x.detail.join('\n'):'Planned with LectureLift'))+
+        '&details='+encodeURIComponent(x.detail?x.detail.join('\n'):'Planned with LectureLift')+
         (rep?'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;COUNT=12'):'');
     }
     function renderNext(){
@@ -4707,8 +4708,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         var text=lastICS||buildICS(+el('remMins').value||30,!!el('remRepeat').checked);
         if(!text){ st.textContent='Nothing to copy yet. Pick some training days in the planner first.'; return; }
         box.hidden=false; box.value=text;
-        copyText(text,st,box);
-        st.textContent='Copied. This is an iCalendar file: paste it into a text file, save it as lecturelift-plan.ics, then open it to add all sessions with a reminder.';
+        copyText(text,st,box,'Copied. This is an iCalendar file: paste it into a text file, save it as lecturelift-plan.ics, then open it to add all sessions with a reminder.');
       });
     }
 
@@ -6020,6 +6020,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function loadFx(){ try{ var r=JSON.parse(localStorage.getItem(K(FX))||'[]'); fixtures=Array.isArray(r)?r.filter(function(f){return f&&typeof f.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.date);}):[]; }catch(e){ fixtures=[]; } fixtures.sort(function(a,b){return a.date<b.date?-1:1;}); }
   function saveFx(){ try{ localStorage.setItem(K(FX),JSON.stringify(fixtures)); }catch(e){} }
   function chTitle(){ var t=''; try{ t=localStorage.getItem(CH)||''; }catch(e){} return t||'Most sessions this month'; }
+  /* a title the coach typed is shown exactly as typed, also in Welsh; the default one is translated */
+  function showChTitle(){ var ct=chTitle(), h=document.getElementById('mbBoardTitle'); if(!h) return; if(ct==='Most sessions this month') h.removeAttribute('data-notr'); else h.setAttribute('data-notr',''); h.textContent=ct; }
   function fmt(d){ return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
   function shift(str,n){ var d=new Date(str+'T12:00:00'); d.setDate(d.getDate()+n); return d; }
   function fxText(f){ var d=new Date(f.date+'T12:00:00'); return 'Match: '+(f.opp||'Fixture')+' on '+fmt(d)+(f.time?' at '+f.time:'')+'. Rest day '+fmt(shift(f.date,-1))+', recovery day '+fmt(shift(f.date,1))+'.'; }
@@ -6044,7 +6046,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var a=document.createElement('span'); a.textContent=n; a.setAttribute('data-notr',''); var b=document.createElement('strong'); b.textContent=t?(d+' of '+t+' done'):'No sessions set'; top.appendChild(a); top.appendChild(b); li.appendChild(top);
       var bar=document.createElement('span'); bar.className='cbar'; var i=document.createElement('i'); i.style.width=(t?Math.round(d/t*100):0)+'%'; bar.appendChild(i); li.appendChild(bar); al.appendChild(li); });
     var ct=chTitle(); var ti=document.getElementById('chTitle'); if(document.activeElement!==ti) ti.value=(ct==='Most sessions this month'?'':ct);
-    document.getElementById('mbBoardTitle').textContent=ct;
+    showChTitle();
     renderBoard(document.getElementById('adBoard'),document.getElementById('adBoardEmpty'));
     renderBoard(document.getElementById('mbBoard'),document.getElementById('mbBoardEmpty'));
   }
@@ -6482,7 +6484,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var tm=document.getElementById('fxTime').value; fixtures.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),opp:o,date:d,time:/^\d{2}:\d{2}$/.test(tm)?tm:''}); saveFx();
     document.getElementById('fxOpp').value=''; document.getElementById('fxTime').value=''; renderPlans(); adMsg('Fixture added.');
   });
-  document.getElementById('chTitle').addEventListener('input',function(){ try{ localStorage.setItem(CH,this.value.trim().slice(0,50)); }catch(e){} document.getElementById('mbBoardTitle').textContent=chTitle(); });
+  document.getElementById('chTitle').addEventListener('input',function(){ try{ localStorage.setItem(CH,this.value.trim().slice(0,50)); }catch(e){} showChTitle(); });
   // ---- Jump bar and next-step hint (coach view) ----
   function openSec(id){
     var d=document.getElementById(id); if(!d) return;
@@ -7259,7 +7261,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(isCy(k)) return k;
     for(var i=0;i<D.r.length;i++){
       var m=k.match(D.r[i][0]);
-      if(m){ var o=D.r[i][1](m,api); if(o!=null) return o; }
+      /* remember what a rule made, so the same Welsh text met again later (a copied message, a re-shown date) is left alone */
+      if(m){ var o=D.r[i][1](m,api); if(o!=null){ CYV[nk(o)]=1; return o; } }
     }
     return null;
   }
@@ -7301,10 +7304,18 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var w=tr(t); if(w==null){ miss('title',nk(t)); lastTitle=t; return; }
     lastTitle=w; if(w!==t) document.title=w;
   }
-  function waText(href){
-    var m=/^(https:\/\/wa\.me\/\?text=)(.*)$/.exec(href||''); if(!m) return null;
-    var t; try{ t=decodeURIComponent(m[2]); }catch(e){ return null; }
-    var w=trText(t); return w===t ? null : m[1]+encodeURIComponent(w);
+  /* Links that carry text: a WhatsApp message, or the title and notes of a Google Calendar event */
+  function linkText(href){
+    href=href||'';
+    var m=/^(https:\/\/wa\.me\/\?text=)(.*)$/.exec(href);
+    if(m){ var t; try{ t=decodeURIComponent(m[2]); }catch(e){ return null; }
+      var w=trText(t); return w===t ? null : m[1]+encodeURIComponent(w); }
+    if(!/^https:\/\/calendar\.google\.com\/calendar\/render\?/.test(href)) return null;
+    var ch=false, out=href.replace(/([?&](?:text|details)=)([^&]*)/g,function(all,k,v){
+      var t; try{ t=decodeURIComponent(v); }catch(e){ return all; }
+      var w=trText(t); if(w===t) return all; ch=true; return k+encodeURIComponent(w);
+    });
+    return ch ? out : null;
   }
   function doAttrs(el){
     var d=attrDone.get(el);
@@ -7317,7 +7328,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     }
     if(el.nodeName.toUpperCase()==='A'){
       var h=el.getAttribute('href'); if(!h || (d && d.href===h)) return;
-      var nh=waText(h); if(nh==null) return;
+      var nh=linkText(h); if(nh==null) return;
       if(!d){ d={}; attrDone.set(el,d); }
       d.href=nh; el.setAttribute('href',nh);
     }
@@ -7456,7 +7467,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(cb && cb.writeText){ var wt=cb.writeText; cb.writeText=function(t){ return wt.call(cb, on?trText(t):t); }; }
     }catch(e){}
     try{
-      var wo=window.open; window.open=function(u){ var a=Array.prototype.slice.call(arguments); if(on && typeof u==='string'){ var nu=waText(u); if(nu!=null) a[0]=nu; } return wo.apply(window,a); };
+      var wo=window.open; window.open=function(u){ var a=Array.prototype.slice.call(arguments); if(on && typeof u==='string'){ var nu=linkText(u); if(nu!=null) a[0]=nu; } return wo.apply(window,a); };
     }catch(e){}
   }
   function label(){

@@ -97,3 +97,45 @@ test('text the page makes, such as share messages, comes out in Welsh', async ({
   expect(out[2]).toBe('Gêm: Swansea, Sad 12 Rhag am 14:00. Diwrnod gorffwys: Gwe 11 Rhag. Diwrnod adfer: Sul 13 Rhag.');
   expect(out[3]).toBe('BEGIN:VCALENDAR\nSUMMARY:LectureLift: Easy run\\, 30 min');
 });
+
+test('calendar links and saved week names', async ({ page }) => {
+  await inWelsh(page);
+  await page.goto('/#plus');
+  // the "next session" Google Calendar link is made before the Welsh loads, so the switch must put it in Welsh too
+  const href = await page.locator('#nextRemLink').getAttribute('href');
+  const q = new URL(href).searchParams;
+  expect(q.get('text')).toMatch(/^LectureLift: .+, \d+ munud$/);
+  expect(q.get('details')).not.toMatch(/\b(Focus|Try|Pick|minutes?)\b/);
+  // a week someone saves keeps the name they typed
+  await page.evaluate(() => {
+    document.getElementById('wkName').value = 'Exam week';
+    document.getElementById('wkSave').click();
+  });
+  await expect(page.locator('#wkList .wk-name').first()).toHaveText('Exam week');
+  await expect(page.locator('#wkStatus')).toHaveText('Wedi cadw “Exam week”.');
+  expect(await page.evaluate(() => window.__misses)).toEqual([]);
+});
+
+test('club mode in Welsh: positions, sessions and a coach title kept as typed', async ({ page }) => {
+  await inWelsh(page);
+  await page.goto('/#club');
+  await page.evaluate(() => document.getElementById('clTry').click());
+  await page.evaluate(() => document.querySelectorAll('details.adsec,details.adopt').forEach(d => d.open = true));
+  await page.fill('#sqClub', 'Cardiff Met RFC');
+  await page.fill('#sqNames', 'Sam\nJordan');
+  await page.evaluate(() => document.getElementById('sqSave').click());
+  await page.evaluate(() => document.querySelectorAll('details.adsec,details.adopt').forEach(d => d.open = true));
+  // Sam plays in the forwards, Jordan in the backs
+  await page.locator('#cfPos select').nth(0).selectOption('Forwards');
+  await page.locator('#cfPos select').nth(1).selectOption('Backs');
+  await page.evaluate(() => document.getElementById('adAll').click());
+  await expect(page.locator('#adPosPreview')).toHaveText('Blaenwyr: campfa, cryfder sgrym: gwddf, cefn a choesau. Olwyr: rhedeg, cyflymder ac ystwythder, gwibiau ailadrodd.');
+  await expect(page.locator('#fwScope option').nth(1)).toHaveText('Blaenwyr (1)');
+  await page.evaluate(() => document.getElementById('adPos').click());
+  await page.fill('#chTitle', 'December challenge');
+  await page.evaluate(() => document.getElementById('adPreview').click());
+  await expect(page.locator('#mbPos')).toHaveText('Grŵp safle: Blaenwyr (rygbi)');
+  await expect(page.locator('#mbList')).toContainText('Bore Llun: Campfa - Cryfder sgrym: gwddf, cefn a choesau');
+  await expect(page.locator('#mbBoardTitle')).toHaveText('December challenge');
+  expect(await page.evaluate(() => window.__misses)).toEqual([]);
+});

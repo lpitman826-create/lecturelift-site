@@ -38,7 +38,7 @@ Welsh Sports Association "Termau Chwaraeon", Bangor University spelling dictiona
 |---|---|---|
 | planner | cynllunydd (m) | |
 | plan | cynllun (m) | my plan = fy nghynllun |
-| week | wythnos (f) | this week = yr wythnos hon |
+| week | wythnos (f) | this week = yr wythnos hon; next week = yr wythnos nesaf (in a sentence; a short label can drop "yr") |
 | session | sesiwn (f), sesiynau | gym session = sesiwn gampfa; first session = sesiwn gyntaf |
 | gym | campfa (f) | the gym = y gampfa |
 | run (noun) | rhediad (m), rhediadau | running = rhedeg; run programme = rhaglen redeg |
