@@ -22,3 +22,8 @@ create policy entitlements_read_own on public.entitlements for select using (use
 -- Stops Stripe events processing twice.
 create table if not exists public.stripe_events (id text primary key, received_at timestamptz not null default now());
 alter table public.stripe_events enable row level security;
+
+-- Permissions (needed on newer Supabase projects): the webhook uses service_role; signed-in people may read (their own row only, via the rule above).
+grant select, insert, update, delete on public.entitlements to service_role;
+grant select, insert, update, delete on public.stripe_events to service_role;
+grant select on public.entitlements to authenticated;
