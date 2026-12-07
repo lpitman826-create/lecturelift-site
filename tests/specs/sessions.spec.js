@@ -14,3 +14,21 @@ test('default gym sessions list moves with sets and reps', async ({ page }) => {
     expect(txt).toMatch(/Rest /);
   }
 });
+
+// v80: tick off each set, and swap a move when the kit is taken.
+test('set ticks save for today and swap shows another move', async ({ page }) => {
+  await page.goto('/#home');
+  const li = page.locator('#plan > li:not(.run)').first();
+  await li.locator('details.det summary').click();
+  const ex = li.locator('li.ex').filter({ has: page.locator('.setb') }).first();
+  const set1 = ex.locator('.setb').first();
+  await expect(set1).toHaveAttribute('aria-pressed', 'false');
+  await set1.click();
+  await expect(set1).toHaveAttribute('aria-pressed', 'true');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('lecturelift-sets-v1')));
+  expect(Object.values(stored.t)[0][0]).toBe(true);
+  await ex.locator('.swapbtn').click();
+  await expect(ex.locator('.swapmsg')).toContainText(/instead|library/);
+  await ex.locator('.swapbtn').click();
+  await expect(ex.locator('.swapmsg')).toHaveText('');
+});
