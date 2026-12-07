@@ -2053,7 +2053,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h1 class="about-h1">Privacy policy</h1>
-    <p class="lede">Last updated 6 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 7 December 2026. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -2068,7 +2068,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
-        <li>We don’t use advertising, tracking or analytics, and we never sell your information.</li>
+        <li>We don’t use advertising or cookies, we count visits without identifying you, and we never sell your information.</li>
         <li class="localonly">You can delete everything stored on this device at any time, using the button below.</li>
         <li class="cloudonly">You can delete what is stored on this device, or your whole account, at any time.</li>
       </ul>
@@ -2107,7 +2107,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p>We rely on your consent for this, and you can withdraw it at any time. We keep early-list details until you ask us to delete them or until the project ends, and we will review and delete what we no longer need. Google handles the form under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Cookies and tracking</h2>
-    <p>LectureLift does not set cookies and does not use advertising or analytics tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
+    <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
+    <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelifts/" target="_blank" rel="noopener noreferrer">@LectureLifts</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -2120,6 +2121,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <li><strong>Instagram (Meta)</strong>, only if you follow our link to Instagram.</li>
       <li><strong>Google</strong>, for the early-list form, and only if you open it. If you tap “Add to Google Calendar”, the session details you choose are passed to Google Calendar.</li>
       <li><strong>Our hosting provider</strong>, as described above.</li>
+      <li><strong>Cloudflare</strong>, which counts visits for us without cookies, as described above.</li>
       <li>Anyone else only if the law requires it.</li>
     </ul>
     <p>We never sell your information or use it for third-party advertising.</p>
@@ -2930,8 +2932,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </details>
     <details>
       <summary>Does LectureLift use cookies, ads or tracking?</summary>
-      <p class="localonly">No. The site doesn’t set cookies and doesn’t use advertising or analytics tools. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
-      <p class="cloudonly">No. The site doesn’t set cookies and doesn’t use advertising or analytics tools. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits with Cloudflare Web Analytics, which doesn’t use cookies or identify you. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits with Cloudflare Web Analytics, which doesn’t use cookies or identify you. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
     </details>
     <details>
       <summary>Can I import my uni timetable?</summary>
@@ -7516,6 +7518,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   if(saved==='cy'){ want=true; load(); setTimeout(reveal,3000); } else { reveal(); }
   label();
 })();
+</script>
+<script>
+/* Cloudflare Web Analytics: cookie-free visit counts (see the Privacy page). Paste the token from Cloudflare into CF_TOKEN.
+   Only runs on lecturelift.co.uk, so local tests and previews are never counted. */
+(function(){ var CF_TOKEN=''; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  var s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({token:CF_TOKEN, spa:true})); document.body.appendChild(s); })();
 </script>
 </body>
 </html>
