@@ -195,6 +195,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
    'supabase' + accounts on + both links = live: Plus only when the Stripe webhook has marked the account as paid. */
 (function(){
   var C = (window.LL_CONFIG && window.LL_CONFIG.plus) || {};
+  // Test switch: open lecturelift.co.uk/?plustest=on on YOUR device to try real (test-mode) payments; ?plustest=off undoes it. Only this browser is affected.
+  try{ var tq = /[?&]plustest=(on|off)/.exec(location.search); if (tq){ if (tq[1]==='on') localStorage.setItem('ll-plus-test','1'); else localStorage.removeItem('ll-plus-test'); } if (localStorage.getItem('ll-plus-test')==='1') C = Object.assign({}, C, { mode: 'supabase' }); }catch(e){}
   var CFG = { mode: C.mode || 'preview', links: C.links || {}, portal: C.portal || '' };
   var KEY = 'll-entitlement-v1', ent = load();
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
