@@ -18,7 +18,6 @@
  "Tip: {1}create a free profile{/1} to keep your plan next time. Without one, the site resets to this example week when you open it again.": "Awgrym: {1}crëwch broffil am ddim{/1} i gadw’ch cynllun ar gyfer y tro nesaf. Heb un, mae’r wefan yn mynd yn ôl i’r wythnos enghreifftiol hon pan fyddwch yn ei hagor eto.",
  "Mark done": "Marcio’n gyflawn",
  "Add your lectures": "Ychwanegwch eich darlithoedd",
- "Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches or other commitments.": "Tapiwch slot pan fyddwch yn brysur. Defnyddiwch “Marcio slotiau fel” o dan y grid ar gyfer gemau neu ymrwymiadau eraill.",
  "Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.": "Does dim wedi’i farcio eto. Tapiwch y slotiau pan fydd gennych ddarlithoedd, a bydd eich sesiynau’n ffitio o’u cwmpas.",
  "View": "Golwg",
  "Week": "Wythnos",
@@ -114,5 +113,6 @@
  "Copy suggestion": "Copïo’r awgrym",
  "Clear my mate’s week": "Clirio wythnos fy ffrind",
  "Suggestions use the preferred time and session length from the planner. Your mate’s week is saved in this browser only.": "Mae’r awgrymiadau’n defnyddio’r amser dewisol a hyd y sesiwn o’r cynllunydd. Dim ond yn y porwr hwn y mae wythnos eich ffrind wedi’i chadw.",
- "No shared slots to copy yet.": "Does dim slotiau ar y cyd i’w copïo eto."
+ "No shared slots to copy yet.": "Does dim slotiau ar y cyd i’w copïo eto.",
+ "Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches, other commitments or a gym session you want in a set slot.": "Tapiwch slot pan fyddwch yn brysur. Defnyddiwch “Marcio slotiau fel” o dan y grid ar gyfer gemau, ymrwymiadau eraill neu sesiwn gampfa rydych am ei chael mewn slot penodol."
 }

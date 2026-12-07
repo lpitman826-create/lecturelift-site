@@ -360,5 +360,7 @@
  "Only the first 30 players can be loaded.": "Dim ond y 30 chwaraewr cyntaf y gellir eu llwytho.",
  "Players and busy times are loaded into the coach view.": "Mae’r chwaraewyr a’r amseroedd prysur wedi’u llwytho i’r olwg hyfforddwr.",
  "Enter a name for the squad.": "Rhowch enw i’r garfan.",
- "Squad created. Send players the link.": "Carfan wedi’i chreu. Anfonwch y ddolen at y chwaraewyr."
+ "Squad created. Send players the link.": "Carfan wedi’i chreu. Anfonwch y ddolen at y chwaraewyr.",
+ "Change to a similar move:": "Newid i symudiad tebyg:",
+ "Back to the original move": "Yn ôl i’r symudiad gwreiddiol"
 }
