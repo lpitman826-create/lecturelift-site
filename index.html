@@ -898,6 +898,11 @@ button:active,.chip:active,.btn:active{transform:scale(.97)}
 .plist li.gymi{border-left:4px solid var(--accent)}
 .plist li.empty{border-style:dashed; color:var(--muted)}
 .qlinks{display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); margin-top:.6rem}
+.refcode{margin:.5rem 0 .75rem; font-size:1rem}
+.refcode strong{font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.12em; font-size:1.15rem; color:var(--accent)}
+.refbox{width:100%; box-sizing:border-box; margin-top:.5rem; font-size:.9rem}
+.refbox[hidden]{display:none}
+#refWa,#refShare{min-height:44px}
 .qlink{display:grid; gap:.15rem; padding:.9rem 1rem; border:1px solid var(--line); border-radius:1rem; text-decoration:none; color:var(--ink); background:var(--bg); transition:transform .2s, border-color .2s, box-shadow .2s}
 .qlink:hover{transform:translateY(-2px); border-color:color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow:var(--shadow)}
 .qlink span{font-size:.85rem; color:var(--muted)}
@@ -2049,6 +2054,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <ul>
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
         <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
+        <li>Your invite code, and the code of the friend who invited you if you came from an invite link, are kept on this device only. They are used to give out free months of Plus when accounts open. Delete your data here to remove them.</li>
         <li>Your text size choice and the last page you used are kept on this device only, so the site can open where you left off. Delete your data here to remove them.</li>
         <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
@@ -2617,6 +2623,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="inst">
     <p class="wndate">7 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Invite a friend</strong><span>My space now has your own invite link. For each friend who joins with it, you get a free month of Plus when accounts open, up to 12 months, and your friend gets one too.</span></li>
       <li><strong>Club colours</strong><span>Your profile in My space now has navy, maroon, gold and black, plus eight club colour pairs such as Navy and gold or Red and black. The second colour shows as a stripe under the top bar.</span></li>
     </ul>
   </div>
@@ -3159,6 +3166,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       </section>
     </div>
   </div>
+
+  <section class="pcard refcard" id="appRefer" aria-labelledby="appRefH">
+    <h3 id="appRefH">Invite a friend, get a free month</h3>
+    <p class="plan-note">Send a friend your invite link. For each friend who joins with it, you get one free month of Plus, up to 12 months. Your friend gets a free month too.</p>
+    <p class="plan-note"><span class="soon">Coming soon</span> Free months are added when accounts open. Invite people now and they will count then.</p>
+    <p class="refcode">Your invite code: <strong id="refCode">------</strong></p>
+    <div class="actions"><button type="button" class="btn" id="refShare">Send my invite link</button> <a class="btn wa" id="refWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp<span class="vh"> (opens in a new tab)</span></a></div>
+    <p class="plan-note" id="refMsg" role="status" aria-live="polite"></p>
+    <textarea class="txt refbox" id="refBox" rows="2" readonly aria-label="Your invite link" hidden></textarea>
+    <p class="plan-note" id="refFrom" hidden></p>
+  </section>
 
   <section class="pcard" aria-labelledby="appGoH">
     <h3 id="appGoH">Shortcuts</h3>
@@ -5308,6 +5326,39 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       setProfile(v); syncAuth(); renderApp(); m.textContent='Saved.'; m.hidden=false;
       setTimeout(function(){ m.hidden=true; },2200);
     }); }
+
+    // Invite a friend: a personal code kept on this device, and the code of whoever invited you
+    (function(){
+      var CK='ll-ref-code-v1', FK='ll-ref-from-v1', AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789', OK=/^[A-HJ-NP-Z2-9]{6}$/, memC=null, memF=null;
+      function get(k,m){ try{ return localStorage.getItem(k); }catch(e){ return m; } }
+      function put(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+      function newCode(){ var c='', n=new Uint8Array(6); try{ crypto.getRandomValues(n); }catch(e){ for(var j=0;j<6;j++){ n[j]=Math.floor(Math.random()*256); } } for(var i=0;i<6;i++){ c+=AB.charAt(n[i]%AB.length); } return c; }
+      function myCode(){ var c=get(CK,memC); if(!c || !OK.test(c)){ c=newCode(); if(!put(CK,c)){ memC=c; } } return c; }
+      function link(){ return 'https://lecturelift.co.uk/?ref='+myCode(); }
+      // arriving from someone's invite link
+      try{
+        var q=new URLSearchParams(location.search), r=(q.get('ref')||'').toUpperCase();
+        if(q.has('ref')){
+          if(OK.test(r) && r!==get(CK,memC) && !get(FK,memF)){ if(!put(FK,r)){ memF=r; } }
+          q.delete('ref'); var qs=q.toString();
+          if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); }
+        }
+      }catch(e){}
+      var codeEl=$('refCode'), sh=$('refShare'), wa=$('refWa'), msg=$('refMsg'), box=$('refBox'), from=$('refFrom');
+      if(!codeEl) return;
+      codeEl.textContent=myCode();
+      var txt='I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus when accounts open:';
+      if(wa){ wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+link()); }
+      var f=get(FK,memF);
+      if(from && f && OK.test(f)){ from.textContent='A friend invited you (code '+f+'). When accounts open, you both get a free month of Plus.'; from.hidden=false; }
+      function say(t){ if(msg){ msg.textContent=''; setTimeout(function(){ msg.textContent=t; },30); } }
+      function manual(){ if(box){ box.value=link(); box.hidden=false; try{ box.focus(); box.select(); }catch(e){} } say('Copy your link from the box below.'); }
+      if(sh){ sh.addEventListener('click',function(){
+        var u=link();
+        if(navigator.share){ navigator.share({title:'LectureLift',text:txt,url:u}).catch(function(err){ if(err && err.name==='AbortError'){ return; } manual(); }); return; }
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt+' '+u).then(function(){ say('Invite link copied. Paste it to a friend.'); },manual); } else { manual(); }
+      }); }
+    })();
 
     // Theme toggle, share button and week-complete celebration
     (function(){
