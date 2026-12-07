@@ -16,3 +16,15 @@ test('@quick pricing shows the term pass and the union licence', async ({ page }
   await noSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
+
+test('sponsor card shows its price and a contact link', async ({ page }) => {
+  await page.goto('/#pricing');
+  const card = page.locator('#sponsorPlan');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('From £25');
+  await expect(card).toContainText('No pop-ups, no tracking and no cookies');
+  const href = await page.locator('#sponsorAsk').getAttribute('href');
+  expect(href).toMatch(/^mailto:hello@lecturelift\.co\.uk\?subject=Sponsoring%20LectureLift/);
+  const box = await page.locator('#sponsorAsk').boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});
