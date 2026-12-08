@@ -30,6 +30,7 @@ test('a gym session can be put in a chosen slot and taken out again', async ({ p
 
 test('a move in a session can be changed to a similar one and back', async ({ page }) => {
   const errors = watchErrors(page);
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00')); // a Monday: the plan only shows today, and Monday has a gym session
   await page.goto('/#home');
   const li = page.locator('#plan > li:not(.run)').first();
   await li.locator('details.det summary').click();

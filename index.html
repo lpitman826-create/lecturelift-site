@@ -7839,10 +7839,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 })();
 </script>
 <script>
-/* Visit count on the home page: only shows once stats.json (updated weekly from Cloudflare) reaches 100. */
+/* Visit count on the home page: shows once stats.json has been filled in by the weekly Cloudflare job. */
 (function(){ var el=document.getElementById('usageLine'); if(!el||!window.fetch) return;
   fetch('stats.json?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(s){
-    if(s && s.visits30>=100){ document.getElementById('usageN').textContent=Number(s.visits30).toLocaleString('en-GB'); el.hidden=false; }
+    if(s && s.updated && s.visits30>0){ document.getElementById('usageN').textContent=Number(s.visits30).toLocaleString('en-GB'); el.hidden=false; }
   }).catch(function(){});
 })();
 /* Cloudflare Web Analytics: cookie-free visit counts (see the Privacy page). Paste the token from Cloudflare into CF_TOKEN.

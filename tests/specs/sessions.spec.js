@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('default gym sessions list moves with sets and reps', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00')); // a Monday: the plan only shows today, and Monday has a gym session
   await page.goto('/#home');
   const gyms = page.locator('#plan > li:not(.run)');
   const n = await gyms.count();
@@ -17,6 +18,7 @@ test('default gym sessions list moves with sets and reps', async ({ page }) => {
 
 // v80: tick off each set, and swap a move when the kit is taken.
 test('set ticks save for today and swap shows another move', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00')); // a Monday: the plan only shows today, and Monday has a gym session
   await page.goto('/#home');
   const li = page.locator('#plan > li:not(.run)').first();
   await li.locator('details.det summary').click();
