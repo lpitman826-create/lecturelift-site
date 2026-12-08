@@ -4110,17 +4110,29 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(!p) return best;
       return 'Last: '+fmtW(p.w)+' \u00b7 '+shortDate(p.d)+(best?' \u00b7 '+best:'');
     }
+    // Weights can arrive after the page is already showing (the account copy is read a moment after opening): update the boxes that are on screen,
+    // leaving alone the one being typed in.
+    function refreshWeightRows(){
+      var act=document.activeElement;
+      Array.prototype.forEach.call(document.querySelectorAll('input.wlog'),function(inp){
+        if(inp===act || inp===wDirty) return;
+        var n=inp.getAttribute('data-ex'), e=n?wlog[n]:null; inp.value=e?e.w:'';
+        var li=inp.closest?inp.closest('li'):null, last=li?li.querySelector('.wlast'):null; if(last){ last.textContent=lastTxt(n); }
+      });
+    }
     function renderBests(){
       var ul=el('pbList'), em=el('pbEmpty'); if(!ul||!em) return;
       var rows=Object.keys(wlog).filter(function(k){ return typeof wlog[k].b==='number'; }).sort(function(a,b){ return wlog[b].bd<wlog[a].bd?-1:(wlog[b].bd>wlog[a].bd?1:(a<b?-1:1)); }).slice(0,12);
       ul.innerHTML=rows.map(function(k){ return '<li><span>'+esc(k)+'</span><strong>'+wlog[k].b+' kg</strong><span class="pbd">'+esc(shortDate(wlog[k].bd))+'</span></li>'; }).join('');
       em.hidden=rows.length>0;
     }
-    var SWK='lecturelift-swaps-v1', exSwaps=(function(){
+    var SWK='lecturelift-swaps-v1';
+    function cleanSwaps(r){
       var o=Object.create(null);
-      try{ var r=JSON.parse(localStorage.getItem(SWK)||'{}'); if(r && typeof r==='object' && !Array.isArray(r)){ Object.keys(r).slice(0,200).forEach(function(k){ if(typeof r[k]==='string' && r[k].length<80 && k.length<80){ o[k]=r[k]; } }); } }catch(e){}
+      if(r && typeof r==='object' && !Array.isArray(r)){ Object.keys(r).slice(0,200).forEach(function(k){ if(typeof r[k]==='string' && r[k].length<80 && k.length<80){ o[k]=r[k]; } }); }
       return o;
-    })();
+    }
+    var exSwaps=(function(){ try{ return cleanSwaps(JSON.parse(localStorage.getItem(SWK)||'{}')); }catch(e){ return Object.create(null); } })();
     function saveSwaps(){ try{ var o={}; Object.keys(exSwaps).forEach(function(k){ o[k]=exSwaps[k]; }); localStorage.setItem(SWK,JSON.stringify(o)); }catch(e){} }
     function detailHtml(lines){
       return lines.map(function(t){
@@ -5194,7 +5206,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var main=cleanState(snapshot()); main.done=JSON.parse(JSON.stringify(done)); main.mate=mate.map(function(r){return r.slice();});
       var favRaw=null; try{ favRaw=JSON.parse(localStorage.getItem('lecturelift-favs-v1')||'[]'); }catch(e){}
       var logOut={}; Object.keys(wlog).forEach(function(k){ logOut[k]=wlog[k]; });
-      return {app:'lecturelift', v:1, main:main, plus:plus, log:logOut, favs:Array.isArray(favRaw)?favRaw.slice(0,200):[]};
+      var swOut=Object.create(null); Object.keys(exSwaps).forEach(function(k){ swOut[k]=exSwaps[k]; });   // moves you swapped, so the weights you logged for them still show on another phone
+      return {app:'lecturelift', v:1, main:main, plus:plus, log:logOut, swaps:swOut, favs:Array.isArray(favRaw)?favRaw.slice(0,200):[]};
     }
     var bkMake=el('bkMake');
     if(bkMake){
@@ -5208,6 +5221,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         if(!obj || obj.app!=='lecturelift' || obj.v!==1 || !obj.main || !validWeek(obj.main.lect,4)){
           return false;
         }
+        // an older backup has no list of swapped moves: leave this phone's alone. A newer one does, and it is the truth.
+        if(obj.swaps && typeof obj.swaps==='object' && !Array.isArray(obj.swaps)){ exSwaps=cleanSwaps(obj.swaps); saveSwaps(); }
         applyState(obj.main);
         plus=cleanPlus(obj.plus);
         savePlus();
@@ -5223,6 +5238,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           }
         }catch(e){}
         syncUI(); applyView(); renderWeeks(); progInfo();
+        renderBests(); refreshWeightRows();
+        // If My space is on screen, show what just arrived, unless that would close a session someone has open or interrupt typing.
+        try{
+          var ad=document.activeElement, typing=!!(ad && ad.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(ad.tagName));
+          if(window.LLApp && !typing && !document.querySelector('#appDayList details[open]')){ window.LLApp(); }
+        }catch(e3){}
         return true;
     }
     var bkRestore=el('bkRestore');
@@ -5252,7 +5273,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         if(!other || typeof other!=='object' || Array.isArray(other)){ return; }
         var incoming=Object.create(null);
         Object.keys(other).slice(0,300).forEach(function(k){ var e=cleanEntry(other[k]); if(e){ incoming[k.slice(0,60)]=e; } });
-        wlog=mergeLogs(wlog,incoming); saveLog(); renderBests();
+        wlog=mergeLogs(wlog,incoming); saveLog(); renderBests(); refreshWeightRows();
       },
       days:days,
       week:function(){

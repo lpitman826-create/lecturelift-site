@@ -158,3 +158,55 @@ test('in Welsh the save messages are Welsh', async ({ page, context }) => {
   await pageHidden(page);
   await expect(page.locator('#acctSync')).toHaveText('Wedi’i gadw yn eich cyfrif.');
 });
+
+test('weights saved on another phone show on this one as soon as the app opens, without a second reload', async ({ page, context }) => {
+  const state = {};
+  await start(page, context, state);
+  await accountHasCopy(page, state, ACCOUNT);
+  await logIn(page);
+  await expect(page).toHaveURL(/#app$/);
+  // the other phone saves a newer bench weight, then this phone is opened again
+  const other = JSON.parse(JSON.stringify(state.userData[ME.id].data));
+  other.log['Dumbbell bench press'] = { w: '45', d: '2026-12-06', b: 45, bd: '2026-12-06', h: [['2026-12-01', '35']] };
+  state.userData[ME.id] = { data: other, updated_at: '2026-12-06T20:00:00.000Z' };
+  await page.reload();
+  await page.locator('#appDayList details.det summary').first().click();
+  const bench = page.locator('#appDayList li.ex').first();
+  await expect(bench.locator('input.wlog')).toHaveValue('45');
+  await expect(bench.locator('.wlast')).toHaveText('Last: 45 kg · 6 Dec · Best: 45 kg');
+});
+
+test('weights that arrive while a session is open are filled in without closing it or touching the box being typed in', async ({ page, context }) => {
+  const state = {};
+  await start(page, context, state);
+  await accountHasCopy(page, state, ACCOUNT);
+  await logIn(page);
+  await expect(page).toHaveURL(/#app$/);
+  await page.locator('#appDayList details.det summary').first().click();
+  const rows = page.locator('#appDayList li.ex');
+  await expect(rows.first().locator('input.wlog')).toHaveValue('35');
+  await rows.nth(1).locator('input.wlog').fill('12');                    // typing in the second box...
+  await page.evaluate(() => { window.LL.mergeLog({ 'Dumbbell bench press': { w: '47.5', d: '2026-12-06', b: 47.5, bd: '2026-12-06' } }); });   // ...when the account copy arrives
+  await expect(rows.first().locator('input.wlog')).toHaveValue('47.5');
+  await expect(page.locator('#appDayList details.det[open]')).toHaveCount(1);       // the session stayed open
+  await expect(rows.nth(1).locator('input.wlog')).toHaveValue('12');                 // and what was being typed is still there
+});
+
+test('moves you swapped come with your account, so the weights logged for them still show on a new phone', async ({ page, context }) => {
+  const state = {};
+  await start(page, context, state);
+  await accountHasCopy(page, state, { 'Push-ups': { w: '20', d: '2026-12-01', b: 20, bd: '2026-12-01' } });
+  state.userData[ME.id].data.swaps = { 'Dumbbell bench press': 'Push-ups' };
+  await logIn(page);
+  await expect(page).toHaveURL(/#app$/);
+  await page.locator('#appDayList details.det summary').first().click();
+  const first = page.locator('#appDayList li.ex').first();
+  await expect(first.locator('.extxt')).toHaveText(/^Push-ups: 3/);
+  await expect(first.locator('input.wlog')).toHaveValue('20');
+  // and a swap made here is saved to the account
+  await first.locator('.swapbtn').click();
+  await first.getByRole('button', { name: 'Back to the original move' }).click();
+  await expect(page.locator('#appDayList li.ex').first().locator('.extxt')).toHaveText(/^Dumbbell bench press: 3/);
+  await pageHidden(page);
+  await expect.poll(() => Object.keys(state.userData[ME.id].data.swaps || { x: 1 }).length).toBe(0);
+});
