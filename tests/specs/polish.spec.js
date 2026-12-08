@@ -75,3 +75,22 @@ test('a long notice at the bottom of the screen wraps inside its box instead of 
   }
   expect(errors).toEqual([]);
 });
+
+test('the planner notice (week cleared, new week started) uses the width it needs instead of being squeezed to half the screen', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/#home');
+  await page.waitForSelector('#toast', { state: 'attached' });
+  const r = await page.evaluate(() => {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = 'Last week: 3 of 5 sessions done. Fresh week started.';
+    document.getElementById('toastBtn').hidden = true; t.hidden = false;
+    const b = t.getBoundingClientRect();
+    return { w: b.width, h: b.height, left: b.left, right: b.right, vw: document.documentElement.clientWidth };
+  });
+  expect(r.w).toBeGreaterThan(300);                              // it was about 195px wide and wrapped onto three lines
+  expect(r.h).toBeLessThan(70);
+  expect(r.left).toBeGreaterThanOrEqual(0);
+  expect(r.right).toBeLessThanOrEqual(r.vw);
+  expect(errors).toEqual([]);
+});
