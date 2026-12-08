@@ -76,7 +76,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
       .then(function(r){
         return r.text().then(function(t){
           var body = null; try{ body = t ? JSON.parse(t) : null; }catch(e){}
-          if (!r.ok){ var er = friendly(r.status, body); er.status = r.status; throw er; }
+          if (!r.ok){ var er = friendly(r.status, body); er.status = r.status; er.json = !!(body && typeof body === 'object'); throw er; }
           return body;
         });
       });
@@ -104,14 +104,19 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (refreshing) return refreshing;
     var used = S.refresh_token;
     refreshing = api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: used } })
-      .then(function(b){ writeSession(fromAuth(b)); return S.access_token; })
+      .then(function(b){
+        var ns = fromAuth(b);
+        if (!ns) throw fail('server', 'Something went wrong on our side. Please try again in a minute.');   // e.g. a wifi login page answered instead of the server: never a reason to sign out
+        writeSession(ns); return S.access_token;
+      })
       .catch(function(e){
         if (e.code === 'offline') throw e;
         // Each renewal replaces the refresh token. If another tab renewed a moment ago, use its sign-in instead of ending this one.
         var other = readSession();
-        if (other && other.access_token && other.refresh_token !== used && other.expires_at > Date.now()){ S = other; return S.access_token; }
-        // Only a refused sign-in ends the session. A busy or unreachable server (429, 5xx) must not log anyone out.
-        if (e.status === 400 || e.status === 401 || e.status === 403) writeSession(null);
+        if (other && other.access_token && other.user_id === S.user_id && other.refresh_token !== used && other.expires_at > Date.now()){ S = other; return S.access_token; }
+        // Only a sign-in the account server itself refuses (it answers in its own JSON format) ends the session.
+        // A busy or unreachable server (429, 5xx), or a wifi login page or firewall answering instead, must not log anyone out.
+        if ((e.status === 400 || e.status === 401 || e.status === 403) && e.json) writeSession(null);
         throw e;
       })
       .then(function(t){ refreshing = null; return t; }, function(e){ refreshing = null; throw e; });

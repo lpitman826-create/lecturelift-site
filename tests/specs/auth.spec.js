@@ -60,6 +60,18 @@ test('an internet drop when renewing does not sign anyone out', async ({ page, c
   await expect(page.locator('#acctDl')).toContainText(ME.email);
 });
 
+for (const reply of [{ status: 200, raw: '<html><body>Please log in to the gym wifi</body></html>' }, { status: 403, raw: '<html>Access denied</html>' }]) {
+  test('a wifi login page or firewall answering instead of the server (status ' + reply.status + ') does not sign anyone out', async ({ page, context }) => {
+    const state = { refresh: () => reply };
+    await signedInButExpired(page, context, state);
+    await page.goto('/#app');
+    await expect.poll(() => state.refreshes).toBeGreaterThan(0);
+    await page.waitForTimeout(800);
+    expect((await auth(page)).refresh_token).toBe('rt-old');
+    await expect(page.locator('#acctDl')).toContainText(ME.email);
+  });
+}
+
 test('a sign-in the server really refuses ends the session, as it should', async ({ page, context }) => {
   const state = { refresh: () => ({ status: 400, json: USED }) };
   await signedInButExpired(page, context, state);

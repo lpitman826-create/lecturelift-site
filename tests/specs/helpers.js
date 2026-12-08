@@ -46,6 +46,7 @@ async function mockAccounts(context, state) {
     if (u.includes('/auth/v1/token?grant_type=refresh_token')) {
       state.refreshes++;
       const r = state.refresh ? await state.refresh(body) : null;
+      if (r && r.raw !== undefined) return route.fulfill({ status: r.status, contentType: 'text/html', body: r.raw });   // not the account server's format, e.g. a wifi login page
       if (r) return json(r.json, r.status);
       const usr = Object.values(state.users)[0];
       return json(session(usr));
