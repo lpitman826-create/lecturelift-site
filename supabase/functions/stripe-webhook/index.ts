@@ -22,7 +22,12 @@ async function stripeGet(path: string) {
 }
 const iso = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 const periodEnd = (sub: any) => sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end ?? null;
-const planOf = (sub: any) => (sub.items?.data?.[0]?.price?.recurring?.interval === "year" ? "yearly" : "monthly");
+// Club plan = a price with metadata plan=club (set in Stripe), or the £30 monthly price. Everything else is Plus.
+const planOf = (sub: any) => {
+  const price = sub.items?.data?.[0]?.price;
+  if (price?.metadata?.plan === "club" || (price?.recurring?.interval === "month" && price?.unit_amount === 3000)) return "club";
+  return price?.recurring?.interval === "year" ? "yearly" : "monthly";
+};
 const statusOf = (s: string) => (s === "active" || s === "trialing" ? s : s === "past_due" || s === "unpaid" ? "past_due" : "canceled");
 
 async function upsert(row: Record<string, unknown>) {

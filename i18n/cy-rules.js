@@ -57,6 +57,7 @@ add('\\+(\\d+)s', function(m){ return '+'+m[1]+' eil'; });
 add('(\\d+)h(?: (\\d+) min)?', function(m){ return dur(m[1],m[2]); });
 add('(\\d+) seconds?', function(m){ return m[1]+' eiliad'; });
 add('(\\d+) hours?', function(m){ return hrs(m[1]); });
+add('Free Plus ends on (\\d{1,2}) '+MF+'\\.', function(m){ return 'Mae Plus am ddim yn dod i ben ar '+m[1]+' '+MON[m[2]]+'.'; });
 add('(\\d{1,2}) '+MF+' (\\d{4})', function(m){ return m[1]+' '+MON[m[2]]+' '+m[3]; });
 add('(\\d{1,2}) '+M3, function(m){ return m[1]+' '+MO[m[2]]; });
 add(D3+' (\\d{1,2}) '+M3, function(m){ return DY[m[1]]+' '+m[2]+' '+MO[m[3]]; });

@@ -24,10 +24,12 @@ try{
    accounts.mode  'local' = no accounts, the site keeps its device-only profile (today).  'supabase' = real accounts.
    accounts.url / anonKey = Supabase > Settings > API: Project URL and the "anon public" key (safe to put here). NEVER the service_role key.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
-   plus.links     your two Stripe Payment Links.   plus.portal = Stripe customer portal login link (lets people cancel). */
+   plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass, optional) and club (£30 a month, optional).   plus.portal = Stripe customer portal login link (lets people cancel).
+   plus.endsOn    'YYYY-MM-DD'. While plus.mode is 'preview', shows "Free Plus ends on <date>" to testers. Leave '' for no notice.
+   GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
-  plus: { mode: 'preview', links: { monthly: 'https://buy.stripe.com/test_aFa3cw2zeeuC70qacD1oI00', yearly: 'https://buy.stripe.com/test_00w4gA0r61HQ84u0C31oI01' }, portal: 'https://billing.stripe.com/p/login/test_aFa3cw2zeeuC70qacD1oI00',
+  plus: { mode: 'preview', endsOn: '', links: { monthly: 'https://buy.stripe.com/test_aFa3cw2zeeuC70qacD1oI00', yearly: 'https://buy.stripe.com/test_00w4gA0r61HQ84u0C31oI01', term: '', club: '' }, portal: 'https://billing.stripe.com/p/login/test_aFa3cw2zeeuC70qacD1oI00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
@@ -57,6 +59,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/different from the old|same_password/.test(m)) return fail('same_password', 'Please choose a different password from your old one.');
     if (/bad_code/.test(m)) return fail('bad_code', 'No squad has that code. Check it and try again.');
     if (/squad_full/.test(m)) return fail('squad_full', 'The squad is full.');
+    if (/club_plan_needed/.test(m)) return fail('club_plan_needed', 'Creating squads needs the Club plan. See Pricing to start it.');
     if (/too_many_squads/.test(m)) return fail('too_many_squads', 'You can create up to 5 squads.');
     if (/expired|jwt|session.*missing|otp/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
     return fail('server', 'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.');
@@ -217,21 +220,43 @@ window.LL_CONFIG = window.LL_CONFIG || {
     var s = session(); if (!s || !ent || ent.uid !== s.userId) return false;
     var okStatus = ent.status === 'active' || ent.status === 'trialing';
     var inDate = !ent.periodEnd || new Date(ent.periodEnd).getTime() > Date.now();
-    return okStatus && inDate;
+    return (okStatus && inDate) || bonusOn() || !!ent.clubPlus;
+  }
+  // Free months from invite-a-friend, and Plus through a club the player belongs to.
+  function bonusOn(){ return !!(ent && ent.bonusUntil && new Date(ent.bonusUntil).getTime() > Date.now()); }
+  function isPaid(){ var s = session(); return !!(live() && s && ent && ent.uid === s.userId && (ent.status === 'active' || ent.status === 'trialing') && (!ent.periodEnd || new Date(ent.periodEnd).getTime() > Date.now())); }
+  function isClub(){ var s = session(); return !!(live() && s && ent && ent.uid === s.userId && ent.plan === 'club' && (ent.status === 'active' || ent.status === 'trialing') && (!ent.periodEnd || new Date(ent.periodEnd).getTime() > Date.now())); }
+  // Test-mode notice for people using the free preview: "Free Plus ends on 15 January".
+  function endsOn(){
+    var d = C.endsOn; if (!d || CFG.mode !== 'preview') return '';
+    var t = new Date(d + 'T23:59:59'); if (isNaN(t) || t.getTime() < Date.now()) return '';
+    return t.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][t.getMonth()];
   }
   // What we know about the plan, for the account page.
-  function info(){ var s = session(); return (live() && s && ent && ent.uid === s.userId) ? { status: ent.status, plan: ent.plan, periodEnd: ent.periodEnd } : null; }
+  function info(){ var s = session(); return (live() && s && ent && ent.uid === s.userId) ? { status: ent.status, plan: ent.plan, periodEnd: ent.periodEnd, bonusUntil: bonusOn() ? ent.bonusUntil : '', clubPlus: !!ent.clubPlus } : null; }
 
   // Ask the server who has paid. Row-level security means a user can only ever read their own row.
   function refresh(){
     var s = session();
     if (!live() || !s) return Promise.resolve(isPlus());
     var c = LLAccounts.config();
-    return fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end&user_id=eq.' + s.userId, {
-      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + s.token }
-    }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+    var H = { apikey: c.anonKey, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json' };
+    function rpc(name, body){ return fetch(c.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: H, body: JSON.stringify(body || {}) }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+    // Invite-a-friend: tell the server our own code, and use the code of whoever invited us (once).
+    var RK = 'll-ref-code-v1', FK = 'll-ref-from-v1', DK = 'll-ref-done-v1', mine = '', from = '', done = '';
+    try{ mine = localStorage.getItem(RK) || ''; from = localStorage.getItem(FK) || ''; done = localStorage.getItem(DK) || ''; }catch(e){}
+    var pre = Promise.resolve();
+    if (mine) pre = pre.then(function(){ return rpc('register_my_code', { p_code: mine }); });
+    if (from && done !== s.userId) pre = pre.then(function(){ return rpc('claim_referral', { p_code: from }).then(function(res){
+      if (res !== null){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
+    }); });
+    return pre.then(function(){ return Promise.all([
+      fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end,bonus_until&user_id=eq.' + s.userId, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+      rpc('my_club_plus')
+    ]); }).then(function(a){
+      var rows = a[0]; if (rows === null) return isPlus();   // could not reach the server: keep what we knew
       var r = rows[0];
-      ent = r ? { uid: s.userId, status: r.status, plan: r.plan, periodEnd: r.current_period_end } : { uid: s.userId, status: 'none' };
+      ent = r ? { uid: s.userId, status: r.status, plan: r.plan, periodEnd: r.current_period_end, bonusUntil: r.bonus_until, clubPlus: a[1] === true } : { uid: s.userId, status: 'none', clubPlus: a[1] === true };
       save(); document.dispatchEvent(new CustomEvent('ll-plus-changed', { detail: { plus: isPlus() } }));
       return isPlus();
     }).catch(function(){ return isPlus(); });
@@ -241,8 +266,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
   function startCheckout(plan){
     var s = session();
     if (!s){ location.hash = '#login'; return; }
-    var key = plan === 'yearly' ? 'yearly' : 'monthly', fo = founding();
-    var u = new URL(fo.active ? C.founding.links[key] : CFG.links[key]);
+    var key = plan === 'yearly' ? 'yearly' : plan === 'term' ? 'term' : plan === 'club' ? 'club' : 'monthly', fo = founding();
+    var u = new URL(fo.active && (key === 'monthly' || key === 'yearly') ? C.founding.links[key] : CFG.links[key]);
     u.searchParams.set('client_reference_id', s.userId);
     if (s.email) u.searchParams.set('prefilled_email', s.email);
     location.href = u.toString();
@@ -270,7 +295,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     return function(){ stopped = true; };
   }
 
-  window.LLPlus = { config: CFG, founding: founding, live: live, isPlus: isPlus, info: info, refresh: refresh, startCheckout: startCheckout, portalUrl: portalUrl, confirmAfterPayment: confirmAfterPayment };
+  window.LLPlus = { config: CFG, founding: founding, live: live, isPaid: isPaid, isClub: isClub, endsOn: endsOn, bonusOn: bonusOn, hasLink: function(k){ return !!CFG.links[k]; }, isPlus: isPlus, info: info, refresh: refresh, startCheckout: startCheckout, portalUrl: portalUrl, confirmAfterPayment: confirmAfterPayment };
 })();
 
 (function(){
@@ -516,6 +541,7 @@ details.adopt > summary{cursor:pointer; font-weight:600; min-height:44px; displa
 .swipehint:has(+ .grid[style*="min-width: 0"]){display:none!important}
 .plusbar .pbx{margin-left:.2rem; font:inherit; font-size:1.1rem; line-height:1; width:2rem; height:2rem; border-radius:50%; border:0; background:transparent; color:var(--muted); cursor:pointer; box-shadow:none; padding:0}
 .plusbar .pbx:hover{background:color-mix(in srgb, var(--ink) 8%, transparent)}
+.chip[hidden]{display:none}
 #coPay:disabled{opacity:.55; cursor:not-allowed; box-shadow:none}
 .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700}
 .per{display:flex; align-items:center; gap:.5rem; font-size:.9rem; font-weight:600; margin:0}
@@ -2137,7 +2163,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
       <p>This is stored with our database and login provider, <strong>Supabase</strong>, which stores it on servers in Ireland (the EU). Your password is handled by Supabase’s login service and is stored in scrambled form, so we never see it. A small login token is kept in your browser so you stay logged in. It is strictly necessary for the account to work, and it is not used for tracking.</p>
-      <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly or yearly, and when it renews, so we know to switch Plus on for you.</p>
+      <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly, yearly, a term pass or a club plan, and when it renews or ends, so we know to switch Plus on for you.</p>
+      <p class="plusonly">If you use an invite code, we store your invite code, who invited you (if anyone), and any free months you have earned, so we can give them out. Deleting your account removes them.</p>
       <p>We keep your account and its data until you delete your account. You can do that yourself at any time with the “Delete my account” button in My space, which removes your login and the data saved with it. You can also email us and we will do it for you.</p>
     </div>
     <div class="cloudonly" id="privSquad">
@@ -2207,7 +2234,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h1 class="about-h1">Terms of use</h1>
-    <p class="lede">Last updated 26 November 2026. Please read these before using LectureLift.</p>
+    <p class="lede">Last updated 8 December 2026. Please read these before using LectureLift.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -2236,6 +2263,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p><strong>14-day refund.</strong> If you change your mind, you can ask for a full refund within 14 days of your first payment (the first payment after any free trial). Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> with the email address on your account. We will refund you within 14 days of agreeing to it, to the card you paid with.</p>
     <p><strong>After 14 days.</strong> We do not refund part-used months or years, but you can still cancel so you are not charged again. If something went wrong, such as a double charge or Plus not switching on after you paid, email us and we will put it right.</p>
     <p><strong>Renewals.</strong> Monthly plans renew every month and yearly plans every year, at the price shown when you signed up, until you cancel. Stripe emails you a receipt each time. If we change the price, we will tell you before your next payment.</p>
+    <p><strong>Term pass.</strong> A term pass is one payment of £7.99 that gives you Plus for 12 weeks. It has no free trial, does not renew and there is nothing to cancel. When the 12 weeks end you go back to the free version, and your plans and saved weeks stay. You can ask for a full refund within 14 days of paying.</p>
+    <p><strong>Club plan.</strong> The Club plan is £30 a month and gives a coach, and the players in their squads, Plus (up to 30 players). The coach pays and can cancel any time from their account page. The squad keeps Plus until the end of the period already paid for, and the 14-day refund applies to the first payment. Players pay nothing.</p>
+    <p><strong>Free months from invites.</strong> When a friend uses your invite code, you each get 30 days of Plus, and you can earn up to 12 free months. Free months have no cash value, cannot be swapped for money, and can be taken away if they were gained by misuse, such as fake accounts.</p>
     <p><strong>Free version.</strong> The free planner stays free and does not need an account.</p>
 
     <h2>Health and fitness</h2>
@@ -2598,13 +2628,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div class="chips" role="group" aria-label="Billing" style="margin:.75rem 0">
         <button type="button" class="chip" id="coMonthly" aria-pressed="true">Monthly £2.99</button>
         <button type="button" class="chip" id="coYearly" aria-pressed="false">Yearly £19.99</button>
+        <button type="button" class="chip" id="coTerm" aria-pressed="false" hidden>Term pass £7.99</button>
       </div>
       <dl class="plan-dl" id="coSummary"></dl>
       <p class="plan-note" id="coNote"></p>
-      <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span>I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know the 14-day free trial turns into the paid plan unless I cancel before it ends, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span></label>
+      <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know the 14-day free trial turns into the paid plan unless I cancel before it ends, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
       <p class="status" id="coAgreeMsg" role="alert"></p>
       <button type="button" class="btn" id="coPay" disabled aria-disabled="true">Payments open soon</button>
       <p class="plan-note" id="coPolicy">14-day free trial first, cancel any time. Full refund within 14 days of your first payment. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
+      <p class="plan-note" id="coPolicyTerm" hidden>One payment, no free trial and no renewal. Full refund within 14 days of paying. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coFree" style="margin-top:1rem">Plus is free to try now on the <a href="#plus">Plus page</a>. When payments open, you’ll be able to cancel any time. Want to know when? <a href="#join">Join the early list</a>.</p>
       <p class="plan-note">Buying for a team? See the <a href="#pricing">club plans</a>: £30 a month covers up to 30 players, and Club+ adds just 75p a month for each player after the first 30.</p>
     </div>
@@ -3487,6 +3519,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="price">£2.99 <small>per month</small></p>
       <p class="price-alt">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
       <p class="price-alt" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
+      <p class="price-alt" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
       <p class="plan-sub" id="prSub">Everything in Free, plus extras that make it easier to stay consistent. You can try them all now on the <a href="#plus">Plus page</a>.</p>
       <ul class="feat">
         <li>Expanded exercise library with 165 moves</li>
@@ -3500,7 +3533,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div class="plan-cta"><a class="btn" href="#checkout">Get Plus</a></div>
     </div>
     <section class="clubplan plan-card" id="clubPlan" aria-labelledby="clubH">
-      <h3 id="clubH">Club plan <span class="soon">Coming soon</span></h3>
+      <h3 id="clubH">Club plan <span class="soon" id="clubSoon">Coming soon</span></h3>
       <p class="price">£30 <small>per month for the whole squad</small></p>
       <p class="plan-sub">One payment from the club covers up to 30 players with Plus, which works out at about £1 a player a month. Built for rugby, football, hockey and other university teams.</p>
       <ul class="feat">
@@ -3509,8 +3542,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <li>Players keep their own plan, built around their own lectures</li>
         <li>Cancel any time</li>
       </ul>
-      <p class="plan-note">Club plans aren’t open yet and nothing is charged. Register your interest and I’ll get in touch when they are. Price and squad size may change based on what clubs tell us.</p>
-      <div class="btnrow plan-cta"><a class="btn" href="#join">Register your club’s interest</a><a class="btn alt" href="#club">Try club mode</a></div>
+      <p class="plan-note" id="clubNote">Club plans aren’t open yet and nothing is charged. Register your interest and I’ll get in touch when they are. Price and squad size may change based on what clubs tell us.</p>
+      <p class="plan-note" id="clubLiveNote" hidden>The coach pays and everyone in their squads gets Plus. Cancel any time from your account page. Full refund within 14 days of your first payment.</p>
+      <p class="status" id="clubBuyMsg" role="alert"></p>
+      <div class="btnrow plan-cta"><a class="btn" href="#join" id="clubReg">Register your club’s interest</a><button type="button" class="btn" id="clubBuy" hidden>Start the Club plan</button><a class="btn alt" href="#club">Try club mode</a></div>
     </section>
     <section class="clubplan plan-card" id="clubPlusPlan" aria-labelledby="clubPlusH">
       <h3 id="clubPlusH">Club+ <span class="soon">Coming soon</span></h3>
@@ -6089,17 +6124,23 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 <script>
 (function(){
   var plan='monthly', sum=document.getElementById('coSummary'), note=document.getElementById('coNote');
-  var bm=document.getElementById('coMonthly'), by=document.getElementById('coYearly');
+  var bm=document.getElementById('coMonthly'), by=document.getElementById('coYearly'), bt=document.getElementById('coTerm');
   if(!sum||!bm||!by) return;
   function row(k,v){ return '<dt>'+k+'</dt><dd>'+v+'</dd>'; }
   function draw(){
-    bm.setAttribute('aria-pressed', plan==='monthly'); by.setAttribute('aria-pressed', plan==='yearly');
     var liveNow=!!(window.LLPlus && window.LLPlus.live && window.LLPlus.live());
+    var hasTerm=liveNow && !!window.LLPlus.hasLink('term'); if(bt) bt.hidden=!hasTerm; if(plan==='term' && !hasTerm) plan='monthly';
+    bm.setAttribute('aria-pressed', plan==='monthly'); by.setAttribute('aria-pressed', plan==='yearly'); if(bt) bt.setAttribute('aria-pressed', plan==='term');
+    var isT=(plan==='term'), e1=document.getElementById('coAgreeSub'), e2=document.getElementById('coAgreeTerm'), e3=document.getElementById('coPolicy'), e4=document.getElementById('coPolicyTerm');
+    if(e1) e1.hidden=isT; if(e2) e2.hidden=!isT; if(e3) e3.hidden=isT; if(e4) e4.hidden=!isT;
     var pay=document.getElementById('coPay'); if(pay){ pay.setAttribute('data-plan',plan); }
     var fo=(window.LLPlus&&window.LLPlus.founding)?window.LLPlus.founding():{active:false};
     var today=liveNow?'£0.00 today (14-day free trial)':'£0.00 (preview)';
     bm.textContent=fo.active?('Monthly '+fo.monthly):'Monthly £2.99'; by.textContent=fo.active?('Yearly '+fo.yearly):'Yearly £19.99';
-    if(plan==='monthly'){
+    if(plan==='term'){
+      sum.innerHTML=row('Plan','Plus term pass')+row('Price','£7.99, one payment')+row('Lasts','12 weeks, then it ends (no renewal)')+row('Due today','£7.99');
+      note.textContent='No subscription to cancel. After 12 weeks you go back to the free version, and your plans and saved weeks stay.';
+    } else if(plan==='monthly'){
       sum.innerHTML=row('Plan','Plus, monthly')+row('Price',fo.active?(fo.monthly+' a month, founding member price (usually £2.99)'):'£2.99 a month')+row('Due today',today);
       note.textContent=fo.active?'Founding member price: you keep it for as long as your subscription continues without a break. Renews monthly. Cancel any time.':'Renews monthly. Cancel any time.';
     } else {
@@ -6109,6 +6150,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   }
   bm.addEventListener('click',function(){ plan='monthly'; draw(); });
   by.addEventListener('click',function(){ plan='yearly'; draw(); });
+  if(bt) bt.addEventListener('click',function(){ plan='term'; draw(); });
   draw();
   document.addEventListener('ll-plus-changed',draw); window.addEventListener('hashchange',function(){ if(location.hash==='#checkout') draw(); });
   setTimeout(draw,600);
@@ -6163,7 +6205,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var t=document.getElementById('plusBarTxt'), a=document.getElementById('plusBarLink');
     root.removeAttribute('data-club'); root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
     if(st){ if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); } }
-    if(t) t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':'Plus is free to try right now.';
+    if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
     if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
     out.hidden=!!st; inn.hidden=!st;
     var ad=document.getElementById('clubAdmin'), co=document.getElementById('clubCoach');
@@ -7104,13 +7146,18 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if (!s){ row(dl, 'Account', 'None yet. This space is only on this device.'); hide('acctGetPlus', true); hide('acctManage', true); return; }
     row(dl, 'Name', nm || s.name || ''); row(dl, 'Email', s.email || '');
     var inf = P.info(), plusNow = P.isPlus();
-    if (!live){ row(dl, 'Plan', 'Plus (free preview)'); }
-    else if (plusNow){ row(dl, 'Plan', 'Plus, ' + (inf && inf.plan === 'yearly' ? 'yearly' : 'monthly')); if (inf && inf.periodEnd) row(dl, 'Renews', dateText(inf.periodEnd)); }
+    var paidNow = !!(inf && (inf.status === 'active' || inf.status === 'trialing') && (!inf.periodEnd || new Date(inf.periodEnd).getTime() > Date.now()));
+    if (!live){ row(dl, 'Plan', 'Plus (free preview)'); var eo = P.endsOn && P.endsOn(); if (eo) row(dl, 'Free Plus ends', eo); }
+    else if (plusNow && paidNow && inf.plan === 'term'){ row(dl, 'Plan', 'Plus term pass'); if (inf.periodEnd) row(dl, 'Ends', dateText(inf.periodEnd)); }
+    else if (plusNow && paidNow && inf.plan === 'club'){ row(dl, 'Plan', 'Club plan (Plus for your squad)'); if (inf.periodEnd) row(dl, 'Renews', dateText(inf.periodEnd)); }
+    else if (plusNow && paidNow){ row(dl, 'Plan', 'Plus, ' + (inf && inf.plan === 'yearly' ? 'yearly' : 'monthly')); if (inf && inf.periodEnd) row(dl, 'Renews', dateText(inf.periodEnd)); }
+    else if (plusNow && inf && inf.bonusUntil){ row(dl, 'Plan', 'Plus (free months from invites)'); row(dl, 'Free Plus until', dateText(inf.bonusUntil)); }
+    else if (plusNow){ row(dl, 'Plan', 'Plus (through your club)'); }
     else if (inf && inf.status === 'past_due'){ row(dl, 'Plan', 'Plus, payment problem'); }
     else if (inf && inf.status === 'canceled'){ row(dl, 'Plan', 'Free (Plus has ended)'); }
     else { row(dl, 'Plan', 'Free'); }
     var gp = $('acctGetPlus'), mg = $('acctManage'), pu = P.portalUrl();
-    if (gp) gp.hidden = !(live && !plusNow);
+    if (gp) gp.hidden = !(live && !paidNow);
     if (mg){ mg.hidden = !(live && pu && inf && inf.status && inf.status !== 'none'); if (pu) mg.href = pu; }
     var pd = $('acctPastDue'); if (pd) pd.hidden = !(live && inf && inf.status === 'past_due');
   }
@@ -7146,6 +7193,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     document.documentElement.classList.add('plus-live');
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
     hide('plusSoon', true); hide('prSoon', true); hide('termsRefIntro', true);
+    if (P.hasLink('term')){ hide('prTerm', true); hide('prTermLive', false); }
+    if (P.hasLink('club')){
+      hide('clubSoon', true); hide('clubNote', true); hide('clubReg', true); hide('clubLiveNote', false); hide('clubBuy', false);
+      var cb = $('clubBuy'); if (cb) cb.addEventListener('click', function(){
+        var m = $('clubBuyMsg');
+        if (!A.session()){ if (m) m.textContent = 'Please log in first, then choose the Club plan again.'; try{ sessionStorage.setItem('ll-after-login', '#pricing'); }catch(e){} window.LLUpgrade = true; go('#login'); return; }
+        if (m) m.textContent = ''; P.startCheckout('club');
+      });
+    }
     var bt = $('plusBarTxt'); var fo = P.founding ? P.founding() : { active: false };
     if (bt && !/^(Club mode|Modd clwb)/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : 'Get Plus from £2.99 a month.';
     if (fo.configured) hide('termsFounding', false);
@@ -7154,7 +7210,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var pay = $('coPay');
     if (pay){
       var paintPay = function(){
-        var s = A.session(), plusNow = P.isPlus();
+        var s = A.session(), plusNow = P.isPaid();
         pay.disabled = !!plusNow; pay.setAttribute('aria-disabled', plusNow ? 'true' : 'false');
         pay.textContent = plusNow ? 'You already have Plus' : (s ? 'Continue to secure payment' : 'Log in to continue');
       };
