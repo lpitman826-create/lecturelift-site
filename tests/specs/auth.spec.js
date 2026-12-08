@@ -2,7 +2,7 @@
 // several times at once; Supabase only lets each renewal key be used once, so the later ones failed and the site signed
 // the person out, and the next visit started with the plan and weights wiped. Supabase is faked (mockAccounts).
 const { test, expect } = require('@playwright/test');
-const { watchErrors, mockAccounts } = require('./helpers');
+const { watchErrors, mockAccounts, pageHidden } = require('./helpers');
 
 const AUTH = 'll-auth-v1';
 const ME = { id: 'uid-1', email: 'l@example.com', password: 'password123', name: 'Lewis' };
@@ -16,7 +16,7 @@ async function signedInButExpired(page, context, state) {
     try {
       if (localStorage.getItem('ll-auth-v1') || sessionStorage.getItem('ll-test-once')) return;
       sessionStorage.setItem('ll-test-once', '1');
-      localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 'at-old', refresh_token: 'rt-old', user_id: m.id, email: m.email, name: m.name, expires_at: Date.now() - 5000 }));
+      localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 'at-old', refresh_token: 'rt-old', user_id: m.id, email: m.email, name: m.name, expires_at: 1000 }));
       localStorage.setItem('ll-welcome-v1', '1');
       localStorage.setItem('lecturelift-log-v1', JSON.stringify({ 'Dumbbell bench press': { w: '40', d: '2026-12-07', b: 40, bd: '2026-12-07' } }));
     } catch (e) {}
@@ -71,6 +71,23 @@ for (const reply of [{ status: 200, raw: '<html><body>Please log in to the gym w
     await expect(page.locator('#acctDl')).toContainText(ME.email);
   });
 }
+
+test('a request that never answers is given up on, the sign-in is kept, and the next try works', async ({ page, context }) => {
+  const state = {};
+  let hang = true;
+  await signedInButExpired(page, context, state);
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));   // a Monday, which has a gym session in the example week
+  await page.addInitScript(() => { window.LL_CONFIG = { accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'k', timeoutMs: 600 }, plus: { mode: 'preview', links: {} } }; });
+  await context.route(/auth\/v1\/token\?grant_type=refresh_token/, (route) => { if (hang) return; return route.fallback(); });   // no answer at all
+  await page.goto('/#app');
+  await page.waitForTimeout(1800);                                // longer than the 600 ms limit
+  expect((await auth(page)).refresh_token).toBe('rt-old');        // still signed in
+  hang = false;                                                   // the network comes back; any later save renews the sign-in
+  await page.locator('#appDayList details.det summary').first().click();
+  await page.locator('#appDayList li.ex').first().locator('input.wlog').fill('41');
+  await pageHidden(page);
+  await expect.poll(async () => (await auth(page)).refresh_token).toBe('rt-uid-1');
+});
 
 test('a sign-in the server really refuses ends the session, as it should', async ({ page, context }) => {
   const state = { refresh: () => ({ status: 400, json: USED }) };

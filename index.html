@@ -71,15 +71,20 @@ window.LL_CONFIG = window.LL_CONFIG || {
     var h = { apikey: CFG.anonKey, 'Content-Type': 'application/json' };
     if (opts.token) h.Authorization = 'Bearer ' + opts.token;
     if (opts.headers) Object.keys(opts.headers).forEach(function(k){ h[k] = opts.headers[k]; });
-    return fetch(CFG.url + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
-      .catch(function(){ throw fail('offline', 'We couldn\u2019t connect. Check your internet and try again.'); })
+    // A request that never answers (a wifi login page that holds the connection, a signal that drops mid-way) is given up after 30 seconds,
+    // so one stuck request can never leave saving or sign-in renewal waiting for ever.
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null, tm = ctl ? setTimeout(function(){ ctl.abort(); }, CFG.timeoutMs || 30000) : null;
+    var off = function(){ return fail('offline', 'We couldn\u2019t connect. Check your internet and try again.'); };
+    return fetch(CFG.url + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctl ? ctl.signal : undefined })
+      .catch(function(){ throw off(); })
       .then(function(r){
-        return r.text().then(function(t){
+        return r.text().catch(function(){ throw off(); }).then(function(t){
           var body = null; try{ body = t ? JSON.parse(t) : null; }catch(e){}
           if (!r.ok){ var er = friendly(r.status, body); er.status = r.status; er.json = !!(body && typeof body === 'object'); throw er; }
           return body;
         });
-      });
+      })
+      .then(function(b){ clearTimeout(tm); return b; }, function(e){ clearTimeout(tm); throw e; });
   }
 
   function session(){
