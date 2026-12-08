@@ -104,7 +104,7 @@ test('clearing the box and typing again keeps last session\'s weight', async ({ 
   await page.locator('#appDayList details.det summary').first().click();
   ex = page.locator('#appDayList li.ex').first();
   await ex.locator('input.wlog').fill('');                      // the person deletes the old number...
-  await page.waitForTimeout(600);                               // ...pauses long enough for it to be saved empty...
+  await expect.poll(async () => (await stored(page))['Dumbbell bench press'].w).toBe('');   // ...pauses long enough for it to be saved empty...
   await ex.locator('input.wlog').fill('45'); await ex.locator('input.wlog').blur();   // ...then types the new one
   await expect(ex.locator('.wlast')).toHaveText('Last: 40 kg · 7 Dec · Best: 45 kg · New best!');
 });
@@ -112,8 +112,7 @@ test('clearing the box and typing again keeps last session\'s weight', async ({ 
 test('a slip of the finger while typing never becomes the best', async ({ page }) => {
   const ex = await openSession(page);
   await ex.locator('input.wlog').fill('400');
-  await page.waitForTimeout(600);                               // long enough to be saved as you type
-  expect((await stored(page))['Dumbbell bench press'].w).toBe('400');
+  await expect.poll(async () => (await stored(page) || {})['Dumbbell bench press'] && (await stored(page))['Dumbbell bench press'].w).toBe('400');   // saved as you type
   expect((await stored(page))['Dumbbell bench press'].b).toBeUndefined();
   await ex.locator('input.wlog').fill('40');
   await ex.locator('input.wlog').blur();

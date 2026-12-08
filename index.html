@@ -938,7 +938,7 @@ nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);
 .excard.locked h3::after{content:" \1F512"; font-size:.85em}
 .skip{position:absolute; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; border-radius:.7rem; font-weight:600}
 .skip:focus{left:.75rem}
-.totop{position:fixed; right:.7rem; bottom:.9rem; z-index:40; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:blur(8px); color:var(--ink); font-size:1.2rem; cursor:pointer; box-shadow:0 6px 18px rgba(30,40,90,.15); transition:transform .2s, box-shadow .2s}
+.totop{position:fixed; right:.7rem; bottom:calc(.9rem + env(safe-area-inset-bottom,0px)); z-index:40; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:blur(8px); color:var(--ink); font-size:1.2rem; cursor:pointer; box-shadow:0 6px 18px rgba(30,40,90,.15); transition:transform .2s, box-shadow .2s}
 .totop:hover{transform:translateY(-2px)}
 .totop[hidden]{display:none}
 .exclear{margin:.1rem 0 .6rem}
@@ -1157,7 +1157,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .swaplab{font-weight:700}
 .swaprow{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.3rem}
 .swapopt{font:inherit; font-size:.8rem; padding:.3rem .7rem; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; min-height:36px}
-.restbar{position:fixed; left:.75rem; right:4.6rem; bottom:.75rem; z-index:45; display:flex; align-items:center; gap:.5rem; padding:.55rem .8rem; border-radius:1.2rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 14px 34px -10px rgba(20,30,80,.5); max-width:32rem}
+.restbar{position:fixed; left:.75rem; right:4.6rem; bottom:calc(.75rem + env(safe-area-inset-bottom,0px)); z-index:45; display:flex; align-items:center; gap:.5rem; padding:.55rem .8rem; border-radius:1.2rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 14px 34px -10px rgba(20,30,80,.5); max-width:32rem}
 @media (min-width:700px){.restbar{left:50%; right:auto; transform:translateX(-50%); width:max-content}}
 .restbar[hidden]{display:none}
 .restbar .rlabel{font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; opacity:.9}
@@ -1581,9 +1581,9 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 .backlink{display:none}
 .signedin .backlink{display:inline-flex; align-items:center; gap:.35rem; min-height:44px; margin:0 0 .4rem; font-weight:600; text-decoration:none; color:var(--ink)}
 .signedin .backlink:hover{text-decoration:underline}
-.llt{white-space:nowrap; width:max-content; position:fixed; left:0; right:0; margin:0 auto; bottom:1.1rem; z-index:70; display:flex; align-items:center; gap:.9rem; max-width:calc(100% - 2rem); padding:.7rem 1rem; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; box-shadow:0 10px 30px rgba(20,30,70,.3)}
+.llt{white-space:nowrap; width:max-content; position:fixed; left:0; right:0; margin:0 auto; bottom:calc(1.1rem + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:center; gap:.9rem; max-width:calc(100% - 2rem); padding:.7rem 1rem; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; box-shadow:0 10px 30px rgba(20,30,70,.3)}
 .llt[hidden]{display:none}
-body:has(#restBar:not([hidden])) .llt, body:has(#restBar:not([hidden])) .toast{bottom:5.2rem}  /* sit above the rest timer instead of covering it */
+body:has(#restBar:not([hidden])) .llt, body:has(#restBar:not([hidden])) .toast{bottom:calc(5.2rem + env(safe-area-inset-bottom,0px))}  /* sit above the rest timer instead of covering it */
 .llt button{font:inherit; font-weight:800; min-height:44px; padding:0 .6rem; border:0; background:transparent; color:inherit; text-decoration:underline; cursor:pointer}
 @media (prefers-reduced-motion:no-preference){ .llt{animation:rise .25s ease-out both} }
 .lechint{margin:.2rem 0 1rem; padding:.7rem .9rem; border-radius:.9rem; border:1px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); color:var(--ink); font-weight:600}
