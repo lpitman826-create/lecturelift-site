@@ -526,6 +526,9 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .adnext .btn{min-height:44px; margin:0}
 .shrow{border:1px solid var(--line,#d9dcea); border-radius:12px; padding:.8rem; margin:.6rem 0}
 .shrow h5{margin:0 0 .3rem; font-size:1rem}
+.cnotes{margin-top:.6rem; padding-top:.5rem; border-top:1px solid var(--line,#d9dcea)}
+.cnotes-ed{margin-top:.6rem}
+.cnotes-ed summary{cursor:pointer; font-weight:600}
 .shrow .shmeta{display:flex; flex-wrap:wrap; gap:.3rem .9rem; font-size:.9rem; color:var(--muted); margin:.2rem 0 .5rem}
 .shrow input[readonly]{width:100%; font-size:.85rem; margin:.2rem 0 .5rem}
 .adjump{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.7rem 0 .2rem}
@@ -1815,6 +1818,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           <div class="tc-head"><h2 id="todayH">Today</h2><span class="tc-meta" id="todayMeta"></span></div>
           <ul class="tc-list" id="todayList"></ul>
           <p class="tc-next" id="todayNext"></p>
+          <p class="tc-next" id="todayCoach" hidden></p>
         </section>
         <div class="stephead first"><span class="sn">1</span><div><strong>Add your lectures</strong><span>Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches, other commitments or a gym session you want in a set slot.</span></div></div>
         <p class="lechint" id="lecHint" hidden>Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.</p>
@@ -7190,13 +7194,42 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(!name){ say('jnMsg','Enter your first name.'); return; }
       A().rpc('join_squad',{p_code:code,p_name:name,p_busy:b}).then(function(){ done(); loadMine(); }).catch(function(e){ err('jnMsg',e); });
     }
+    // Coach notes: one short line per day from a squad's coach, shown on the Today card and under each squad.
+    var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    function loadNotes(){
+      var s=me(), t=$('todayCoach'); if(!s){ if(t) t.hidden=true; return; }
+      A().rest('squad_notes?select=squad_id,day,note,squads(name)&order=day').then(function(rows){
+        rows=rows||[]; var mine=[];
+        var ids={}; document.querySelectorAll('#jnList [data-sid]').forEach(function(e){ ids[e.getAttribute('data-sid')]=e; });
+        rows.forEach(function(r){ if(ids[r.squad_id]) mine.push(r); });
+        Object.keys(ids).forEach(function(id){
+          var box=ids[id].querySelector('.cnotes'); if(box) box.remove();
+          var list=mine.filter(function(r){ return r.squad_id===id; }); if(!list.length) return;
+          box=document.createElement('div'); box.className='cnotes';
+          var h=document.createElement('strong'); h.textContent='Coach notes'; box.appendChild(h);
+          list.forEach(function(r){ var p=document.createElement('p'); p.className='plan-sub'; p.style.margin='.2rem 0';
+            var d=document.createElement('b'); d.textContent=DAYS[r.day]; var n=document.createElement('span'); n.textContent=': '+r.note; n.setAttribute('data-notr','');
+            p.appendChild(d); p.appendChild(n); box.appendChild(p); });
+          ids[id].appendChild(box);
+        });
+        var ti=(new Date().getDay()+6)%7, todays=mine.filter(function(r){ return r.day===ti; });
+        if(!t) return; t.textContent='';
+        todays.forEach(function(r,i){
+          var l=document.createElement('strong'); l.textContent='Coach note'; var nm=document.createElement('span'); nm.textContent=' ('+((r.squads&&r.squads.name)||'')+'): '; nm.setAttribute('data-notr','');
+          var n=document.createElement('span'); n.textContent=r.note; n.setAttribute('data-notr','');
+          if(i) t.appendChild(document.createElement('br'));
+          t.appendChild(l); t.appendChild(nm); t.appendChild(n);
+        });
+        t.hidden=!todays.length;
+      }).catch(function(){});
+    }
     function loadMine(){
       var s=me(); if(!s) return;
       A().rest('squad_members?select=squad_id,display_name,squads(name,join_code)&user_id=eq.'+s.userId).then(function(rows){
         var box=$('jnList'); box.textContent=''; rows=rows||[];
         $('jnMine').hidden=!rows.length;
         rows.forEach(function(r){
-          var sq=r.squads||{}, row=document.createElement('div'); row.className='shrow';
+          var sq=r.squads||{}, row=document.createElement('div'); row.className='shrow'; row.setAttribute('data-sid',r.squad_id);
           var h=document.createElement('h5'); h.textContent=sq.name||''; h.setAttribute('data-notr',''); row.appendChild(h);
           var act=document.createElement('div'); act.className='btnrow';
           act.appendChild(btn('Update my shared times','alt',function(){ join(sq.join_code,r.display_name,function(){ say('jnMsg','Updated. Your coach sees your latest busy times.'); }); }));
@@ -7206,6 +7239,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           }));
           row.appendChild(act); box.appendChild(row);
         });
+        loadNotes();
       }).catch(function(){});
     }
     // ---- coach side ----
@@ -7236,8 +7270,32 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
             A().rest('squads?id=eq.'+r.id,'DELETE').then(function(){ say('ssMsg','Squad deleted.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
           }));
           row.appendChild(act); box.appendChild(row);
+          row.appendChild(notesEditor(r));
         });
       }).catch(function(){});
+    }
+    // Coach notes editor: one short line per day, shown to players on that day.
+    function notesEditor(r){
+      var det=document.createElement('details'); det.className='cnotes-ed';
+      var sm=document.createElement('summary'); sm.textContent='Coach notes'; det.appendChild(sm);
+      var intro=document.createElement('p'); intro.className='plan-sub'; intro.textContent='Add a short note for a day, such as where to meet or what to bring. Players in this squad see it on that day. Leave a day empty for no note.'; det.appendChild(intro);
+      var ins=[];
+      DAYS.forEach(function(d,i){
+        var lab=document.createElement('label'); lab.className='per'; lab.textContent=d; lab.setAttribute('for','cn'+r.id+i); det.appendChild(lab);
+        var inp=document.createElement('input'); inp.type='text'; inp.className='txt'; inp.maxLength=100; inp.id='cn'+r.id+i; inp.setAttribute('data-day',i); inp.autocomplete='off'; det.appendChild(inp); ins.push(inp);
+      });
+      var msg=document.createElement('p'); msg.className='plan-note'; msg.setAttribute('role','status'); det.appendChild(msg);
+      var act=document.createElement('div'); act.className='btnrow';
+      act.appendChild(btn('Save notes','',function(){
+        var calls=ins.map(function(inp){ return A().rpc('set_squad_note',{p_squad:r.id,p_day:+inp.getAttribute('data-day'),p_note:(inp.value||'').trim()}); });
+        Promise.all(calls).then(function(){ msg.textContent=''; setTimeout(function(){ msg.textContent='Notes saved. Players see them on that day.'; },30); }).catch(function(e){ msg.textContent=e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.'; });
+      }));
+      det.appendChild(act);
+      det.addEventListener('toggle',function(){
+        if(!det.open||det.getAttribute('data-loaded')) return; det.setAttribute('data-loaded','1');
+        A().rest('squad_notes?select=day,note&squad_id=eq.'+r.id).then(function(rows){ (rows||[]).forEach(function(n){ if(ins[n.day]) ins[n.day].value=n.note; }); }).catch(function(){ det.removeAttribute('data-loaded'); });
+      });
+      return det;
     }
     function loadSquad(r){
       A().rest('squad_members?select=display_name,busy&squad_id=eq.'+r.id+'&order=display_name').then(function(rows){

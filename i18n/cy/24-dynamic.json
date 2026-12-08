@@ -415,5 +415,10 @@
  "That invite is no longer valid. Ask your mate for a new one.": "Dydy’r gwahoddiad hwnnw ddim yn ddilys bellach. Gofynnwch i’ch ffrind am un newydd.",
  "That is your own invite. Send it to your mate instead.": "Eich gwahoddiad chi yw hwnnw. Anfonwch ef at eich ffrind yn lle hynny.",
  "You already have a training partner. Unlink first to pair with someone else.": "Mae gennych bartner hyfforddi eisoes. Dad-gysylltwch yn gyntaf i baru gyda rhywun arall.",
- "You nudged recently. Try again later today.": "Rydych wedi procio’n ddiweddar. Rhowch gynnig arall arni yn hwyrach heddiw."
+ "You nudged recently. Try again later today.": "Rydych wedi procio’n ddiweddar. Rhowch gynnig arall arni yn hwyrach heddiw.",
+ "Coach notes": "Nodiadau’r hyfforddwr",
+ "Coach note": "Nodyn yr hyfforddwr",
+ "Add a short note for a day, such as where to meet or what to bring. Players in this squad see it on that day. Leave a day empty for no note.": "Ychwanegwch nodyn byr ar gyfer diwrnod, fel ble i gwrdd neu beth i’w ddod. Mae chwaraewyr y garfan hon yn ei weld ar y diwrnod hwnnw. Gadewch ddiwrnod yn wag os nad oes nodyn.",
+ "Save notes": "Cadw’r nodiadau",
+ "Notes saved. Players see them on that day.": "Nodiadau wedi’u cadw. Mae’r chwaraewyr yn eu gweld ar y diwrnod hwnnw."
 }
