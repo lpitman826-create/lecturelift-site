@@ -5035,7 +5035,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         var is=all.length>0 && all.every(function(x){ return now[x.key]; });
         var av=document.getElementById('view-app');
         if(fresh.length===1 && is && !was && av && av.hidden){
-          showToast('Week complete. Every session done. Nice work.');
+          if(window.LLToast){ window.LLToast('Week complete. Every session done. Nice work.','Invite a friend',function(){ location.hash='#app'; setTimeout(function(){ var r=document.getElementById('appRefH'); if(r&&r.scrollIntoView){ r.scrollIntoView({block:'center'}); } },250); },9000); }
+          else { showToast('Week complete. Every session done. Nice work.'); }
           if(window.llConfetti){ window.llConfetti(); }
         }
       }
