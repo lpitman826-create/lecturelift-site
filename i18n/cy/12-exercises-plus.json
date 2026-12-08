@@ -92,5 +92,12 @@
  "Tick off at least one session first, then finish the week.": "Ticiwch o leiaf un sesiwn yn gyntaf, yna gorffennwch yr wythnos.",
  "Progress history cleared.": "Wedi clirio’r hanes cynnydd.",
  "Paste your backup code first.": "Gludwch eich cod wrth gefn yn gyntaf.",
- "Add to Google Calendar": "Ychwanegu at Google Calendar"
+ "Add to Google Calendar": "Ychwanegu at Google Calendar",
+ "Lift over time": "Codi dros amser",
+ "Choose an exercise": "Dewiswch ymarfer",
+ "Line chart of the weight you logged for this exercise over time": "Siart llinell o’r pwysau a gofnodwyd gennych ar gyfer yr ymarfer hwn dros amser",
+ "Log a weight on the same exercise on two different days and a chart of it shows here. Kept on this device only.": "Cofnodwch bwysau ar yr un ymarfer ar ddau ddiwrnod gwahanol ac fe fydd siart ohono’n ymddangos yma. Yn cael ei gadw ar y ddyfais hon yn unig.",
+ "First": "Cyntaf",
+ "Latest": "Diweddaraf",
+ "Heaviest": "Trymaf"
 }
