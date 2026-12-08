@@ -512,6 +512,9 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 #resetCard .rrow span{flex:1; min-width:0}
 #resetCard input{width:4.5rem}
 .swapown{display:flex; gap:.4rem; margin-top:.4rem}
+.ptrow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:.4rem 0}
+.ptstat{border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; flex:1; min-width:6rem}
+.ptstat strong{display:block; font-size:1.2rem}
 .pblist{list-style:none; margin:0; padding:0}
 .pblist li{display:flex; gap:.6rem; align-items:baseline; padding:.45rem 0; border-top:1px solid var(--line)}
 .pblist li span:first-child{flex:1; min-width:0; overflow-wrap:anywhere}
@@ -1712,7 +1715,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=96';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=97';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -2258,6 +2261,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <div class="cloudonly" id="privSquad">
       <h3>If you join or coach a shared squad</h3>
       <p>A squad is optional. If you join one with a code from your coach, we store your first name and the times of day you have marked as busy (for example Monday morning). We do not store lecture names, modules, rooms or your plan. Your coach, who created the squad, can see these and nobody else can, apart from us as the service provider. You can update or leave the squad at any time and your shared times are deleted straight away. We rely on your consent, which you give by tapping “Share my busy times and join”, and you can withdraw it by leaving.</p>
+      <p>A training partner is optional. If you pair up with a mate through an invite link, we store your first name, how many sessions you have done and planned this week, your week streak, your number of badges and, with Plus, the name of your latest personal best. Only your partner can see these. We do not share weights, lectures or your timetable. Unlinking, or deleting your account, deletes what you shared.</p>
       <p>If you create a squad, we store its name and a join code, and the first names and busy times of players who join. A coach is responsible for using these only to plan training. Deleting your account removes your squads and the times you shared.</p>
     </div>
     <h3>When you join the early list</h3>
@@ -3245,6 +3249,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="status" id="icsStatus" role="status"></p>
       <ul class="wk" id="gcList"></ul>
       <textarea class="box" id="icsBox" rows="5" readonly hidden aria-label="Calendar file text"></textarea>
+    </div>
+
+    <div class="pcard" id="ptCard" hidden>
+      <h3>Training partner</h3>
+      <p class="plan-sub">Pair up with one mate. You each see how many sessions the other did this week, their streak and badge count. Nothing else is shared: no weights, no timetable.</p>
+      <div id="ptBody"></div>
+      <p class="plan-note" id="ptMsg" aria-live="polite"></p>
     </div>
 
     <div class="pcard">
@@ -4264,6 +4275,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var saved=checkBadges();
       ul.innerHTML=BADGES.map(function(b){ var on=!!saved[b[0]]; return '<li class="'+(on?'':'off')+'"><strong>'+esc(b[1])+'</strong><span>'+esc(on?b[2]:'Not yet')+'</span></li>'; }).join('');
     }
+    window.LLProgress=function(){
+      var c=currentStats(), s=0; try{ s=streak(); }catch(e){}
+      var best=null; Object.keys(wlog).forEach(function(k){ var e=wlog[k]; if(typeof e.b==='number' && (!best || e.bd>=wlog[best].bd)){ best=k; } });
+      var b=loadBadges(); return {done:c.done, planned:c.planned, streak:s, badges:Object.keys(b).length, lastPr:best||''};
+    };
     function csvCell(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)){ v="'"+v; } return '"'+v.replace(/"/g,'""')+'"'; }
     function exportCsv(){
       var rows=[['type','name','date','value','extra']];
@@ -5320,6 +5336,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       try{ renderBests(); }catch(e){}
       try{ renderNext(); }catch(e){}
       try{ renderBadges(); }catch(e){}
+      try{ document.dispatchEvent(new Event('ll-progress')); }catch(e){}
       var c=currentStats(), sessions=c.done, mins=c.mins, h=plus.history;
       h.forEach(function(x){ sessions+=x.done; mins+=x.mins; });
       var s=streak();
@@ -8244,7 +8261,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=96'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=97'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
@@ -8269,6 +8286,93 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   var saved=null; try{ saved=localStorage.getItem(LK); }catch(e){}
   if(saved==='cy'){ want=true; load(); setTimeout(reveal,3000); } else { reveal(); }
   label();
+})();
+</script>
+<script>
+/* v97 training partner mode: pairs two signed-in people through the functions in tools/supabase-partners.sql.
+   Shares only first name, sessions done/planned this week, streak, badge count and (Plus) the name of the latest personal best. */
+(function(){
+  var PK='ll-partner-code-v1', CODE=/^[A-Z0-9]{8}$/;
+  function $(i){ return document.getElementById(i); }
+  function A(){ return window.LLAccounts; }
+  function me(){ var a=A(); return a&&a.enabled&&a.enabled()&&a.session?a.session():null; }
+  function put(v){ try{ if(v) localStorage.setItem(PK,v); else localStorage.removeItem(PK); }catch(e){} }
+  function get(){ try{ return localStorage.getItem(PK)||''; }catch(e){ return ''; } }
+  function say(t){ var e=$('ptMsg'); if(!e) return; e.textContent=''; setTimeout(function(){ e.textContent=t; },30); }
+  function plusOk(){ var P=window.LLPlus; return !(P && P.live && P.live() && !P.isPlus()); }
+  function fail(e){ var m=(e&&e.message)||''; say(/bad_code/.test(m)?'That invite is no longer valid. Ask your mate for a new one.':/own_code/.test(m)?'That is your own invite. Send it to your mate instead.':/already_paired/.test(m)?'You already have a training partner. Unlink first to pair with someone else.':/too_soon/.test(m)?'You nudged recently. Try again later today.':'Something went wrong on our side. Please try again in a minute.'); }
+  function name(){ var s=me(); return ((s&&s.name)||'Me').slice(0,20); }
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.has('partner')){
+      var pc=(q.get('partner')||'').toUpperCase(); if(CODE.test(pc)) put(pc);
+      q.delete('partner'); var qs=q.toString();
+      if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); }
+      if(location.hash!=='#plus') location.hash='#plus'; else window.dispatchEvent(new Event('hashchange'));
+    }
+  }catch(e){}
+  var info=null, sent='';
+  function el(tag,cls,txt){ var x=document.createElement(tag); if(cls) x.className=cls; if(txt!=null) x.textContent=txt; return x; }
+  function btn(label,fn,cls){ var b=el('button',cls||'chip',label); b.type='button'; b.addEventListener('click',fn); return b; }
+  function stat(n,l){ var d=el('div','ptstat'); d.appendChild(el('strong',null,String(n))); d.appendChild(el('span',null,l)); return d; }
+  function render(){
+    var card=$('ptCard'), body=$('ptBody'); if(!card||!body) return;
+    var a=A(); if(!(a&&a.enabled&&a.enabled())){ card.hidden=true; return; }
+    card.hidden=false; body.textContent='';
+    if(!me()){ body.appendChild(el('p','plan-note','Sign in or create a free account to train with a mate.')); var l=el('a','chip','Sign in'); l.href='#login'; body.appendChild(l); return; }
+    var stored=get();
+    if(info && info.paired){
+      var row=el('div','ptrow');
+      row.appendChild(stat(info.done+' of '+info.planned,'sessions this week'));
+      row.appendChild(stat(info.streak,'week streak'));
+      row.appendChild(stat(info.badges,'badges'));
+      var h=el('p',null,''); var sn=el('strong',null,info.partner_name); sn.setAttribute('data-notr',''); h.appendChild(sn); body.appendChild(h); body.appendChild(row);
+      if(info.last_pr && plusOk()){ var lp=el('p','plan-note',''); lp.appendChild(el('span',null,'Latest personal best:')); lp.appendChild(document.createTextNode(' ')); var lps=el('span',null,info.last_pr); lps.setAttribute('data-notr',''); lp.appendChild(lps); body.appendChild(lp); }
+      if(info.nudged_at && Date.now()-new Date(info.nudged_at).getTime()<2*86400000){ body.appendChild(el('p','plan-note','Your partner nudged you. Time to train!')); }
+      var act=el('div','actions');
+      act.appendChild(btn('Nudge',function(){ if(!plusOk()){ say('Nudges are part of Plus.'); return; } A().rpc('nudge_partner',{}).then(function(){ say('Nudge sent.'); }).catch(fail); }));
+      act.appendChild(btn('Unlink',function(){ A().rpc('unlink_partner',{}).then(function(){ info=null; put(''); sent=''; render(); say('Unlinked. Your shared numbers are deleted.'); }).catch(fail); }));
+      body.appendChild(act); return;
+    }
+    if(stored){
+      var who=el('p','plan-note','Checking your invite…'); body.appendChild(who);
+      A().rpcAnon('partner_invite_by_code',{p_code:stored}).then(function(r){
+        var n=(Array.isArray(r)?r[0]:r); if(!n){ put(''); render(); say('That invite is no longer valid. Ask your mate for a new one.'); return; }
+        body.textContent='';
+        var ip=el('p',null,''); var ins=el('strong',null,n); ins.setAttribute('data-notr',''); ip.appendChild(ins); ip.appendChild(document.createTextNode(' ')); ip.appendChild(el('span',null,'invited you to be training partners.')); body.appendChild(ip);
+        body.appendChild(el('p','plan-note','If you join, you each share first name, sessions this week, streak and badge count. You can unlink any time and your shared numbers are deleted.'));
+        var inp=el('input'); inp.type='text'; inp.maxLength=20; inp.id='ptName'; inp.value=name(); inp.setAttribute('aria-label','Your first name'); body.appendChild(inp);
+        var act=el('div','actions'); act.appendChild(btn('Join',function(){ var nm=(inp.value||'').trim(); if(!nm){ say('Enter your first name.'); return; } A().rpc('accept_partner',{p_code:stored,p_name:nm}).then(function(){ put(''); refresh(); }).catch(fail); },'btn'));
+        act.appendChild(btn('Not now',function(){ put(''); render(); })); body.appendChild(act);
+      }).catch(fail);
+      return;
+    }
+    if(info && !info.paired){
+      var link='https://lecturelift.co.uk/?partner='+info.code;
+      body.appendChild(el('p',null,'Waiting for your mate. Send them this link:'));
+      var box=el('input'); box.type='text'; box.readOnly=true; box.value=link; box.id='ptLink'; box.setAttribute('aria-label','Invite link'); body.appendChild(box);
+      var act2=el('div','actions');
+      act2.appendChild(btn('Share',function(){ if(navigator.share){ navigator.share({title:'Train with me on LectureLift',text:'Be my training partner on LectureLift:',url:link}).catch(function(){}); } else if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){ say('Link copied.'); }); } }));
+      act2.appendChild(btn('Cancel invite',function(){ A().rpc('unlink_partner',{}).then(function(){ info=null; render(); }).catch(fail); }));
+      body.appendChild(act2); return;
+    }
+    body.appendChild(btn('Invite a training partner',function(){ A().rpc('create_partner_invite',{p_name:name()}).then(function(){ refresh(); }).catch(fail); },'btn'));
+  }
+  function refresh(){
+    if(!me()){ info=null; render(); return; }
+    A().rpc('get_partner',{}).then(function(r){ info=(Array.isArray(r)?r[0]:r)||null; render(); pushStatus(); }).catch(function(){ render(); });
+  }
+  var pt=null;
+  function pushStatus(){
+    if(!(info&&info.paired)||!window.LLProgress||!me()) return;
+    var p=window.LLProgress(), key=JSON.stringify([p.done,p.planned,p.streak,p.badges,plusOk()?p.lastPr:'']);
+    if(key===sent) return; sent=key;
+    A().rpc('push_partner_status',{p_name:name(),p_done:p.done,p_planned:p.planned,p_streak:p.streak,p_badges:p.badges,p_last_pr:plusOk()?p.lastPr:''}).catch(function(){ sent=''; });
+  }
+  document.addEventListener('ll-progress',function(){ clearTimeout(pt); pt=setTimeout(pushStatus,800); });
+  window.addEventListener('hashchange',function(){ if(location.hash==='#plus'||location.hash==='#app') refresh(); });
+  if(A()&&A().onChange){ A().onChange(function(){ refresh(); }); }
+  setTimeout(refresh,600);
 })();
 </script>
 <script>
