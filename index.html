@@ -1279,6 +1279,8 @@ h2{margin-bottom:.7rem}
 .usageline strong{color:var(--ink)}
 .trust{list-style:none; display:flex; flex-wrap:wrap; gap:.45rem 1.3rem; margin:1.5rem 0 0; padding:0; font-size:.95rem; font-weight:600; color:var(--muted)}
 .trust li{display:inline-flex; align-items:center; gap:.5rem}
+.langbadge{display:inline-flex; align-items:center; gap:.45rem; margin:1rem 0 0; padding:.35rem .8rem; border-radius:999px; font-size:.88rem; font-weight:600; color:var(--ink); background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line))}
+.langbadge svg{flex:none; color:var(--accent)}
 .trust li::before{content:"\2713"; flex:none; display:grid; place-items:center; width:1.25rem; height:1.25rem; border-radius:50%; font-size:.72rem; font-weight:800; color:var(--accent-ink); background:var(--accent)}
 .hero .week{border-color:var(--card-bd)}
 
@@ -1722,6 +1724,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="lede pub">Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.</p>
       <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn alt" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
+      <p class="langbadge pub" id="langBadge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Available in English and Welsh</span></p>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
        <p class="clubline pub">Not the captain? <button type="button" class="tellcap" id="homeTellCap">Send club mode to your captain</button> <span id="homeTellCapMsg" role="status" aria-live="polite"></span></p>
@@ -3049,6 +3052,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <details>
       <summary>Is it free?</summary>
       <p id="faqFree">The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) is planned at £2.99 a month or £19.99 a year, and it’s free to try for now. Nothing is charged yet. See the Pricing page, and join the early list to tell us what would feel fair.</p>
+    </details>
+    <details id="faqEnds">
+      <summary>When does free Plus end, and what will it cost?</summary>
+      <p>Plus is free to try until 31 December. After that, Plus costs £2.99 a month or £19.99 a year, or you can buy a £7.99 term pass (one payment for 12 weeks, no renewal). The planner itself stays free. Monthly and yearly plans start with a 14-day free trial, and you can ask for a full refund within 14 days of your first payment, or of paying for a term pass. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
       <summary>Can I cancel Plus or get a refund?</summary>
@@ -6363,6 +6370,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var t=document.getElementById('plusBarTxt'), a=document.getElementById('plusBarLink');
     root.removeAttribute('data-club'); root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
     if(st){ if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); } }
+    var fe=document.getElementById('faqEnds'); if(fe) fe.hidden=!((window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():'');
     if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
     if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
     out.hidden=!!st; inn.hidden=!st;
