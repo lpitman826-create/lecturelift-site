@@ -1301,6 +1301,12 @@ h2{margin-bottom:.7rem}
 :root[data-club="mono"] .ib{background:color-mix(in srgb, var(--ink) 8%, var(--surface))}
 
 /* Numbers strip */
+.proofcard{display:grid; grid-template-columns:auto 1fr; gap:.2rem .9rem; align-items:center; max-width:40rem; margin:1rem 0 0; padding:1.2rem 1.3rem; background:var(--surface); border:1px solid var(--card-bd); border-radius:var(--radius); box-shadow:var(--shadow)}
+.proofav{display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%; font-style:normal; font-weight:700; color:var(--accent-ink); background:var(--accent)}
+.proofcard figcaption strong{display:block}
+.proofcard figcaption span{font-size:.9rem; color:var(--muted,inherit); opacity:.8}
+.proofcard p{grid-column:1/-1; margin:.7rem 0 0}
+.proofcard .proofgo{margin-top:1rem}
 .numbers{padding:.4rem 0 .6rem}
 .numgrid{display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
 .num,.num strong,.num span{overflow-wrap:anywhere; min-width:0}
@@ -1903,6 +1909,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div class="num"><strong>6</strong><span>sports covered, from rugby to cricket</span></div>
       <div class="num"><strong>£0</strong><span>to plan your week, no card needed</span></div>
     </div>
+  </section>
+
+  <section class="pub proof" id="proof" aria-labelledby="proofH">
+    <h2 id="proofH">Straight from a player</h2>
+    <figure class="proofcard">
+      <i class="proofav" aria-hidden="true">E</i>
+      <figcaption><strong>Ethan</strong><span>Football player, university in Manchester</span></figcaption>
+      <p>Ethan plays football at uni in Manchester. He said he would use LectureLift to train better and get his days sorted around his studies. He also had an idea: let people add a gym session whenever they like. We built it.</p>
+      <p class="proofgo"><a class="btn go" href="#planner">Try the planner</a></p>
+    </figure>
   </section>
 
   <section class="pub band">
