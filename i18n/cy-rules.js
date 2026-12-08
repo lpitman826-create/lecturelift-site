@@ -126,6 +126,10 @@ add('Rest timer started for (\\d+) seconds\\.', function(m){ return 'Mae’r ams
 add('Last: (.+?) · (\\d{1,2}) '+M3+'(?: · Best: (.+?))?( · New best!)?', function(m,L){ return 'Diwethaf: '+K(L,m[1])+' · '+m[2]+' '+MO[m[3]]+(m[4]?' · Gorau: '+K(L,m[4]):'')+(m[5]?' · Gorau newydd!':''); });
 add('Best: (.+?)( · New best!)?', function(m,L){ return 'Gorau: '+K(L,m[1])+(m[2]?' · Gorau newydd!':''); });
 add('([\\d.,]+) kg', function(m){ return m[1]+' kg'; });
+add('New badge: (.+)!', function(m,L){ var a=m[1].split(', ').map(function(x){ return K(L,x); }); return (a.length>1?'Bathodynnau newydd: ':'Bathodyn newydd: ')+a.join(', ')+'!'; });
+add('You did (\\d+) of (\\d+) sessions', function(m){ return 'Gwnaethoch '+m[1]+' o '+m[2]+' sesiwn'; });
+add('([\\d.,]+) kg · (Up|Hold|Down)', function(m){ return m[1]+' kg · '+({Up:'I fyny',Hold:'Dal',Down:'I lawr'})[m[2]]; });
+add('New weight for (.+)', function(m,L){ return 'Pwysau newydd ar gyfer '+K(L,m[1]); });
 
 /* ---------- exercise library ---------- */
 add('Showing (\\d+) of (\\d+) exercises', function(m){ return 'Yn dangos '+m[1]+' o '+m[2]+' ymarfer'; });

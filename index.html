@@ -504,6 +504,14 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .ltsum{list-style:none;margin:.4rem 0 0;padding:0;display:flex;gap:1.2rem;flex-wrap:wrap}
 .ltsum li{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted)}
 .ltsum strong{color:var(--ink);font-size:1.05rem}
+.bdlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:.4rem}
+.bdlist li{border:1px solid var(--line); border-radius:10px; padding:.5rem .6rem; font-size:.9rem}
+.bdlist li strong,.bdlist li span{display:block}
+.bdlist li.off{opacity:.5}
+#resetCard .rrow{display:flex; gap:.5rem; align-items:center; padding:.25rem 0}
+#resetCard .rrow span{flex:1; min-width:0}
+#resetCard input{width:4.5rem}
+.swapown{display:flex; gap:.4rem; margin-top:.4rem}
 .pblist{list-style:none; margin:0; padding:0}
 .pblist li{display:flex; gap:.6rem; align-items:baseline; padding:.45rem 0; border-top:1px solid var(--line)}
 .pblist li span:first-child{flex:1; min-width:0; overflow-wrap:anywhere}
@@ -1704,7 +1712,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=78';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=96';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -3246,11 +3254,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div class="bars" id="pgBars" aria-label="Sessions completed in your last weeks"></div>
       <div class="actions">
         <button type="button" class="chip" id="finishWeek">Finish this week</button>
+        <button type="button" class="chip" id="exportCsv">Download my log (CSV)</button>
         <button type="button" class="chip" id="pgReset">Clear history</button>
       </div>
+      <div class="plan-note" id="resetCard" hidden></div>
       <h4 style="margin:1rem 0 .3rem">Personal bests</h4>
       <ul class="pblist" id="pbList" aria-label="Your best weight for each exercise"></ul>
       <p class="plan-note" id="pbEmpty">Log a weight on an exercise in a session and your best for it shows here. Kept on this device only.</p>
+      <h4 style="margin:1rem 0 .3rem">Badges</h4>
+      <ul class="bdlist" id="bdList" aria-label="Your badges"></ul>
+      <p class="plan-note" id="bdToast" aria-live="polite"></p>
       <h4 style="margin:1rem 0 .3rem">Lift over time</h4>
       <div id="ltBox" hidden>
         <label class="plan-note" for="ltSel" style="display:block;margin:0 0 .3rem">Choose an exercise</label>
@@ -4214,7 +4227,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var cur=sel.value; if(names.indexOf(cur)<0){ cur=names[0]; }
       if(sel.getAttribute('data-k')!==names.join('|')){ sel.innerHTML=names.map(function(k){ return '<option value="'+esc(k)+'">'+esc(k)+'</option>'; }).join(''); sel.setAttribute('data-k',names.join('|')); }
       sel.value=cur;
-      var p=ltPoints(cur), vs=p.map(function(x){return x[1];}), lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs);
+      var p=ltPoints(cur); if(plusLocked()){ p=p.slice(-4); } var vs=p.map(function(x){return x[1];}), lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs);
       if(hi===lo){ lo=Math.max(0,lo-5); hi=hi+5; }
       var L=44,R=14,T=14,B=10,W=320,H=150, n=p.length;
       function X(i){ return L+(W-L-R)*(n>1?i/(n-1):0.5); }
@@ -4222,7 +4235,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var g='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(lo)+'" y2="'+Y(lo)+'"/><line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'"/>'+
         '<text x="'+(L-6)+'" y="'+(Y(hi)+4)+'" text-anchor="end">'+hi+' kg</text><text x="'+(L-6)+'" y="'+(Y(lo)+4)+'" text-anchor="end">'+lo+' kg</text>'+
         '<polyline class="ln" points="'+p.map(function(x,i){ return X(i).toFixed(1)+','+Y(x[1]).toFixed(1); }).join(' ')+'"/>'+
-        p.map(function(x,i){ return '<circle class="dt" r="4" cx="'+X(i).toFixed(1)+'" cy="'+Y(x[1]).toFixed(1)+'"/>'; }).join('');
+        p.map(function(x,i){ var isPr=!plusLocked() && wlog[cur] && wlog[cur].b===x[1]; return '<circle class="dt" r="'+(isPr?6:4)+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(x[1]).toFixed(1)+'"/>'; }).join('');
       svg.innerHTML=g; el('ltAx').innerHTML='<span>'+esc(shortDate(p[0][0]))+'</span><span>'+esc(shortDate(p[n-1][0]))+'</span>';
       sum.innerHTML='<li><span>First</span><strong>'+vs[0]+' kg</strong></li><li><span>Latest</span><strong>'+vs[n-1]+' kg</strong></li><li><span>Heaviest</span><strong>'+Math.max.apply(null,vs)+' kg</strong></li>';
     }
@@ -4234,6 +4247,59 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       em.hidden=rows.length>0;
       try{ renderChart(); }catch(e){}
     }
+    // v96: badges, new-PR flash, smart weekly reset, CSV export. All on this device.
+    var BDK='ll-badges-v1';
+    var BADGES=[['first','First session','Ticked off your first session'],['ten','10 sessions','Ten sessions done'],['str4','4-week streak','Four weeks in a row'],['pr1','First PR','Your first personal best'],['pr5','5 PRs','Five exercises with a best']];
+    function loadBadges(){ try{ var o=JSON.parse(localStorage.getItem(BDK)||'{}'); return (o && typeof o==='object' && !Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+    function checkBadges(){
+      var c=currentStats(), n=c.done; plus.history.forEach(function(x){ n+=x.done; });
+      var prs=Object.keys(wlog).filter(function(k){ return typeof wlog[k].b==='number'; }).length, s=0; try{ s=streak(); }catch(e){}
+      var have={first:n>=1,ten:n>=10,str4:s>=4,pr1:prs>=1,pr5:prs>=5}, saved=loadBadges(), fresh=[], today=isoDate(new Date());
+      BADGES.forEach(function(b){ if(have[b[0]] && !saved[b[0]]){ saved[b[0]]=today; fresh.push(b[1]); } });
+      if(fresh.length){ try{ localStorage.setItem(BDK,JSON.stringify(saved)); }catch(e){} var t=el('bdToast'); if(t){ t.textContent='New badge: '+fresh.join(', ')+'!'; } }
+      return saved;
+    }
+    function renderBadges(){
+      var ul=el('bdList'); if(!ul) return;
+      var saved=checkBadges();
+      ul.innerHTML=BADGES.map(function(b){ var on=!!saved[b[0]]; return '<li class="'+(on?'':'off')+'"><strong>'+esc(b[1])+'</strong><span>'+esc(on?b[2]:'Not yet')+'</span></li>'; }).join('');
+    }
+    function csvCell(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)){ v="'"+v; } return '"'+v.replace(/"/g,'""')+'"'; }
+    function exportCsv(){
+      var rows=[['type','name','date','value','extra']];
+      Object.keys(wlog).sort().forEach(function(k){ ltPoints(k).forEach(function(pt){ rows.push(['lift',k,pt[0],pt[1],'kg']); }); if(typeof wlog[k].b==='number'){ rows.push(['best',k,wlog[k].bd,wlog[k].b,'kg']); } });
+      plus.history.forEach(function(x){ rows.push(['week','',x.on,x.done,'of '+x.planned+', '+x.mins+' min']); });
+      var txt=rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+      var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download='lecturelift-log.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+    }
+    document.addEventListener('click',function(ev){ if(ev.target && ev.target.closest && ev.target.closest('#exportCsv') && !plusLocked()){ exportCsv(); } });
+    var LOWER=/squat|deadlift|leg|lunge|hip|calf|glute/i;
+    function showReset(c){
+      var box=el('resetCard'); if(!box) return;
+      var ratio=c.planned?c.done/c.planned:0, rows=[];
+      Object.keys(wlog).forEach(function(k){
+        var e=wlog[k]; if(!/^[0-9]+([.]5)?$|^[0-9]+\.[0-9]+$/.test(e.w||'')) return;
+        var w=parseFloat(e.w), nw=w, why='hold';
+        if(ratio>=0.8){ nw=w+(LOWER.test(k)?5:2.5); why='up'; } else if(ratio<0.5){ nw=Math.round(w*0.95/2.5)*2.5; why='down'; }
+        if(nw!==w && nw>0){ rows.push([k,w,nw,why]); } else { rows.push([k,w,w,'hold']); }
+      });
+      if(!rows.length){ box.hidden=false; box.textContent='Smart reset: log some weights during the week and I will suggest next week’s weights.'; return; }
+      rows=rows.slice(0,12);
+      box.hidden=false;
+      box.innerHTML='<strong>Smart reset for next week</strong> <small>You did '+c.done+' of '+c.planned+' sessions</small>'+rows.map(function(r,i){ return '<div class="rrow"><span>'+esc(r[0])+' <small>'+r[1]+' kg · '+({up:'Up',hold:'Hold',down:'Down'})[r[3]]+'</small></span><input type="text" inputmode="decimal" class="rnew" data-ex="'+esc(r[0])+'" value="'+r[2]+'" aria-label="New weight for '+esc(r[0])+'"> kg</div>'; }).join('')+'<div class="actions"><button type="button" class="chip" id="rsAccept">Use these</button><button type="button" class="chip" id="rsSkip">Skip</button></div>';
+    }
+    document.addEventListener('click',function(ev){
+      var t=ev.target; if(!t || !t.closest) return;
+      if(t.closest('#rsSkip')){ el('resetCard').hidden=true; return; }
+      if(t.closest('#rsAccept')){
+        var today=isoDate(new Date());
+        Array.prototype.forEach.call(document.querySelectorAll('#resetCard .rnew'),function(inp){
+          var n=inp.getAttribute('data-ex'), v=cleanW(inp.value); if(!n||!wlog[n]||!/^[0-9]+([.,][0-9]+)?$/.test(v)) return;
+          var prev=wlog[n], h=histAfter(prev,today), ent={w:v,d:today}; if(h.length){ ent.h=h; } if(typeof prev.b==='number'){ ent.b=prev.b; ent.bd=prev.bd; } wlog[n]=ent;
+        });
+        saveLog(); el('resetCard').hidden=true; renderBests(); var st=el('pgStatus'); if(st){ st.textContent='Next week’s weights are set.'; }
+      }
+    });
     var SWK='lecturelift-swaps-v1';
     function cleanSwaps(r){
       var o=Object.create(null);
@@ -4307,7 +4373,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         else { opts.forEach(function(x){ mk(x,x); }); }
         msg.appendChild(wrap);
       }
+      var own=document.createElement('span'); own.className='swapown';
+      own.innerHTML='<input type="text" class="swapname" maxlength="40" placeholder="Your own move" aria-label="Your own move"><button type="button" class="swapmine chip" data-orig="'+esc(orig)+'" data-rest="'+esc(rest)+'">Use it</button>';
+      msg.appendChild(own);
       w.setAttribute('aria-expanded','true');
+    });
+    document.addEventListener('click',function(ev){
+      var b=ev.target && ev.target.closest?ev.target.closest('.swapmine'):null; if(!b) return;
+      var li=b.closest('li'), msg=li?li.querySelector('.swapmsg'):null, inp=li?li.querySelector('.swapname'):null; if(!inp) return;
+      if(plusLocked()){ if(msg){ msg.textContent='Your own moves are part of Plus.'; } return; }
+      var name=inp.value.replace(/[^0-9A-Za-z\u00C0-\u024F\s'()\/-]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
+      if(name.length<2){ return; }
+      var orig=b.getAttribute('data-orig'), rest=b.getAttribute('data-rest');
+      exSwaps[orig]=name; saveSwaps();
+      li.insertAdjacentHTML('beforebegin',detailHtml([orig+': '+rest])); li.parentNode.removeChild(li);
     });
     // Weights are saved as you type (a moment after the last key), when the box loses focus, and when the page is hidden or closed,
     // so a weight is never lost because the phone was locked or the app was swiped away before you tapped somewhere else.
@@ -4347,7 +4426,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(final){
         renderBests();
         var li=t.closest?t.closest('li'):null, last=li?li.querySelector('.wlast'):null;
-        if(last){ last.textContent=lastTxt(n)+(newBest?' · New best!':''); }
+        if(last){ last.textContent=lastTxt(n)+(newBest?' · New best!':''); if(newBest){ try{ checkBadges(); }catch(eB){} } }
       }
     }
     function flushWeight(){
@@ -5240,6 +5319,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       if(!stats||!bars) return;
       try{ renderBests(); }catch(e){}
       try{ renderNext(); }catch(e){}
+      try{ renderBadges(); }catch(e){}
       var c=currentStats(), sessions=c.done, mins=c.mins, h=plus.history;
       h.forEach(function(x){ sessions+=x.done; mins+=x.mins; });
       var s=streak();
@@ -5248,14 +5328,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         '<li><strong>'+sessions+'</strong><span>sessions completed</span></li>'+
         '<li><strong>'+fmtMins(mins)+'</strong><span>total training time</span></li>'+
         '<li><strong>'+s+'</strong><span>week streak</span></li>';
-      var last=h.slice(-8);
+      var last=h.slice(plusLocked()?-4:-8);
       bars.innerHTML=last.length?last.map(function(x){
         var pct=Math.round(x.done/x.planned*100);
         return '<div class="bar-col"><div class="bar" style="height:'+Math.max(pct,6)+'%" title="'+x.done+' of '+x.planned+' sessions"></div><span class="bar-n">'+x.done+'/'+x.planned+'</span><span class="bar-d">'+esc(shortDate(x.on))+'</span></div>';
       }).join(''):'<p class="note">Finish a week to see your progress here. Tick off sessions in the planner, then press Finish this week.</p>';
     }
     // Plus-only features: once payments are live, free accounts see them locked.
-    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','pgReset'];
+    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','pgReset','exportCsv'];
     function paintLocks(){
       var on=plusLocked(), bar=el('plusLock');
       if(bar){ bar.hidden=!on; }
@@ -5264,7 +5344,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       progInfo();
     }
     // The friendly message when someone reaches for a Plus feature.
-    var NUDGE_FOR={gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',nextRemLink:'Calendar reminders',finishWeek:'Progress tracking',pgReset:'Progress tracking'};
+    var NUDGE_FOR={exportCsv:'Download and full history',gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',nextRemLink:'Calendar reminders',finishWeek:'Progress tracking',pgReset:'Progress tracking'};
     var nudgeFrom=null;
     function hideNudge(){ var n=el('plusNudge'); if(n&&!n.hidden){ n.hidden=true; if(nudgeFrom&&nudgeFrom.focus){ try{ nudgeFrom.focus({preventScroll:true}); }catch(x){} } nudgeFrom=null; } }
     function showNudge(feature,from){
@@ -5277,7 +5357,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     }
     function lockedHit(t){
       if(!t||!t.closest) return null;
-      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#nextRemLink,#finishWeek,#pgReset'); if(c) return c;
+      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#nextRemLink,#finishWeek,#pgReset,#exportCsv'); if(c) return c;
       var lab=t.closest('label'); if(lab){ var inner=lab.querySelector('#gymProg,#runProg,#remMins,#remRepeat'); if(inner) return inner; }
       if(t.id==='wkName') return t;
       return null;
@@ -5305,7 +5385,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(finishBtn){
       finishBtn.addEventListener('click',function(){
         var st=el('pgStatus');
-        if(recordWeek()){ done={}; st.textContent='Week logged. Your ticks are cleared for the new week.'; render(); }
+        var c0=currentStats();
+        if(recordWeek()){ done={}; st.textContent='Week logged. Your ticks are cleared for the new week.'; render(); try{ showReset(c0); }catch(eR){} }
         else { st.textContent='Tick off at least one session first, then finish the week.'; }
       });
     }
@@ -8163,7 +8244,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=78'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=96'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
