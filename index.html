@@ -19,6 +19,30 @@ try{
   }
 }catch(e){}
 </script>
+<script id="llTrack">
+/* v95 anonymous event counts. Sends only an event name and a ?src= tag to a count-only table (tools/supabase-events.sql). No cookies, no ids.
+   Live site only, and never when the browser says Do Not Track / Global Privacy Control. */
+(function(){
+  var EV=['visit','plan_built','plan_shared','invite_sent','upgrade_clicked'], SK='ll-src-v1', DK='ll-evt-once-v1';
+  function ok(){ try{ if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname); }
+  function clean(v){ v=String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24); return v; }
+  var src='';
+  try{
+    var q=new URLSearchParams(location.search), s=clean(q.get('src')); if(!s&&q.has('ref')) s='invite';
+    if(s) sessionStorage.setItem(SK,s); src=sessionStorage.getItem(SK)||'';
+  }catch(e){}
+  function send(ev){
+    if(EV.indexOf(ev)<0||!ok()) return;
+    var c=(window.LL_CONFIG&&LL_CONFIG.accounts)||{}; if(!c.url||!c.anonKey) return;
+    try{ fetch(c.url+'/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({p_event:ev,p_src:src})}).catch(function(){}); }catch(e){}
+  }
+  window.LLTrack=function(ev){ send(ev); };
+  /* once per device (plan_built): remembered locally so a returning visitor is not counted twice */
+  window.LLTrackOnce=function(ev){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); if(d[ev]) return; d[ev]=1; localStorage.setItem(DK,JSON.stringify(d)); }catch(e){} send(ev); };
+  function v(){ try{ if(!sessionStorage.getItem('ll-visit-sent')){ sessionStorage.setItem('ll-visit-sent','1'); send('visit'); } }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',v); else v();
+})();
+</script>
 <script id="llCloudHead">
 /* ===== LectureLift launch switches. At launch, change ONLY this block. =====
    accounts.mode  'local' = no accounts, the site keeps its device-only profile (today).  'supabase' = real accounts.
@@ -2240,6 +2264,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <h2>Cookies and tracking</h2>
     <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+    <p id="privCounts">We also count a few anonymous actions, such as building a first plan, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelifts/" target="_blank" rel="noopener noreferrer">@LectureLifts</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -4494,6 +4519,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     // Remember this visitor's week in their own browser only
     function save(){
+      try{ if(window.LLTrackOnce && sample && JSON.stringify(lect)!==JSON.stringify(sample)) LLTrackOnce('plan_built'); }catch(eT){}
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
@@ -4618,6 +4644,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(sessClose){ sessClose.addEventListener('click',function(){ selSess=null; render(); }); }
     var sessShare=document.getElementById('sessShare');
     if(sessShare){ sessShare.addEventListener('click',function(){
+      if(window.LLTrack) LLTrack('plan_shared');
       var txt=shareText(); if(!txt) return;
       var msg=document.getElementById('sessShareMsg'), box=document.getElementById('sessShareBox'), ta=document.getElementById('sessShareTxt');
       function manual(){ if(ta){ ta.value=txt; } if(box){ box.hidden=false; } if(msg){ msg.textContent='Copy the text below to share it.'; } if(ta){ ta.focus(); ta.select(); } }
@@ -5774,6 +5801,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       function say(t){ if(msg){ msg.textContent=''; setTimeout(function(){ msg.textContent=t; },30); } }
       function manual(){ if(box){ box.value=link(); box.hidden=false; try{ box.focus(); box.select(); }catch(e){} } say('Copy your link from the box below.'); }
       if(sh){ sh.addEventListener('click',function(){
+        if(window.LLTrack) LLTrack('invite_sent');
         var u=link();
         if(navigator.share){ navigator.share({title:'LectureLift',text:txt,url:u}).catch(function(err){ if(err && err.name==='AbortError'){ return; } manual(); }); return; }
         if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt+' '+u).then(function(){ say('Invite link copied. Paste it to a friend.'); },manual); } else { manual(); }
@@ -7476,6 +7504,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         var ag = $('coAgree'), am = $('coAgreeMsg');
         if (ag && !ag.checked){ if (am) am.textContent = 'Please tick the box to confirm before you pay.'; try{ ag.focus(); }catch(e){} return; }
         if (am) am.textContent = '';
+        if(window.LLTrack) LLTrack('upgrade_clicked');
         P.startCheckout(pay.getAttribute('data-plan') || 'monthly');
       });
       document.addEventListener('ll-plus-changed', paintPay);
@@ -7592,8 +7621,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       setTimeout(function(){ URL_.revokeObjectURL(u); },4000); say('Picture saved to your downloads.');
     },'image/png');
   }
-  if(sw){ sw.addEventListener('click',function(){ shareImg(drawWeek,'my-week-lecturelift.png','My week','Add your week first.'); }); }
-  if(sr){ sr.addEventListener('click',function(){ shareImg(drawRecap,'my-recap-lecturelift.png','My recap','Add your week first.'); }); }
+  if(sw){ sw.addEventListener('click',function(){ if(window.LLTrack) LLTrack('plan_shared'); shareImg(drawWeek,'my-week-lecturelift.png','My week','Add your week first.'); }); }
+  if(sr){ sr.addEventListener('click',function(){ if(window.LLTrack) LLTrack('plan_shared'); shareImg(drawRecap,'my-recap-lecturelift.png','My recap','Add your week first.'); }); }
   // First-visit "start here" banner
   (function(){
     var sb=$('startBar'); if(!sb) return;
