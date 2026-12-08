@@ -76,7 +76,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
       .then(function(r){
         return r.text().then(function(t){
           var body = null; try{ body = t ? JSON.parse(t) : null; }catch(e){}
-          if (!r.ok) throw friendly(r.status, body);
+          if (!r.ok){ var er = friendly(r.status, body); er.status = r.status; throw er; }
           return body;
         });
       });
@@ -94,12 +94,28 @@ window.LL_CONFIG = window.LL_CONFIG || {
   }
 
   // Always hand back a valid token, renewing quietly when it is about to expire.
+  // One renewal at a time (the page asks for several things when it opens), and never a sign-out because of a busy server or another tab.
+  var refreshing = null;
   function freshToken(){
     if (!S) return Promise.reject(fail('signed_out', 'Please log in.'));
+    var saved = readSession();      // another tab may have renewed the sign-in already
+    if (saved && saved.access_token && saved.user_id === S.user_id && saved.expires_at > (S.expires_at || 0)) S = saved;
     if (Date.now() < S.expires_at) return Promise.resolve(S.access_token);
-    return api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: S.refresh_token } })
+    if (refreshing) return refreshing;
+    var used = S.refresh_token;
+    refreshing = api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: used } })
       .then(function(b){ writeSession(fromAuth(b)); return S.access_token; })
-      .catch(function(e){ if (e.code !== 'offline') writeSession(null); throw e; });
+      .catch(function(e){
+        if (e.code === 'offline') throw e;
+        // Each renewal replaces the refresh token. If another tab renewed a moment ago, use its sign-in instead of ending this one.
+        var other = readSession();
+        if (other && other.access_token && other.refresh_token !== used && other.expires_at > Date.now()){ S = other; return S.access_token; }
+        // Only a refused sign-in ends the session. A busy or unreachable server (429, 5xx) must not log anyone out.
+        if (e.status === 400 || e.status === 401 || e.status === 403) writeSession(null);
+        throw e;
+      })
+      .then(function(t){ refreshing = null; return t; }, function(e){ refreshing = null; throw e; });
+    return refreshing;
   }
 
   function needConfig(){ if (!configured()) return Promise.reject(fail('not_configured', 'Accounts are not switched on yet.')); }
@@ -1117,16 +1133,15 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .det li.ex,.sess li.ex{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.35rem .7rem; padding:.3rem 0}
 .exact{display:inline-flex; align-items:center; gap:.4rem}
-.wlog{width:4.6rem; font:inherit; font-size:.85rem; padding:.3rem .5rem; border-radius:.6rem; border:1px solid var(--line); background:var(--bg); color:var(--ink); text-align:center}
+.wlog{width:4.6rem; min-height:44px; box-sizing:border-box; font:inherit; font-size:.85rem; padding:.3rem .5rem; border-radius:.6rem; border:1px solid var(--line); background:var(--bg); color:var(--ink); text-align:center}
 .wlog:focus{outline:3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset:1px; border-color:var(--accent)}
-.restbtn{font:inherit; font-size:.8rem; font-weight:700; padding:.3rem .8rem; border-radius:99px; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); color:var(--accent); cursor:pointer}
+.restbtn{font:inherit; font-size:.8rem; font-weight:700; min-height:44px; padding:.3rem 1rem; border-radius:99px; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); color:var(--accent); cursor:pointer}
 .restbtn:hover{background:color-mix(in srgb, var(--accent) 16%, var(--surface))}
-.wlast{flex-basis:100%; font-size:.75rem; color:var(--muted); min-height:0}
-.wlast:empty{display:none}
+.wlast{flex-basis:100%; font-size:.75rem; line-height:1.3; color:var(--muted); min-height:1.3em}  /* always keeps its line, so nothing jumps when a weight is saved and the next tap lands where the finger is */
 .sets{flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem}
-.setb{font:inherit; font-size:.8rem; font-weight:700; width:2.2rem; height:2.2rem; border-radius:50%; border:2px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer}
+.setb{font:inherit; font-size:.8rem; font-weight:700; width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer}
 .setb[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
-.swapbtn{font:inherit; font-size:.8rem; font-weight:700; padding:.3rem .8rem; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--link); cursor:pointer; margin-left:auto}
+.swapbtn{font:inherit; font-size:.8rem; font-weight:700; min-height:44px; padding:.3rem 1rem; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--link); cursor:pointer; margin-left:auto}
 .swapmsg{flex-basis:100%; font-size:.85rem; color:var(--ink); margin:0}
 .swapmsg:empty{display:none}
 .swaplab{font-weight:700}
@@ -1558,6 +1573,7 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 .signedin .backlink:hover{text-decoration:underline}
 .llt{white-space:nowrap; width:max-content; position:fixed; left:0; right:0; margin:0 auto; bottom:1.1rem; z-index:70; display:flex; align-items:center; gap:.9rem; max-width:calc(100% - 2rem); padding:.7rem 1rem; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; box-shadow:0 10px 30px rgba(20,30,70,.3)}
 .llt[hidden]{display:none}
+body:has(#restBar:not([hidden])) .llt, body:has(#restBar:not([hidden])) .toast{bottom:5.2rem}  /* sit above the rest timer instead of covering it */
 .llt button{font:inherit; font-weight:800; min-height:44px; padding:0 .6rem; border:0; background:transparent; color:inherit; text-decoration:underline; cursor:pointer}
 @media (prefers-reduced-motion:no-preference){ .llt{animation:rise .25s ease-out both} }
 .lechint{margin:.2rem 0 1rem; padding:.7rem .9rem; border-radius:.9rem; border:1px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); color:var(--ink); font-weight:600}
@@ -4028,12 +4044,42 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     }
 
     // ---------- Session helpers: weight log, rest timer ----------
-    var LOGK='lecturelift-log-v1';
+    var LOGK='lecturelift-log-v1', HMAX=8;
+    function okDay(s){ return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+    // One entry per move: the weight typed (w) and its day (d), the best number (b, bd),
+    // and up to 8 earlier days [[day, weight], ...] (h) so last session's weight is still there after you log today's.
     function cleanEntry(e){
-      if(!e || typeof e!=='object' || typeof e.w!=='string' || e.w.length>10 || typeof e.d!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.d)) return null;
+      if(!e || typeof e!=='object' || typeof e.w!=='string' || e.w.length>10 || !okDay(e.d)) return null;
       var o={w:e.w,d:e.d};
-      if(typeof e.b==='number' && isFinite(e.b) && e.b>0 && e.b<=2000 && typeof e.bd==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.bd)){ o.b=e.b; o.bd=e.bd; }
+      if(typeof e.b==='number' && isFinite(e.b) && e.b>0 && e.b<=2000 && okDay(e.bd)){ o.b=e.b; o.bd=e.bd; }
+      if(Array.isArray(e.h)){
+        var seen={}, h=[];
+        e.h.slice(-HMAX*2).forEach(function(x){ if(Array.isArray(x) && okDay(x[0]) && typeof x[1]==='string' && x[1]!=='' && x[1].length<=10 && x[0]<o.d && !seen[x[0]]){ seen[x[0]]=1; h.push([x[0],x[1]]); } });
+        h.sort(function(a,b){ return a[0]<b[0]?-1:1; });
+        h=h.slice(-HMAX);
+        if(h.length){ o.h=h; }
+      }
       return o;
+    }
+    // Merge two logs (this device and the account copy): the newer weight wins, the best is the higher one, earlier days are kept.
+    function mergeEntry(x,y){
+      var win=(y.d>x.d)?y:x, lose=(win===y)?x:y, o={w:win.w,d:win.d};
+      var bx=(typeof x.b==='number')?x:null, by=(typeof y.b==='number')?y:null, bb=(bx&&by)?(by.b>bx.b?by:bx):(bx||by);
+      if(bb){ o.b=bb.b; o.bd=bb.bd; }
+      var map={};
+      [x.h||[],y.h||[]].forEach(function(h){ h.forEach(function(p){ map[p[0]]=p[1]; }); });
+      if(lose.w!=='' && lose.d<win.d){ map[lose.d]=lose.w; }
+      var ds=Object.keys(map).filter(function(d){ return d<win.d; }).sort().slice(-HMAX);
+      if(ds.length){ o.h=ds.map(function(d){ return [d,map[d]]; }); }
+      return o;
+    }
+    function mergeLogs(a,b){
+      var out=Object.create(null);
+      Object.keys(a).forEach(function(k){ out[k]=a[k]; });
+      Object.keys(b).forEach(function(k){ out[k]=out[k]?mergeEntry(out[k],b[k]):b[k]; });
+      var keys=Object.keys(out);
+      if(keys.length>300){ keys.sort(function(p,q){ return out[p].d<out[q].d?1:-1; }); var trimmed=Object.create(null); keys.slice(0,300).forEach(function(k){ trimmed[k]=out[k]; }); return trimmed; }
+      return out;
     }
     function loadLog(){
       var out=Object.create(null);
@@ -4051,11 +4097,18 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var wlog=loadLog();
     function saveLog(){ try{ var o={}; Object.keys(wlog).forEach(function(k){ o[k]=wlog[k]; }); localStorage.setItem(LOGK,JSON.stringify(o)); }catch(e){} }
     function fmtW(w){ return /^[0-9]+([.,][0-9]+)?$/.test(w)?(w+' kg'):w; }
+    // "Last" is the weight from an earlier day, so it is still there after you log today's.
+    function prevOf(e,today){
+      if(!e) return null;
+      if(e.w!=='' && e.d<today) return {w:e.w,d:e.d};
+      if(e.h && e.h.length){ var x=e.h[e.h.length-1]; return {w:x[1],d:x[0]}; }
+      return null;
+    }
     function lastTxt(n){
       var e=wlog[n]; if(!e) return '';
-      var best=(typeof e.b==='number')?('Best: '+e.b+' kg'):'';
-      if(e.w==='') return best;
-      return 'Last: '+fmtW(e.w)+' \u00b7 '+shortDate(e.d)+(best?' \u00b7 '+best:'');
+      var best=(typeof e.b==='number')?('Best: '+e.b+' kg'):'', p=prevOf(e,isoDate(new Date()));
+      if(!p) return best;
+      return 'Last: '+fmtW(p.w)+' \u00b7 '+shortDate(p.d)+(best?' \u00b7 '+best:'');
     }
     function renderBests(){
       var ul=el('pbList'), em=el('pbEmpty'); if(!ul||!em) return;
@@ -4136,27 +4189,68 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }
       w.setAttribute('aria-expanded','true');
     });
-    document.addEventListener('change',function(ev){
-      var t=ev.target;
-      if(!t || !t.classList || !t.classList.contains('wlog')) return;
-      var n=t.getAttribute('data-ex'), v=(t.value||'').replace(/[^0-9a-zA-Z.,\s\/+-]/g,'').trim().slice(0,10);
-      t.value=v;
-      var prev=wlog[n], today=isoDate(new Date()), newBest=false;
+    // Weights are saved as you type (a moment after the last key), when the box loses focus, and when the page is hidden or closed,
+    // so a weight is never lost because the phone was locked or the app was swiped away before you tapped somewhere else.
+    var wTimer=null, wDirty=null;
+    function cleanW(raw){ return (raw||'').replace(/[^0-9a-zA-Z.,\s\/+-]/g,'').trim().slice(0,10); }
+    function histAfter(prev,today){
+      var h=(prev && prev.h)?prev.h.slice():[];
+      if(prev && prev.w!=='' && prev.d<today && (!h.length || h[h.length-1][0]!==prev.d)){ h.push([prev.d,prev.w]); }
+      return h.slice(-HMAX);
+    }
+    // final = the person has finished (focus left, page hidden): only then can a number become the new best.
+    function commitWeight(t,final){
+      var n=t.getAttribute('data-ex'); if(!n) return;
+      var v=cleanW(t.value);
+      if(final){ t.value=v; }
+      var prev=wlog[n], today=isoDate(new Date()), newBest=false, ent, h;
       if(v===''){
-        if(prev && typeof prev.b==='number'){ wlog[n]={w:'',d:prev.d,b:prev.b,bd:prev.bd}; } else { delete wlog[n]; }
+        if(!prev){ return; }
+        h=histAfter(prev,today);
+        if(typeof prev.b==='number' || h.length){
+          ent={w:'',d:today};
+          if(typeof prev.b==='number'){ ent.b=prev.b; ent.bd=prev.bd; }
+          if(h.length){ ent.h=h; }
+          wlog[n]=ent;
+        } else { delete wlog[n]; }
       } else {
-        var ent={w:v,d:today};
+        ent={w:v,d:today};
+        h=histAfter(prev,today); if(h.length){ ent.h=h; }
         if(prev && typeof prev.b==='number'){ ent.b=prev.b; ent.bd=prev.bd; }
-        if(/^[0-9]+([.,][0-9]+)?$/.test(v)){
+        if(final && /^[0-9]+([.,][0-9]+)?$/.test(v)){
           var num=parseFloat(v.replace(',','.'));
           if(isFinite(num) && num>0 && num<=2000 && (typeof ent.b!=='number' || num>ent.b)){ newBest=(typeof ent.b==='number'); ent.b=num; ent.bd=today; }
         }
         wlog[n]=ent;
       }
-      saveLog(); renderBests();
-      var li=t.closest?t.closest('li'):null, last=li?li.querySelector('.wlast'):null;
-      if(last){ last.textContent=lastTxt(n)+(newBest?' \u00b7 New best!':''); }
+      saveLog();
+      if(final){
+        renderBests();
+        var li=t.closest?t.closest('li'):null, last=li?li.querySelector('.wlast'):null;
+        if(last){ last.textContent=lastTxt(n)+(newBest?' · New best!':''); }
+      }
+    }
+    function flushWeight(){
+      if(wTimer){ clearTimeout(wTimer); wTimer=null; }
+      var a=wDirty; wDirty=null;
+      if(a){ commitWeight(a,true); }
+    }
+    document.addEventListener('input',function(ev){
+      var t=ev.target;
+      if(!t || !t.classList || !t.classList.contains('wlog')) return;
+      if(wDirty && wDirty!==t){ flushWeight(); }
+      wDirty=t; if(wTimer){ clearTimeout(wTimer); }
+      wTimer=setTimeout(function(){ wTimer=null; if(wDirty){ commitWeight(wDirty,false); } },400);
     });
+    document.addEventListener('change',function(ev){
+      var t=ev.target;
+      if(!t || !t.classList || !t.classList.contains('wlog')) return;
+      if(wTimer){ clearTimeout(wTimer); wTimer=null; }
+      wDirty=null;
+      commitWeight(t,true);
+    });
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ flushWeight(); } });
+    window.addEventListener('pagehide',flushWeight);
     var rest={dur:60,end:0,timer:null,ctx:null};
     function restEls(){ return {bar:el('restBar'), time:el('restTime'), live:el('restLive'), lab:el('restLabel')}; }
     function fmtClock(s){ return Math.floor(s/60)+':'+pad2(s%60); }
@@ -5153,6 +5247,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     window.LL={
       exportData:makeBackup, importData:restoreBackup,
+      // Add weights from another copy (the account, or this device) without losing newer ones: the newer weight wins, the best is the higher, earlier days are kept.
+      mergeLog:function(other){
+        if(!other || typeof other!=='object' || Array.isArray(other)){ return; }
+        var incoming=Object.create(null);
+        Object.keys(other).slice(0,300).forEach(function(k){ var e=cleanEntry(other[k]); if(e){ incoming[k.slice(0,60)]=e; } });
+        wlog=mergeLogs(wlog,incoming); saveLog(); renderBests();
+      },
       days:days,
       week:function(){
         return buildItems(place()).map(function(x){ return {key:x.key, d:x.d, time:times[x.s], run:x.run, txt:x.txt, detail:x.detail, done:!!done[x.key]}; });
@@ -6451,7 +6552,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     if(!order.length) lines.push('No sessions added yet.');
     order.forEach(function(k){ var g=groups[k]; lines.push(g.day+' '+g.time.toLowerCase()+', '+g.type.toLowerCase()+(g.note?' ('+g.note+')':'')+': '+sumWho(g.who)); });
     var fx=fixtures.filter(function(f){ return fmtDate(f.date); }).sort(function(a,b){ return a.date<b.date?-1:1; });
-    if(fx.length){ lines.push(''); lines.push('Fixtures:'); fx.forEach(function(f){ lines.push(fmtDate(f.date)+(f.opp?' v '+f.opp:'')); }); }
+    if(fx.length){ lines.push(''); lines.push('Fixtures:'); fx.forEach(function(f){ lines.push(fmtDate(f.date)+(f.time?' '+f.time:'')+(f.opp?' v '+f.opp:'')); }); }
     lines.push(''); lines.push('Made with LectureLift: lecturelift.co.uk');
     return lines.join('\n');
   }
@@ -7006,41 +7107,63 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   window.addEventListener('hashchange', panels);
 
   // ---------- after any successful sign-in ----------
+  var unsynced = false;     // true while this device holds changes the account copy does not have yet (a save failed)
   function finish(){
     syncMode = false; pendingCloud = null; window.LLUpgrade = false;
-    var LL = window.LL; if (LL){ var d = LL.exportData(); setSync(canon(d), getSync() && getSync().at); }
+    var LL = window.LL; if (LL && !unsynced){ var d = LL.exportData(); setSync(canon(d), getSync() && getSync().at); }
+    if (unsynced){ schedule(); }
     P.refresh();
     var t = null; try{ t = sessionStorage.getItem('ll-after-login'); sessionStorage.removeItem('ll-after-login'); }catch(e){}
     paintAcct(); panels();
     go(t || '#app');
   }
+  // Save to the account. The account copy is looked at first, so weights logged on another device are merged in and never overwritten.
   function pushNow(){
     var s = A.session(), LL = window.LL; if (!s || !LL) return Promise.resolve();
-    var d = LL.exportData(), c = canon(d), st = getSync();
-    if (st && st.c === c) return Promise.resolve();
+    var st = getSync();
+    if (st && st.c === canon(LL.exportData())) return Promise.resolve();
     status('Saving…');
-    return A.push(d).then(function(r){ setSync(c, r.updatedAt); status('Saved to your account.'); })
-      .catch(function(){ status('We couldn\u2019t save just now. Your plan is kept on this device and we will try again.'); });
+    return A.pull().then(function(cur){
+      if (cur && cur.data && cur.data.log && (!st || !st.at || !sameTime(st.at, cur.updatedAt))){ LL.mergeLog(cur.data.log); }
+      var d = LL.exportData(), c = canon(d);
+      return A.push(d).then(function(r){ setSync(c, r.updatedAt); unsynced = false; status('Saved to your account.'); });
+    }).catch(function(){ unsynced = true; status('We couldn’t save just now. Your plan is kept on this device and we will try again.'); });
+  }
+  // Take the account copy, keeping any weights logged on this device, and save the combined result if it differs.
+  function adoptCloud(cloud, at){
+    var LL = window.LL, keep = LL.exportData().log;
+    if (!LL.importData(cloud)) return Promise.resolve(false);
+    LL.mergeLog(keep);
+    var merged = LL.exportData();
+    if (canon(merged) === canon(cloud)){ setSync(canon(merged), at); return Promise.resolve(true); }
+    return A.push(merged).then(function(r){ setSync(canon(merged), r.updatedAt); return true; })
+      .catch(function(){ setSync(canon(cloud), at); unsynced = true; return true; });
   }
   function afterSignIn(){
     var s = A.session(); if (!s) return Promise.resolve();
     setProfileKey(s.name || (s.email ? s.email.split('@')[0] : 'Me'));
-    return A.pull().catch(function(){ return null; }).then(function(c){
-      var LL = window.LL, cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
+    return A.pull().then(function(c){ return { ok: true, c: c }; }, function(){ return { ok: false, c: null }; }).then(function(r){
+      var c = r.c, LL = window.LL, cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
+      if (!r.ok){ unsynced = true; return; }        // could not reach the account copy: keep what is here and never overwrite it blind
       var local = LL ? LL.exportData() : null, haveLocal = LL && !LL.isSample();
       if (cloud && haveLocal && canon(cloud) !== canon(local)){ pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); return; }
-      if (cloud){ LL.importData(cloud); setSync(canon(LL.exportData()), c.updatedAt); }
-      else if (local){ return A.push(local).then(function(r){ setSync(canon(local), r.updatedAt); }).catch(function(){}); }
+      if (cloud){ return adoptCloud(cloud, c.updatedAt); }
+      else if (local){ return A.push(local).then(function(r2){ setSync(canon(local), r2.updatedAt); }).catch(function(){ unsynced = true; }); }
     }).then(function(){ if (!syncMode) finish(); });
   }
   function askNow(){ if (syncMode){ go('#login'); } }
   if ($('cpUseCloud')) $('cpUseCloud').addEventListener('click', function(){
-    var LL = window.LL; if (!pendingCloud) return;
-    if (!LL.importData(pendingCloud.data)){ say('cpSyMsg', 'We could not read the saved plan. Your plan on this device was kept.'); return; }
-    setSync(canon(LL.exportData()), pendingCloud.at); finish();
+    var pc = pendingCloud; if (!pc) return;
+    busy('cpUseCloud', true);
+    adoptCloud(pc.data, pc.at).then(function(ok){
+      if (!ok){ say('cpSyMsg', 'We could not read the saved plan. Your plan on this device was kept.'); return; }
+      finish();
+    }).then(function(){ busy('cpUseCloud', false); });
   });
   if ($('cpUseHere')) $('cpUseHere').addEventListener('click', function(){
-    var LL = window.LL, d = LL.exportData(); busy('cpUseHere', true);
+    var LL = window.LL; busy('cpUseHere', true);
+    if (pendingCloud && pendingCloud.data) LL.mergeLog(pendingCloud.data.log);     // weights logged on the other device are kept too
+    var d = LL.exportData();
     A.push(d).then(function(r){ setSync(canon(d), r.updatedAt); finish(); }).catch(function(e){ say('cpSyMsg', e.message); }).then(function(){ busy('cpUseHere', false); });
   });
 
@@ -7555,6 +7678,17 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     var hd=v.querySelector('h1')||v.querySelector('h2'); if(hd){ hd.setAttribute('tabindex','-1'); try{ hd.focus({preventScroll:true}); }catch(e){} }
     var pl=$('pageLive'); if(pl){ pl.textContent=''; setTimeout(function(){ pl.textContent=titleNow(); },30); }
   },80); });
+  // First skip link: to the start of the page you are on (its target, #content, is not a real place, so it used to open Home)
+  (function(){
+    var a=document.querySelector('a.skip[href="#content"]'); if(!a) return;
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var m=document.querySelector('main:not([hidden])'); if(!m) return;
+      var t=m.querySelector('h1')||m; t.setAttribute('tabindex','-1');
+      try{ t.focus({preventScroll:true}); }catch(e){ t.focus(); }
+      try{ t.scrollIntoView(); }catch(e2){}
+    });
+  })();
   // Second skip link: straight to the week
   [['view-app','appWeekH','Skip to your week'],['view-home','planner','Skip to the planner']].forEach(function(x){
     var v=$(x[0]); if(!v || !$(x[1])) return;
