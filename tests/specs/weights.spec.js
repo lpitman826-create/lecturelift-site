@@ -173,3 +173,39 @@ test('markup in an imported backup (weights, history, swapped moves) is shown as
   expect(state).toEqual({ pwned: false, injected: 0 });
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
+
+test('a weight logged in another tab is not lost when an older tab that was already open saves a weight', async ({ page, context }) => {
+  const errors = watchErrors(page);
+  await openSession(page);                                       // the older tab: it stays open and is never reloaded
+  const other = await context.newPage();
+  await other.clock.setFixedTime(MON);
+  await other.goto('/#app');
+  await other.locator('#appDayList details.det summary').first().click();
+  const otherBox = other.locator('#appDayList li.ex').nth(0).locator('input.wlog');
+  await otherBox.fill('40');
+  await otherBox.blur();
+  await expect.poll(async () => ((await stored(other)) || {})['Dumbbell bench press']).toMatchObject({ w: '40' });
+  // back in the older tab a different move is logged
+  await page.bringToFront();
+  const second = page.locator('#appDayList li.ex').nth(1);
+  const name = await second.locator('input.wlog').getAttribute('data-ex');
+  await second.locator('input.wlog').fill('50');
+  await second.locator('input.wlog').blur();
+  await expect.poll(async () => Object.keys((await stored(page)) || {}).sort()).toEqual(['Dumbbell bench press', name].sort());
+  await expect(page.locator('#appDayList li.ex').first().locator('input.wlog')).toHaveValue('40');   // and the first move shows the other tab's weight
+  expect(errors).toEqual([]);
+});
+
+test('coming back to a tab picks up weights saved meanwhile, even when the browser did not tell the tab', async ({ page }) => {
+  const ex = await openSession(page);
+  await page.evaluate((k) => {                                    // written straight to storage: this tab gets no storage event for its own writes
+    localStorage.setItem(k, JSON.stringify({ 'Dumbbell bench press': { w: '40', d: '2026-12-07', b: 40, bd: '2026-12-07' } }));
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, LOG);
+  await expect(ex.locator('input.wlog')).toHaveValue('40');
+  const second = page.locator('#appDayList li.ex').nth(1);
+  await second.locator('input.wlog').fill('50');
+  await second.locator('input.wlog').blur();
+  await expect.poll(async () => Object.keys((await stored(page)) || {}).length).toBe(2);
+});

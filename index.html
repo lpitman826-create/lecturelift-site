@@ -4272,7 +4272,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       wDirty=null;
       commitWeight(t,true);
     });
-    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ flushWeight(); } });
+    // Another tab (or window) may have logged weights since this page was opened. Take them from storage, so this page never saves over them.
+    function reloadLog(){
+      if(wDirty || wTimer){ return; }               // a weight is being typed here: it is saved first
+      wlog=loadLog(); renderBests(); refreshWeightRows();
+    }
+    window.addEventListener('storage',function(e){ if(e.key===LOGK || e.key===null){ reloadLog(); } });
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ flushWeight(); } else { reloadLog(); } });
     window.addEventListener('pagehide',flushWeight);
     var rest={dur:60,end:0,timer:null,ctx:null};
     function restEls(){ return {bar:el('restBar'), time:el('restTime'), live:el('restLive'), lab:el('restLabel')}; }
