@@ -4126,8 +4126,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var act=document.activeElement;
       Array.prototype.forEach.call(document.querySelectorAll('input.wlog'),function(inp){
         if(inp===act || inp===wDirty) return;
-        var n=inp.getAttribute('data-ex'), e=n?wlog[n]:null; inp.value=e?e.w:'';
-        var li=inp.closest?inp.closest('li'):null, last=li?li.querySelector('.wlast'):null; if(last){ last.textContent=lastTxt(n); }
+        var n=inp.getAttribute('data-ex'), e=n?wlog[n]:null, v=e?e.w:''; if(inp.value!==v){ inp.value=v; }
+        var li=inp.closest?inp.closest('li'):null, last=li?li.querySelector('.wlast'):null, tx=lastTxt(n);
+        if(last && last.textContent!==tx){ last.textContent=tx; }     // only when it changed, so a screen reader is not told about every row
       });
     }
     function renderBests(){
