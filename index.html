@@ -390,7 +390,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <style>
 :root{
   --bg:#f7f9ff; --surface:#ffffff; --ink:#34436b; --muted:#5f6c8b; --line:#e6ebf7;
-  --accent:#4868ee; --accent-ink:#ffffff; --lecture:#eef2fb; --lecture-ink:#5f6c8b;
+  --accent:#3d5ce0; --accent-ink:#ffffff; --lecture:#eef2fb; --lecture-ink:#5f6c8b;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -507,7 +507,8 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .bdlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:.4rem}
 .bdlist li{border:1px solid var(--line); border-radius:10px; padding:.5rem .6rem; font-size:.9rem}
 .bdlist li strong,.bdlist li span{display:block}
-.bdlist li.off{opacity:.5}
+.bdlist li.off{background:color-mix(in srgb,var(--line) 35%,transparent); border-style:dashed}
+.bdlist li.off strong{color:var(--muted)}
 #resetCard .rrow{display:flex; gap:.5rem; align-items:center; padding:.25rem 0}
 #resetCard .rrow span{flex:1; min-width:0}
 #resetCard input{width:4.5rem}
@@ -4226,7 +4227,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     // (which also syncs to your account when signed in); nothing is sent anywhere.
     function ltPoints(n){
       var e=wlog[n], pts=[]; if(!e) return pts;
-      function add(d,w){ if(/^[0-9]+([.,][0-9]+)?$/.test(w||'')){ pts.push([d,parseFloat(w.replace(',','.'))]); } }
+      function add(d,w){ w=String(w||'').replace(/\s*kgs?$/i,''); if(/^[0-9]+([.,][0-9]+)?$/.test(w)){ pts.push([d,parseFloat(w.replace(',','.'))]); } }
       (e.h||[]).forEach(function(x){ add(x[0],x[1]); }); add(e.d,e.w);
       return pts;
     }
@@ -4286,7 +4287,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       Object.keys(wlog).sort().forEach(function(k){ ltPoints(k).forEach(function(pt){ rows.push(['lift',k,pt[0],pt[1],'kg']); }); if(typeof wlog[k].b==='number'){ rows.push(['best',k,wlog[k].bd,wlog[k].b,'kg']); } });
       plus.history.forEach(function(x){ rows.push(['week','',x.on,x.done,'of '+x.planned+', '+x.mins+' min']); });
       var txt=rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
-      var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download='lecturelift-log.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+      var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'})); a.download='lecturelift-log.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
     }
     document.addEventListener('click',function(ev){ if(ev.target && ev.target.closest && ev.target.closest('#exportCsv') && !plusLocked()){ exportCsv(); } });
     var LOWER=/squat|deadlift|leg|lunge|hip|calf|glute/i;
@@ -4403,6 +4404,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       var orig=b.getAttribute('data-orig'), rest=b.getAttribute('data-rest');
       exSwaps[orig]=name; saveSwaps();
       li.insertAdjacentHTML('beforebegin',detailHtml([orig+': '+rest])); li.parentNode.removeChild(li);
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Enter' || !ev.target || !ev.target.classList || !ev.target.classList.contains('swapname')) return;
+      ev.preventDefault(); var li=ev.target.closest('li'), bt=li?li.querySelector('.swapmine'):null; if(bt) bt.click();
     });
     // Weights are saved as you type (a moment after the last key), when the box loses focus, and when the page is hidden or closed,
     // so a weight is never lost because the phone was locked or the app was swiped away before you tapped somewhere else.
@@ -8300,7 +8305,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   function get(){ try{ return localStorage.getItem(PK)||''; }catch(e){ return ''; } }
   function say(t){ var e=$('ptMsg'); if(!e) return; e.textContent=''; setTimeout(function(){ e.textContent=t; },30); }
   function plusOk(){ var P=window.LLPlus; return !(P && P.live && P.live() && !P.isPlus()); }
-  function fail(e){ var m=(e&&e.message)||''; say(/bad_code/.test(m)?'That invite is no longer valid. Ask your mate for a new one.':/own_code/.test(m)?'That is your own invite. Send it to your mate instead.':/already_paired/.test(m)?'You already have a training partner. Unlink first to pair with someone else.':/too_soon/.test(m)?'You nudged recently. Try again later today.':'Something went wrong on our side. Please try again in a minute.'); }
+  function fail(e){ var m=(e&&e.message)||''; if(/bad_code|own_code|already_paired/.test(m)){ put(''); try{ render(); }catch(x){} } say(/bad_code/.test(m)?'That invite is no longer valid. Ask your mate for a new one.':/own_code/.test(m)?'That is your own invite. Send it to your mate instead.':/already_paired/.test(m)?'You already have a training partner. Unlink first to pair with someone else.':/too_soon/.test(m)?'You nudged recently. Try again later today.':'Something went wrong on our side. Please try again in a minute.'); }
   function name(){ var s=me(); return ((s&&s.name)||'Me').slice(0,20); }
   try{
     var q=new URLSearchParams(location.search);
