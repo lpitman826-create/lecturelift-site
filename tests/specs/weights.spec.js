@@ -152,3 +152,25 @@ test('old saved weights without history still load, and junk history is dropped'
   const e = (await stored(page)) || {};
   expect(Object.keys(e).length).toBeGreaterThan(0);
 });
+
+test('markup in an imported backup (weights, history, swapped moves) is shown as plain text and never runs', async ({ page }) => {
+  const errors = watchErrors(page);
+  const evil = '"><img src=x onerror=window.__pwned=1>';
+  await withProfile(page);
+  await page.addInitScript(() => localStorage.setItem('ll-welcome-v1', '1'));
+  await page.clock.setFixedTime(MON);
+  await page.goto('/#app');
+  const ok = await page.evaluate((e) => {
+    const b = window.LL.exportData();
+    b.log = { 'Dumbbell bench press': { w: e.slice(0, 10), d: '2026-12-01', b: 40, bd: '2026-12-01', h: [['2026-11-24', e.slice(0, 10)]] } };
+    b.swaps = { 'Lat pulldown': e, [e]: 'Seated cable row' };
+    return window.LL.importData(b);
+  }, evil);
+  expect(ok).toBe(true);
+  await page.goto('/#home'); await page.goto('/#app');
+  await page.locator('#appDayList details.det summary').first().click();
+  await expect(page.locator('#appDayList li.ex').first().locator('.wlast')).toBeVisible();
+  const state = await page.evaluate(() => ({ pwned: window.__pwned === 1, injected: document.querySelectorAll('#appDayList img, #pbList img, #sessList img').length }));
+  expect(state).toEqual({ pwned: false, injected: 0 });
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
