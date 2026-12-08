@@ -29,7 +29,7 @@ try{
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
-  plus: { mode: 'preview', endsOn: '', links: { monthly: 'https://buy.stripe.com/test_aFa3cw2zeeuC70qacD1oI00', yearly: 'https://buy.stripe.com/test_00w4gA0r61HQ84u0C31oI01', term: '', club: '' }, portal: 'https://billing.stripe.com/p/login/test_aFa3cw2zeeuC70qacD1oI00',
+  plus: { mode: 'preview', endsOn: '2026-12-31', links: { monthly: 'https://buy.stripe.com/test_aFa3cw2zeeuC70qacD1oI00', yearly: 'https://buy.stripe.com/test_00w4gA0r61HQ84u0C31oI01', term: '', club: '' }, portal: 'https://billing.stripe.com/p/login/test_aFa3cw2zeeuC70qacD1oI00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
