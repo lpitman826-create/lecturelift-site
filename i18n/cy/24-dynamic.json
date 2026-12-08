@@ -362,5 +362,6 @@
  "Enter a name for the squad.": "Rhowch enw i’r garfan.",
  "Squad created. Send players the link.": "Carfan wedi’i chreu. Anfonwch y ddolen at y chwaraewyr.",
  "Change to a similar move:": "Newid i symudiad tebyg:",
- "Back to the original move": "Yn ôl i’r symudiad gwreiddiol"
+ "Back to the original move": "Yn ôl i’r symudiad gwreiddiol",
+ "Your plan is still running. Please cancel it first with Manage subscription, then delete your account, so you are not charged again.": "Mae eich cynllun yn dal i redeg. Canslwch ef yn gyntaf gyda “Rheoli tanysgrifiad”, yna dilëwch eich cyfrif, fel na chodir tâl arnoch eto."
 }

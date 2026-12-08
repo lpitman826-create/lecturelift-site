@@ -11,7 +11,8 @@ async function verify(body: string, header: string): Promise<boolean> {
   if (!t || !v1.length || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(WH), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${body}`)));
-  return v1.some((s) => s.length === sig.length && s === sig);
+  // constant-time compare so timing can't leak the signature
+  return v1.some((s) => { if (s.length !== sig.length) return false; let d = 0; for (let i = 0; i < s.length; i++) d |= s.charCodeAt(i) ^ sig.charCodeAt(i); return d === 0; });
 }
 const sb = (path: string, init: RequestInit = {}) =>
   fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { apikey: SK, Authorization: `Bearer ${SK}`, "Content-Type": "application/json", Prefer: "return=minimal,resolution=merge-duplicates", ...(init.headers || {}) } });
@@ -34,6 +35,11 @@ async function upsert(row: Record<string, unknown>) {
   const r = await sb("entitlements?on_conflict=user_id", { method: "POST", body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
   if (!r.ok) throw new Error("db " + (await r.text()));
 }
+async function getEnt(uid: string) {
+  const r = await sb(`entitlements?user_id=eq.${encodeURIComponent(uid)}&select=*`, { headers: { Prefer: "return=representation" } });
+  if (!r.ok) throw new Error("db " + (await r.text()));
+  return (await r.json())[0] ?? null;
+}
 async function patchBySub(subId: string, row: Record<string, unknown>) {
   const r = await sb(`entitlements?stripe_subscription_id=eq.${encodeURIComponent(subId)}`, { method: "PATCH", body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
   if (!r.ok) throw new Error("db " + (await r.text()));
@@ -47,10 +53,31 @@ async function handle(ev: any) {
       const sub = await stripeGet(`subscriptions/${o.subscription}`);
       await upsert({ user_id: uid, status: statusOf(sub.status), plan: planOf(sub), current_period_end: iso(periodEnd(sub)), stripe_customer_id: o.customer, stripe_subscription_id: sub.id });
     } else if (o.mode === "payment" && o.payment_status === "paid") { // term pass
-      await upsert({ user_id: uid, status: "active", plan: "term", current_period_end: iso(Math.floor(Date.now() / 1000) + TERM_DAYS * 86400), stripe_customer_id: o.customer ?? null, stripe_subscription_id: null });
+      // Never overwrite a running plan: if they already have Plus, the 12 weeks are added on top of what they have.
+      const cur = await getEnt(uid), now = Date.now();
+      const curEnd = cur?.current_period_end ? new Date(cur.current_period_end).getTime() : 0;
+      const live = cur && (cur.status === "active" || cur.status === "trialing") && (!cur.current_period_end || curEnd > now);
+      if (live && cur.stripe_subscription_id) {
+        const base = Math.max(now, cur.bonus_until ? new Date(cur.bonus_until).getTime() : 0);
+        const r = await sb(`entitlements?user_id=eq.${encodeURIComponent(uid)}`, { method: "PATCH", body: JSON.stringify({ bonus_until: new Date(base + TERM_DAYS * 86400000).toISOString(), updated_at: new Date().toISOString() }) });
+        if (!r.ok) throw new Error("db " + (await r.text()));
+      } else {
+        const base = live && cur.plan === "term" ? curEnd : now;
+        await upsert({ user_id: uid, status: "active", plan: "term", current_period_end: new Date(base + TERM_DAYS * 86400000).toISOString(), stripe_customer_id: o.customer ?? cur?.stripe_customer_id ?? null, stripe_subscription_id: null });
+      }
     }
   } else if (ev.type === "customer.subscription.updated" || ev.type === "customer.subscription.deleted") {
     await patchBySub(o.id, { status: ev.type.endsWith("deleted") ? "canceled" : statusOf(o.status), plan: planOf(o), current_period_end: iso(periodEnd(o)) });
+  } else if (ev.type === "charge.refunded" || ev.type === "charge.dispute.created") {
+    // A refunded or disputed one-off term pass: switch that Plus off. (Subscriptions end through the subscription events when you cancel them.)
+    const pi = ev.type === "charge.refunded" ? (o.refunded ? o.payment_intent : null) : o.payment_intent;
+    if (!pi) return;
+    const list = await stripeGet(`checkout/sessions?payment_intent=${encodeURIComponent(pi)}&limit=1`);
+    const sess = list.data?.[0];
+    if (sess?.mode === "payment" && sess.client_reference_id) {
+      const cur = await getEnt(sess.client_reference_id);
+      if (cur?.plan === "term") await upsert({ user_id: sess.client_reference_id, status: "canceled", plan: "term", current_period_end: new Date().toISOString() });
+    }
   } else if (ev.type === "invoice.payment_failed") {
     const sid = o.subscription ?? o.parent?.subscription_details?.subscription;
     if (sid) await patchBySub(sid, { status: "past_due" });

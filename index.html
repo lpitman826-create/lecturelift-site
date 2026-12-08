@@ -54,6 +54,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/already registered|already been registered|user_already_exists/.test(m)) return fail('exists', 'There is already an account with that email. Try logging in.');
     if (/password.*(short|least|weak)|weak_password/.test(m)) return fail('weak_password', 'Please use a longer password (at least 8 characters).');
     if (/email.*not confirmed|email_not_confirmed/.test(m)) return fail('unconfirmed', 'Please confirm your email first. Check your inbox.');
+    if (/active_subscription/.test(m)) return fail('active_subscription', 'Your plan is still running. Please cancel it first with Manage subscription, then delete your account, so you are not charged again.');
     if (/rate limit|too many|over_email_send_rate_limit/.test(m) || status === 429) return fail('rate_limit', 'Too many tries. Please wait a minute and try again.');
     if (/validate email|valid email|email_address_invalid|email address .* is invalid/.test(m)) return fail('bad_email', 'That email address does not look right, or cannot be used. Please check it for typos, or try a different one.');
     if (/different from the old|same_password/.test(m)) return fail('same_password', 'Please choose a different password from your old one.');
@@ -248,7 +249,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     var pre = Promise.resolve();
     if (mine) pre = pre.then(function(){ return rpc('register_my_code', { p_code: mine }); });
     if (from && done !== s.userId) pre = pre.then(function(){ return rpc('claim_referral', { p_code: from }).then(function(res){
-      if (res !== null){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
+      if (res !== null && res !== 'unconfirmed'){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
     }); });
     return pre.then(function(){ return Promise.all([
       fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end,bonus_until&user_id=eq.' + s.userId, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
@@ -2165,7 +2166,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p>This is stored with our database and login provider, <strong>Supabase</strong>, which stores it on servers in Ireland (the EU). Your password is handled by Supabase’s login service and is stored in scrambled form, so we never see it. A small login token is kept in your browser so you stay logged in. It is strictly necessary for the account to work, and it is not used for tracking.</p>
       <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly, yearly, a term pass or a club plan, and when it renews or ends, so we know to switch Plus on for you.</p>
       <p class="plusonly">If you use an invite code, we store your invite code, who invited you (if anyone), and any free months you have earned, so we can give them out. Deleting your account removes them.</p>
-      <p>We keep your account and its data until you delete your account. You can do that yourself at any time with the “Delete my account” button in My space, which removes your login and the data saved with it. You can also email us and we will do it for you.</p>
+      <p>We keep your account and its data until you delete your account. You can do that yourself at any time with the “Delete my account” button in My space, which removes your login and the data saved with it. If you have a paid plan that is still running, cancel it first with Manage subscription, so you are not charged again. We keep payment records, such as receipts, for as long as tax law requires, and Stripe holds its own records under its own privacy policy. You can also email us and we will do it for you.</p>
     </div>
     <div class="cloudonly" id="privSquad">
       <h3>If you join or coach a shared squad</h3>
@@ -2243,7 +2244,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
     <h2>Using the site</h2>
     <ul>
-      <li>LectureLift is for personal, non-commercial use by people aged 16 and over.</li>
+      <li>The free planner and Plus are for personal use by people aged 16 and over. Clubs and teams can use Club mode and the Club plan for their own squads.</li>
       <li>Please don’t misuse the site, try to break or overload it, or copy it and present it as your own.</li>
       <li>Because the site is still being built, features may change, move or stop working without notice.</li>
     </ul>
@@ -2265,6 +2266,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p><strong>Renewals.</strong> Monthly plans renew every month and yearly plans every year, at the price shown when you signed up, until you cancel. Stripe emails you a receipt each time. If we change the price, we will tell you before your next payment.</p>
     <p><strong>Term pass.</strong> A term pass is one payment of £7.99 that gives you Plus for 12 weeks. It has no free trial, does not renew and there is nothing to cancel. When the 12 weeks end you go back to the free version, and your plans and saved weeks stay. You can ask for a full refund within 14 days of paying.</p>
     <p><strong>Club plan.</strong> The Club plan is £30 a month and gives a coach, and the players in their squads, Plus (up to 30 players). The coach pays and can cancel any time from their account page. The squad keeps Plus until the end of the period already paid for, and the 14-day refund applies to the first payment. Players pay nothing.</p>
+    <p><strong>Deleting your account.</strong> If you have a monthly, yearly or Club plan that is still running, cancel it first with Manage subscription. You can then delete your account from My space. We do not delete an account that has a running plan, so that you are not charged after it has gone.</p>
     <p><strong>Free months from invites.</strong> When a friend uses your invite code, you each get 30 days of Plus, and you can earn up to 12 free months. Free months have no cash value, cannot be swapped for money, and can be taken away if they were gained by misuse, such as fake accounts.</p>
     <p><strong>Free version.</strong> The free planner stays free and does not need an account.</p>
 
