@@ -363,5 +363,7 @@
  "Squad created. Send players the link.": "Carfan wedi’i chreu. Anfonwch y ddolen at y chwaraewyr.",
  "Change to a similar move:": "Newid i symudiad tebyg:",
  "Back to the original move": "Yn ôl i’r symudiad gwreiddiol",
- "Your plan is still running. Please cancel it first with Manage subscription, then delete your account, so you are not charged again.": "Mae eich cynllun yn dal i redeg. Canslwch ef yn gyntaf gyda “Rheoli tanysgrifiad”, yna dilëwch eich cyfrif, fel na chodir tâl arnoch eto."
+ "Your plan is still running. Please cancel it first with Manage subscription, then delete your account, so you are not charged again.": "Mae eich cynllun yn dal i redeg. Canslwch ef yn gyntaf gyda “Rheoli tanysgrifiad”, yna dilëwch eich cyfrif, fel na chodir tâl arnoch eto.",
+ "Your plan isn’t saved to your account yet. If you sign out now, this device will forget it.": "Dydy eich cynllun ddim wedi’i gadw yn eich cyfrif eto. Os byddwch chi’n allgofnodi nawr, bydd y ddyfais hon yn ei anghofio.",
+ "Sign out anyway": "Allgofnodi beth bynnag"
 }

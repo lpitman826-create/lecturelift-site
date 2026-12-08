@@ -210,3 +210,39 @@ test('moves you swapped come with your account, so the weights logged for them s
   await pageHidden(page);
   await expect.poll(() => Object.keys(state.userData[ME.id].data.swaps || { x: 1 }).length).toBe(0);
 });
+
+test('signing out right after a change saves it to the account first, then signs out', async ({ page, context }) => {
+  const errors = watchErrors(page), state = {};
+  await start(page, context, state);
+  await accountHasCopy(page, state, ACCOUNT);
+  await logIn(page);
+  await expect(page).toHaveURL(/#app$/);
+  await page.locator('#appDayList details.det summary').first().click();
+  await page.locator('#appDayList li.ex').first().locator('input.wlog').fill('42.5');
+  await page.click('#appOut');                                    // straight away, before the usual few seconds are up
+  await expect(page).toHaveURL(/#home$/);
+  expect(cloudLog(state)['Dumbbell bench press'].w).toBe('42.5');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1'))).toBeNull();
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+for (const [lang, say, anyway] of [[null, 'isn’t saved to your account yet', 'Sign out anyway'], ['cy', 'Dydy eich cynllun ddim wedi’i gadw yn eich cyfrif eto', 'Allgofnodi beth bynnag']]) {
+  test('signing out while the account cannot be saved to keeps you signed in and says so; "' + anyway + '" then signs out' + (lang ? ' (Welsh)' : ''), async ({ page, context }) => {
+    const errors = watchErrors(page), state = { grants: false };
+    await start(page, context, state, lang);
+    await logIn(page);
+    await expect(page).toHaveURL(/#app$/);
+    await page.locator('#appDayList details.det summary').first().click();
+    await page.locator('#appDayList li.ex').first().locator('input.wlog').fill('40');
+    await page.click('#appOut');
+    await expect(page.locator('#llToastTxt')).toContainText(say);
+    await expect(page.locator('#llToastBtn')).toHaveText(anyway);
+    await expect(page).toHaveURL(/#app$/);                        // still in My space and still signed in: nothing was thrown away
+    expect(await page.evaluate(() => !!localStorage.getItem('ll-auth-v1'))).toBe(true);
+    expect((await stored(page))['Dumbbell bench press'].w).toBe('40');
+    await page.click('#llToastBtn');                              // the person chose to go ahead
+    await expect(page).toHaveURL(/#home$/);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1'))).toBeNull();
+    expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+  });
+}

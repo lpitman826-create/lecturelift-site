@@ -52,3 +52,26 @@ test('the club message for the team chat includes the kick-off time', async ({ p
   expect(text).toMatch(/Fixtures:\n.*12.* 14:00 v Cardiff 2nds/);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
+
+test('a long notice at the bottom of the screen wraps inside its box instead of running off the phone', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/#home');
+  await page.waitForFunction(() => !!window.LLToast);
+  for (const [msg, label] of [['You are offline. Everything you change is kept on this device.', null], ['Welcome back, Lewis. Picking up where you left off.', 'Go to My space']]) {
+    await page.evaluate(([m, l]) => window.LLToast(m, l, l ? function () {} : null, 20000), [msg, label]);
+    await expect(page.locator('#llToast')).toBeVisible();
+    await page.waitForTimeout(450);                                // it slides in
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('llToast').getBoundingClientRect(), txt = document.getElementById('llToastTxt').getBoundingClientRect();
+      const btn = document.getElementById('llToastBtn'), br = btn.hidden ? null : btn.getBoundingClientRect();
+      return { left: box.left, right: box.right, txtRight: txt.right, btnRight: br ? br.right : 0, btnH: br ? br.height : 0, vw: document.documentElement.clientWidth };
+    });
+    expect(r.left, msg).toBeGreaterThanOrEqual(0);
+    expect(r.right, msg).toBeLessThanOrEqual(r.vw);
+    expect(r.txtRight, msg).toBeLessThanOrEqual(r.right + 0.5);     // the words are inside the dark box (they used to run past the screen edge)
+    expect(r.btnRight, msg).toBeLessThanOrEqual(r.right + 0.5);
+    if (label) { expect(r.btnH, 'the action stays on one line').toBeLessThanOrEqual(48); }
+  }
+  expect(errors).toEqual([]);
+});

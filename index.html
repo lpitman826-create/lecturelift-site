@@ -1581,10 +1581,10 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 .backlink{display:none}
 .signedin .backlink{display:inline-flex; align-items:center; gap:.35rem; min-height:44px; margin:0 0 .4rem; font-weight:600; text-decoration:none; color:var(--ink)}
 .signedin .backlink:hover{text-decoration:underline}
-.llt{white-space:nowrap; width:max-content; position:fixed; left:0; right:0; margin:0 auto; bottom:calc(1.1rem + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:center; gap:.9rem; max-width:calc(100% - 2rem); padding:.7rem 1rem; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; box-shadow:0 10px 30px rgba(20,30,70,.3)}
+.llt{white-space:normal; text-align:left; width:max-content; position:fixed; left:0; right:0; margin:0 auto; bottom:calc(1.1rem + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:center; gap:.9rem; max-width:calc(100% - 2rem); padding:.7rem 1rem; border-radius:1.4rem; background:var(--ink); color:var(--bg); font-weight:600; box-shadow:0 10px 30px rgba(20,30,70,.3)}
 .llt[hidden]{display:none}
 body:has(#restBar:not([hidden])) .llt, body:has(#restBar:not([hidden])) .toast{bottom:calc(5.2rem + env(safe-area-inset-bottom,0px))}  /* sit above the rest timer instead of covering it */
-.llt button{font:inherit; font-weight:800; min-height:44px; padding:0 .6rem; border:0; background:transparent; color:inherit; text-decoration:underline; cursor:pointer}
+.llt button{font:inherit; font-weight:800; min-height:44px; padding:0 .6rem; white-space:nowrap; flex:none; border:0; background:transparent; color:inherit; text-decoration:underline; cursor:pointer}
 @media (prefers-reduced-motion:no-preference){ .llt{animation:rise .25s ease-out both} }
 .lechint{margin:.2rem 0 1rem; padding:.7rem .9rem; border-radius:.9rem; border:1px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); color:var(--ink); font-weight:600}
 .lechint[hidden]{display:none}
@@ -7278,6 +7278,23 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   }
 
   // ---------- sign out ----------
+  // Signing out makes this device forget the plan and weights, so the account has to have them first. If the save does not go through
+  // (no signal, a server problem) the person stays signed in and is told; "Sign out anyway" in that message carries on.
+  var outPass = false, outBusy = false;
+  function savedToAccount(){ var st = getSync(); return !!st && !!window.LL && st.c === canon(window.LL.exportData()); }
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('#alOut, #appOut') : null;
+    if (!b || outPass || !A.session() || !window.LL || savedToAccount()) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    if (outBusy) return;
+    outBusy = true;
+    var leave = function(){ outPass = true; try{ b.click(); }catch(e){} outPass = false; };
+    pushNow().then(function(){
+      outBusy = false;
+      if (savedToAccount() || !A.session() || !window.LLToast){ leave(); return; }
+      window.LLToast('Your plan isn’t saved to your account yet. If you sign out now, this device will forget it.', 'Sign out anyway', leave, 15000);
+    });
+  }, true);
   ['alOut', 'appOut'].forEach(function(id){
     var b = $(id); if (!b) return;
     b.addEventListener('click', function(){
