@@ -38,5 +38,28 @@ a{color:#3d5ce0}
 <p class="note">This page loads posts from our blogging service, Soro. See the <a href="/#privacy">Privacy page</a>.</p>
 </main>
 <script src="https://app.trysoro.com/api/embed/9f9adda9-f882-4b01-980c-614918905eed" defer></script>
+<script>
+/* v102: show Soro's post dates in Welsh when the site is set to Welsh (month names only; Welsh to be checked by a Welsh speaker). */
+(function(){try{
+  if(localStorage.getItem('ll-lang-v1')!=='cy') return;
+  document.documentElement.lang='cy';
+  var M={January:'Ionawr',February:'Chwefror',March:'Mawrth',April:'Ebrill',May:'Mai',June:'Mehefin',July:'Gorffennaf',August:'Awst',September:'Medi',October:'Hydref',November:'Tachwedd',December:'Rhagfyr',Jan:'Ion',Feb:'Chwef',Mar:'Maw',Apr:'Ebr',Jun:'Meh',Jul:'Gorff',Aug:'Awst',Sep:'Medi',Sept:'Medi',Oct:'Hyd',Nov:'Tach',Dec:'Rhag'};
+  var re=/\b(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b,?\s*(\d{4})?|\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?/g;
+  function fix(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+    while((n=w.nextNode())) list.push(n);
+    list.forEach(function(t){
+      var v=t.nodeValue; if(!/[A-Z][a-z]{2}/.test(v)) return;
+      var o=v.replace(re,function(m,d1,m1,y1,m2,d2,y2){ return d1?(d1+' '+M[m1]+(y1?' '+y1:'')):(d2+' '+M[m2]+(y2?' '+y2:'')); });
+      if(o!==v) t.nodeValue=o;
+    });
+  }
+  var box=document.getElementById('soro-blog'), busy=false;
+  new MutationObserver(function(){ if(busy) return; busy=true; fix(box); busy=false; }).observe(box,{childList:true,subtree:true,characterData:true});
+  var s=document.querySelector('.note'); if(s) s.innerHTML='Daw’r postiadau o’n gwasanaeth blogio, Soro. Gweler y <a href="/#privacy">dudalen Preifatrwydd</a>.';
+  var h=document.querySelector('h1'); if(h) h.textContent='Blog';
+  var pp=document.querySelector('main > p'); if(pp) pp.textContent='Awgrymiadau hyfforddi ac astudio i fyfyrwyr.';
+}catch(e){}})();
+</script>
 </body>
 </html>

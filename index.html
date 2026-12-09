@@ -784,6 +784,8 @@ button.c.mt::before{-webkit-mask:var(--ic-match) center/contain no-repeat; mask:
 .tc-next:empty{display:none}
 .actions{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:1rem}
 .status{font-size:.9rem; color:var(--muted)}
+.status.ok{font-weight:700; color:var(--ink)}
+.chip.chip-ok::before{content:"\2713\00a0"}
 .box{width:100%; margin-top:.7rem; font:inherit; font-size:.9rem; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:.7rem}
 .box[hidden]{display:none}
 .faq ul{margin:0 0 1rem; padding-left:1.2rem; color:var(--muted)}
@@ -4980,7 +4982,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       }
     },true);
     document.getElementById('copyPlan').addEventListener('click',function(){
-      copyText(planText(),document.getElementById('copyStatus'),document.getElementById('copyBox'));
+      var cb=document.getElementById('copyPlan'), st=document.getElementById('copyStatus');
+      copyText(planText(),st,document.getElementById('copyBox'));
+      /* v102: visible confirmation. Tick on the button and bolder status text for a few seconds. */
+      cb.classList.add('chip-ok'); st.classList.add('ok');
+      setTimeout(function(){ cb.classList.remove('chip-ok'); st.classList.remove('ok'); },3500);
     });
     var mateClear=document.getElementById('mateClear');
     if(mateClear){
