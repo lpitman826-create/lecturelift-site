@@ -1753,6 +1753,17 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
 :root[data-theme="dark"]:not([data-club]) :is(.pcard,.fcard,.week,.signup,.plan-card,.story-card,.proofcard){box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -28px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){.btn:active,.footact:active,.plusbar a:active{transform:none}}
 
+/* v108: founder card */
+.founder{display:flex; gap:1.2rem; align-items:flex-start; margin:1.6rem 0; padding:1.3rem 1.4rem; background:var(--surface); border:1px solid var(--line); border-radius:1.1rem; max-width:46rem}
+.founder .avatar{flex:none; width:4.5rem; height:4.5rem; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; font-size:1.35rem; letter-spacing:.02em; overflow:hidden}
+.founder .avatar img{width:100%; height:100%; object-fit:cover; display:block}
+.founder h2{margin:0 0 .5rem; font-size:1.25rem}
+.founder p{margin:0 0 .6rem; line-height:1.6}
+.founder .fbody p:last-child{margin-bottom:0}
+.founder .fmail2{color:var(--accent); font-weight:700; display:inline-flex; align-items:center; min-height:44px}
+.founder.compact{align-items:center; padding:1rem 1.2rem; margin:1.4rem 0}
+.founder.compact .avatar{width:3.2rem; height:3.2rem; font-size:1rem}
+.founder.compact a{color:var(--accent); font-weight:700; display:inline-block; padding:.3rem 0}
 /* v106: real app screens, a confident closing section, trust row on Pricing, footer email */
 .heroshots{max-width:31rem}
 .heroshots img,.appshots img{display:block; width:100%; height:auto}
@@ -2086,6 +2097,13 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
     </div>
   </section>
 
+  <section class="pub founder compact" aria-label="About the founder">
+    <span class="avatar" aria-hidden="true" data-notr><img src="lewis.jpg" alt="" width="300" height="300"></span>
+    <div class="fbody">
+      <p>Built by Lewis, a Cardiff Met business student and rugby player who couldn’t fit the gym around lectures. <a href="#about">Read my story</a></p>
+    </div>
+  </section>
+
   <section id="join" class="pub">
     <div class="ctabanner">
       <div class="ctatext">
@@ -2112,6 +2130,16 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
   <div class="story-card">
     <p>I’m a university student based in Cardiff, studying business, and one day I want to run my own business. Alongside my degree, I play rugby and like to train, and putting those together is harder than it sounds. Lectures, deadlines, and a student budget all pull in different directions, and the gym is usually the first thing to slip.</p>
   </div>
+
+  <section class="founder" aria-labelledby="founderH">
+    <span class="avatar" aria-hidden="true" data-notr><img src="lewis.jpg" alt="" width="300" height="300"></span>
+    <div class="fbody">
+      <h2 id="founderH">Who’s behind LectureLift</h2>
+      <p>I’m Lewis, a Cardiff Met business student and rugby player. I built LectureLift because I couldn’t fit the gym around lectures, and every fitness app planned the workout but ignored my timetable.</p>
+      <p>LectureLift starts from your timetable, finds your free gaps and fits your sessions in. It’s early and I’m building it with real students, so if something’s not right, tell me.</p>
+      <p><a class="fmail2" href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a></p>
+    </div>
+  </section>
 
   <section>
     <h2>Three things that kept getting in the way</h2>
