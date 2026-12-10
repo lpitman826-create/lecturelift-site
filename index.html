@@ -363,6 +363,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta name="description" content="A free student planner that fits gym sessions and runs around your lecture timetable. Simple, affordable and built by a uni student in Cardiff.">
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/">
+<link rel="preload" href="fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -388,8 +389,11 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <style>
+/* Plus Jakarta Sans (SIL Open Font Licence, fonts/OFL.txt), served from this site: no third-party font requests */
+@font-face{font-family:"Plus Jakarta Sans"; font-style:normal; font-weight:200 800; font-display:swap; src:url(fonts/jakarta-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans"; font-style:normal; font-weight:200 800; font-display:swap; src:url(fonts/jakarta-latin-ext.woff2) format("woff2"); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
-  --bg:#f7f9ff; --surface:#ffffff; --ink:#34436b; --muted:#5f6c8b; --line:#e6ebf7;
+  --bg:#f6f8fe; --surface:#ffffff; --ink:#1f2a50; --muted:#56627f; --line:#e3e8f5;
   --accent:#3d5ce0; --accent-ink:#ffffff; --lecture:#eef2fb; --lecture-ink:#5f6c8b;
   color-scheme:light;
   box-sizing:border-box;
@@ -398,21 +402,21 @@ window.LL_CONFIG = window.LL_CONFIG || {
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#1f2a4a; --surface:#2a3659; --ink:#f2f5fc; --muted:#bcc6e2; --line:#3b4a78;
-    --accent:#9db1ff; --accent-ink:#14213d; --lecture:#34406a; --lecture-ink:#bcc6e2;
+    --bg:#121a33; --surface:#1c2646; --ink:#f2f5fc; --muted:#b7c1de; --line:#2f3c68;
+    --accent:#9db1ff; --accent-ink:#14213d; --lecture:#2a3560; --lecture-ink:#bcc6e2;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#1f2a4a; --surface:#2a3659; --ink:#f2f5fc; --muted:#bcc6e2; --line:#3b4a78;
-  --accent:#9db1ff; --accent-ink:#14213d; --lecture:#34406a; --lecture-ink:#bcc6e2;
+  --bg:#121a33; --surface:#1c2646; --ink:#f2f5fc; --muted:#b7c1de; --line:#2f3c68;
+  --accent:#9db1ff; --accent-ink:#14213d; --lecture:#2a3560; --lecture-ink:#bcc6e2;
   color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px); font-size:87.5%}
 *,*::before,*::after{box-sizing:border-box}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+  font-family:"Plus Jakarta Sans","Avenir Next","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
   line-height:1.55; font-size:1.0625rem;
 }
 .wrap{max-width:1120px; margin:0 auto; padding:0 1.25rem}
@@ -1694,6 +1698,61 @@ html[data-ts=xl]{font-size:112.5%}
 h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
 .skip2{position:fixed; left:-999px; top:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); padding:.6rem 1rem; min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; border-radius:.7rem; font-weight:600; text-decoration:none}
 .skip2:focus{left:.75rem}
+/* ======================================================================
+   v105 look refresh: one font, crisper text, calmer planner grid,
+   matching buttons, a one-line Plus bar and a tidier footer on phones
+   ====================================================================== */
+html{-webkit-tap-highlight-color:transparent}
+body{font-size:1.1rem; word-spacing:.03em; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility}
+h1{letter-spacing:-0.04em; line-height:1.04; word-spacing:0}
+h2{word-spacing:0}
+h2{letter-spacing:-0.03em}
+h3,strong{letter-spacing:-0.01em}
+.lede{line-height:1.5}
+/* A soft glow of the accent colour behind the top of the home page */
+#view-home{background:radial-gradient(42rem 26rem at 92% -4rem, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%) no-repeat}
+/* Buttons: same shape everywhere, a quick press on tap */
+.btn{font-weight:700; letter-spacing:-0.005em}
+.btn.ghost{background:var(--surface); color:var(--ink); border:1.5px solid var(--card-bd)}
+.btn.ghost:hover{border-color:var(--accent); color:var(--accent)}
+.btn.alt{background:var(--surface)}
+.btn:active,.btn.ghost:active,.footact:active,.plusbar a:active{transform:scale(.97); transition-duration:.08s}
+.chip{font-weight:600}
+.chip[aria-pressed="true"]{font-weight:700}
+.chip[data-today]::after{font-size:.78em; font-weight:600}
+/* No text smaller than about 11.5px */
+.t{font-size:.82rem}
+.legend,.key{font-size:.88rem}
+.grid{font-size:.84rem}
+/* Planner: free time stays quiet so lectures, gym and runs stand out */
+:root:not([data-club="mono"]) button.c.f{background:color-mix(in srgb, #3fb37f 10%, var(--surface)); color:color-mix(in srgb, #2a8a5f 60%, var(--muted)); font-weight:500; box-shadow:inset 0 0 0 1px color-mix(in srgb, #3fb37f 26%, var(--line))}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-club]) button.c.f{background:color-mix(in srgb, #3fb37f 12%, var(--surface)); color:#9fdcbf; box-shadow:inset 0 0 0 1px color-mix(in srgb, #3fb37f 30%, var(--line))}
+}
+:root[data-theme="dark"]:not([data-club]) button.c.f{background:color-mix(in srgb, #3fb37f 12%, var(--surface)); color:#9fdcbf; box-shadow:inset 0 0 0 1px color-mix(in srgb, #3fb37f 30%, var(--line))}
+button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent) 80%, transparent)}
+/* Plus bar: one tidy line on phones, the close button stays beside the text */
+@media (max-width:620px){
+  .plusbar{display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; width:100%; text-align:left; border-radius:1.1rem; padding:.2rem .2rem .2rem .85rem; gap:.55rem; font-size:.92rem}
+  .plusbar #plusBarTxt{min-width:0}
+  .plusbar a{white-space:nowrap}
+  .plusbar .pbx{margin-left:0}
+}
+/* Welsh menu words are longer: a little less padding so the whole menu fits a phone */
+@media (max-width:420px){html[lang="cy"] header nav a{padding-left:.55rem; padding-right:.55rem}}
+/* Footer: same style on every footer button, a shorter link list */
+.footact{text-decoration:none; color:var(--ink)}
+.footact:hover{border-color:var(--accent)}
+.fcol{gap:0}
+.fcol a{color:var(--ink); opacity:.82}
+.fcol a:hover{opacity:1}
+/* Dark mode: cards lift off the deeper background */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-club]) :is(.pcard,.fcard,.week,.signup,.plan-card,.story-card,.proofcard){box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -28px rgba(0,0,0,.7)}
+}
+:root[data-theme="dark"]:not([data-club]) :is(.pcard,.fcard,.week,.signup,.plan-card,.story-card,.proofcard){box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -28px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){.btn:active,.footact:active,.plusbar a:active{transform:none}}
+
 /* High contrast: let the system colours win, and keep every control visible */
 @media (forced-colors:active){
   :focus-visible{outline:3px solid Highlight; outline-offset:2px}
