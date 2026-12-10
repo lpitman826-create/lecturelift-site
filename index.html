@@ -374,7 +374,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta property="og:description" content="Add your lectures and LectureLift fits gym sessions and runs into your free gaps.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lecturelift.co.uk/">
-<meta property="og:image" content="https://lecturelift.co.uk/og-image.png">
+<meta property="og:image" content="https://lecturelift.co.uk/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LectureLift: gym plans that fit around your lectures">
@@ -385,7 +385,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta property="og:site_name" content="LectureLift">
 <meta property="og:locale" content="en_GB">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LectureLift","url":"https://lecturelift.co.uk/","description":"A free student planner that fits gym sessions and runs around your lecture timetable.","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en-GB","image":"https://lecturelift.co.uk/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"author":{"@type":"Person","name":"Lewis"},"sameAs":["https://www.instagram.com/lecturelifts/"]}</script>
-<meta name="twitter:image" content="https://lecturelift.co.uk/og-image.png">
+<meta name="twitter:image" content="https://lecturelift.co.uk/og-image.jpg">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <style>
@@ -1753,6 +1753,28 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
 :root[data-theme="dark"]:not([data-club]) :is(.pcard,.fcard,.week,.signup,.plan-card,.story-card,.proofcard){box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -28px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){.btn:active,.footact:active,.plusbar a:active{transform:none}}
 
+/* v106: real app screens, a confident closing section, trust row on Pricing, footer email */
+.heroshots{max-width:31rem}
+.heroshots img,.appshots img{display:block; width:100%; height:auto}
+html[lang="cy"] .shot-en,html:not([lang="cy"]) .shot-cy{display:none}
+.appshots{display:none; margin:2.4rem auto .4rem; max-width:23rem; text-align:center}
+.appshots figcaption{margin-top:.5rem; color:var(--muted); font-size:.95rem; font-weight:600}
+@media (max-width:700px){.appshots{display:block}}
+.ctaacts{display:grid; gap:.55rem; justify-items:start}
+.ctabanner .ctalist{margin:0; font-size:.95rem; opacity:.95}
+#join .ctalist a{color:var(--accent-ink); font-weight:800; text-decoration:underline; text-underline-offset:3px; display:inline-block; padding:.3rem 0}
+.trustrow{grid-column:1/-1; list-style:none; margin:.2rem 0 0; padding:1rem 1.2rem; display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem 1.7rem; border:1px solid var(--card-bd); border-radius:1.1rem; background:var(--surface); color:var(--ink); font-weight:600; font-size:.95rem}
+.trustrow li{display:inline-flex; align-items:center; gap:.5rem}
+.trustrow li::before{content:""; flex:none; width:1.15rem; height:1.15rem; background:var(--accent); -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat}
+.tr-lock{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
+.tr-cancel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+.tr-shield{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E")}
+.tr-pin{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+@media (min-width:760px){.fcols{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}}
+.fbrand .fmail{margin:-.2rem 0 .7rem}
+.fmail a{color:var(--accent); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; min-height:44px}
+.fmail a:hover{text-decoration:underline; text-underline-offset:3px}
+
 /* High contrast: let the system colours win, and keep every control visible */
 @media (forced-colors:active){
   :focus-visible{outline:3px solid Highlight; outline-offset:2px}
@@ -1785,7 +1807,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=97';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=106';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -1837,23 +1859,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
-      <div class="heroart pub" aria-hidden="true"><svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
-<rect class="ha-card" x="1" y="1" width="478" height="298" rx="28"/>
-<ellipse cx="240" cy="280" rx="200" ry="8" class="ha-shadow"/>
-<circle cx="86" cy="76" r="30" class="ha-clock"/><path class="ha-hand" d="M86 76V58M86 76l12 8"/>
-<g class="ha-spark"><path d="M170 54v16M162 62h16"/><path d="M214 118v12M208 124h12"/><path d="M40 140v10M35 145h10"/></g>
-<rect class="ha-acc" x="28" y="196" width="30" height="68" rx="11"/><rect class="ha-capr" x="34" y="186" width="18" height="14" rx="4"/><rect class="ha-lec" x="33" y="214" width="20" height="5" rx="2.5"/>
-<rect class="ha-acc" x="64" y="236" width="150" height="26" rx="6"/><rect class="ha-run" x="74" y="212" width="130" height="24" rx="6"/><rect class="ha-oth" x="84" y="190" width="110" height="22" rx="6"/>
-<rect class="ha-page" x="68" y="241" width="140" height="3" rx="1.5"/>
-<rect class="ha-plate" x="92" y="146" width="14" height="44" rx="5"/><rect class="ha-plate2" x="106" y="154" width="10" height="28" rx="4"/><rect class="ha-bar" x="116" y="164" width="62" height="8" rx="3"/><rect class="ha-plate2" x="178" y="154" width="10" height="28" rx="4"/><rect class="ha-plate" x="188" y="146" width="14" height="44" rx="5"/>
-<g transform="rotate(-4 335 150)"><rect class="ha-phone" x="250" y="22" width="170" height="256" rx="28"/><rect class="ha-screen" x="258" y="30" width="154" height="240" rx="21"/>
-<rect class="ha-acc" x="268" y="44" width="46" height="12" rx="6"/><rect class="ha-lec" x="322" y="46" width="30" height="8" rx="4"/>
-<g><rect class="ha-lec" x="268" y="82" width="16" height="16" rx="4"/><rect class="ha-free" x="288" y="82" width="16" height="16" rx="4"/><rect class="ha-lec" x="308" y="82" width="16" height="16" rx="4"/><rect class="ha-free" x="328" y="82" width="16" height="16" rx="4"/><rect class="ha-lec" x="348" y="82" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="82" width="16" height="16" rx="4"/><rect class="ha-free" x="388" y="82" width="16" height="16" rx="4"/><rect class="ha-lec" x="268" y="102" width="16" height="16" rx="4"/><rect class="ha-free" x="288" y="102" width="16" height="16" rx="4"/><rect class="ha-lec" x="308" y="102" width="16" height="16" rx="4"/><rect class="ha-lec" x="328" y="102" width="16" height="16" rx="4"/><rect class="ha-lec" x="348" y="102" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="102" width="16" height="16" rx="4"/><rect class="ha-free" x="388" y="102" width="16" height="16" rx="4"/><rect class="ha-free" x="268" y="122" width="16" height="16" rx="4"/><rect class="ha-lec" x="288" y="122" width="16" height="16" rx="4"/><rect class="ha-lec" x="308" y="122" width="16" height="16" rx="4"/><rect class="ha-lec" x="328" y="122" width="16" height="16" rx="4"/><rect class="ha-acc" x="348" y="122" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="122" width="16" height="16" rx="4"/><rect class="ha-free" x="388" y="122" width="16" height="16" rx="4"/><rect class="ha-acc" x="268" y="142" width="16" height="16" rx="4"/><rect class="ha-lec" x="288" y="142" width="16" height="16" rx="4"/><rect class="ha-acc" x="308" y="142" width="16" height="16" rx="4"/><rect class="ha-run" x="328" y="142" width="16" height="16" rx="4"/><rect class="ha-lec" x="348" y="142" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="142" width="16" height="16" rx="4"/><rect class="ha-free" x="388" y="142" width="16" height="16" rx="4"/><rect class="ha-free" x="268" y="162" width="16" height="16" rx="4"/><rect class="ha-run" x="288" y="162" width="16" height="16" rx="4"/><rect class="ha-free" x="308" y="162" width="16" height="16" rx="4"/><rect class="ha-lec" x="328" y="162" width="16" height="16" rx="4"/><rect class="ha-free" x="348" y="162" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="162" width="16" height="16" rx="4"/><rect class="ha-oth" x="388" y="162" width="16" height="16" rx="4"/><rect class="ha-lec" x="268" y="182" width="16" height="16" rx="4"/><rect class="ha-lec" x="288" y="182" width="16" height="16" rx="4"/><rect class="ha-free" x="308" y="182" width="16" height="16" rx="4"/><rect class="ha-free" x="328" y="182" width="16" height="16" rx="4"/><rect class="ha-free" x="348" y="182" width="16" height="16" rx="4"/><rect class="ha-free" x="368" y="182" width="16" height="16" rx="4"/><rect class="ha-free" x="388" y="182" width="16" height="16" rx="4"/></g>
-<rect class="ha-today" x="266" y="214" width="138" height="46" rx="13"/><circle class="ha-acc" cx="288" cy="237" r="10"/><path class="ha-white" d="M283 237h10M284 233v8M292 233v8"/>
-<rect class="ha-bar2" x="306" y="227" width="58" height="6" rx="3"/><rect class="ha-bar2 s" x="306" y="239" width="38" height="5" rx="2.5"/>
-<circle class="ha-tick" cx="386" cy="237" r="9"/><path class="ha-tickp" d="M381.5 237l3.2 3.2 5.8-6.4"/></g>
-<g class="ha-badge"><circle class="ha-acc" cx="432" cy="48" r="21"/><path class="ha-white" d="M422 48.5l7 7 12-13.5"/></g>
-</svg></div>
+      <div class="heroart heroshots pub"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"></div>
       <h1 class="mem">My planner</h1>
       <p class="lede mem">Mark your lectures and your training will fit around them. Tap a Gym or Run slot to see the session, then tick it off when it’s done.</p>
       <a class="btn alt mem" href="#checkout">Get Plus</a>
@@ -2010,7 +2016,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
           <span class="status" id="copyStatus" role="status"></span>
         </div>
         <textarea class="box" id="copyBox" rows="6" readonly hidden aria-label="Plan text to copy"></textarea>
-        <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and progress tracking? <a href="#plus" id="homePlus">Try Plus (free preview)</a>.</p>
+        <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and progress tracking? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
       </div>
     </div>
   </div>
@@ -2023,6 +2029,8 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
       <div class="num"><strong>£0</strong><span>to plan your week, no card needed</span></div>
     </div>
   </section>
+
+  <figure class="pub appshots"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><figcaption>Your week, and the moves for every session, on your phone.</figcaption></figure>
 
   <section class="pub proof" id="proof" aria-labelledby="proofH">
     <h2 id="proofH">Straight from a player</h2>
@@ -2049,10 +2057,13 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
   <section id="join" class="pub">
     <div class="ctabanner">
       <div class="ctatext">
-        <h2>Help shape it</h2>
-        <p>We’re building this now and want your input. Join the list to hear about new features first. It takes under a minute: add your email and tell us your biggest struggle with the gym.</p>
+        <h2>Plan your week in two minutes</h2>
+        <p>Add your lectures and LectureLift fits your gym sessions and runs around them. Free to use, with no account needed.</p>
       </div>
-      <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScXqKrfC0jdmZ_pN2SYtXg2Y0Nx4dqOxP7KomSsqYDiWZJVug/viewform" target="_blank" rel="noopener noreferrer">Join the list</a>
+      <div class="ctaacts">
+        <a class="btn go" href="#planner">Try the planner</a>
+        <p class="ctalist">Want news about new features and club plans? <a href="https://docs.google.com/forms/d/e/1FAIpQLScXqKrfC0jdmZ_pN2SYtXg2Y0Nx4dqOxP7KomSsqYDiWZJVug/viewform" target="_blank" rel="noopener noreferrer">Join the list</a></p>
+      </div>
     </div>
   </section>
 
@@ -2090,7 +2101,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
 
   <section class="cta">
     <h2>What I’d love from you</h2>
-    <p class="sub">This is an early version, and your opinion will shape what comes next. Try the planner, then join the early list and tell me your biggest struggle with the gym. Every reply helps, and I’m happy to hear what’s missing.</p>
+    <p class="sub">Try the planner, then join the early list and tell me your biggest struggle with the gym. I read every reply, and it shapes what I build next.</p>
     <div class="btn-row">
       <a class="btn" href="#join">Join the early list</a>
       <a class="btn ghost" href="#home">Try the planner</a>
@@ -2827,7 +2838,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
     </ul>
 
     <h2>What it costs</h2>
-    <p>The planner is free. Club mode is free to try now. A club plan is planned at &pound;30 a month for up to 30 players (about &pound;1 a player), with Club+ adding 75p a month for each player after that. Club plans are not open yet and nothing is charged. The planned prices are on the <a href="#pricing">Pricing page</a>.</p>
+    <p>The planner is free. Club mode is free to try now. A club plan will be &pound;30 a month for up to 30 players (about &pound;1 a player), with Club+ adding 75p a month for each player after that. Club plans are not open yet and nothing is charged. The prices are on the <a href="#pricing">Pricing page</a>.</p>
 
     <h2>Where it is, honestly</h2>
     <ul class="wnlist">
@@ -3140,7 +3151,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p id="faqFree">The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) is planned at £2.99 a month or £19.99 a year, and it’s free to try for now. Nothing is charged yet. See the Pricing page, and join the early list to tell us what would feel fair.</p>
+      <p id="faqFree">The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) costs £2.99 a month or £19.99 a year, and right now you can try it free with no card. See the Pricing page for the details.</p>
     </details>
     <details id="faqEnds">
       <summary>When does free Plus end, and what will it cost?</summary>
@@ -3156,7 +3167,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
     </details>
     <details>
       <summary>Is there a plan for clubs and teams?</summary>
-      <p>A club plan is planned at £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ is planned at £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. Neither is open yet. You can try club mode on the <a href="#club">Club mode page</a>, and register your club’s interest on the Pricing page.</p>
+      <p>A club plan will be £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ will be £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. Neither is open yet. You can try club mode on the <a href="#club">Club mode page</a>, and register your club’s interest on the Pricing page.</p>
     </details>
     <details>
       <summary>Can my coach or captain see my timetable?</summary>
@@ -3244,8 +3255,8 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Plus</p>
-    <h1 class="about-h1">LectureLift Plus <span class="soon pub" id="plusSoon">Free preview</span></h1>
-    <p class="lede pub" id="plusLede">The extras we’re thinking of charging for. They’re free to try while we test them, so tell us which ones you’d actually use.</p>
+    <h1 class="about-h1">LectureLift Plus <span class="soon pub" id="plusSoon">Free right now</span></h1>
+    <p class="lede pub" id="plusLede">Everything in the free planner, plus the extras that keep you consistent. Try every Plus feature free right now.</p>
     <p class="lede mem">Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code, all in one place.</p>
     <a class="btn" href="#checkout">Get Plus</a>
   </div>
@@ -3644,7 +3655,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
   <div class="about-top">
     <p class="eyebrow">Pricing</p>
     <h1 class="about-h1">Pricing</h1>
-    <p class="lede" id="prLede">Built with a student budget in mind. The planner is free, and a few extras will be paid. Plus is planned at £2.99 a month, and it’s free to try while we test it. Clubs and teams pay less per player. Tell us if that feels fair.</p>
+    <p class="lede" id="prLede">Built for a student budget. The planner is free to use. Plus costs £2.99 a month, and right now you can try it free. Clubs and teams pay less per player.</p>
     <button type="button" class="btn quiet" id="prShare">Send this to a mate</button>
     <p class="plan-note" id="prShareMsg" role="status" aria-live="polite"></p>
   </div>
@@ -3670,7 +3681,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
       </ul>
     </div>
     <div class="plan-card plus">
-      <h3>Plus <span class="soon" id="prSoon">Free preview</span></h3>
+      <h3>Plus <span class="soon" id="prSoon">Free right now</span></h3>
       <p class="price">£2.99 <small>per month</small></p>
       <p class="price-alt">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
       <p class="price-alt" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
@@ -3684,7 +3695,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
         <li>Calendar reminders: add your sessions to your calendar</li>
         <li>Progress tracking and weekly streaks</li>
       </ul>
-      <p class="plan-note" id="prNote">Plus is free while we test it, so there’s nothing to pay yet and no card needed. Features and price may change based on what students tell us.</p>
+      <p class="plan-note" id="prNote">Try Plus free right now, with no card needed. We’ll always tell you clearly before anything is charged.</p>
       <div class="plan-cta"><a class="btn" href="#checkout">Get Plus</a></div>
     </div>
     <section class="clubplan plan-card" id="clubPlan" aria-labelledby="clubH">
@@ -3697,11 +3708,17 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
         <li>Players keep their own plan, built around their own lectures</li>
         <li>Cancel any time</li>
       </ul>
-      <p class="plan-note" id="clubNote">Club plans aren’t open yet and nothing is charged. Register your interest and I’ll get in touch when they are. Price and squad size may change based on what clubs tell us.</p>
+      <p class="plan-note" id="clubNote">Club plans are opening soon, and nothing is charged until they do. Register your interest and we’ll get in touch.</p>
       <p class="plan-note" id="clubLiveNote" hidden>The coach pays and everyone in their squads gets Plus. Cancel any time from your account page. Full refund within 14 days of your first payment.</p>
       <p class="status" id="clubBuyMsg" role="alert"></p>
       <div class="btnrow plan-cta"><a class="btn" href="#join" id="clubReg">Register your club’s interest</a><button type="button" class="btn" id="clubBuy" hidden>Start the Club plan</button><a class="btn alt" href="#club">Try club mode</a></div>
     </section>
+    <ul class="trustrow" aria-label="Why it’s safe to pay">
+      <li class="tr-lock">Secure payment by Stripe</li>
+      <li class="tr-cancel">Cancel any time</li>
+      <li class="tr-shield">No tracking cookies</li>
+      <li class="tr-pin">Built in Cardiff</li>
+    </ul>
     <details class="moreplans" id="morePlans">
       <summary>More plans: Club+, students’ unions and sponsors</summary>
     <section class="clubplan plan-card" id="clubPlusPlan" aria-labelledby="clubPlusH">
@@ -3721,7 +3738,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
         <input type="number" id="cpN" class="txt" inputmode="numeric" min="31" max="500" step="1" value="50" aria-describedby="cpOut">
         <div id="cpOut" role="status" aria-live="polite"></div>
       </div>
-      <p class="plan-note">Club+ isn’t open yet and nothing is charged. Savings are worked out from the prices on this page and are a guide only. Price and squad size may change based on what clubs tell us.</p>
+      <p class="plan-note">Club+ isn’t open yet and nothing is charged. Savings are worked out from the prices on this page and are a guide only.</p>
       <div class="btnrow plan-cta"><a class="btn" href="#join">Register your club’s interest</a></div>
     </section>
     <section class="clubplan plan-card" id="unionPlan" aria-labelledby="unionH">
@@ -3761,6 +3778,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
       <div class="fbrand">
         <strong>LectureLift</strong>
         <p>Gym plans that fit around your lectures.</p>
+        <p class="fmail"><a href="mailto:hello@lecturelift.co.uk" data-notr>hello@lecturelift.co.uk</a></p>
         <a class="igfoot" href="https://www.instagram.com/lecturelifts/" target="_blank" rel="noopener noreferrer" aria-label="LectureLifts on Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @LectureLifts</a>
         <div class="footacts">
           <button type="button" class="footact" id="shareBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share LectureLift</button>
@@ -3775,22 +3793,24 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
         <h4>Product</h4>
         <a href="#home">Planner</a>
         <a href="#exercises">Exercises</a>
-        <a href="#mate">With a mate</a>
-        <a href="#tips">Tips</a>
         <a href="#plus">Plus</a>
         <a class="pub" href="#pricing">Pricing</a>
-        <a href="#checkout">Get Plus</a>
         <a href="#club">Club mode</a>
-        <a href="#start">Starter plan quiz</a>
         <a class="instlink" href="#install">Get the app</a>
+      </div>
+      <div class="fcol" role="group" aria-label="Help">
+        <h4>Help</h4>
+        <a href="#start">Starter plan quiz</a>
+        <a href="#tips">Tips</a>
+        <a href="#mate">With a mate</a>
+        <a class="pub" href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
       </div>
       <div class="fcol" role="group" aria-label="Company">
         <h4>Company</h4>
         <a class="pub" href="#about">About</a>
-        <a class="pub" href="#faq">FAQ</a>
         <a href="#whatsnew">What&rsquo;s new</a>
         <a href="/blog/">Blog</a>
-        <a href="#contact">Contact</a>
       </div>
       <div class="fcol" role="group" aria-label="Legal">
         <h4>Legal</h4>
@@ -6265,7 +6285,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
       banner.innerHTML='<strong>Free plan view.</strong> '+freeCount+' core moves are included. The other '+plusCount+' are locked and come with Plus.';
       if(toggle){ toggle.textContent='Back to Plus preview'; }
     } else {
-      banner.innerHTML='<strong>Plus preview.</strong> All '+list.length+' moves are unlocked while we test. The Free plan includes '+freeCount+', and the '+plusCount+' marked Plus, including every sport-specific move, are part of Plus.';
+      banner.innerHTML='<strong>Plus preview.</strong> All '+list.length+' moves are unlocked right now. The Free plan includes '+freeCount+', and the '+plusCount+' marked Plus, including every sport-specific move, are part of Plus.';
       if(toggle){ toggle.textContent='See the Free plan view'; }
     }
   }
@@ -7662,11 +7682,11 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
     coLede: 'Pick a plan, then pay on Stripe’s secure page. LectureLift never sees or stores your card details.',
     coFree: 'You can cancel any time from your account page.',
     plusLede: 'Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code. From £2.99 a month, and you can cancel any time.',
-    prLede: 'Built with a student budget in mind. The planner is free, and Plus adds the extras for £2.99 a month or £19.99 a year. Clubs and teams pay less per player. Tell us if that feels fair.',
+    prLede: 'Built for a student budget. The planner is free to use, and Plus adds the extras for £2.99 a month or £19.99 a year. Clubs and teams pay less per player.',
     faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) costs £2.99 a month or £19.99 a year, and you can cancel any time from your account page. See the Pricing page for the details.',
     homePlus: 'See Plus',
     prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page and cancel any time.',
-    prNote: 'Starts with a 14-day free trial: cancel before it ends and you are not charged. Full refund within 14 days of your first payment. Features and price may change based on what students tell us.',
+    prNote: 'Starts with a 14-day free trial: cancel before it ends and you are not charged. Full refund within 14 days of your first payment.',
     termsPlus: 'Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. Club and Club+ are still previews and no payment is taken for them. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
   };
   if (live){
@@ -8359,7 +8379,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=97'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=106'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){

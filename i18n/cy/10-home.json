@@ -61,7 +61,7 @@
  "See the session": "Gweld y sesiwn",
  "Copy my plan": "Copïo fy nghynllun",
  "Start a new week": "Dechrau wythnos newydd",
- "Want ready-made sessions, calendar reminders, saved weeks and progress tracking? {1}Try Plus (free preview){/1}.": "Eisiau sesiynau parod, nodiadau atgoffa yn y calendr, wythnosau wedi’u cadw ac olrhain cynnydd? {1}Rhoi cynnig ar Plus (rhagolwg am ddim){/1}.",
+ "Want ready-made sessions, calendar reminders, saved weeks and progress tracking? {1}Try Plus free{/1}.": "Eisiau sesiynau parod, nodiadau atgoffa yn y calendr, wythnosau wedi’u cadw ac olrhain cynnydd? {1}Rhoi cynnig ar Plus am ddim{/1}.",
  "LectureLift at a glance": "LectureLift yn gryno",
  "exercises with how-tos and easy swaps": "ymarfer gyda chyfarwyddiadau a dewisiadau hawdd yn eu lle",
  "ready-made gym and running programmes": "rhaglen barod ar gyfer y gampfa a rhedeg",
@@ -94,8 +94,8 @@
  "Sessions built around your week, including busy and exam periods.": "Sesiynau wedi’u creu o gwmpas eich wythnos, gan gynnwys cyfnodau prysur a chyfnodau arholiadau.",
  "Clear": "Clir",
  "Know exactly what to do from the moment you walk in.": "Gwybod yn union beth i’w wneud o’r eiliad y byddwch yn cerdded i mewn.",
- "Help shape it": "Helpwch i’w siapio",
- "We’re building this now and want your input. Join the list to hear about new features first. It takes under a minute: add your email and tell us your biggest struggle with the gym.": "Rydym wrthi’n adeiladu hwn ac rydym eisiau clywed eich barn. Ymunwch â’r rhestr i glywed am nodweddion newydd yn gyntaf. Mae’n cymryd llai na munud: ychwanegwch eich e-bost a dywedwch wrthym beth yw’ch her fwyaf gyda’r gampfa.",
+ "Plan your week in two minutes": "Cynlluniwch eich wythnos mewn dwy funud",
+ "Add your lectures and LectureLift fits your gym sessions and runs around them. Free to use, with no account needed.": "Ychwanegwch eich darlithoedd ac mae LectureLift yn gosod eich sesiynau campfa a’ch rhediadau o’u cwmpas. Am ddim i’w ddefnyddio, heb angen cyfrif.",
  "Join the list": "Ymuno â’r rhestr",
  "Fewer options": "Llai o ddewisiadau",
  "Start rest timer": "Dechrau’r amserydd gorffwys",
@@ -125,5 +125,9 @@
  "Ethan": "Ethan",
  "Straight from a player": "Yn syth gan chwaraewr",
  "Ethan plays football at uni in Manchester. He said he would use LectureLift to train better and get his days sorted around his studies. He also had an idea: let people add a gym session whenever they like. We built it.": "Mae Ethan yn chwarae pêl-droed yn y brifysgol ym Manceinion. Dywedodd y byddai’n defnyddio LectureLift i hyfforddi’n well a threfnu ei ddyddiau o gwmpas ei astudiaethau. Roedd ganddo syniad hefyd: gadael i bobl ychwanegu sesiwn campfa pryd bynnag maen nhw eisiau. Fe wnaethon ni ei greu.",
- "Available in English and Welsh": "Ar gael yn Saesneg a Chymraeg"
+ "Available in English and Welsh": "Ar gael yn Saesneg a Chymraeg",
+ "Want news about new features and club plans? {1}Join the list{/1}": "Eisiau newyddion am nodweddion newydd a chynlluniau clwb? {1}Ymuno â’r rhestr{/1}",
+ "Your week, and the moves for every session, on your phone.": "Eich wythnos, a’r symudiadau ar gyfer pob sesiwn, ar eich ffôn.",
+ "LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves": "LectureLift ar ffôn: wythnos o ddarlithoedd gyda sesiynau campfa a rhediadau wedi’u gosod o’u cwmpas, a sesiwn gampfa gyda’i symudiadau",
+ "Help": "Cymorth"
 }
