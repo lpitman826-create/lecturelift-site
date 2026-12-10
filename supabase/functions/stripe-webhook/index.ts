@@ -3,6 +3,9 @@
 const SB = Deno.env.get("SUPABASE_URL")!, SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY")!, WH = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
 const TERM_DAYS = 84; // term pass = 12 weeks
+// Once the LIVE secret key is in place, test-mode events (for example from the old test payment links) are ignored,
+// so a test card can never unlock real Plus. While the key is a test key, test events work as before.
+const LIVE_KEY = /^(sk|rk)_live_/.test(STRIPE);
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 async function verify(body: string, header: string): Promise<boolean> {
@@ -88,6 +91,7 @@ Deno.serve(async (req) => {
   const body = await req.text();
   if (!(await verify(body, req.headers.get("stripe-signature") || ""))) return new Response("bad signature", { status: 400 });
   const ev = JSON.parse(body);
+  if (LIVE_KEY && ev.livemode === false) return new Response("test event ignored", { status: 200 });
   const seen = await sb("stripe_events", { method: "POST", body: JSON.stringify({ id: ev.id }), headers: { Prefer: "return=minimal" } });
   if (seen.status === 409) return new Response("duplicate", { status: 200 });
   try { await handle(ev); } catch (e) {

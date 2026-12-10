@@ -129,5 +129,10 @@
  "Want news about new features and club plans? {1}Join the list{/1}": "Eisiau newyddion am nodweddion newydd a chynlluniau clwb? {1}Ymuno â’r rhestr{/1}",
  "Your week, and the moves for every session, on your phone.": "Eich wythnos, a’r symudiadau ar gyfer pob sesiwn, ar eich ffôn.",
  "LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves": "LectureLift ar ffôn: wythnos o ddarlithoedd gyda sesiynau campfa a rhediadau wedi’u gosod o’u cwmpas, a sesiwn gampfa gyda’i symudiadau",
- "Help": "Cymorth"
+ "Help": "Cymorth",
+ "Busy at this time?": "Yn brysur ar yr adeg hon?",
+ "Mark as lecture": "Marcio fel darlith",
+ "Mark as match": "Marcio fel gêm",
+ "Mark as other commitment": "Marcio fel ymrwymiad arall",
+ "If you are busy then, mark the slot and the session moves to another free slot.": "Os ydych chi’n brysur bryd hynny, marciwch y slot ac mae’r sesiwn yn symud i slot rhydd arall."
 }

@@ -2,6 +2,12 @@
 <html lang="en-GB">
 <head>
 <script>
+/* v109: never run inside another site's frame. A page could hide LectureLift under its own buttons ("clickjacking"). */
+(function(){ try{ if (window.top === window.self || window.top.location.host === location.host) return; }catch(e){}
+  document.documentElement.style.display = 'none';
+  try{ window.top.location.replace(location.href); }catch(e){} })();
+</script>
+<script>
 /* Fresh start: when the site is opened (new tab or window) by someone who is not signed in
    and not in club mode, clear any leftover theme or plan so they see the standard blue theme and the example plan.
    Club mode data (the coach's squad, busy times, sessions, matches and message) is kept until the coach clears it. */
@@ -153,6 +159,10 @@ window.LL_CONFIG = window.LL_CONFIG || {
   }
 
   function needConfig(){ if (!configured()) return Promise.reject(fail('not_configured', 'Accounts are not switched on yet.')); }
+  // v109: remember that this device asked for a confirm or reset email, so the link that comes back can sign in without a question.
+  // A sign-in link this device never asked for (someone else's) is shown first, never used blind.
+  var AKEY = 'll-auth-asked-v1';
+  function markAsked(){ try{ localStorage.setItem(AKEY, String(Date.now())); }catch(e){} }
 
   var A = {
     configure: function(c){ Object.keys(c || {}).forEach(function(k){ CFG[k] = c[k]; }); return A; },
@@ -163,6 +173,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 
     // Returns {status:'signed_in'} or {status:'confirm_email'} (when the project requires email confirmation).
     signUp: function(email, password, name){
+      if (configured()) markAsked();
       return needConfig() || api('/auth/v1/signup', { method: 'POST', body: { email: String(email).trim(), password: password, data: { display_name: String(name || '').trim().slice(0, 30) } } })
         .then(function(b){
           if (b && b.access_token){ writeSession(fromAuth(b)); return { status: 'signed_in' }; }
@@ -178,8 +189,15 @@ window.LL_CONFIG = window.LL_CONFIG || {
       return configured() && t ? api('/auth/v1/logout', { method: 'POST', token: t }).catch(function(){}) : Promise.resolve();
     },
     resetPassword: function(email){
+      if (configured()) markAsked();
       return needConfig() || api('/auth/v1/recover', { method: 'POST', body: { email: String(email).trim() } }).then(function(){ return { status: 'sent' }; });
     },
+
+    // Did this device ask for an email link in the last 3 days? (Confirm and reset links expire well before that.)
+    asked: function(){ try{ var t = +localStorage.getItem(AKEY) || 0; return Date.now() - t < 3 * 864e5; }catch(e){ return false; } },
+    clearAsked: function(){ try{ localStorage.removeItem(AKEY); }catch(e){} },
+    // Which account does a link's token belong to? Reads it without signing in.
+    peek: function(access){ return needConfig() || api('/auth/v1/user', { token: access }); },
 
     // After an email link (confirm address or reset password) Supabase sends the person back with tokens in the page address.
     adoptTokens: function(access, refresh, expiresIn){
@@ -1814,7 +1832,14 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
 :root[data-theme="dark"] .ctabanner{background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3rem), #0b1128}
 .ctabanner .btn{background:#fff; color:#1b2547}
 .ctabanner a:not(.btn){color:#fff}
+#join .ctabanner .ctalist a{color:#fff}   /* v109: the banner is always dark, so its link is always white (dark mode made it navy on navy) */
 .proofcard{border-radius:1rem; box-shadow:none; border-left:4px solid var(--accent)}
+/* v109: tight letter spacing squeezed the gaps between words in big headings ("Gymplans that"), so give the spaces back */
+h1{word-spacing:.1em}
+h2{word-spacing:.06em}
+.sess-busy{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .7rem; margin:.2rem 0 .8rem; padding:.6rem .7rem; border-radius:.8rem; background:color-mix(in srgb, var(--accent) 8%, transparent)}
+.sess-busy span{font-size:.92rem; color:var(--muted)}
+body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bottom,0px))}   /* v109: a second note sits above the Undo note instead of on top of it */
 @media (max-width:420px){.dr-b{font-size:.64rem}}
 @media (forced-colors:active){.dr-b{border:1px solid CanvasText}}
 /* High contrast: let the system colours win, and keep every control visible */
@@ -1957,15 +1982,15 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
         </div>
         <div class="sess" id="sessInfo" hidden role="region" aria-label="Session details" aria-live="polite">
           <div class="sess-head"><strong id="sessTitle"></strong><button type="button" class="chip" id="sessClose" aria-label="Close session details">Close</button></div>
+          <div class="sess-busy"><span>Busy at this time?</span><button type="button" class="chip" id="sessBlock">Mark as lecture</button></div>
           <ul id="sessList"></ul>
           <div class="actions">
             <button type="button" class="chip" id="sessDone"></button>
-            <button type="button" class="chip" id="sessBlock">Block this slot</button>
             <button type="button" class="chip" id="sessShare">Share this session</button>
           </div>
           <p class="plan-note" id="sessShareMsg" role="status" aria-live="polite"></p>
           <div id="sessShareBox" hidden><label class="plan-note" for="sessShareTxt">Copy this and send it to a mate:</label><textarea id="sessShareTxt" rows="6" readonly style="width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;margin-top:.3rem;padding:.5rem;border-radius:.6rem;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></textarea></div>
-          <p class="plan-note" id="sessHint">Block this slot uses the “Mark slots as” choice below, and the session moves to another free slot.</p>
+          <p class="plan-note" id="sessHint">If you are busy then, mark the slot and the session moves to another free slot.</p>
           <p class="plan-note">Not sure how to do a move? <a href="#exercises">Browse the exercise library</a>.</p>
         </div>
         <div class="key"><span><i class="kl"></i>Lecture</span><span><i class="ko"></i>Other commitment</span><span><i class="km"></i>Match</span><span><i class="kg"></i>Gym</span><span><i class="kr"></i>Run</span><span><i class="kf"></i>Free time</span></div>
@@ -3682,6 +3707,14 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
       </form>
     </div>
 
+    <div class="pcard cloudonly" id="cpLinkOk" hidden>
+      <h3>Is this your account?</h3>
+      <p class="plan-sub">This link signs you in to this account:</p>
+      <p class="plan-sub"><strong id="cpLoWho" data-notr></strong></p>
+      <p class="plan-note">Only carry on if it is your email address.</p>
+      <div class="actions"><button type="button" class="btn" id="cpLoYes">Yes, sign me in</button><button type="button" class="btn ghost" id="cpLoNo">No, this is not me</button></div>
+    </div>
+
     <div class="pcard cloudonly" id="cpNewPw" hidden>
       <h3>Choose a new password</h3>
       <form id="cpNewPwForm" novalidate>
@@ -3850,7 +3883,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
         <span class="vh" id="footMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="fcol" role="group" aria-label="Product">
-        <h4>Product</h4>
+        <h4 aria-level="2">Product</h4>
         <a href="#home">Planner</a>
         <a href="#exercises">Exercises</a>
         <a href="#plus">Plus</a>
@@ -3859,7 +3892,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
         <a class="instlink" href="#install">Get the app</a>
       </div>
       <div class="fcol" role="group" aria-label="Help">
-        <h4>Help</h4>
+        <h4 aria-level="2">Help</h4>
         <a href="#start">Starter plan quiz</a>
         <a href="#tips">Tips</a>
         <a href="#mate">With a mate</a>
@@ -3867,13 +3900,13 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
         <a href="#contact">Contact</a>
       </div>
       <div class="fcol" role="group" aria-label="Company">
-        <h4>Company</h4>
+        <h4 aria-level="2">Company</h4>
         <a class="pub" href="#about">About</a>
         <a href="#whatsnew">What&rsquo;s new</a>
         <a href="/blog/">Blog</a>
       </div>
       <div class="fcol" role="group" aria-label="Legal">
-        <h4>Legal</h4>
+        <h4 aria-level="2">Legal</h4>
         <a href="#privacy">Privacy policy</a>
         <a href="#terms">Terms of use</a>
         <a href="#safety">Health and safety</a>
@@ -4653,6 +4686,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
         document.getElementById('sessTitle').textContent=fullDays[it.d]+' '+times[it.s]+': '+it.txt;
         document.getElementById('sessList').innerHTML=detailHtml(it.detail||['Pick a programme on the Plus page for exercises and sets.']);
         document.getElementById('sessDone').textContent=done[it.key]?'Mark as not done':'Mark as done';
+        var sbk=document.getElementById('sessBlock'); if(sbk){ sbk.textContent=mark===1?'Mark as lecture':mark===3?'Mark as match':'Mark as other commitment'; }
         if(!shareSess || shareSess.key!==it.key){ var sm=document.getElementById('sessShareMsg'), sbx=document.getElementById('sessShareBox'); if(sm){ sm.textContent=''; } if(sbx){ sbx.hidden=true; } }
         shareSess={key:it.key, title:fullDays[it.d]+' '+times[it.s]+': '+it.txt, lines:(it.detail||[]).slice(0,14)};
       }
@@ -4847,9 +4881,11 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
       var p=place();
       if(lect[d][s]===0 && (p.gym[d][s]||p.run[d][s])){
         selSess=d+':'+s+':'+(p.gym[d][s]?'g':'r');
+        e.llNoSave=true;   /* opening a session changes nothing, so no "Saved" note */
         render();
         var sb=document.getElementById('sessInfo');
-        if(sb && sb.scrollIntoView){ try{ sb.scrollIntoView({block:'center', behavior:'smooth'}); }catch(err){} }
+        /* v109: show the top of the panel (title and "Busy at this time?"), not the middle of a long exercise list */
+        if(sb && sb.scrollIntoView){ try{ sb.scrollIntoView({block:'start', behavior:'smooth'}); }catch(err){ try{ sb.scrollIntoView(true); }catch(err2){} } }
         return;
       }
       lect[d][s]=(lect[d][s]===mark)?0:mark;
@@ -5800,7 +5836,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
       var today=(now.getDay()+6)%7; if(appDay===null){ appDay=today; } saveDay();
       $('appHello').textContent=g+', '+p.name;
       var ne=$('nameEdit'); if(ne && document.activeElement!==ne){ ne.value=p.name; }
-      $('appDate').textContent=now.toLocaleDateString(undefined,{weekday:'long', day:'numeric', month:'long'});
+      $('appDate').textContent=now.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'});
       var wk=LL.week(), sum=LL.summary(), st=LL.stats();
 
       // setup checklist
@@ -7474,7 +7510,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
   if (!A || !P || !A.enabled()) return;                       // preview mode: the site behaves exactly as before
   var PK = 'lecturelift-profile-v1', SYNC = 'll-sync-v1';
   var live = P.live();
-  var pendingCloud = null, syncMode = false, resetMode = false, newPw = null, stopPoll = null;
+  var pendingCloud = null, syncMode = false, resetMode = false, newPw = null, stopPoll = null, linkOk = null;
 
   function $(id){ return document.getElementById(id); }
   function hide(id, on){ var e = $(id); if (e) e.hidden = !!on; }
@@ -7505,8 +7541,8 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
   // ---------- login / sign-up / reset panels ----------
   function tab(){ var b = document.querySelector('.chip[data-tab][aria-pressed="true"]'); return b ? b.getAttribute('data-tab') : 'login'; }
   function panels(){
-    var t = tab(), base = !newPw && !syncMode;
-    hide('cpNewPw', !newPw); hide('cpSync', !syncMode);
+    var t = tab(), base = !newPw && !syncMode && !linkOk;
+    hide('cpLinkOk', !linkOk); hide('cpNewPw', !newPw); hide('cpSync', !syncMode);
     hide('cpLogin', !(base && t === 'login' && !resetMode));
     hide('cpReset', !(base && t === 'login' && resetMode));
     hide('cpSignup', !(base && t === 'signup'));
@@ -7628,11 +7664,24 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
     try{ history.replaceState(null, '', location.pathname + location.search + '#login'); }catch(e){}
     window.LLUpgrade = true; window.dispatchEvent(new Event('hashchange'));
     if (p.get('error') || p.get('error_code')){ say('cpLiMsg', 'That link has expired or was already used. Ask for a new one below.'); return true; }
-    var at = p.get('access_token'), rt = p.get('refresh_token'), ex = p.get('expires_in');
-    if (p.get('type') === 'recovery'){ newPw = { at: at, rt: rt, ex: ex }; panels(); return true; }
-    A.adoptTokens(at, rt, ex).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); });
+    var at = p.get('access_token'), rt = p.get('refresh_token'), ex = p.get('expires_in'), rec = p.get('type') === 'recovery';
+    function use(){
+      A.clearAsked();
+      if (rec){ newPw = { at: at, rt: rt, ex: ex }; panels(); return; }
+      A.adoptTokens(at, rt, ex).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); });
+    }
+    if (A.asked()){ use(); return true; }
+    // v109: this device did not ask for this link, so it may be someone else's. Show whose account it opens and let the person choose.
+    A.peek(at).then(function(u){
+      linkOk = { use: use };
+      var w = $('cpLoWho'); if (w) w.textContent = (u && u.email) || '';
+      panels();
+      var y = $('cpLoYes'); if (y && y.focus) y.focus();
+    }).catch(function(err){ say('cpLiMsg', err.message); });
     return true;
   }
+  if ($('cpLoYes')) $('cpLoYes').addEventListener('click', function(){ var l = linkOk; linkOk = null; panels(); if (l) l.use(); });
+  if ($('cpLoNo')) $('cpLoNo').addEventListener('click', function(){ linkOk = null; panels(); say('cpLiMsg', 'You are not signed in. Log in below if you meant to.'); });
   if ($('cpNewPwForm')) $('cpNewPwForm').addEventListener('submit', function(e){
     e.preventDefault();
     var pw = $('cpNpPass').value;
@@ -7998,6 +8047,7 @@ main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in 
   document.addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('.sw'):null; if(c){ saved('Colour saved'); return; }
     var h=$('view-home'); if(!h || h.hidden || !e.target.closest) return;
+    if(e.llNoSave) return;
     if(e.target.closest('button.c, .chip[data-mark], .chip[data-g], .chip[data-w]')){ saved('Saved'); }
   });
   document.addEventListener('change',function(e){
