@@ -468,6 +468,11 @@ html[lang="cy"] .chip[data-today]::after{content:' heddiw'}
 .plusbar a:hover{filter:brightness(1.08)}
 .authstack{display:flex; flex-direction:column; align-items:flex-end; gap:.3rem}
 .authrow{display:flex; align-items:center; gap:.4rem}
+.btn.quiet{background:none;border:0;box-shadow:none;color:var(--accent);text-decoration:underline;padding:.55rem .2rem;font-weight:600}
+.moreplans{grid-column:1/-1;margin-top:.6rem}
+.moreplans>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:.7rem 0}
+.moreplans[open]>summary{margin-bottom:.8rem}
+@media (max-width:700px){.heroart{display:none}}
 .authlinks .getplus{color:var(--accent); background:var(--surface); border:1.5px solid var(--accent); font-weight:700}
 .authlinks .getplus:hover{background:color-mix(in srgb, var(--accent) 10%, var(--surface))}
 @media (max-width:560px){.authlinks .getplus{display:none}}
@@ -1743,17 +1748,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <a href="#app" data-view="app" id="navApp" hidden>My space</a>
       <a href="#home" data-view="home" class="mem">Planner</a>
       <a href="#home" data-view="home" class="pub">Home</a>
-      <a href="#mate" data-view="mate">With a mate</a>
       <a href="#exercises" data-view="exercises">Exercises</a>
-      <a href="#tips" data-view="tips">Tips</a>
       <a href="#about" data-view="about" class="pub">About</a>
-      <a href="#faq" data-view="faq" class="pub">FAQ</a>
       <a href="#plus" data-view="plus">Plus</a>
-      <a href="#pricing" data-view="pricing" class="pub">Pricing</a>
       <a href="#club" data-view="club">Clubs</a>
     </nav>
     <div class="authlinks">
-      <a href="#checkout" data-view="checkout" class="lnk getplus">Get Plus</a>
       <div class="authstack">
         <div class="authrow">
           <a href="#login" data-view="login" class="lnk" id="alLogin">Log in</a>
@@ -1773,12 +1773,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="eyebrow pub">Free student planner &middot; Built in Cardiff</p>
       <h1 class="pub">Gym plans that fit <span class="hl">around your lectures</span>, not the other way round.</h1>
       <p class="lede pub">Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.</p>
-      <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn alt" href="#signup" data-view="signup">Make a free account</a></div>
+      <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn quiet" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
-      <p class="langbadge pub" id="langBadge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Available in English and Welsh</span></p>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
-       <p class="clubline pub">Not the captain? <button type="button" class="tellcap" id="homeTellCap">Send club mode to your captain</button> <span id="homeTellCapMsg" role="status" aria-live="polite"></span></p>
       <div class="heroart pub" aria-hidden="true"><svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
 <rect class="ha-card" x="1" y="1" width="478" height="298" rx="28"/>
 <ellipse cx="240" cy="280" rx="200" ry="8" class="ha-shadow"/>
@@ -1976,21 +1974,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </figure>
   </section>
 
-  <section class="pub band">
-    <h2>Getting to the gym is the hard part</h2>
-    <p class="sub">Between lectures, deadlines, and a tight budget, training consistently is difficult. And when you do get there, it’s easy to wander around not knowing what to do.</p>
-  </section>
-
-  <section class="pub">
-    <h2>How it works</h2>
-    <p class="sub">Three simple steps from timetable to training plan.</p>
-    <ol class="steps">
-      <li><strong>Add your lectures</strong><span>Tap the slots when you are busy. We find the gaps that actually work for you.</span></li>
-      <li><strong>Choose your goal and days</strong><span>Build muscle, get fitter, or train for your sport.</span></li>
-      <li><strong>Get your plan</strong><span>Short, structured sessions of 30 to 45 minutes, with no guesswork.</span></li>
-    </ol>
-  </section>
-
   <section class="pub">
     <h2>Everything in one place</h2>
     <p class="sub">The planner is free to use. Here is the rest of LectureLift to explore.</p>
@@ -2001,15 +1984,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <a class="fcard" href="#plus"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></i><strong>Plus extras</strong><span class="fd">Ready-made programmes, saved weeks, calendar reminders and progress. Free to try right now.</span><span class="go">Try Plus</span></a>
       <a class="fcard" href="#club"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></i><strong>Club mode</strong><span class="fd">One login for a whole squad, every Plus feature unlocked and the site in your club’s colours. Try the preview.</span><span class="go">Try club mode</span></a>
     </div>
-  </section>
-
-  <section class="pub">
-    <h2>Built for how students really train</h2>
-    <ul class="why">
-      <li><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg></i><strong>Affordable</strong><span>Made with a student budget in mind.</span></li>
-      <li><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></i><strong>Time-smart</strong><span>Sessions built around your week, including busy and exam periods.</span></li>
-      <li><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></i><strong>Clear</strong><span>Know exactly what to do from the moment you walk in.</span></li>
-    </ul>
   </section>
 
   <section id="join" class="pub">
@@ -3320,11 +3294,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="status" id="bkStatus" role="status"></p>
     </div>
   </div>
-  <section class="pub cta">
-    <h2>Which of these would you pay for?</h2>
-    <p class="sub">Join the early list and tell us which ones you’d use and what would feel fair for a student.</p>
-    <a class="btn" href="#join">Join the early list</a>
-  </section>
 </main>
 
 <main id="view-app" hidden>
@@ -3616,8 +3585,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <p class="eyebrow">Pricing</p>
     <h1 class="about-h1">Pricing</h1>
     <p class="lede" id="prLede">Built with a student budget in mind. The planner is free, and a few extras will be paid. Plus is planned at £2.99 a month, and it’s free to try while we test it. Clubs and teams pay less per player. Tell us if that feels fair.</p>
-    <a class="btn" href="#checkout">Get Plus</a>
-    <button type="button" class="btn ghost" id="prShare">Send this to a mate</button>
+    <button type="button" class="btn quiet" id="prShare">Send this to a mate</button>
     <p class="plan-note" id="prShareMsg" role="status" aria-live="polite"></p>
   </div>
   <h2 class="vh">Our plans</h2>
@@ -3674,6 +3642,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="status" id="clubBuyMsg" role="alert"></p>
       <div class="btnrow plan-cta"><a class="btn" href="#join" id="clubReg">Register your club’s interest</a><button type="button" class="btn" id="clubBuy" hidden>Start the Club plan</button><a class="btn alt" href="#club">Try club mode</a></div>
     </section>
+    <details class="moreplans" id="morePlans">
+      <summary>More plans: Club+, students’ unions and sponsors</summary>
     <section class="clubplan plan-card" id="clubPlusPlan" aria-labelledby="clubPlusH">
       <h3 id="clubPlusH">Club+ <span class="soon">Coming soon</span></h3>
       <p class="price">75p <small>for each player after the first 30</small></p>
@@ -3720,12 +3690,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="plan-note">We only take sponsors that fit a student fitness site, and we choose who appears. Get in touch and we’ll send you the details.</p>
       <div class="btnrow plan-cta"><a class="btn" id="sponsorAsk" href="mailto:hello@lecturelift.co.uk?subject=Sponsoring%20LectureLift&amp;body=Our%20business%3A%0A%0AWebsite%3A%0A%0AWhat%20we%27d%20like%20to%20promote%3A%0A">Ask about sponsoring</a></div>
     </section>
+    </details>
   </div>
-  <section class="cta">
-    <h2>Does that price feel fair?</h2>
-    <p class="sub">Join the early list and tell us which Plus features you’d want and whether £2.99 a month, £19.99 a year or a £7.99 term pass feels right for a student. Running a club? Tell us whether the Club and Club+ prices work for your team.</p>
-    <a class="btn" href="#join">Join the early list</a>
-  </section>
 </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" class="chip" id="toastBtn">Undo</button></div>
@@ -3749,6 +3715,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <h4>Product</h4>
         <a href="#home">Planner</a>
         <a href="#exercises">Exercises</a>
+        <a href="#mate">With a mate</a>
         <a href="#tips">Tips</a>
         <a href="#plus">Plus</a>
         <a class="pub" href="#pricing">Pricing</a>
