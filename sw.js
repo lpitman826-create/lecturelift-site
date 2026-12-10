@@ -1,6 +1,6 @@
 /* LectureLift service worker: lets the app open offline.
    Bump CACHE when you upload a new index.html so people get the update. */
-var CACHE = 'lecturelift-v108';
+var CACHE = 'lecturelift-v109';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cy.js', './fonts/jakarta-latin.woff2', './fonts/jakarta-latin-ext.woff2'];
 
 self.addEventListener('install', function (e) {
@@ -21,8 +21,10 @@ function saved(req) {
   return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || (req.mode === 'navigate' ? caches.match('./index.html') : null); });
 }
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) { return; }
+  var req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) { return; }
+  /* the visit count is fetched fresh with a new address each time: never keep copies of it */
+  if (/\/stats\.json$/.test(url.pathname)) { return; }
   e.respondWith(new Promise(function (resolve) {
     var done = false;
     var timer = setTimeout(function () {

@@ -58,5 +58,11 @@
  "Session ticked off": "Sesiwn wedi’i thicio",
  "My week, planned with LectureLift:": "Fy wythnos, wedi’i chynllunio gyda LectureLift:",
  "Week logged and ticks cleared.": "Wythnos wedi’i chofnodi a’r ticiau wedi’u clirio.",
- "Ticks cleared.": "Ticiau wedi’u clirio."
+ "Ticks cleared.": "Ticiau wedi’u clirio.",
+ "Is this your account?": "Ai eich cyfrif chi yw hwn?",
+ "This link signs you in to this account:": "Mae’r ddolen hon yn eich mewngofnodi i’r cyfrif hwn:",
+ "Only carry on if it is your email address.": "Ewch ymlaen dim ond os mai eich cyfeiriad e-bost chi yw hwn.",
+ "Yes, sign me in": "Ie, mewngofnodi",
+ "No, this is not me": "Na, nid fi yw hwn",
+ "You are not signed in. Log in below if you meant to.": "Dydych chi ddim wedi mewngofnodi. Mewngofnodwch isod os oeddech chi eisiau."
 }
