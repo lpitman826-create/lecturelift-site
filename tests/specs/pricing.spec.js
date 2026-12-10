@@ -7,6 +7,7 @@ test('@quick pricing shows the term pass and the union licence', async ({ page }
   await page.goto('/#pricing');
   await expect(page.locator('#prTerm')).toContainText('£7.99 term pass');
   await expect(page.locator('#prTerm')).toContainText('Coming soon');
+  await page.locator('#morePlans > summary').click();
   const union = page.locator('#unionPlan');
   await expect(union).toBeVisible();
   await expect(union).toContainText('nothing is charged');
@@ -19,6 +20,7 @@ test('@quick pricing shows the term pass and the union licence', async ({ page }
 
 test('sponsor card shows its price and a contact link', async ({ page }) => {
   await page.goto('/#pricing');
+  await page.locator('#morePlans > summary').click();
   const card = page.locator('#sponsorPlan');
   await expect(card).toBeVisible();
   await expect(card).toContainText('From £25');
