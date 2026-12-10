@@ -1775,6 +1775,37 @@ html[lang="cy"] .shot-en,html:not([lang="cy"]) .shot-cy{display:none}
 .fmail a{color:var(--accent); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; min-height:44px}
 .fmail a:hover{text-decoration:underline; text-underline-offset:3px}
 
+/* v107 look: timetable ruling. One idea: the day as a ruled timetable, with training fitted into the gaps. */
+:root{--rule:color-mix(in srgb, var(--ink) 7%, transparent)}
+#view-home{position:relative}
+#view-home::before{content:""; position:absolute; z-index:-1; top:0; left:50%; width:100vw; height:40rem; transform:translateX(-50%); pointer-events:none; background:repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100vw / 8)); -webkit-mask:linear-gradient(#000 20%, transparent); mask:linear-gradient(#000 20%, transparent)}
+@media (min-width:900px){#view-home::before{background:repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100vw / 16))}}
+.hero h1 .hl,:root[data-club="mono"] .hero h1 .hl{background:none; color:inherit; -webkit-text-fill-color:currentColor}
+h1{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1; letter-spacing:-.045em; font-weight:800}
+.eyebrow{padding:0; border:0; background:none; border-radius:0; text-transform:none; letter-spacing:0; font-size:.95rem; font-weight:600; color:var(--muted)}
+.eyebrow::before{content:""; width:1.6rem; height:2px; border-radius:0; box-shadow:none; background:var(--accent); flex:none}
+.dayrule{margin:1.7rem 0 0; max-width:31rem}
+.dr-track{display:grid; grid-template-columns:repeat(9,1fr); gap:3px; height:3.1rem}
+.dr-b{display:flex; align-items:center; justify-content:center; min-width:0; overflow:hidden; border-radius:.5rem; font-size:.7rem; font-weight:700; letter-spacing:0; color:var(--lecture-ink); background:var(--lecture)}
+.dr-f{background:repeating-linear-gradient(135deg, transparent 0 4px, var(--rule) 4px 5px); border:1px dashed color-mix(in srgb, var(--ink) 25%, transparent)}
+.dr-g{background:var(--accent); color:var(--accent-ink)}
+.dr-r{background:#f08a3c; color:#2a1200}
+.dr-ticks{display:flex; justify-content:space-between; margin-top:.4rem; font-size:.72rem; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.dr-g,.dr-r{animation:drin .7s .5s cubic-bezier(.2,.7,.2,1) both}@keyframes drin{from{transform:scaleY(.2); opacity:0}}}
+.numbers{border-top:2px solid var(--ink); padding-top:0}
+.numgrid{gap:0}
+.num{background:none; border:0; border-radius:0; box-shadow:none; padding:1.1rem 1.1rem 1.2rem 0; border-top:0}
+@media (min-width:760px){.num+.num{border-left:1px solid var(--line); padding-left:1.3rem}}
+.num strong{color:var(--ink); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:800}
+main a.fcard:not(.btn):not(.chip){background:none; box-shadow:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:1.3rem .2rem 1.2rem}
+main a.fcard:not(.btn):not(.chip):hover{transform:none; background:color-mix(in srgb, var(--accent) 6%, transparent); border-top-color:var(--accent)}
+.ctabanner{border-radius:1rem; background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3rem), #1b2547; color:#fff; box-shadow:none}
+:root[data-theme="dark"] .ctabanner{background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3rem), #0b1128}
+.ctabanner .btn{background:#fff; color:#1b2547}
+.ctabanner a:not(.btn){color:#fff}
+.proofcard{border-radius:1rem; box-shadow:none; border-left:4px solid var(--accent)}
+@media (max-width:420px){.dr-b{font-size:.64rem}}
+@media (forced-colors:active){.dr-b{border:1px solid CanvasText}}
 /* High contrast: let the system colours win, and keep every control visible */
 @media (forced-colors:active){
   :focus-visible{outline:3px solid Highlight; outline-offset:2px}
@@ -1855,6 +1886,7 @@ html[lang="cy"] .shot-en,html:not([lang="cy"]) .shot-cy{display:none}
       <p class="eyebrow pub">Free student planner &middot; Built in Cardiff</p>
       <h1 class="pub">Gym plans that fit <span class="hl">around your lectures</span>, not the other way round.</h1>
       <p class="lede pub">Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.</p>
+      <div class="dayrule pub" aria-hidden="true"><div class="dr-track"><span class="dr-b dr-l" style="grid-column:1/3">Lecture</span><span class="dr-b dr-f" style="grid-column:3/4"></span><span class="dr-b dr-g" style="grid-column:4/5">Gym</span><span class="dr-b dr-f" style="grid-column:5/6"></span><span class="dr-b dr-l" style="grid-column:6/8">Lecture</span><span class="dr-b dr-f" style="grid-column:8/9"></span><span class="dr-b dr-r" style="grid-column:9/10">Run</span></div><div class="dr-ticks"><span>9:00</span><span>12:00</span><span>15:00</span><span>18:00</span></div></div>
       <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn quiet" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
