@@ -1874,7 +1874,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=106';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=110';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -4769,6 +4769,13 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     // Remember this visitor's week in their own browser only
     function save(){
       try{ if(window.LLTrackOnce && sample && JSON.stringify(lect)!==JSON.stringify(sample)) LLTrackOnce('plan_built'); }catch(eT){}
+      /* v110: once per device, offer a free account right after the first real plan (cloud sites only, never if already signed in) */
+      try{
+        if(sample && JSON.stringify(lect)!==JSON.stringify(sample) && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
+          localStorage.setItem('ll-signup-nudge-v1','1');
+          setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },1800);
+        }
+      }catch(eN){}
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
@@ -7877,7 +7884,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 (function(){
   var $=function(i){ return document.getElementById(i); };
   var MSG='I have been using LectureLift, a free planner that fits gym and running around your lectures. Have a look:';
-  var URL='https://lecturelift.co.uk/';
+  var URL='https://lecturelift.co.uk/?src=wa';
   var wa='https://wa.me/?text='+encodeURIComponent(MSG+' '+URL);
   ['waApp','waFoot'].forEach(function(id){ var a=$(id); if(a){ a.setAttribute('href',wa); } });
 
@@ -8489,7 +8496,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=106'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=110'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
