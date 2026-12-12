@@ -8,8 +8,10 @@
   try{ window.top.location.replace(location.href); }catch(e){} })();
 </script>
 <script>
-/* Fresh start: when the site is opened (new tab or window) by someone who is not signed in
-   and not in club mode, clear any leftover theme or plan so they see the standard blue theme and the example plan.
+/* New visit (new tab or window): a club login only lasts for one visit, and a signed-in device gets its profile.
+   v111: someone without an account keeps their own plan, ticks and settings on this device between visits
+   (until v110 the site went back to the example week every time). After a sign-out (ll-forget-v1 is set),
+   the next visit clears that person's plan and settings from the device, as before.
    Club mode data (the coach's squad, busy times, sessions, matches and message) is kept until the coach clears it. */
 try{ var llt=localStorage.getItem('ll-theme'); if(llt==='dark'||llt==='light'){ document.documentElement.setAttribute('data-theme',llt); } }catch(e){}
 try{
@@ -17,10 +19,12 @@ try{
     sessionStorage.setItem('lecturelift-session','1');
     localStorage.removeItem('lecturelift-club-v1'); /* a club login only lasts for one visit */
     try{ var au=JSON.parse(localStorage.getItem('ll-auth-v1')||'null'); if(au && au.access_token && !localStorage.getItem('lecturelift-profile-v1')){ localStorage.setItem('lecturelift-profile-v1',JSON.stringify({name:String(au.name||(au.email||'Me').split('@')[0]).slice(0,30)||'Me'})); } }catch(e2){}
-    if(!localStorage.getItem('lecturelift-profile-v1')){
-      /* keep the coach's club data (lecturelift-club...); the one-visit login key was already removed above */
+    if(localStorage.getItem('lecturelift-profile-v1')){ localStorage.removeItem('ll-forget-v1'); }
+    else if(localStorage.getItem('ll-forget-v1')){
+      /* signed out last time: keep the coach's club data (lecturelift-club...); the one-visit login key was already removed above */
       var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0 && k.indexOf('lecturelift-club')!==0){ ks.push(k); } }
       ks.forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.removeItem('ll-forget-v1');
     }
   }
 }catch(e){}
@@ -1367,6 +1371,10 @@ h2{margin-bottom:.7rem}
 .startbar p{margin:0 0 .4rem}
 .startbar ol{margin:0 0 .8rem; padding-left:1.3rem}
 .startbar .actions{display:flex; flex-wrap:wrap; gap:.6rem}
+.startbar .qs-q{margin:.7rem 0 .4rem; font-weight:600}   /* v111 quick start */
+.startbar .chips{margin:0 0 .2rem}
+.startbar .actions{margin-top:.9rem}
+.startbar .qs-msg{margin:.6rem 0 0; font-weight:600}
 .stephead{display:flex; align-items:flex-start; gap:.75rem; margin:1.5rem 0 .9rem}
 .stephead.first{margin-top:.9rem}
 .stephead .sn{flex:none; display:grid; place-items:center; width:1.75rem; height:1.75rem; border-radius:50%; font-weight:800; font-size:.85rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 6px 12px -6px color-mix(in srgb, var(--accent) 80%, transparent)}
@@ -1874,7 +1882,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 }
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=110';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=111';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -1935,9 +1943,23 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     <div>
       <div class="week" id="planner">
         <div class="startbar pub" id="startBar" hidden>
-          <p><strong>New here? Start in 3 steps</strong></p>
-          <ol><li>Tap your lecture slots</li><li>Pick your goal and days</li><li>Get your week of sessions</li></ol>
-          <div class="actions"><a class="btn go" href="#planner" id="sbGo">Start with my lectures</a><button type="button" class="btn ghost" id="sbX">Got it</button></div>
+          <p><strong>New here? Get your plan in 3 steps</strong></p>
+          <p class="qs-q" id="qsDaysL">1. Which days do you have lectures?</p>
+          <div class="chips" role="group" aria-labelledby="qsDaysL">
+            <button type="button" class="chip" data-qsday="0" aria-pressed="false">Mon</button>
+            <button type="button" class="chip" data-qsday="1" aria-pressed="false">Tue</button>
+            <button type="button" class="chip" data-qsday="2" aria-pressed="false">Wed</button>
+            <button type="button" class="chip" data-qsday="3" aria-pressed="false">Thu</button>
+            <button type="button" class="chip" data-qsday="4" aria-pressed="false">Fri</button>
+          </div>
+          <p class="qs-q" id="qsWhenL">2. Mostly mornings or afternoons?</p>
+          <div class="chips" role="group" aria-labelledby="qsWhenL">
+            <button type="button" class="chip" data-qswhen="am" aria-pressed="false">Mornings</button>
+            <button type="button" class="chip" data-qswhen="pm" aria-pressed="false">Afternoons</button>
+            <button type="button" class="chip" data-qswhen="both" aria-pressed="true">Both</button>
+          </div>
+          <p class="qs-msg" id="qsMsg" role="status" hidden></p>
+          <div class="actions"><button type="button" class="btn go" id="qsGo">Make my plan</button><button type="button" class="btn ghost" id="sbX">Skip</button></div>
         </div>
         <details class="howto pub" id="howto">
           <summary>How it works</summary>
@@ -1947,7 +1969,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
             <li><strong>Tap a Gym or Run slot</strong> to see the session, then tick it off when it’s done.</li>
           </ol>
         </details>
-        <p class="plan-note pub" id="keepTip">Tip: <a href="#signup">create a free profile</a> to keep your plan next time. Without one, the site resets to this example week when you open it again.</p>
+        <p class="plan-note pub" id="keepTip">Tip: your week is saved on this device. <a href="#signup">Make a free account</a> to keep it safe and use it on any device.</p>
         <section class="todaycard" id="todayCard" aria-labelledby="todayH" hidden>
           <div class="tc-head"><h2 id="todayH">Today</h2><span class="tc-meta" id="todayMeta"></span></div>
           <ul class="tc-list" id="todayList"></ul>
@@ -2385,8 +2407,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       <li>small settings, such as whether you closed the “How it works” guide;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
-    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used. If you clear your browser data, it is deleted. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created a profile, the site also clears your plan and settings, and starts from the example plan each time you open it in a new tab or window. Club mode is the exception: the squad, busy times, sessions, matches and message you type in stay on your device until you tap “Clear all club data” in the coach view, choose “Delete my data” below, or clear your browser data. If you use a shared or public device, sign out and delete your data when you finish.</p>
-    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used, and if you clear your browser data it is deleted. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you haven’t created an account, the site also clears your plan and settings, and starts from the example plan each time you open it in a new tab or window. Club mode is the exception: the squad, busy times, sessions, matches and message you type in stay on your device until you tap “Clear all club data” in the coach view, choose “Delete my data” below, or clear your browser data. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear all club data” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear all club data” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
@@ -3219,8 +3241,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     </details>
     <details>
       <summary>Where is my week saved?</summary>
-      <p class="localonly">Only in your own browser, on the device you’re using. Nothing is sent to us, so a different phone or browser starts fresh. To keep your plan between visits, create a free profile (just a first name, no email or password). Without a profile, your plan resets to the example week when you open the site again. To move your plan to another device, make a backup code on the Plus page and paste it into the other one.</p>
-      <p class="cloudonly">Without an account, only in your own browser, on the device you’re using, and nothing is sent to us. Your plan resets to the example week when you open the site in a new tab or window, and a different phone or browser starts fresh. With a free account, your plan is also saved to your account (stored with our database provider, Supabase), so it follows you when you log in on any device. You can also make a backup code on the Plus page.</p>
+      <p class="localonly">Only in your own browser, on the device you’re using. Nothing is sent to us, so a different phone or browser starts fresh. Your plan stays there between visits until you clear it or clear your browser data. To move your plan to another device, make a backup code on the Plus page and paste it into the other one.</p>
+      <p class="cloudonly">Without an account, only in your own browser, on the device you’re using, and nothing is sent to us. It stays there between visits until you clear it or clear your browser data, and a different phone or browser starts fresh. With a free account, your plan is also saved to your account (stored with our database provider, Supabase), so it follows you when you log in on any device. You can also make a backup code on the Plus page.</p>
     </details>
     <details class="cloudonly">
       <summary>I forgot my password. What do I do?</summary>
@@ -5006,6 +5028,29 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       render();
       showToast('Example week restored.',function(){ lect=prev; render(); });
     });
+    // v111: quick start for new visitors. Pick lecture days and mornings/afternoons, and one tap builds the week.
+    (function(){
+      var box=el('startBar'), go=el('qsGo'), msg=el('qsMsg'); if(!box||!go) return;
+      var dayBtns=box.querySelectorAll('[data-qsday]'), whenBtns=box.querySelectorAll('[data-qswhen]'), each=Array.prototype.forEach;
+      var SLOTS={am:[3,4,5], pm:[7,8,9], both:[3,4,5,7,8,9]};   // 9:00 to 12:00 and 13:00 to 16:00; 12:00 stays free for lunch
+      function press(b,on){ b.setAttribute('aria-pressed',on?'true':'false'); }
+      each.call(dayBtns,function(b){ b.addEventListener('click',function(){ press(b,b.getAttribute('aria-pressed')!=='true'); if(msg){ msg.hidden=true; } }); });
+      each.call(whenBtns,function(b){ b.addEventListener('click',function(){ each.call(whenBtns,function(o){ press(o,o===b); }); }); });
+      go.addEventListener('click',function(){
+        var picked=[], w='both';
+        each.call(dayBtns,function(b){ if(b.getAttribute('aria-pressed')==='true'){ picked.push(+b.getAttribute('data-qsday')); } });
+        each.call(whenBtns,function(b){ if(b.getAttribute('aria-pressed')==='true'){ w=b.getAttribute('data-qswhen'); } });
+        if(!picked.length){ if(msg){ msg.textContent='Pick at least one day.'; msg.hidden=false; } return; }
+        var prev=lect.map(function(r){return r.slice();});
+        lect=emptyWeek();
+        picked.forEach(function(d){ (SLOTS[w]||SLOTS.both).forEach(function(si){ lect[d][si]=1; }); });
+        try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
+        box.hidden=true;
+        if(viewMode==='day' && picked.indexOf(showDay)<0){ showDay=picked[0]; applyView(); } else { render(); }
+        var vb=document.querySelector('#planner .viewbar'); if(vb && vb.scrollIntoView){ vb.scrollIntoView({block:'start'}); }
+        showToast('Your week is ready. Tap any slot to change it.',function(){ lect=prev; render(); });
+      });
+    })();
     // ---- Import lectures from a calendar (.ics) file. Read in the browser only. ----
     (function(){
       var inp=el('impFile'), msg=el('impMsg'); if(!inp||!msg) return;
@@ -5741,6 +5786,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     applyView();
     render();
     if(rollMsg){ showToast(rollMsg); rollMsg=''; }
+    // v111: someone who already has their own week doesn't need the quick start (the start card script further down checks ll-start-v1)
+    try{ if(JSON.stringify(lect)!==JSON.stringify(sample)){ localStorage.setItem('ll-start-v1','1'); } }catch(eQ){}
   })();
 </script>
 <script>
@@ -6131,7 +6178,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       if(!v){ setHidden('suErr',false); $('suName').focus(); return; }
       setHidden('suErr',true); setProfile(v); if(window.LL && window.LL.isSample()){ window.LL.blank(); } syncAuth(); location.hash='#app';
     }); }
-    function signOut(){ setProfile(null); syncAuth(); var cl=$('clLeave'); if(cl){ cl.click(); } if($('suName')){ $('suName').value=''; } location.hash='#home'; }
+    function signOut(){ try{ localStorage.setItem('ll-forget-v1','1'); }catch(eF){} setProfile(null); syncAuth(); var cl=$('clLeave'); if(cl){ cl.click(); } if($('suName')){ $('suName').value=''; } location.hash='#home'; }
     if($('alOut')){ $('alOut').addEventListener('click',signOut); }
     if($('appOut')){ $('appOut').addEventListener('click',signOut); }
     function route(){
@@ -8496,7 +8543,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=110'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=111'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
