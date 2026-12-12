@@ -39,6 +39,20 @@ a{color:#3d5ce0}
 </main>
 <script src="https://app.trysoro.com/api/embed/9f9adda9-f882-4b01-980c-614918905eed" defer></script>
 <script>
+/* v111: count blog visits the same anonymous way as the planner (only an event name and a source tag; no cookies, no ids).
+   Live site only, and never with Do Not Track or Global Privacy Control. A visit here counts as src "blog-page".
+   Someone whose visit starts on the blog carries src "blog" into the planner, so plans built after reading the blog count too. */
+(function(){try{
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
+  if(!(window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname))) return;
+  if(!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1','blog');
+  if(sessionStorage.getItem('ll-blog-visit-sent')) return;
+  sessionStorage.setItem('ll-blog-visit-sent','1');
+  var K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
+  fetch('https://iyztarsybpxyaqwicyni.supabase.co/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_event:'visit',p_src:'blog-page'})}).catch(function(){});
+}catch(e){}})();
+</script>
+<script>
 /* v102: show Soro's post dates in Welsh when the site is set to Welsh (month names only; Welsh to be checked by a Welsh speaker). */
 (function(){try{
   if(localStorage.getItem('ll-lang-v1')!=='cy') return;

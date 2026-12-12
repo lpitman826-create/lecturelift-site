@@ -15,7 +15,7 @@
  "{1}Mark your week.{/1} Pick Lecture, then tap the slots when you have lectures.": "{1}Marciwch eich wythnos.{/1} Dewiswch “Darlith”, yna tapiwch y slotiau pan fydd gennych ddarlithoedd.",
  "{1}Choose your goal and days.{/1} Your gym sessions and runs fill the gaps.": "{1}Dewiswch eich nod a’ch diwrnodau.{/1} Mae eich sesiynau campfa a’ch rhediadau’n llenwi’r bylchau.",
  "{1}Tap a Gym or Run slot{/1} to see the session, then tick it off when it’s done.": "{1}Tapiwch slot “Campfa” neu “Rhedeg”{/1} i weld y sesiwn, yna ticiwch hi pan fydd wedi’i gwneud.",
- "Tip: {1}create a free profile{/1} to keep your plan next time. Without one, the site resets to this example week when you open it again.": "Awgrym: {1}crëwch broffil am ddim{/1} i gadw’ch cynllun ar gyfer y tro nesaf. Heb un, mae’r wefan yn mynd yn ôl i’r wythnos enghreifftiol hon pan fyddwch yn ei hagor eto.",
+ "Tip: your week is saved on this device. {1}Make a free account{/1} to keep it safe and use it on any device.": "Awgrym: mae’ch wythnos wedi’i chadw ar y ddyfais hon. {1}Crëwch gyfrif am ddim{/1} i’w chadw’n ddiogel a’i defnyddio ar unrhyw ddyfais.",
  "Mark done": "Marcio’n gyflawn",
  "Add your lectures": "Ychwanegwch eich darlithoedd",
  "Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.": "Does dim wedi’i farcio eto. Tapiwch y slotiau pan fydd gennych ddarlithoedd, a bydd eich sesiynau’n ffitio o’u cwmpas.",
@@ -134,5 +134,14 @@
  "Mark as lecture": "Marcio fel darlith",
  "Mark as match": "Marcio fel gêm",
  "Mark as other commitment": "Marcio fel ymrwymiad arall",
- "If you are busy then, mark the slot and the session moves to another free slot.": "Os ydych chi’n brysur bryd hynny, marciwch y slot ac mae’r sesiwn yn symud i slot rhydd arall."
+ "If you are busy then, mark the slot and the session moves to another free slot.": "Os ydych chi’n brysur bryd hynny, marciwch y slot ac mae’r sesiwn yn symud i slot rhydd arall.",
+ "New here? Get your plan in 3 steps": "Newydd yma? Cewch eich cynllun mewn 3 cham",
+ "1. Which days do you have lectures?": "1. Ar ba ddiwrnodau mae gennych chi ddarlithoedd?",
+ "2. Mostly mornings or afternoons?": "2. Boreau neu brynhawniau, gan amlaf?",
+ "Mornings": "Boreau",
+ "Afternoons": "Prynhawniau",
+ "Both": "Y ddau",
+ "Make my plan": "Gwneud fy nghynllun",
+ "Pick at least one day.": "Dewiswch o leiaf un diwrnod.",
+ "Your week is ready. Tap any slot to change it.": "Mae’ch wythnos yn barod. Tapiwch unrhyw slot i’w newid."
 }
