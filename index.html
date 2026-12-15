@@ -2387,7 +2387,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
-        <li>We don’t use advertising or cookies, we count visits without identifying you, and we never sell your information.</li>
+        <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are, and we never sell your information.</li>
         <li class="localonly">You can delete everything stored on this device at any time, using the button below.</li>
         <li class="cloudonly">You can delete what is stored on this device, or your whole account, at any time.</li>
       </ul>
@@ -2436,6 +2436,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
     <p id="privCounts">We also count a few anonymous actions, such as building a first plan, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
+    <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It keeps a random visitor ID in your browser’s local storage (not a cookie) so repeat visits can be counted, and it doesn’t see your name or email or connect to your account. The text of what you tap is not recorded. Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelifts/" target="_blank" rel="noopener noreferrer">@LectureLifts</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -2449,6 +2450,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       <li><strong>Google</strong>, for the early-list form, and only if you open it. If you tap “Add to Google Calendar”, the session details you choose are passed to Google Calendar.</li>
       <li><strong>Our hosting provider</strong>, as described above.</li>
       <li><strong>Cloudflare</strong>, which counts visits for us without cookies, as described above.</li>
+      <li><strong>HeyCatch</strong>, which counts page views and taps for us without cookies, as described above.</li>
       <li><strong>Soro</strong>, our blogging service, but only if you open the Blog page. It loads the posts there, so it can see your IP address and device details, as any site you visit does. It isn&rsquo;t loaded anywhere else on LectureLift.</li>
       <li>Anyone else only if the law requires it.</li>
     </ul>
@@ -3300,8 +3302,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     </details>
     <details>
       <summary>Does LectureLift use cookies, ads or tracking?</summary>
-      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits with Cloudflare Web Analytics, which doesn’t use cookies or identify you. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
-      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits with Cloudflare Web Analytics, which doesn’t use cookies or identify you. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
     </details>
     <details>
       <summary>Can I import my uni timetable?</summary>
@@ -3876,7 +3878,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       <ul class="feat">
         <li>A place in the “Supported by” section with your name, a short line and a link</li>
         <li>Only one sponsor of each type, so you’ll never sit next to a direct rival</li>
-        <li>No pop-ups, no tracking and no cookies, so students see you on a clean, fast site</li>
+        <li>No pop-ups, no ads and no cookies, so students see you on a clean, fast site</li>
         <li>Monthly, with no long contract</li>
       </ul>
       <p class="plan-note">We only take sponsors that fit a student fitness site, and we choose who appears. Get in touch and we’ll send you the details.</p>
@@ -8669,6 +8671,19 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 (function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
   var s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
   s.setAttribute('data-cf-beacon', JSON.stringify({token:CF_TOKEN, spa:true})); document.body.appendChild(s); })();
+</script>
+<script type="module">
+/* HeyCatch analytics (v112). Live site only, and never with Do Not Track or Global Privacy Control.
+   Loaded from esm.sh with the SDK version pinned (the guide's no-build install). Text on tapped elements is masked.
+    */
+(function(){
+  if(!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
+  if(dnt) return;
+  import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
+    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
