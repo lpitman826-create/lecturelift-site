@@ -11,7 +11,7 @@ for (const v of VIEWS) {
     await page.goto('/#' + v);
     await expect(page.locator('#view-' + v)).toBeVisible();
     await expect(page.locator('main:not([hidden])')).toHaveCount(1);
-    await expect(page.locator('#view-' + v + ' h1:visible')).toHaveCount(1);
+    await expect(page.locator('#view-' + v + ' h1:visible, #view-' + v + ' h2.about-h1:visible')).toHaveCount(1);
     await noSidewaysScroll(page);
     expect(errors).toEqual([]);
   });

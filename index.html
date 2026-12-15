@@ -406,7 +406,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
 <meta name="author" content="Lewis, LectureLift">
 <meta property="og:site_name" content="LectureLift">
 <meta property="og:locale" content="en_GB">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LectureLift","url":"https://lecturelift.co.uk/","description":"A free student planner that fits gym sessions and runs around your lecture timetable.","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en-GB","image":"https://lecturelift.co.uk/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"author":{"@type":"Person","name":"Lewis"},"sameAs":["https://www.instagram.com/lecturelifts/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png","email":"hello@lecturelift.co.uk","description":"LectureLift is a free student planner that fits gym sessions and runs around a lecture timetable. It is built in Cardiff.","founder":{"@type":"Person","name":"Lewis James Pitman"},"sameAs":["https://www.instagram.com/lecturelift/"]},{"@type":"WebApplication","@id":"https://lecturelift.co.uk/#app","name":"LectureLift","url":"https://lecturelift.co.uk/","description":"A free student planner that fits gym sessions and runs around your lecture timetable.","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en-GB","image":"https://lecturelift.co.uk/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"author":{"@id":"https://lecturelift.co.uk/#organization"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}}]}</script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="twitter:image" content="https://lecturelift.co.uk/og-image.jpg">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
@@ -1068,7 +1069,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
 .qlink span{font-size:.85rem; color:var(--muted)}
 .mem{display:none}
 .signedin .pub{display:none!important}
-.signedin h1.mem,.signedin p.mem{display:block}
+.signedin h2.mem,.signedin p.mem{display:block}
 .signedin nav a.mem{display:inline-flex}
 .signedin .hero{grid-template-columns:1fr; padding-top:1.2rem}
 .signedin .hero > div:first-child{max-width:40rem}
@@ -1880,6 +1881,11 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   h1,h2,h3,h4{break-after:avoid}
   .actions,.status,button.chip,.btnrow{display:none!important}
 }
+/* v113: the page has one H1 (the home headline); view titles are H2 but keep the big heading look */
+h2.about-h1,h2.mem,.apphero h2{line-height:1; letter-spacing:-.045em; font-weight:800; word-spacing:.1em; margin:0 0 1.1rem}
+h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
+.apphero h2{margin:.1rem 0 .35rem; font-size:clamp(1.9rem,5.2vw,2.8rem); line-height:1.1; color:inherit}
+.hero h2.mem{margin-bottom:.9rem}
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
 <script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=111';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
@@ -1936,7 +1942,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
       <div class="heroart heroshots pub"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"></div>
-      <h1 class="mem">My planner</h1>
+      <h2 class="mem">My planner</h2>
       <p class="lede mem">Mark your lectures and your training will fit around them. Tap a Gym or Run slot to see the session, then tick it off when it’s done.</p>
       <a class="btn alt mem" href="#checkout">Get Plus</a>
     </div>
@@ -2145,7 +2151,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   </section>
 
   <section class="pub founder compact" aria-label="About the founder">
-    <span class="avatar" aria-hidden="true" data-notr><img src="lewis.jpg" alt="" width="300" height="300"></span>
+    <span class="avatar" data-notr><img src="lewis.jpg" alt="Lewis, who builds LectureLift" width="300" height="300"></span>
     <div class="fbody">
       <p>Built by Lewis, a Cardiff Met business student and rugby player who couldn’t fit the gym around lectures. <a href="#about">Read my story</a></p>
     </div>
@@ -2170,7 +2176,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Our story</p>
-    <h1 class="about-h1">Hi, I’m Lewis, and this is why I’m building LectureLift</h1>
+    <h2 class="about-h1">Hi, I’m Lewis, and this is why I’m building LectureLift</h2>
     <p class="lede">It started with a simple frustration: fitting rugby and gym training around university is harder than it should be.</p>
   </div>
 
@@ -2179,7 +2185,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   </div>
 
   <section class="founder" aria-labelledby="founderH">
-    <span class="avatar" aria-hidden="true" data-notr><img src="lewis.jpg" alt="" width="300" height="300"></span>
+    <span class="avatar" data-notr><img src="lewis.jpg" alt="Lewis, who builds LectureLift" width="300" height="300"></span>
     <div class="fbody">
       <h2 id="founderH">Who’s behind LectureLift</h2>
       <p>I’m Lewis, a Cardiff Met business student and rugby player. I built LectureLift because I couldn’t fit the gym around lectures, and every fitness app planned the workout but ignored my timetable.</p>
@@ -2222,7 +2228,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">With a mate</p>
-    <h1 class="about-h1">Train with a mate</h1>
+    <h2 class="about-h1">Train with a mate</h2>
     <p class="lede">Find the hours you and a friend are both free. Your week comes from the planner. Click the slots where your mate is busy.</p>
   </div>
   <div class="week wide">
@@ -2249,7 +2255,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Training tips</p>
-    <h1 class="about-h1">Five 30-minute gym sessions for busy students</h1>
+    <h2 class="about-h1">Five 30-minute gym sessions for busy students</h2>
     <p class="lede">Short, simple sessions you can fit between lectures. Pick one, then use the planner to find the gap.</p>
   </div>
   <p class="sub">These are general examples, not personalised advice. If you have an injury or a health condition, check with a doctor or a qualified trainer before starting a new routine.</p>
@@ -2334,7 +2340,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Contact</p>
-    <h1 class="about-h1">Contact</h1>
+    <h2 class="about-h1">Contact</h2>
     <p class="lede">Questions, feedback or ideas? I read everything, and I aim to reply within a few days.</p>
   </div>
   <h2 class="vh">Ways to get in touch</h2>
@@ -2371,7 +2377,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 <main id="view-privacy" hidden>
   <div class="about-top">
     <p class="eyebrow">Legal</p>
-    <h1 class="about-h1">Privacy policy</h1>
+    <h2 class="about-h1">Privacy policy</h2>
     <p class="lede">Last updated 7 December 2026. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
@@ -2436,7 +2442,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
     <p id="privCounts">We also count a few anonymous actions, such as building a first plan, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
-    <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It keeps a random visitor ID in your browser’s local storage (not a cookie) so repeat visits can be counted, and it doesn’t see your name or email or connect to your account. The text of what you tap is not recorded. Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+    <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It keeps a random visitor ID in your browser’s local storage (not a cookie) so repeat visits can be counted, and it doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
+    <p id="privHeycatch2">Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelifts/" target="_blank" rel="noopener noreferrer">@LectureLifts</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -2488,7 +2495,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 <main id="view-terms" hidden>
   <div class="about-top">
     <p class="eyebrow">Legal</p>
-    <h1 class="about-h1">Terms of use</h1>
+    <h2 class="about-h1">Terms of use</h2>
     <p class="lede">Last updated 8 December 2026. Please read these before using LectureLift.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
@@ -2548,7 +2555,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Starter plan</p>
-    <h1 class="about-h1">Build my starter plan</h1>
+    <h2 class="about-h1">Build my starter plan</h2>
     <p class="lede">Answer three quick questions and LectureLift sets up your training days and a ready-made programme. You can change everything afterwards.</p>
   </div>
   <div class="quiz">
@@ -2612,7 +2619,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 <main id="view-club" hidden>
   <div class="about-top">
     <p class="eyebrow">Club mode</p>
-    <h1 class="about-h1">Who&rsquo;s free on Tuesday? <span class="soon">Early version</span></h1>
+    <h2 class="about-h1">Who&rsquo;s free on Tuesday? <span class="soon">Early version</span></h2>
     <p class="lede">Plan a squad&rsquo;s training around everyone&rsquo;s lectures. Club mode shows who is free, helps you pick the time most of the squad can make, and gives you one message to send to the team.</p>
     <ol class="clsteps">
       <li><b>1</b><span>Add your squad. Positions are optional.</span></li>
@@ -2874,7 +2881,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Plus</p>
-    <h1 class="about-h1">Get Plus</h1>
+    <h2 class="about-h1">Get Plus</h2>
     <p class="lede" id="coLede">This is a preview of how paying will look. Nothing is charged and no card details are asked for.</p>
   </div>
   <h2 class="vh">Payment</h2>
@@ -2902,7 +2909,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 <main id="view-plus-success" hidden>
   <div class="about-top">
     <p class="eyebrow">Plus</p>
-    <h1 class="about-h1" id="psH">Payment</h1>
+    <h2 class="about-h1" id="psH">Payment</h2>
     <p class="lede" id="psTxt" role="status">This page confirms a payment. No payment has been made yet.</p>
     <div class="actions" id="psAct"><a class="btn" href="#checkout">Get Plus</a></div>
   </div>
@@ -2912,7 +2919,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#club">&larr; Back to club mode</a>
   <div class="about-top">
     <p class="eyebrow">For captains and coaches</p>
-    <h1 class="about-h1">Find the training time most of your squad can make <span class="soon">Early version</span></h1>
+    <h2 class="about-h1">Find the training time most of your squad can make <span class="soon">Early version</span></h2>
     <p class="lede">Every player has a different timetable, so picking a training time usually means a long group chat and a lot of guessing. LectureLift is a free planner that fits gym and running around a student&rsquo;s lectures. Club mode takes that to a squad: see who is free, pick the time, send one message.</p>
     <div class="btnrow"><a class="btn" href="#club">Try club mode</a> <button type="button" class="btn ghost" id="capShareTop">Send this page to a captain</button></div>
   </div>
@@ -2991,7 +2998,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">What&rsquo;s new</p>
-    <h1 class="about-h1">What&rsquo;s new in LectureLift</h1>
+    <h2 class="about-h1">What&rsquo;s new in LectureLift</h2>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
@@ -3118,7 +3125,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Get the app</p>
-    <h1 class="about-h1">Get the LectureLift app</h1>
+    <h2 class="about-h1">Get the LectureLift app</h2>
     <p class="lede">Add LectureLift to your phone or computer so it opens like any other app, straight from your home screen, with no app store needed.</p>
   </div>
   <div class="inst">
@@ -3174,7 +3181,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Safety</p>
-    <h1 class="about-h1">Health and safety</h1>
+    <h2 class="about-h1">Health and safety</h2>
     <p class="lede">Last updated 21 November 2026. Training should make you healthier, so please look after yourself.</p>
   </div>
   <div class="legal">
@@ -3216,7 +3223,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">FAQ</p>
-    <h1 class="about-h1">Frequently asked questions</h1>
+    <h2 class="about-h1">Frequently asked questions</h2>
     <p class="lede">Short answers about how LectureLift works and where it’s going.</p>
   </div>
   <div class="faq">
@@ -3341,7 +3348,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Library</p>
-    <h1 class="about-h1">Exercise library</h1>
+    <h2 class="about-h1">Exercise library</h2>
     <p class="lede">Moves for barbells, machines, cables, dumbbells, bands or your bedroom floor. Search or filter by muscle group, equipment or sport, and each one has a quick how-to and an easy swap.</p>
   </div>
   <div class="exbar">
@@ -3364,7 +3371,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Plus</p>
-    <h1 class="about-h1">LectureLift Plus <span class="soon pub" id="plusSoon">Free right now</span></h1>
+    <h2 class="about-h1">LectureLift Plus <span class="soon pub" id="plusSoon">Free right now</span></h2>
     <p class="lede pub" id="plusLede">Everything in the free planner, plus the extras that keep you consistent. Try every Plus feature free right now.</p>
     <p class="lede mem">Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code, all in one place.</p>
     <a class="btn" href="#checkout">Get Plus</a>
@@ -3480,7 +3487,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <section class="apphero" aria-labelledby="appHello">
     <div class="ah-text">
       <p class="ah-date" id="appDate"></p>
-      <h1 id="appHello">Welcome</h1>
+      <h2 id="appHello">Welcome</h2>
       <p class="ah-sub" id="appMotto"></p>
       <p class="ah-tip" id="appTip"></p>
       <div class="ah-next" id="appNext"></div>
@@ -3654,7 +3661,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
 <main id="view-login" hidden>
   <div class="about-top">
     <p class="eyebrow">Account</p>
-    <h1 class="about-h1">Your LectureLift account</h1>
+    <h2 class="about-h1">Your LectureLift account</h2>
     <p class="lede" id="authLede">Create a profile to get your own space with today’s sessions, your week and your progress. It’s saved on this device only for now. Accounts that work on every device are still being built.</p>
   </div>
   <h2 class="vh">Log in or create an account</h2>
@@ -3771,7 +3778,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
   <a class="backlink" href="#app">← Back to my space</a>
   <div class="about-top">
     <p class="eyebrow">Pricing</p>
-    <h1 class="about-h1">Pricing</h1>
+    <h2 class="about-h1">Pricing</h2>
     <p class="lede" id="prLede">Built for a student budget. The planner is free to use. Plus costs £2.99 a month, and right now you can try it free. Clubs and teams pay less per player.</p>
     <button type="button" class="btn quiet" id="prShare">Send this to a mate</button>
     <p class="plan-note" id="prShareMsg" role="status" aria-live="polite"></p>
@@ -3912,7 +3919,8 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
         <a href="#exercises">Exercises</a>
         <a href="#plus">Plus</a>
         <a class="pub" href="#pricing">Pricing</a>
-        <a href="#club">Club mode</a>
+        <a href="/club/" data-hash="#club">Club mode</a>
+        <a href="/captain/" data-hash="#captain">For captains and coaches</a>
         <a class="instlink" href="#install">Get the app</a>
       </div>
       <div class="fcol" role="group" aria-label="Help">
@@ -8226,7 +8234,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     a.addEventListener('click',function(ev){
       ev.preventDefault();
       var m=document.querySelector('main:not([hidden])'); if(!m) return;
-      var t=m.querySelector('h1')||m; t.setAttribute('tabindex','-1');
+      var t=m.querySelector('h1,h2')||m; t.setAttribute('tabindex','-1');
       try{ t.focus({preventScroll:true}); }catch(e){ t.focus(); }
       try{ t.scrollIntoView(); }catch(e2){}
     });
@@ -8684,6 +8692,10 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + env(safe-area-inset-bot
     m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
   }).catch(function(){});
 })();
+</script>
+<script>
+/* v113: footer links to /club/ and /captain/ are real addresses (so search engines can follow them); a normal tap still opens the view without a reload */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-hash]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=a.getAttribute('data-hash');});
 </script>
 </body>
 </html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blog | LectureLift</title>
-<meta name="description" content="Training and study tips for students, from LectureLift: gym plans that fit around your lectures.">
+<title>Student gym and study tips | LectureLift</title>
+<meta name="description" content="Training and study tips for students: how to fit gym sessions and runs around your lectures. Written for LectureLift, a free student planner.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/blog/">
 <meta property="og:title" content="LectureLift blog">
-<meta property="og:description" content="Training and study tips for students, from LectureLift: gym plans that fit around your lectures.">
+<meta property="og:description" content="Training and study tips for students: how to fit gym sessions and runs around your lectures. Written for LectureLift, a free student planner.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lecturelift.co.uk/blog/">
 <meta property="og:site_name" content="LectureLift">
@@ -24,17 +24,26 @@ h1{margin:.2rem 0 .4rem}
 a{color:#3d5ce0}
 .back{font-weight:700; text-decoration:none}
 .note{font-size:.9rem; opacity:.8}
+h2{font-size:1.15rem; margin:1.6rem 0 .4rem}
+nav.crumbs{font-size:.9rem}
 #soro-blog{margin-top:1.5rem; background:#fff; color:#1a1d2e; border-radius:1rem; padding:1rem; overflow-wrap:anywhere}
 #soro-blog img{max-width:100%; height:auto}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png"},{"@type":"Blog","@id":"https://lecturelift.co.uk/blog/#page","url":"https://lecturelift.co.uk/blog/","name":"LectureLift blog","description":"Training and study tips for students: how to fit gym sessions and runs around your lectures. Written for LectureLift, a free student planner.","inLanguage":"en-GB","dateModified":"2026-12-15","publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://lecturelift.co.uk/blog/"}]}]}</script>
 </head>
 <body>
 <main>
-<a class="back" href="/">&larr; LectureLift</a>
-<h1>Blog</h1>
-<p>Training and study tips for students.</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="/">&larr; LectureLift</a> &rsaquo; Blog</nav>
+<h1>LectureLift blog</h1>
+<p>The LectureLift blog is where we share training and study tips for students. It covers how to fit gym sessions and runs around lectures. New posts appear below.</p>
 <div id="soro-blog"></div>
 <noscript><p>The blog needs JavaScript to show its posts.</p></noscript>
+<h2>More from LectureLift</h2>
+<ul>
+<li><a href="/">The planner: gym plans that fit around your lectures</a></li>
+<li><a href="/club/">Club mode: find a training time for your squad</a></li>
+<li><a href="/captain/">For captains and coaches</a></li>
+</ul>
 <p class="note">This page loads posts from our blogging service, Soro. See the <a href="/#privacy">Privacy page</a>.</p>
 </main>
 <script src="https://app.trysoro.com/api/embed/9f9adda9-f882-4b01-980c-614918905eed" defer></script>
@@ -72,7 +81,9 @@ a{color:#3d5ce0}
   new MutationObserver(function(){ if(busy) return; busy=true; fix(box); busy=false; }).observe(box,{childList:true,subtree:true,characterData:true});
   var s=document.querySelector('.note'); if(s) s.innerHTML='Daw’r postiadau o’n gwasanaeth blogio, Soro. Gweler y <a href="/#privacy">dudalen Preifatrwydd</a>.';
   var h=document.querySelector('h1'); if(h) h.textContent='Blog';
-  var pp=document.querySelector('main > p'); if(pp) pp.textContent='Awgrymiadau hyfforddi ac astudio i fyfyrwyr.';
+  var pp=document.querySelector('main > p'); if(pp) pp.textContent='Blog LectureLift yw’r lle rydyn ni’n rhannu awgrymiadau hyfforddi ac astudio i fyfyrwyr. Mae’n cynnwys sut i ffitio sesiynau campfa a rhediadau o gwmpas darlithoedd. Mae postiadau newydd yn ymddangos isod.';
+  var h2=document.querySelector('main > h2'); if(h2) h2.textContent='Mwy gan LectureLift';
+  var rl=document.querySelectorAll('main > ul a'); var rw=['Y cynlluniwr: cynlluniau campfa sy’n ffitio o gwmpas eich darlithoedd','Modd clwb: dod o hyd i amser hyfforddi i’ch carfan','I gapteiniaid a hyfforddwyr']; for(var i=0;i<rl.length&&i<rw.length;i++) rl[i].textContent=rw[i];
 }catch(e){}})();
 </script>
 <script type="module">
