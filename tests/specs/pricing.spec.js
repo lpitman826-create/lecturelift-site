@@ -24,7 +24,7 @@ test('sponsor card shows its price and a contact link', async ({ page }) => {
   const card = page.locator('#sponsorPlan');
   await expect(card).toBeVisible();
   await expect(card).toContainText('From £25');
-  await expect(card).toContainText('No pop-ups, no tracking and no cookies');
+  await expect(card).toContainText('No pop-ups, no ads and no cookies');
   const href = await page.locator('#sponsorAsk').getAttribute('href');
   expect(href).toMatch(/^mailto:hello@lecturelift\.co\.uk\?subject=Sponsoring%20LectureLift/);
   const box = await page.locator('#sponsorAsk').boundingBox();

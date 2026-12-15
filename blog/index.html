@@ -75,5 +75,18 @@ a{color:#3d5ce0}
   var pp=document.querySelector('main > p'); if(pp) pp.textContent='Awgrymiadau hyfforddi ac astudio i fyfyrwyr.';
 }catch(e){}})();
 </script>
+<script type="module">
+/* HeyCatch analytics (v112). Live site only, and never with Do Not Track or Global Privacy Control.
+   Loaded from esm.sh with the SDK version pinned (the guide's no-build install). Text on tapped elements is masked.
+    */
+(function(){
+  if(!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
+  if(dnt) return;
+  import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
+    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
