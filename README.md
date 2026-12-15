@@ -22,7 +22,7 @@ Then open http://localhost:8000 in a browser.
 
 ## Contact
 
-Questions or feedback: hello@lecturelift.co.uk, or @LectureLifts on Instagram.
+Questions or feedback: hello@lecturelift.co.uk, or @LectureLift on Instagram.
 
 ## Tests
 
