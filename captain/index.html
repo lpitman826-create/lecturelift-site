@@ -27,14 +27,35 @@
 body{font:1.05rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:2rem 1.2rem; color:#1a1d2e; background:#f6f7fb}
 main{max-width:34rem; margin:3rem auto}
 a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius:.8rem; background:#4868ee; color:#fff; font-weight:700; text-decoration:none}
-@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} }
+@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} nav.crumbs a,main p a,main li a{color:#9db1ff} }
+nav.crumbs{font-size:.9rem; margin-bottom:1rem}
+nav.crumbs a{color:#3d5ce0}
+main ul{padding-left:1.2rem}
+main li{margin:.35rem 0}
+main p a,main li a{color:#3d5ce0}
+a.btn,main a.btn{color:#fff}
+h2{font-size:1.25rem; margin:1.6rem 0 .4rem}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png"},{"@type":"WebPage","@id":"https://lecturelift.co.uk/captain/#page","url":"https://lecturelift.co.uk/captain/","name":"For captains and coaches","description":"Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.","inLanguage":"en-GB","dateModified":"2026-12-15","isPartOf":{"@type":"WebSite","name":"LectureLift","url":"https://lecturelift.co.uk/"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"For captains and coaches","item":"https://lecturelift.co.uk/captain/"}]}]}</script>
 </head>
 <body>
 <main>
-<h1>LectureLift</h1>
-<p>Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; For captains and coaches</nav>
+<h1>LectureLift for captains and coaches</h1>
+<p>LectureLift club mode is a free tool that helps a squad find a training time most players can make. It shows who is free in one grid, so nobody has to chase the group chat. It is an early version, built by a student in Cardiff.</p>
 <a class="btn" href="/#captain">Open the captain page</a>
+<h2>How club mode works for a captain</h2>
+<ul>
+<li>You create a squad and send the players a link.</li>
+<li>Each player marks the times they are busy. Only busy blocks are shared, never lecture names.</li>
+<li>The grid shows the slot where the most players are free.</li>
+</ul>
+<h2>Related pages</h2>
+<ul>
+<li><a href="/club/">Club mode: try the squad grid</a></li>
+<li><a href="/blog/">The LectureLift blog: training and study tips</a></li>
+<li><a href="/">LectureLift: gym plans that fit around your lectures</a></li>
+</ul>
 </main>
 <script>location.replace('/#captain');</script>
 <script type="module">

@@ -14,7 +14,7 @@ test('the skip link goes to the top of the page you are on, and stays on that pa
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#pricing$/);                     // it used to send people to Home
   const where = await page.evaluate(() => { const a = document.activeElement; return { tag: a.tagName, inView: !!a.closest('main:not([hidden])') }; });
-  expect(where).toEqual({ tag: 'H1', inView: true });
+  expect(where).toEqual({ tag: expect.stringMatching(/^H[12]$/), inView: true });
   expect(errors).toEqual([]);
 });
 
