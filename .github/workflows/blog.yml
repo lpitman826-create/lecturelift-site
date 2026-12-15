@@ -1,0 +1,28 @@
+name: Update blog
+# Builds /blog/ from the HeyCatch API into plain HTML and commits it when something changed.
+# Needs the repository secret HEYCATCH_API_KEY (Settings > Secrets and variables > Actions).
+on:
+  schedule: [{ cron: '*/30 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-blog
+  cancel-in-progress: false
+jobs:
+  blog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --prefix tools sanitize-html@2
+      - run: node tools/build-blog.mjs
+        env:
+          HEYCATCH_API_KEY: ${{ secrets.HEYCATCH_API_KEY }}
+      - run: |
+          git config user.name "LectureLift blog"; git config user.email "hello@lecturelift.co.uk"
+          git add blog sitemap.xml
+          git diff --cached --quiet || (git commit -m "Update blog from HeyCatch" && git pull --rebase -q && git push)
