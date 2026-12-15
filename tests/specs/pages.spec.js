@@ -56,10 +56,9 @@ test('skip link is a comfortable 44px tap target', async ({ page }) => {
   expect(box.height).toBeGreaterThanOrEqual(44);
 });
 
-test('@quick /blog/ page has the Soro embed; the app never loads it', async ({ page }) => {
+test('@quick /blog/ page is built from HeyCatch; the app never loads Soro', async ({ page }) => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '../../blog/index.html'), 'utf8');
-  expect(html).toContain('<div id="soro-blog"></div>');
-  expect(html).toContain('https://app.trysoro.com/api/embed/9f9adda9-f882-4b01-980c-614918905eed');
+  expect(html).not.toContain('trysoro.com');
   const app = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
   expect(app).not.toContain('trysoro.com');
   await page.goto('/#home');
