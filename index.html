@@ -6776,12 +6776,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(el) el.textContent=nm+(st&&st.admin?' (coach)':' (player preview)');
     if(mo&&st){ mo.textContent=nm.charAt(0).toUpperCase(); if(st.def){ mo.style.background='var(--accent)'; mo.style.color='var(--accent-ink)'; } else { mo.style.background=st.c; mo.style.color=ink(st.c); } }
   }
+  document.addEventListener('ll-plus-changed',function(){ if(typeof apply==='function') apply(); });
   function apply(){
     var t=document.getElementById('plusBarTxt'), a=document.getElementById('plusBarLink');
     root.removeAttribute('data-club'); root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
     if(st){ if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); } }
     var fe=document.getElementById('faqEnds'); if(fe) fe.hidden=!((window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():'');
-    if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; t.textContent=(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
+    if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; var bi=(window.LLPlus&&window.LLPlus.info)?window.LLPlus.info():null, bd=(bi&&bi.bonusUntil&&!(window.LLPlus.isPaid&&window.LLPlus.isPaid()))?Math.ceil((new Date(bi.bonusUntil).getTime()-Date.now())/864e5):0; t.textContent=bd>0?('Your free Plus ends in '+bd+(bd===1?' day':' days')+'. Keep it from £2.99 a month.'):(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
     if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
     out.hidden=!!st; inn.hidden=!st;
     var ad=document.getElementById('clubAdmin'), co=document.getElementById('clubCoach');
