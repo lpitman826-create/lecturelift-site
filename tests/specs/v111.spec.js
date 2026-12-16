@@ -33,7 +33,7 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   await page.click('#qsGo');
   await expect(sb).toBeHidden();
   expect(marked(await savedWeek(page))).toEqual(['1:3', '1:4', '1:5', '3:3', '3:4', '3:5']);   // 9:00 to 12:00 on Tue and Thu
-  await expect(page.locator('#toastMsg')).toHaveText('Your week is ready. Tap any slot to change it.');
+  await expect(page.locator('#toastMsg')).toHaveText('Your plan is ready. Tap a Gym or Run slot to see the session.');
   await expect(page.locator('#dayPick [data-showday="1"]')).toHaveAttribute('aria-pressed', 'true');   // phones show a day with lectures
   await expect(page.locator('#plan li').first()).toBeVisible();                                       // sessions were placed
   await page.reload();
@@ -117,7 +117,16 @@ test('quick start and its messages read in Welsh', async ({ page }) => {
   await expect(page.locator('#qsMsg')).toHaveText('Dewiswch o leiaf un diwrnod.');
   await page.click('#startBar [data-qsday="2"]');
   await page.click('#qsGo');
-  await expect(page.locator('#toastMsg')).toHaveText('Mae’ch wythnos yn barod. Tapiwch unrhyw slot i’w newid.');
+  await expect(page.locator('#toastMsg')).toHaveText('Mae’ch cynllun yn barod. Tapiwch slot Campfa neu Redeg i weld y sesiwn.');
   await expect(page.locator('#keepTip')).toContainText('Crëwch gyfrif am ddim');
   expect(await page.evaluate(() => window.__misses)).toEqual([]);
+});
+
+test('@quick v120 quick start lands on the plan, not the grid', async ({ page }) => {
+  await page.goto('/#planner');
+  await page.click('#startBar [data-qsday="0"]');
+  await page.click('#qsGo');
+  const head = page.locator('#summary');
+  await expect(head).toBeInViewport();
+  await expect(page.locator('#plan li').first()).toBeVisible();
 });
