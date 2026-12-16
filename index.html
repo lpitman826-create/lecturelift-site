@@ -475,6 +475,8 @@ button.c.e:hover{background:var(--lecture)}
 .chip{font:inherit; font-size:.9rem; padding:.4rem .8rem; border-radius:2rem; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer}
 .plusbar{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.4rem .8rem; margin:.2rem 0 1rem; padding:.55rem 1rem; border-radius:2rem; background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), color-mix(in srgb, var(--accent) 6%, var(--surface))); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size:.92rem; color:var(--ink)}
 .plusbar[hidden],.plusbar[data-gone]{display:none}
+.soon[hidden]{display:none!important}
+.plus-paid .plusbar,.plus-paid a[href="#checkout"]:not(#pnGo){display:none!important}
 :root:not(.signedin):has(#view-home:not([hidden])) .plusbar{display:none}
 .plusnudge{position:fixed; left:.75rem; right:.75rem; bottom:calc(.75rem + env(safe-area-inset-bottom)); max-width:30rem; margin:0 auto; z-index:60; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:1rem; padding:1rem 1.1rem; box-shadow:0 18px 40px -12px rgba(20,30,70,.45)}
 .plusnudge[hidden]{display:none}
@@ -2145,8 +2147,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <a class="fcard" href="#exercises"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></i><strong>Exercise library</strong><span class="fd">Search 165 moves by muscle group, equipment or sport. Each one has a how-to and an easy swap.</span><span class="go">Browse exercises</span></a>
       <a class="fcard" href="#mate"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></i><strong>Train with a mate</strong><span class="fd">Find the hours you and a friend are both free, then pick a session to do together.</span><span class="go">Find shared time</span></a>
       <a class="fcard" href="#tips"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></i><strong>30-minute sessions</strong><span class="fd">Five short gym sessions you can fit between lectures, with no guesswork.</span><span class="go">See the sessions</span></a>
-      <a class="fcard" href="#plus"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></i><strong>Plus extras</strong><span class="fd">Ready-made programmes, saved weeks, calendar reminders and progress. Free to try right now.</span><span class="go">Try Plus</span></a>
-      <a class="fcard" href="#club"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></i><strong>Club mode</strong><span class="fd">One login for a whole squad, every Plus feature unlocked and the site in your club’s colours. Try the preview.</span><span class="go">Try club mode</span></a>
+      <a class="fcard" href="#plus"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></i><strong>Plus extras</strong><span class="fd">Ready-made programmes, saved weeks, calendar reminders and progress, from £2.99 a month.</span><span class="go">Try Plus</span></a>
+      <a class="fcard" href="#club"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></i><strong>Club mode</strong><span class="fd">Find a training time for your squad, in your club’s colours. The Club plan gives the whole squad Plus. Try club mode.</span><span class="go">Try club mode</span></a>
     </div>
   </section>
 
@@ -2378,7 +2380,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Privacy policy</h2>
-    <p class="lede">Last updated 7 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 16 December 2026. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -2387,7 +2389,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <ul>
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
         <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
-        <li>Your invite code, and the code of the friend who invited you if you came from an invite link, are kept on this device only. They are used to give out free months of Plus when accounts open. Delete your data here to remove them.</li>
+        <li>Your invite code, and the code of the friend who invited you if you came from an invite link, are kept on this device only. They are used to give out free months of Plus. Delete your data here to remove them.</li>
         <li>Your text size and language choices and the last page you used are kept on this device only, so the site can open where you left off. Delete your data here to remove them.</li>
         <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
@@ -2495,7 +2497,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Terms of use</h2>
-    <p class="lede">Last updated 8 December 2026. Please read these before using LectureLift.</p>
+    <p class="lede">Last updated 16 December 2026. Please read these before using LectureLift.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -3274,15 +3276,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </details>
     <details>
       <summary>Can I cancel Plus or get a refund?</summary>
-      <p>Yes, once payments open. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
+      <p>Yes. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
       <summary>What is club mode?</summary>
-      <p>Club mode is an early version of a tool for captains and coaches. You add your squad, see when everyone is free, pick the time most of the squad can make, add a week of sessions and a message, and players tick sessions off. For now it saves everything on one device only, so shared squads across phones are not live yet. You can try it on the <a href="#club">Club mode page</a>, which opens with an empty squad for you to fill in.</p>
+      <p>Club mode is an early version of a tool for captains and coaches. You add your squad, see when everyone is free, pick the time most of the squad can make, add a week of sessions and a message, and players tick sessions off. On its own it saves everything on one device. Shared squads, where players share their busy times from their own phones, are an early pilot. You can try it on the <a href="#club">Club mode page</a>, which opens with an empty squad for you to fill in.</p>
     </details>
     <details>
       <summary>Is there a plan for clubs and teams?</summary>
-      <p>A club plan will be £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ will be £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. Neither is open yet. You can try club mode on the <a href="#club">Club mode page</a>, and register your club’s interest on the Pricing page.</p>
+      <p>The Club plan is £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ will be £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. The Club plan is open now and Club+ is not open yet. You can try club mode on the <a href="#club">Club mode page</a>, and see the Club plan on the Pricing page.</p>
     </details>
     <details>
       <summary>Can my coach or captain see my timetable?</summary>
@@ -3576,7 +3578,6 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <section class="pcard refcard" id="appRefer" aria-labelledby="appRefH">
     <h3 id="appRefH">Invite a friend, get a free month</h3>
     <p class="plan-note">Send a friend your invite link. For each friend who joins with it, you get one free month of Plus, up to 12 months. Your friend gets a free month too.</p>
-    <p class="plan-note"><span class="soon">Coming soon</span> Free months are added when accounts open. Invite people now and they will count then.</p>
     <p class="refcode">Your invite code: <strong id="refCode" data-notr>------</strong></p>
     <div class="actions"><button type="button" class="btn" id="refShare">Send my invite link</button> <a class="btn wa" id="refWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp<span class="vh"> (opens in a new tab)</span></a></div>
     <p class="plan-note" id="refMsg" role="status" aria-live="polite"></p>
@@ -6115,10 +6116,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var codeEl=$('refCode'), sh=$('refShare'), wa=$('refWa'), msg=$('refMsg'), box=$('refBox'), from=$('refFrom');
       if(!codeEl) return;
       codeEl.textContent=myCode();
-      var txt='I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus when accounts open:';
+      var txt='I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus:';
       if(wa){ wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+link()); }
       var f=get(FK,memF);
-      if(from && f && OK.test(f)){ from.textContent='A friend invited you (code '+f+'). When accounts open, you both get a free month of Plus.'; from.hidden=false; }
+      if(from && f && OK.test(f)){ from.textContent='A friend invited you (code '+f+'). You both get a free month of Plus.'; from.hidden=false; }
       function say(t){ if(msg){ msg.textContent=''; setTimeout(function(){ msg.textContent=t; },30); } }
       function manual(){ if(box){ box.value=link(); box.hidden=false; try{ box.focus(); box.select(); }catch(e){} } say('Copy your link from the box below.'); }
       if(sh){ sh.addEventListener('click',function(){
@@ -7833,6 +7834,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if (mg){ mg.hidden = !(live && pu && inf && inf.status && inf.status !== 'none'); if (pu) mg.href = pu; }
     var pd = $('acctPastDue'); if (pd) pd.hidden = !(live && inf && inf.status === 'past_due');
   }
+  function paintPaid(){ document.documentElement.classList.toggle('plus-paid', !!(live && P.isPlus())); }
+  document.addEventListener('ll-plus-changed', paintPaid); A.onChange(paintPaid); paintPaid();
   document.addEventListener('ll-plus-changed', paintAcct);
   window.addEventListener('hashchange', function(){ if (location.hash === '#app'){ paintAcct(); if (live) P.refresh(); } });
   [['acctMake', '#signup'], ['acctLogin', '#login']].forEach(function(x){
@@ -7859,7 +7862,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     homePlus: 'See Plus',
     prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page and cancel any time.',
     prNote: 'Cancel any time. Full refund within 14 days of your first payment.',
-    termsPlus: 'Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. Club and Club+ are still previews and no payment is taken for them. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
+    termsPlus: 'Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
   };
   if (live){
     document.documentElement.classList.add('plus-live');
@@ -8123,7 +8126,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="plusnudge" id="plusNudge" hidden role="dialog" aria-labelledby="pnTitle" aria-describedby="pnTxt">
     <p class="pn-t" id="pnTitle"></p>
     <p class="pn-x" id="pnTxt"></p>
-    <div class="pn-b"><a class="btn" id="pnGo" href="#checkout">Try Plus free</a><button type="button" class="btn alt" id="pnNo">Not now</button></div>
+    <div class="pn-b"><a class="btn" id="pnGo" href="#checkout">Get Plus</a><button type="button" class="btn alt" id="pnNo">Not now</button></div>
   </div>
 <script>
 (function(){

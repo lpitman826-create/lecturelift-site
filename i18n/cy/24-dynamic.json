@@ -153,7 +153,6 @@
  "See Plus": "Gweld Plus",
  "Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page and cancel any time.": "Popeth sydd yn y cynllun am ddim, a hefyd pethau ychwanegol sy’n ei gwneud hi’n haws dal ati. Talwch â cherdyn ar dudalen ddiogel Stripe a gallwch ganslo unrhyw bryd.",
  "Cancel any time. Full refund within 14 days of your first payment.": "Gallwch ganslo unrhyw bryd. Ad-daliad llawn o fewn 14 diwrnod i’ch taliad cyntaf.",
- "Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. Club and Club+ are still previews and no payment is taken for them. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.": "Mae Plus yn costio £2.99 y mis neu £19.99 y flwyddyn ac yn cael ei dalu â cherdyn drwy Stripe. Mae’r cynllun Clwb a’r cynllun Clwb+ yn dal i fod yn rhagolygon, a does dim taliad yn cael ei gymryd amdanyn nhw. Gall nodweddion a phrisiau newid, a fyddwn ni byth yn codi tâl arnoch chi heb ddweud wrthych chi’n glir yn gyntaf a chael eich cytundeb. Gweler “Canslo ac ad-daliadau” isod.",
  "You already have Plus": "Mae gennych chi Plus yn barod",
  "Continue to secure payment": "Ymlaen i’r taliad diogel",
  "Log in to continue": "Mewngofnodi i barhau",
@@ -419,5 +418,6 @@
  "Coach note": "Nodyn yr hyfforddwr",
  "Add a short note for a day, such as where to meet or what to bring. Players in this squad see it on that day. Leave a day empty for no note.": "Ychwanegwch nodyn byr ar gyfer diwrnod, fel ble i gwrdd neu beth i’w ddod. Mae chwaraewyr y garfan hon yn ei weld ar y diwrnod hwnnw. Gadewch ddiwrnod yn wag os nad oes nodyn.",
  "Save notes": "Cadw’r nodiadau",
- "Notes saved. Players see them on that day.": "Nodiadau wedi’u cadw. Mae’r chwaraewyr yn eu gweld ar y diwrnod hwnnw."
+ "Notes saved. Players see them on that day.": "Nodiadau wedi’u cadw. Mae’r chwaraewyr yn eu gweld ar y diwrnod hwnnw.",
+ "Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.": "Mae Plus yn costio £2.99 y mis neu £19.99 y flwyddyn ac yn cael ei dalu â cherdyn drwy Stripe. Mae’r cynllun Clwb yn £30 y mis. Mae Clwb+ yn dal i fod yn rhagolwg, a does dim taliad yn cael ei gymryd amdano. Gall nodweddion a phrisiau newid, a fyddwn ni byth yn codi tâl arnoch chi heb ddweud wrthych chi’n glir yn gyntaf a chael eich cytundeb. Gweler “Canslo ac ad-daliadau” isod."
 }
