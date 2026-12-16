@@ -3,6 +3,13 @@
 const { test, expect } = require('@playwright/test');
 const { watchErrors } = require('./helpers');
 
+// Written for the free-preview days: these tests need Plus unlocked, so they pin preview mode (live mode is covered by the launch spec).
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith('every page reads in Welsh')) return;
+  await page.addInitScript(() => { window.LL_CONFIG = { accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' }, plus: { mode: 'preview', links: {} } }; });
+});
+
+
 const MONDAY = new Date('2026-12-07T10:00:00');
 const EXAMPLE_MON = [0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0];   // Monday in the example week
 
