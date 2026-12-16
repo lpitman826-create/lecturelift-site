@@ -79,7 +79,7 @@ returns table (name text)
 language sql stable security definer set search_path = public as
 $$ select s.name from squads s where s.join_code = upper(trim(p_code)) $$;
 
--- Join (or update your sharing in) a squad. Up to 60 players per squad.
+-- Join (or update your sharing in) a squad. Up to 30 players across a coach's squads (see supabase-club-cap.sql).
 create or replace function public.join_squad(p_code text, p_name text, p_busy text[])
 returns table (squad_id uuid, name text)
 language plpgsql security definer set search_path = public as $$
