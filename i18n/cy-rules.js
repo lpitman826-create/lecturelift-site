@@ -160,7 +160,7 @@ add('Compared with everyone on Plus yearly \\('+PR+' a month\\)', function(m){ r
 add(PR+' a month, founding member price \\(usually '+PR+'\\)', function(m){ return m[1]+' y mis, pris aelod sefydlu ('+m[2]+' fel arfer)'; });
 add(PR+' a year, founding member price \\(usually '+PR+'\\)', function(m){ return m[1]+' y flwyddyn, pris aelod sefydlu ('+m[2]+' fel arfer)'; });
 add('Founding member price: Plus from '+PR+' a month\\.', function(m){ return 'Pris aelod sefydlu: Plus o '+m[1]+' y mis.'; });
-add('Try Plus free for 14 days\\. Nothing is taken during the trial and you can cancel any time\\. Founding members pay '+PR+' a month and keep that price while they stay subscribed\\.', function(m,L){ return L.t('Try Plus free for 14 days. Nothing is taken during the trial and you can cancel any time.')+' Mae aelodau sefydlu yn talu '+m[1]+' y mis ac yn cadw’r pris hwnnw tra byddan nhw’n tanysgrifio.'; });
+add('Plus is £2.99 a month or £19.99 a year\\. You can cancel any time\\. Founding members pay '+PR+' a month and keep that price while they stay subscribed\\.', function(m,L){ return L.t('Plus is £2.99 a month or £19.99 a year. You can cancel any time.')+' Mae aelodau sefydlu yn talu '+m[1]+' y mis ac yn cadw’r pris hwnnw tra byddan nhw’n tanysgrifio.'; });
 add('This feature is part of Plus', function(){ return 'Mae’r nodwedd hon yn rhan o Plus'; });
 add('(.+) is part of Plus', function(m,L){ var a=T(L,m[1]); return a==null?null:a+': rhan o Plus'; });
 add('Plus, (monthly|yearly)', function(m){ return 'Plus, '+(m[1]==='monthly'?'yn fisol':'yn flynyddol'); });

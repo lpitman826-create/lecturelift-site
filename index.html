@@ -63,7 +63,7 @@ try{
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
-  plus: { mode: 'preview', endsOn: '2026-12-31', links: { monthly: 'https://buy.stripe.com/test_aFa3cw2zeeuC70qacD1oI00', yearly: 'https://buy.stripe.com/test_00w4gA0r61HQ84u0C31oI01', term: '', club: '' }, portal: 'https://billing.stripe.com/p/login/test_aFa3cw2zeeuC70qacD1oI00',
+  plus: { mode: 'preview', endsOn: '2026-12-31', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
@@ -2519,9 +2519,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <h2>Cancellation and refunds</h2>
     <p id="termsRefIntro">Plus payments are not open yet. This is how cancelling and refunds will work when they open.</p>
     <p><strong>Cancelling.</strong> You can cancel Plus at any time from My space, using Manage subscription. Cancelling stops the next payment. You keep Plus until the end of the period you have already paid for, then your account goes back to the free version. Your plans and saved weeks stay.</p>
-    <p><strong>Free trial.</strong> Plus starts with a 14-day free trial. You give your card details to start it, but nothing is taken during the trial. If you cancel before the trial ends, you are not charged. If you do not cancel, the trial turns into the paid plan you picked and the first payment is taken when the trial ends.</p>
+    <p><strong>Billing.</strong> Monthly and yearly plans have no free trial. The first payment is taken when you subscribe, and the plan renews each month or year until you cancel.</p>
     <p id="termsFounding" hidden><strong>Founding member price.</strong> Some early members subscribe at a lower founding member price. If you do, you keep that price for as long as your subscription continues without a break, and we will not raise it during that time. If you cancel and come back later, the price on offer at that time applies. We can close the founding offer to new members at any time.</p>
-    <p><strong>14-day refund.</strong> If you change your mind, you can ask for a full refund within 14 days of your first payment (the first payment after any free trial). Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> with the email address on your account. We will refund you within 14 days of agreeing to it, to the card you paid with.</p>
+    <p><strong>14-day refund.</strong> If you change your mind, you can ask for a full refund within 14 days of your first payment. Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> with the email address on your account. We will refund you within 14 days of agreeing to it, to the card you paid with.</p>
     <p><strong>After 14 days.</strong> We do not refund part-used months or years, but you can still cancel so you are not charged again. If something went wrong, such as a double charge or Plus not switching on after you paid, email us and we will put it right.</p>
     <p><strong>Renewals.</strong> Monthly plans renew every month and yearly plans every year, at the price shown when you signed up, until you cancel. Stripe emails you a receipt each time. If we change the price, we will tell you before your next payment.</p>
     <p><strong>Term pass.</strong> A term pass is one payment of £7.99 that gives you Plus for 12 weeks. It has no free trial, does not renew and there is nothing to cancel. When the 12 weeks end you go back to the free version, and your plans and saved weeks stay. You can ask for a full refund within 14 days of paying.</p>
@@ -2894,10 +2894,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       </div>
       <dl class="plan-dl" id="coSummary"></dl>
       <p class="plan-note" id="coNote"></p>
-      <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know the 14-day free trial turns into the paid plan unless I cancel before it ends, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
+      <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know my plan renews until I cancel, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
       <p class="status" id="coAgreeMsg" role="alert"></p>
       <button type="button" class="btn" id="coPay" disabled aria-disabled="true">Payments open soon</button>
-      <p class="plan-note" id="coPolicy">14-day free trial first, cancel any time. Full refund within 14 days of your first payment. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
+      <p class="plan-note" id="coPolicy">Cancel any time. Full refund within 14 days of your first payment. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coPolicyTerm" hidden>One payment, no free trial and no renewal. Full refund within 14 days of paying. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coFree" style="margin-top:1rem">Plus is free to try now on the <a href="#plus">Plus page</a>. When payments open, you’ll be able to cancel any time. Want to know when? <a href="#join">Join the early list</a>.</p>
       <p class="plan-note">Buying for a team? See the <a href="#pricing">club plans</a>: £30 a month covers up to 30 players, and Club+ adds just 75p a month for each player after the first 30.</p>
@@ -3270,11 +3270,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </details>
     <details id="faqEnds">
       <summary>When does free Plus end, and what will it cost?</summary>
-      <p>Plus is free to try until 31 December. After that, Plus costs £2.99 a month or £19.99 a year, or you can buy a £7.99 term pass (one payment for 12 weeks, no renewal). The planner itself stays free. Monthly and yearly plans start with a 14-day free trial, and you can ask for a full refund within 14 days of your first payment, or of paying for a term pass. The details are in the <a href="#terms">Terms</a>.</p>
+      <p>Plus is free to try until 31 December. After that, Plus costs £2.99 a month or £19.99 a year, or you can buy a £7.99 term pass (one payment for 12 weeks, no renewal). The planner itself stays free. You can cancel any time, and you can ask for a full refund within 14 days of your first payment, or of paying for a term pass. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
       <summary>Can I cancel Plus or get a refund?</summary>
-      <p>Yes, once payments open. Plus starts with a 14-day free trial, and if you cancel before it ends you are not charged. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
+      <p>Yes, once payments open. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
       <summary>What is club mode?</summary>
@@ -5589,7 +5589,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var n=el('plusNudge'); if(!n) return;
       var fo=(window.LLPlus&&window.LLPlus.founding)?window.LLPlus.founding():{active:false};
       el('pnTitle').textContent=feature+' is part of Plus';
-      el('pnTxt').textContent='Try Plus free for 14 days. Nothing is taken during the trial and you can cancel any time.'+(fo.active?' Founding members pay '+fo.monthly+' a month and keep that price while they stay subscribed.':'');
+      el('pnTxt').textContent='Plus is £2.99 a month or £19.99 a year. You can cancel any time.'+(fo.active?' Founding members pay '+fo.monthly+' a month and keep that price while they stay subscribed.':'');
       nudgeFrom=from||null; n.hidden=false;
       try{ el('pnGo').focus({preventScroll:true}); }catch(x){}
     }
@@ -6700,7 +6700,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(e1) e1.hidden=isT; if(e2) e2.hidden=!isT; if(e3) e3.hidden=isT; if(e4) e4.hidden=!isT;
     var pay=document.getElementById('coPay'); if(pay){ pay.setAttribute('data-plan',plan); }
     var fo=(window.LLPlus&&window.LLPlus.founding)?window.LLPlus.founding():{active:false};
-    var today=liveNow?'£0.00 today (14-day free trial)':'£0.00 (preview)';
+    var today=liveNow?(plan==='yearly'?(fo.active?fo.yearly:'£19.99'):(fo.active?fo.monthly:'£2.99')):'£0.00 (preview)';
     bm.textContent=fo.active?('Monthly '+fo.monthly):'Monthly £2.99'; by.textContent=fo.active?('Yearly '+fo.yearly):'Yearly £19.99';
     if(plan==='term'){
       sum.innerHTML=row('Plan','Plus term pass')+row('Price','£7.99, one payment')+row('Lasts','12 weeks, then it ends (no renewal)')+row('Due today','£7.99');
@@ -7858,7 +7858,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) costs £2.99 a month or £19.99 a year, and you can cancel any time from your account page. See the Pricing page for the details.',
     homePlus: 'See Plus',
     prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page and cancel any time.',
-    prNote: 'Starts with a 14-day free trial: cancel before it ends and you are not charged. Full refund within 14 days of your first payment.',
+    prNote: 'Cancel any time. Full refund within 14 days of your first payment.',
     termsPlus: 'Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. Club and Club+ are still previews and no payment is taken for them. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
   };
   if (live){
