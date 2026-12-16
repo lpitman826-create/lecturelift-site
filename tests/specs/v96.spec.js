@@ -1,6 +1,13 @@
 // v96: badges, CSV export, free 4-point chart, smart weekly reset, own moves.
 const { test, expect } = require('@playwright/test');
 const { watchErrors, withProfile } = require('./helpers');
+
+// Written for the free-preview days: these tests need Plus unlocked, so they pin preview mode (live mode is covered by the launch spec).
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith('every page reads in Welsh')) return;
+  await page.addInitScript(() => { window.LL_CONFIG = { accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' }, plus: { mode: 'preview', links: {} } }; });
+});
+
 const LOG = 'lecturelift-log-v1';
 const data = { 'Goblet squat': { w: '24', d: '2026-12-07', b: 24, bd: '2026-12-07', h: [['2026-11-23', '16'], ['2026-11-30', '20']] } };
 async function open(page, hash = '#plus') {
