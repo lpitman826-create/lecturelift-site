@@ -1315,7 +1315,7 @@ html[lang=cy] .exhead h3[data-en]::after{content:attr(data-en); display:block; f
   --card-bd:color-mix(in srgb, var(--line) 86%, var(--accent) 14%);
 }
 html{scroll-padding-top:6rem}
-@media (max-width:820px){html{scroll-padding-top:8rem}}
+@media (max-width:820px){html{scroll-padding-top:9.5rem}}
 ::selection{background:color-mix(in srgb, var(--accent) 28%, transparent)}
 
 /* Buttons: pill shaped to match the header and chips */
@@ -5057,8 +5057,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
         box.hidden=true;
         if(viewMode==='day' && picked.indexOf(showDay)<0){ showDay=picked[0]; applyView(); } else { render(); }
-        var vb=document.querySelector('#planner .viewbar'); if(vb && vb.scrollIntoView){ vb.scrollIntoView({block:'start'}); }
-        showToast('Your week is ready. Tap any slot to change it.',function(){ lect=prev; render(); });
+        var vb=el('summary'); vb=vb&&vb.previousElementSibling; if(vb && vb.scrollIntoView){ vb.scrollIntoView({block:'start'}); }   // v120: land on the plan itself, not the grid
+        showToast('Your plan is ready. Tap a Gym or Run slot to see the session.',function(){ lect=prev; render(); });
       });
     })();
     // ---- Import lectures from a calendar (.ics) file. Read in the browser only. ----
