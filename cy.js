@@ -152,7 +152,8 @@ add('\\{(\\d+)\\}Swap for:\\{/\\1\\} (.+)', function(m,L){ var a=T(L,m[2]); retu
 add('Search the exercise library for “(.+)”\\{(\\d+)\\}Library\\{/\\2\\}', function(m){ return 'Chwilio’r llyfrgell ymarferion am “'+m[1]+'”{'+m[2]+'}Llyfrgell{/'+m[2]+'}'; });
 
 /* A move with a different number of sets (long sessions add a set): borrow the Welsh of the same move with another set count. */
-add('([^:]+): (\\d+) × (.+)', function(m,L){ for(var n=2;n<=5;n++){ if(n===+m[2]) continue; var w=L.t(m[1]+': '+n+' × '+m[3]); if(w) return w.replace(n+' ×',m[2]+' ×'); } return null; });
+var setBusy=false;
+add('([^:]+): (\\d+) × (.+)', function(m,L){ if(setBusy) return null; setBusy=true; try{ for(var n=2;n<=5;n++){ if(n===+m[2]) continue; var w=L.t(m[1]+': '+n+' × '+m[3]); if(w) return w.replace(n+' ×',m[2]+' ×'); } }finally{ setBusy=false; } return null; });
 /* ---------- prices ---------- */
 add('Save '+PR+' a month \\((\\d+)% less\\)', function(m){ return 'Arbed '+m[1]+' y mis ('+m[2]+'% yn llai)'; });
 add(PR+' a month \\('+PR+' a year\\)', function(m){ return m[1]+' y mis ('+m[2]+' y flwyddyn)'; });
