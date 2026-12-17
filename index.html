@@ -4285,6 +4285,27 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       return {gym:gym, run:run, chosen:chosen, runs:runs, missed:missed, missedRuns:missedRuns, rested:rested, recovery:recovery};
     }
 
+    /* Default plan for "build muscle": pick the session for each gym day from how many days you train, so two days in a row never hit the same muscles. */
+    var MTAG={'Upper body':'U','Lower body':'L','Push and pull':'U','Full body':'F'};
+    function smartMuscle(days,n){
+      var d=days.slice().sort(function(a,b){ return a-b; }), pool, spaced=true, i;
+      for(i=1;i<d.length;i++){ if(d[i]-d[i-1]<2) spaced=false; }
+      if(n<=1) pool=['Full body'];
+      else if(n===2) pool=spaced?['Full body','Full body']:['Upper body','Lower body'];
+      else if(n===3) pool=spaced?['Upper body','Lower body','Full body']:['Upper body','Lower body','Push and pull'];
+      else if(n===4) pool=['Upper body','Lower body','Push and pull','Lower body'];
+      else if(n===5) pool=['Upper body','Lower body','Push and pull','Lower body','Upper body'];
+      else pool=['Upper body','Lower body','Push and pull','Lower body','Upper body','Lower body'];
+      var out={}, rem=pool.slice(), prevDay=-9, prevTag='';
+      d.forEach(function(day){
+        var pick=-1; if(!rem.length) rem=pool.slice();
+        for(var k=0;k<rem.length;k++){ var tg=MTAG[rem[k]]; if(!(day-prevDay<=1 && (tg==='F'||prevTag==='F'||tg===prevTag))){ pick=k; break; } }
+        if(pick<0) pick=0;
+        out[day]=rem.splice(pick,1)[0]; prevDay=day; prevTag=MTAG[out[day]];
+      });
+      return out;
+    }
+    window.__llSmartMuscle=smartMuscle;
     function buildItems(p){
       var sp=(goal==='sport' && own(sportSets,sport))?sportSets[sport]:null;
       var isRugby=(goal==='sport' && sport==='rugby');
@@ -4292,10 +4313,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var runNames=sp?sp.run:runSets.general;
       var gSess=(gP()!=='none' && progs.gym[gP()])?progs.gym[gP()].sessions:null;
       var rSess=(rP()!=='none' && progs.run[rP()])?progs.run[rP()].sessions:null;
-      var items=[];
+      var items=[], smartSel=null;
+      if(!gSess && !sp && goal==='muscle'){
+        var gd=[]; p.chosen.forEach(function(c){ if(!p.recovery[c[0]] && gd.indexOf(c[0])<0) gd.push(c[0]); });
+        smartSel=smartMuscle(gd,gd.length);
+      }
       p.chosen.forEach(function(c,i){
         var nm, det=null;
         if(p.recovery[c[0]]){ nm='Mobility and recovery'; det=MOB; }
+        else if(smartSel && smartSel[c[0]]){ nm=smartSel[c[0]]; det=enrich(nm,defDetail(nm,isRugby),false); }
         else if(gSess){ var gs=gSess[i%gSess.length]; nm=gs.n; det=enrich(gs.n,gs.d,progs.gym[gP()].quick); }
         else { nm=gymNames[i%gymNames.length]; det=enrich(nm,defDetail(nm,isRugby),false); }
         items.push({d:c[0], s:c[1], run:false, key:c[0]+':'+c[1]+':g', txt:nm+', '+len+' min', detail:det});

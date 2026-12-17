@@ -76,3 +76,24 @@ test('body weight log saves, charts and can be undone', async ({ page }) => {
   await page.click('#bwUndo');
   await expect(page.locator('#bwEmpty')).toBeVisible();
 });
+
+test('default plan never repeats a muscle group on back-to-back days', async ({ page }) => {
+  await page.goto('/#home');
+  const bad = await page.evaluate(() => {
+    const tag = { 'Upper body': 'U', 'Lower body': 'L', 'Push and pull': 'U', 'Full body': 'F' };
+    const bad = [];
+    for (let m = 1; m < 128; m++) {
+      const days = []; for (let d = 0; d < 7; d++) if (m & (1 << d)) days.push(d);
+      const out = window.__llSmartMuscle(days, days.length);
+      if (Object.keys(out).length !== days.length) bad.push('missing ' + days);
+      for (let i = 1; i < days.length; i++) {
+        if (days[i] - days[i - 1] === 1) {
+          const a = tag[out[days[i - 1]]], b = tag[out[days[i]]];
+          if (a === 'F' || b === 'F' || a === b) bad.push(days.join('') + ' ' + out[days[i - 1]] + '>' + out[days[i]]);
+        }
+      }
+    }
+    return bad;
+  });
+  expect(bad).toEqual([]);
+});
