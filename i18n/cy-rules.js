@@ -123,10 +123,12 @@ add('(\\d+) earlier sessions? this week (?:is|are) not ticked\\. If you did (?:i
 add('New milestones?: (.+)\\. Nice work\\.', function(m,L){ var a=list(L,m[1]); if(a==null) return null; return (m[1].indexOf(', ')>-1?'Cerrig milltir newydd: ':'Carreg filltir newydd: ')+a+'. Gwaith da.'; });
 add('Rest timer started for (\\d+) seconds\\.', function(m){ return 'Mae’r amserydd gorffwys wedi dechrau am '+m[1]+' eiliad.'; });
 /* weights people type stay as typed: "Last: 60 kg · 7 Dec · Best: 65 kg · New best!" */
-add('Last: (.+?) · (\\d{1,2}) '+M3+'(?: · Best: (.+?))?(?: · Try (.+?) kg)?( · New best!)?', function(m,L){ return 'Diwethaf: '+K(L,m[1])+' · '+m[2]+' '+MO[m[3]]+(m[4]?' · Gorau: '+K(L,m[4]):'')+(m[5]?' · Rhowch gynnig ar '+m[5]+' kg':'')+(m[6]?' · Gorau newydd!':''); });
+add('Last: (.+?) · (\\d{1,2}) '+M3+'(?: · Best: (.+?))?(?: · Try (.+?) kg)?( · New best!(?: \\+([\\d.]+) kg)?)?', function(m,L){ return 'Diwethaf: '+K(L,m[1])+' · '+m[2]+' '+MO[m[3]]+(m[4]?' · Gorau: '+K(L,m[4]):'')+(m[5]?' · Rhowch gynnig ar '+m[5]+' kg':'')+(m[6]?' · Gorau newydd!'+(m[7]?' +'+m[7]+' kg':''):''); });
 add('Session time (\\d+:\\d{2})', function(m){ return 'Amser y sesiwn '+m[1]; });
 add('Session complete: (\\d+) min, (\\d+) sets?, (\\d+) new bests?', function(m){ return 'Sesiwn wedi’i chwblhau: '+mins(m[1])+', '+m[2]+' set, '+m[3]+' gorau newydd'; });
 add('Best: (.+?)( · New best!)?', function(m,L){ return 'Gorau: '+K(L,m[1])+(m[2]?' · Gorau newydd!':''); });
+add('Up ([\\d.,]+) kg since last time', function(m){ return 'I fyny '+m[1]+' kg ers y tro diwethaf'; });
+add('(\\d+) sessions, up from (\\d+)', function(m){ return m[1]+' sesiwn, i fyny o '+m[2]; });
 add('([\\d.,]+) kg', function(m){ return m[1]+' kg'; });
 add('New badge: (.+)!', function(m,L){ var a=m[1].split(', ').map(function(x){ return K(L,x); }); return (a.length>1?'Bathodynnau newydd: ':'Bathodyn newydd: ')+a.join(', ')+'!'; });
 add('You did (\\d+) of (\\d+) sessions', function(m){ return 'Gwnaethoch '+m[1]+' o '+m[2]+' sesiwn'; });
