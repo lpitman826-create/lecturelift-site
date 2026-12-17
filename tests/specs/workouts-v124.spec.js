@@ -31,3 +31,31 @@ test('moves for the same muscle group sit together', async ({ page }) => {
   const plank = lines.findIndex((l) => /plank|dead bug/i.test(l));
   if (plank > -1) expect(plank).toBe(lines.length - 1);
 });
+
+test('session timer starts, finishes with a recap; library has Watch how', async ({ page }) => {
+  await page.goto('/#home');
+  await page.evaluate(() => (document.querySelector('#grid button.c.g')).click());
+  await expect(page.locator('#sessInfo')).toBeVisible();
+  await page.click('#sessStart');
+  await expect(page.locator('#sessTimer')).toContainText('Session time 0:');
+  await expect(page.locator('#sessStart')).toHaveText('Finish session');
+  await page.locator('#sessList .setb').first().click();
+  await page.click('#sessStart');
+  await expect(page.locator('#sessTimer')).toContainText(/Session complete: 1 min, 1 set, 0 new bests/);
+  await expect(page.locator('#sessDone')).toHaveText('Mark as not done');
+  await page.goto('/#exercises');
+  await page.locator('.exhead').first().click();
+  await expect(page.locator('.excard.open .watch a')).toHaveAttribute('href', /youtube\.com\/results\?search_query=/);
+});
+
+test('next-weight suggestion appears after a previous weight', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('lecturelift-start-v1', String(Date.now() - 15 * 86400000)); });
+  await page.goto('/#home');
+  await page.evaluate(() => (document.querySelector('#grid button.c.g')).click());
+  const name = await page.locator('#sessList li.ex .wlog').first().getAttribute('data-ex');
+  await page.evaluate((n) => { localStorage.setItem('lecturelift-log-v1', JSON.stringify({ [n]: { w: '40', d: '2020-01-01' } })); }, name);
+  await page.goto('/#home');
+  await page.reload();
+  await page.evaluate(() => (document.querySelector('#grid button.c.g')).click());
+  await expect(page.locator('#sessList .wlast').first()).toContainText('Try 42.5 kg');
+});
