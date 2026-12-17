@@ -3990,6 +3990,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       try{ st=+localStorage.getItem(STARTK)||0; if(!st){ st=t; localStorage.setItem(STARTK,String(st)); } }catch(e){ st=t; }
       return Math.floor(Math.max(0,t-st)/604800000)%4;
     }
+    /* Muscle group of a move, so a session lists legs, then chest, back, shoulders, arms and core in a row instead of jumping about. */
+    function muscleRank(l){
+      var n=l.split(':')[0];
+      if(/plank|dead bug|crunch|leg raise|knee raise|pallof|woodchop|bird dog|bicycle|\bab /i.test(n)) return 6;
+      if(/squat|deadlift|\bleg\b|lunge|step-up|hip thrust|glute|hamstring|calf|pull-through|abduction|jump|kickback|good morning/i.test(n)) return 0;
+      if(/curl|triceps|biceps|\bdip\b|pushdown|hammer/i.test(n)) return 4;
+      if(/lateral raise|shoulder press|overhead press|rear delt|reverse pec|face pull|shrug/i.test(n)) return 3;
+      if(/bench|chest|push-up|fly|pec deck|incline|press/i.test(n)) return 1;
+      if(/row|pulldown|pull-up|\blat\b|inverted|chin/i.test(n)) return 2;
+      return 5;
+    }
     function isEx(l){ return /\d\s*×\s*\d/.test(l); }
     /* Make a gym session better: a warm-up that fits the first move, rest and effort guidance, a 4-week build, and a length that fits the time chosen. */
     function enrich(name,det,quick){
@@ -3997,6 +4008,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       det=det.filter(function(l){ return !/^Rest (60|2) to \d* ?\w* ?(seconds|minutes) between|^When every set hits the top/.test(l); });
       var idx=[]; det.forEach(function(l,i){ if(isEx(l)) idx.push(i); });
       if(idx.length<3) return det;
+      if(!/speed|conditioning|circuit|mobility/i.test(name)){
+        var sorted=idx.map(function(i,k){ return {l:det[i],g:muscleRank(det[i]),k:k}; }).sort(function(x,y){ return x.g-y.g || x.k-y.k; });
+        det=det.slice(); idx.forEach(function(i,k){ det[i]=sorted[k].l; });
+      }
       var lower=/lower|leg|squat|glute|quad|ham/i.test(name) || /squat|deadlift|leg press|lunge|hip thrust/i.test(det[idx[0]]);
       var out=[], cut=(len<=30 && idx.length>4)?idx[3]:-1;
       det.forEach(function(l,i){

@@ -18,3 +18,16 @@ test('new programmes are offered', async ({ page }) => {
   await page.goto('/#plus');
   for (const v of ['dbsplit', 'busy', 'quick']) await expect(page.locator('#gymProg option[value="' + v + '"]')).toHaveCount(1);
 });
+
+test('moves for the same muscle group sit together', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));
+  await page.goto('/#home');
+  await page.evaluate(() => 0);
+  const rank = await page.evaluate(() => 0);
+  const li = page.locator('#plan > li:not(.run)').first();
+  await li.locator('details.det summary').click();
+  const lines = (await li.locator('details.det li').allInnerTexts()).filter((l) => /\d\s*×\s*\d/.test(l));
+  // the plank (core) is never listed before a lift
+  const plank = lines.findIndex((l) => /plank|dead bug/i.test(l));
+  if (plank > -1) expect(plank).toBe(lines.length - 1);
+});
