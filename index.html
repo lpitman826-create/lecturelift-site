@@ -2015,9 +2015,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <div class="sess-busy"><span>Busy at this time?</span><button type="button" class="chip" id="sessBlock">Mark as lecture</button></div>
           <ul id="sessList"></ul>
           <div class="actions">
+            <button type="button" class="chip" id="sessStart">Start session</button>
             <button type="button" class="chip" id="sessDone"></button>
             <button type="button" class="chip" id="sessShare">Share this session</button>
           </div>
+          <p class="plan-note" id="sessTimer" role="status" aria-live="polite"></p>
           <p class="plan-note" id="sessShareMsg" role="status" aria-live="polite"></p>
           <div id="sessShareBox" hidden><label class="plan-note" for="sessShareTxt">Copy this and send it to a mate:</label><textarea id="sessShareTxt" rows="6" readonly style="width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;margin-top:.3rem;padding:.5rem;border-radius:.6rem;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></textarea></div>
           <p class="plan-note" id="sessHint">If you are busy then, mark the slot and the session moves to another free slot.</p>
@@ -3393,7 +3395,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <h3><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></i>Ready-made programmes</h3>
       <p class="plan-sub">Choose a programme and your planner fills in the exercises, sets and reps for each session. Tap “See the session” in the planner to view them.</p>
       <div class="row">
-        <label class="per">Gym <select id="gymProg"><option value="none" selected>Simple (default)</option><option value="beginner">Beginner full body</option><option value="split">Upper / lower split</option><option value="rugby">Rugby pre-season strength</option><option value="ppl">Push / Pull / Legs</option><option value="dumbbell">Dumbbells only</option><option value="home">Home bodyweight</option><option value="glutes">Glutes and legs</option><option value="strength">Strength basics (A/B)</option><option value="barbell">Barbell strength (3 days)</option><option value="machines">Machines only (beginner friendly)</option><option value="bodypart">Body part split (5 days)</option><option value="mobility">Mobility and flexibility</option></select></label>
+        <label class="per">Gym <select id="gymProg"><option value="none" selected>Simple (default)</option><option value="beginner">Beginner full body</option><option value="split">Upper / lower split</option><option value="rugby">Rugby pre-season strength</option><option value="ppl">Push / Pull / Legs</option><option value="dumbbell">Dumbbells only</option><option value="home">Home bodyweight</option><option value="glutes">Glutes and legs</option><option value="strength">Strength basics (A/B)</option><option value="barbell">Barbell strength (3 days)</option><option value="machines">Machines only (beginner friendly)</option><option value="bodypart">Body part split (5 days)</option><option value="dbsplit">Dumbbell upper / lower (4 days)</option><option value="busy">Busy week (3 short sessions)</option><option value="quick">15 minutes between lectures</option><option value="mobility">Mobility and flexibility</option></select></label>
         <label class="per">Runs <select id="runProg"><option value="none" selected>Simple (default)</option><option value="walkrun">Start running (walk-run)</option><option value="fivek">Build to 5K</option><option value="rugbyfit">Rugby fitness runs</option><option value="speed">Speed intervals</option><option value="base">Endurance base</option><option value="hills">Hills and strength</option></select></label>
       </div>
       <p class="status" id="progInfo" role="status"></p>
@@ -3978,6 +3980,52 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function gP(){ return plusLocked()?'none':gymProg; }
     function rP(){ return plusLocked()?'none':runProg; }
     var WU='Warm up: 5 min easy cardio, then one light set of each move';
+    var WU_LOW='Warm up: 5 min easy cardio, 10 bodyweight squats, 10 hip hinges, then 2 light ramp-up sets of your first move';
+    var WU_UP='Warm up: 5 min easy cardio, 10 arm circles each way, then 2 light ramp-up sets of your first move';
+    var REST_LINE='Rest 2 to 3 minutes after the big lifts and 60 to 90 seconds after the other moves';
+    var EFFORT_LINE='Effort: stop each set with 1 or 2 reps left in the tank';
+    var WEEK_LINES=['Week 1 of 4: learn the moves and pick weights you could lift 3 more times','Week 2 of 4: keep the same weights and try to add 1 rep to each set','Week 3 of 4: add a little weight (about 2.5 kg) once you hit the top of the rep range','Week 4 of 4: easier week. Do one fewer set of each move and keep the weights light'];
+    var EXTRA_LINE='Extra time: add 1 set to your first two moves and finish with a 5-minute plank and dead bug round';
+    var STARTK='lecturelift-start-v1';
+    function progWeek(){
+      var t=Date.now(), st=0;
+      try{ st=+localStorage.getItem(STARTK)||0; if(!st){ st=t; localStorage.setItem(STARTK,String(st)); } }catch(e){ st=t; }
+      return Math.floor(Math.max(0,t-st)/604800000)%4;
+    }
+    /* Muscle group of a move, so a session lists legs, then chest, back, shoulders, arms and core in a row instead of jumping about. */
+    function muscleRank(l){
+      var n=l.split(':')[0];
+      if(/plank|dead bug|crunch|leg raise|knee raise|pallof|woodchop|bird dog|bicycle|\bab /i.test(n)) return 6;
+      if(/squat|deadlift|\bleg\b|lunge|step-up|hip thrust|glute|hamstring|calf|pull-through|abduction|jump|kickback|good morning/i.test(n)) return 0;
+      if(/curl|triceps|biceps|\bdip\b|pushdown|hammer/i.test(n)) return 4;
+      if(/lateral raise|shoulder press|overhead press|rear delt|reverse pec|face pull|shrug/i.test(n)) return 3;
+      if(/bench|chest|push-up|fly|pec deck|incline|press/i.test(n)) return 1;
+      if(/row|pulldown|pull-up|\blat\b|inverted|chin/i.test(n)) return 2;
+      return 5;
+    }
+    function isEx(l){ return /\d\s*×\s*\d/.test(l); }
+    /* Make a gym session better: a warm-up that fits the first move, rest and effort guidance, a 4-week build, and a length that fits the time chosen. */
+    function enrich(name,det,quick){
+      if(!det || quick) return det;
+      det=det.filter(function(l){ return !/^Rest (60|2) to \d* ?\w* ?(seconds|minutes) between|^When every set hits the top/.test(l); });
+      var idx=[]; det.forEach(function(l,i){ if(isEx(l)) idx.push(i); });
+      if(idx.length<3) return det;
+      if(!/speed|conditioning|circuit|mobility/i.test(name)){
+        var sorted=idx.map(function(i,k){ return {l:det[i],g:muscleRank(det[i]),k:k}; }).sort(function(x,y){ return x.g-y.g || x.k-y.k; });
+        det=det.slice(); idx.forEach(function(i,k){ det[i]=sorted[k].l; });
+      }
+      var lower=/lower|leg|squat|glute|quad|ham/i.test(name) || /squat|deadlift|leg press|lunge|hip thrust/i.test(det[idx[0]]);
+      var out=[], cut=(len<=30 && idx.length>4)?idx[3]:-1;
+      det.forEach(function(l,i){
+        if(cut>-1 && i>cut && isEx(l)) return;
+        if(l===WU) l=lower?WU_LOW:WU_UP;
+        if(len>=60 && idx.indexOf(i)>-1 && idx.indexOf(i)<2){ l=l.replace(/^([^:]+): (\d+) ×/,function(m,a,b){ return a+': '+(+b+1)+' ×'; }); }
+        out.push(l);
+      });
+      out.push(REST_LINE); out.push(EFFORT_LINE); out.push(WEEK_LINES[progWeek()]);
+      if(len>=60) out.push(EXTRA_LINE);
+      return out;
+    }
     var MOB=['5 to 10 min easy walk or bike','Hip flexor stretch: 30 seconds each side','Hamstring stretch: 30 seconds each side','Thoracic rotation: 8 each side','Child\u2019s pose: 1 minute, breathing slowly'];
     var progs={
       gym:{
@@ -4001,25 +4049,26 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         ppl:{label:'Push / Pull / Legs', sessions:[
           {n:'Push day', d:[WU,'Bench press: 3 × 6–8','Incline dumbbell press: 3 × 8–10','Machine shoulder press: 3 × 8–10','Cable fly: 2 × 12','Lateral raise: 3 × 12–15','Triceps pushdown: 3 × 10–12']},
           {n:'Pull day', d:[WU,'Lat pulldown or pull-ups: 3 × 6–10','Barbell row: 3 × 8','Seated cable row: 3 × 10','Face pull: 3 × 15','Barbell curl: 3 × 10–12','Hammer curl: 2 × 12']},
-          {n:'Leg day', d:[WU,'Back squat or leg press: 3 × 6–8','Barbell Romanian deadlift: 3 × 8','Walking lunges: 2 × 10 each leg','Seated leg curl: 3 × 10–12','Leg extension: 2 × 12','Standing calf raise machine: 3 × 12–15']}
+          {n:'Leg day', d:[WU,'Back squat or leg press: 3 × 6–8','Barbell Romanian deadlift: 3 × 8','Walking lunges: 2 × 10 each leg','Seated leg curl: 3 × 10–12','Leg extension: 2 × 12','Standing calf raise machine: 3 × 12–15','Plank: 3 × 30 seconds']}
         ]},
         dumbbell:{label:'Dumbbells only', sessions:[
           {n:'Dumbbell full body A', d:[WU,'Goblet squat: 3 × 10','Dumbbell bench press: 3 × 8–10','Dumbbell row: 3 × 10 each arm','Romanian deadlift: 3 × 10','Farmer carry: 3 × 30 metres']},
-          {n:'Dumbbell full body B', d:[WU,'Bulgarian split squat: 3 × 8 each leg','Dumbbell shoulder press: 3 × 8–10','Step-ups: 3 × 10 each leg','Hammer curl: 2 × 12','Overhead triceps extension: 2 × 12','Dead bug: 3 × 8 each side']},
+          {n:'Dumbbell full body B', d:[WU,'Bulgarian split squat: 3 × 8 each leg','Dumbbell shoulder press: 3 × 8–10','Dumbbell row: 3 × 10 each arm','Step-ups: 3 × 10 each leg','Hammer curl: 2 × 12','Overhead triceps extension: 2 × 12','Dead bug: 3 × 8 each side']},
           {n:'Dumbbell full body C', d:[WU,'Reverse lunge: 3 × 10 each leg','Incline dumbbell press: 3 × 10','Dumbbell row: 3 × 12 each arm','Lateral raise: 3 × 12','Glute bridge holding a dumbbell: 3 × 12','Side plank: 2 × 30 seconds each side']}
         ]},
         home:{label:'Home bodyweight', sessions:[
-          {n:'Home A: legs and push', d:['Warm up: 5 minutes of marching, arm circles and easy squats','Squat: 3 × 15','Push-ups (or incline push-ups): 3 x comfortable reps','Reverse lunge: 3 × 10 each leg','Glute bridge: 3 × 15','Plank: 3 × 30 seconds']},
+          {n:'Home A: legs and push', d:['Warm up: 5 minutes of marching, arm circles and easy squats','Squat: 3 × 15','Push-ups (or incline push-ups): 3 x comfortable reps','Reverse lunge: 3 × 10 each leg','Inverted row under a very sturdy table: 3 × 8–10','Glute bridge: 3 × 15','Plank: 3 × 30 seconds']},
           {n:'Home B: pull and core', d:['Warm up: 5 minutes of marching, arm circles and easy squats','Inverted row under a very sturdy table: 3 × 8–10','Split squat: 3 × 10 each leg','Bird dog: 3 × 10 each side','Dead bug: 3 × 8 each side','Calf raise: 3 × 15']},
           {n:'Home C: full body circuit', d:['Warm up: 5 minutes of marching, arm circles and easy squats','Circuit: squat, push-up, reverse lunge, bicycle crunch, step-back burpee','40 seconds work, 20 seconds rest','3 rounds, 2 minutes rest between rounds']}
         ]},
         glutes:{label:'Glutes and legs', sessions:[
           {n:'Glutes A', d:[WU,'Hip thrust: 4 × 8–10','Romanian deadlift: 3 × 8–10','Bulgarian split squat: 3 × 8 each leg','Hamstring curl: 3 × 12','Cable pull-through: 3 × 12','Glute bridge hold: 2 × 30 seconds']},
-          {n:'Glutes B', d:[WU,'Goblet squat or back squat: 3 × 8–10','Step-ups: 3 × 10 each leg','Walking lunges: 3 × 10 each leg','Banded side steps: 3 × 12 each way','Hip abduction machine: 3 × 12','Calf raise: 3 × 15']}
+          {n:'Glutes B', d:[WU,'Goblet squat or back squat: 3 × 8–10','Step-ups: 3 × 10 each leg','Walking lunges: 3 × 10 each leg','Banded side steps: 3 × 12 each way','Hip abduction machine: 3 × 12','Calf raise: 3 × 15']},
+          {n:'Glutes C', d:[WU,'Hip thrust: 3 × 10','Walking lunges: 3 × 10 each leg','Romanian deadlift: 3 × 8–10','Glute bridge: 3 × 12','Cable pull-through: 3 × 12','Side plank: 2 × 30 seconds each side']}
         ]},
         strength:{label:'Strength basics (A/B)', sessions:[
-          {n:'Strength A', d:[WU,'Back squat: 3 × 5','Bench press: 3 × 5','Barbell row: 3 × 8','Plank: 3 × 30 seconds','Add weight a little at a time, and ask gym staff to check your form on the big lifts']},
-          {n:'Strength B', d:[WU,'Deadlift (light to moderate, strict form): 3 × 5','Overhead press: 3 × 5','Lat pulldown or pull-ups: 3 × 8','Hanging knee raise: 3 × 8','Add weight a little at a time, and ask gym staff to check your form on the big lifts']}
+          {n:'Strength A', d:[WU,'Back squat: 3 × 5','Bench press: 3 × 5','Barbell row: 3 × 8','Romanian deadlift (light): 2 × 10','Plank: 3 × 30 seconds','Add weight a little at a time, and ask gym staff to check your form on the big lifts']},
+          {n:'Strength B', d:[WU,'Deadlift (light to moderate, strict form): 3 × 5','Overhead press: 3 × 5','Lat pulldown or pull-ups: 3 × 8','Goblet squat: 3 × 8–10','Hanging knee raise: 3 × 8','Add weight a little at a time, and ask gym staff to check your form on the big lifts']}
         ]},
         machines:{label:'Machines only (beginner friendly)', sessions:[
           {n:'Machines A: legs, push and core', d:['Warm up: 5 min easy cardio, then one light set of each machine','Leg press: 3 × 10–12','Chest press machine: 3 × 10','Machine shoulder press: 2 × 10–12','Seated leg curl: 3 × 12','Ab crunch machine: 3 × 12','Set each seat so the handles line up with the right part of your body']},
@@ -4035,8 +4084,24 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           {n:'Chest and triceps', d:[WU,'Bench press: 4 × 6–8','Incline dumbbell press: 3 × 8–10','Pec deck: 3 × 12','Close-grip bench press: 3 × 8','Triceps pushdown: 3 × 12']},
           {n:'Back and biceps', d:[WU,'Lat pulldown or pull-ups: 4 × 8','Barbell row: 3 × 8','Seated cable row: 3 × 10','Barbell curl: 3 × 10','Hammer curl: 2 × 12']},
           {n:'Quads and calves', d:[WU,'Back squat: 4 × 6–8','Leg press: 3 × 10','Bulgarian split squat: 3 × 8 each leg','Leg extension: 3 × 12','Standing calf raise machine: 4 × 12']},
-          {n:'Shoulders and core', d:[WU,'Overhead press: 4 × 6–8','Lateral raise: 4 × 12','Rear delt fly: 3 × 15','Dumbbell shrug: 3 × 12','Cable crunch: 3 × 12','Plank: 3 × 40 seconds']},
+          {n:'Shoulders and core', d:[WU,'Overhead press: 4 × 6–8','Lateral raise: 4 × 12','Rear delt fly: 3 × 15','Seated cable row: 3 × 10','Dumbbell shrug: 3 × 12','Cable crunch: 3 × 12','Plank: 3 × 40 seconds']},
           {n:'Hamstrings and glutes', d:[WU,'Barbell Romanian deadlift: 4 × 8','Hip thrust: 4 × 8–10','Seated leg curl: 3 × 12','Cable kickback: 3 × 12 each leg','Hip abduction machine: 3 × 15']}
+        ]},
+        dbsplit:{label:'Dumbbell upper / lower (4 days)', sessions:[
+          {n:'Dumbbell upper A', d:[WU,'Dumbbell bench press: 3 × 8–10','Dumbbell row: 3 × 10 each arm','Dumbbell shoulder press: 3 × 8–10','Hammer curl: 2 × 12','Overhead triceps extension: 2 × 12']},
+          {n:'Dumbbell lower A', d:[WU,'Goblet squat: 3 × 10','Romanian deadlift: 3 × 10','Reverse lunge: 3 × 10 each leg','Glute bridge holding a dumbbell: 3 × 12','Plank: 3 × 30 seconds']},
+          {n:'Dumbbell upper B', d:[WU,'Incline dumbbell press: 3 × 10','Dumbbell row: 3 × 12 each arm','Lateral raise: 3 × 12','Hammer curl: 2 × 12','Dead bug: 3 × 8 each side']},
+          {n:'Dumbbell lower B', d:[WU,'Bulgarian split squat: 3 × 8 each leg','Step-ups: 3 × 10 each leg','Romanian deadlift: 3 × 10','Glute bridge holding a dumbbell: 3 × 12','Side plank: 2 × 30 seconds each side']}
+        ]},
+        busy:{label:'Busy week (3 short sessions)', quick:true, sessions:[
+          {n:'Busy A: legs and push', d:[WU,'Goblet squat: 3 × 8–10','Dumbbell bench press: 3 × 8–10','Plank: 3 × 30 seconds']},
+          {n:'Busy B: pull and hinge', d:[WU,'Romanian deadlift: 3 × 10','Dumbbell row: 3 × 10 each arm','Glute bridge: 3 × 12']},
+          {n:'Busy C: full body', d:[WU,'Split squat: 3 × 8 each leg','Dumbbell shoulder press: 3 × 8–10','Seated cable row: 3 × 10']}
+        ]},
+        quick:{label:'15 minutes between lectures', quick:true, sessions:[
+          {n:'Quick legs and core', d:['Warm up: 2 minutes of marching and easy squats','Squat: 3 × 15','Reverse lunge: 2 × 10 each leg','Plank: 2 × 30 seconds']},
+          {n:'Quick push and pull', d:['Warm up: 2 minutes of marching and arm circles','Push-ups (or incline push-ups): 3 x comfortable reps','Inverted row under a very sturdy table: 3 × 8–10','Dead bug: 2 × 8 each side']},
+          {n:'Quick full body', d:['Warm up: 2 minutes of marching and easy squats','Circuit: squat, push-up, reverse lunge, bicycle crunch, step-back burpee','40 seconds work, 20 seconds rest','2 rounds, 1 minute rest between rounds']}
         ]},
         mobility:{label:'Mobility and flexibility', sessions:[
           {n:'Hips and legs flow', d:['5 minutes of easy walking or cycling','Hip flexor stretch: 30 seconds each side','Hamstring stretch: 30 seconds each side','90/90 hip switch: 8 each side','Child\u2019s pose: 1 minute','Move slowly and never push into pain']},
@@ -4213,8 +4278,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       p.chosen.forEach(function(c,i){
         var nm, det=null;
         if(p.recovery[c[0]]){ nm='Mobility and recovery'; det=MOB; }
-        else if(gSess){ var gs=gSess[i%gSess.length]; nm=gs.n; det=gs.d; }
-        else { nm=gymNames[i%gymNames.length]; det=defDetail(nm,isRugby); }
+        else if(gSess){ var gs=gSess[i%gSess.length]; nm=gs.n; det=enrich(gs.n,gs.d,progs.gym[gP()].quick); }
+        else { nm=gymNames[i%gymNames.length]; det=enrich(nm,defDetail(nm,isRugby),false); }
         items.push({d:c[0], s:c[1], run:false, key:c[0]+':'+c[1]+':g', txt:nm+', '+len+' min', detail:det});
       });
       p.runs.forEach(function(c,i){
@@ -4395,11 +4460,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if(e.h && e.h.length){ var x=e.h[e.h.length-1]; return {w:x[1],d:x[0]}; }
       return null;
     }
+    /* Next-weight suggestion that follows the 4-week build: same weight in weeks 1 and 2, a small step up in week 3, lighter in week 4. */
+    function nextWeight(w){
+      if(!/^[0-9]+([.,][0-9]+)?$/.test(w)) return '';
+      var x=parseFloat(String(w).replace(',','.')), wk=progWeek(), t=x;
+      if(wk===2) t=x+2.5; else if(wk===3) t=Math.round(x*0.9/2.5)*2.5;
+      if(!isFinite(t) || t<=0 || t===x) return '';
+      return String(Math.round(t*100)/100);
+    }
     function lastTxt(n){
       var e=wlog[n]; if(!e) return '';
       var best=(typeof e.b==='number')?('Best: '+e.b+' kg'):'', p=prevOf(e,isoDate(new Date()));
       if(!p) return best;
-      return 'Last: '+fmtW(p.w)+' \u00b7 '+shortDate(p.d)+(best?' \u00b7 '+best:'');
+      var tryW=nextWeight(p.w);
+      return 'Last: '+fmtW(p.w)+' \u00b7 '+shortDate(p.d)+(best?' \u00b7 '+best:'')+(tryW?' \u00b7 Try '+tryW+' kg':'');
     }
     // Weights can arrive after the page is already showing (the account copy is read a moment after opening): update the boxes that are on screen,
     // leaving alone the one being typed in.
@@ -4729,6 +4803,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         document.getElementById('sessDone').textContent=done[it.key]?'Mark as not done':'Mark as done';
         var sbk=document.getElementById('sessBlock'); if(sbk){ sbk.textContent=mark===1?'Mark as lecture':mark===3?'Mark as match':'Mark as other commitment'; }
         if(!shareSess || shareSess.key!==it.key){ var sm=document.getElementById('sessShareMsg'), sbx=document.getElementById('sessShareBox'); if(sm){ sm.textContent=''; } if(sbx){ sbx.hidden=true; } }
+        if(typeof tmShow==='function'){ tmShow(); }
         shareSess={key:it.key, title:fullDays[it.d]+' '+times[it.s]+': '+it.txt, lines:(it.detail||[]).slice(0,14)};
       }
       times.forEach(function(t,si){
@@ -4956,6 +5031,38 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         navigator.share({title:'My LectureLift session', text:txt}).then(function(){ if(msg){ msg.textContent=''; } },function(err){ if(err && err.name==='AbortError'){ return; } copy(); });
       } else { copy(); }
     }); }
+    /* Session timer: Start session runs a clock, Finish session shows a recap and marks the session done. */
+    var TMK='lecturelift-sesstimer-v1', sessStart=document.getElementById('sessStart'), sessTimerEl=document.getElementById('sessTimer'), tmInt=null;
+    function tmGet(){ try{ var o=JSON.parse(localStorage.getItem(TMK)||'null'); return o&&o.key&&o.t?o:null; }catch(e){ return null; } }
+    function tmClock(ms){ var s=Math.max(0,Math.floor(ms/1000)), m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+    function tmShow(){
+      if(!sessStart||!sessTimerEl) return;
+      var o=tmGet(), here=o&&o.key===selSess;
+      sessStart.textContent=here?'Finish session':'Start session';
+      if(here){ sessTimerEl.removeAttribute('data-recap'); sessTimerEl.textContent='Session time '+tmClock(Date.now()-o.t); }
+      else if(sessTimerEl.getAttribute('data-recap')!==selSess){ sessTimerEl.textContent=''; sessTimerEl.removeAttribute('data-recap'); }
+      clearInterval(tmInt); tmInt=here?setInterval(function(){ var q=tmGet(); if(q&&q.key===selSess){ sessTimerEl.textContent='Session time '+tmClock(Date.now()-q.t); } },1000):null;
+    }
+    function tmSets(){ var n=0, t=loadSets().t; Object.keys(t).forEach(function(k){ (Array.isArray(t[k])?t[k]:[]).forEach(function(v){ if(v) n++; }); }); return n; }
+    if(sessStart){
+      sessStart.addEventListener('click',function(){
+        if(!selSess) return;
+        var o=tmGet();
+        if(o&&o.key===selSess){
+          var mins=Math.max(1,Math.round((Date.now()-o.t)/60000)), sets=tmSets(), today=isoDate(new Date()), bests=0;
+          Object.keys(wlog).forEach(function(k){ if(typeof wlog[k].b==='number' && wlog[k].bd===today) bests++; });
+          try{ localStorage.removeItem(TMK); }catch(e){}
+          done[selSess]=true;
+          sessTimerEl.setAttribute('data-recap',selSess);
+          sessTimerEl.textContent='Session complete: '+mins+' min, '+sets+(sets===1?' set':' sets')+', '+bests+(bests===1?' new best':' new bests');
+          render();
+        } else {
+          try{ localStorage.setItem(TMK,JSON.stringify({key:selSess,t:Date.now()})); }catch(e){}
+          sessTimerEl.removeAttribute('data-recap');
+        }
+        tmShow();
+      });
+    }
     if(sessDone){
       sessDone.addEventListener('click',function(){
         if(!selSess) return;
@@ -6493,7 +6600,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       return '<article class="excard locked"><h3>'+esc(x.n)+'</h3><div class="tags">'+tags+'</div><p>Included with Plus. <a href="#pricing">See Plus</a></p></article>';
     }
     var o=!!openCard[x.n];
-    return '<article class="excard'+(o?' open':'')+'"><div class="exrow"><button type="button" class="exhead" data-card="'+esc(x.n)+'" aria-expanded="'+(o?'true':'false')+'"><h3 data-en="'+esc(x.n)+'">'+esc(x.n)+'</h3><span class="chev" aria-hidden="true"></span></button>'+favBtn(x)+'</div><div class="tags">'+tags+'</div>'+(KC[x.n]?'<p class="kc">'+esc(KC[x.n])+'</p>':'')+(o?'<p>'+esc(x.cue)+'</p><p class="swap"><strong>Swap for:</strong> '+esc(x.swap)+'</p>':'')+'</article>';
+    return '<article class="excard'+(o?' open':'')+'"><div class="exrow"><button type="button" class="exhead" data-card="'+esc(x.n)+'" aria-expanded="'+(o?'true':'false')+'"><h3 data-en="'+esc(x.n)+'">'+esc(x.n)+'</h3><span class="chev" aria-hidden="true"></span></button>'+favBtn(x)+'</div><div class="tags">'+tags+'</div>'+(KC[x.n]?'<p class="kc">'+esc(KC[x.n])+'</p>':'')+(o?'<p>'+esc(x.cue)+'</p><p class="swap"><strong>Swap for:</strong> '+esc(x.swap)+'</p><p class="watch"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(x.n+' exercise form')+'" target="_blank" rel="noopener">Watch how on YouTube</a></p>':'')+'</article>';
   }
   function draw(){
     var L=window.LLLang, term=L?L.q(q):q.trim().toLowerCase(); function hay(t){ return L?L.hay(t):String(t).toLowerCase(); }
