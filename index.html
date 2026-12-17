@@ -1378,6 +1378,33 @@ h2{margin-bottom:.7rem}
 .startbar .chips{margin:0 0 .2rem}
 .startbar .actions{margin-top:.9rem}
 .startbar .qs-msg{margin:.6rem 0 0; font-weight:600}
+
+/* v128 landing: ad headline, example week in the quick start */
+.h-ad,.b-ad{display:none}
+.from-ad .h-std,.from-ad .b-std{display:none}
+.from-ad .h-ad{display:inline}
+.from-ad .b-ad{display:inline-flex}
+.startbar .qs-exh{margin:0 0 .5rem}
+.startbar .qs-exs{margin:.5rem 0 .2rem; font-weight:600}
+.qs-ex{display:grid; gap:.25rem}
+.qs-key{display:flex; gap:.8rem; font-size:.72rem; font-weight:700; margin:0 0 .1rem}
+.qs-key span::before{content:""; display:inline-block; width:.7rem; height:.7rem; border-radius:.2rem; margin-right:.3rem; vertical-align:-1px; background:var(--lecture)}
+.qs-key .k-g::before{background:var(--accent)}
+.qs-key .k-r::before{background:#f08a3c}
+.qs-row{display:grid; grid-template-columns:2.4rem 1fr; align-items:center; gap:.4rem; font-size:.78rem; font-weight:700}
+.qs-cells{display:grid; grid-template-columns:repeat(8,1fr); gap:3px}
+.qs-cells .dr-b{height:1.05rem; animation:none}
+.qs-cells .dr-l,.qs-key .k-l::before{background:color-mix(in srgb, var(--ink) 28%, transparent)}
+
+/* v129 plan-to-Plus card */
+.pluscard{margin:1rem 0; padding:1rem 1.1rem; border-radius:1rem; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background:color-mix(in srgb, var(--accent) 7%, var(--card,transparent))}
+.pluscard[hidden]{display:none}
+.pluscard p{margin:0 0 .5rem}
+.pc-list{list-style:none; margin:.2rem 0 .8rem; padding:0; display:grid; gap:.35rem}
+.pc-list li::before{content:"🔒"; margin-right:.5rem}
+.pc-btns{display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 .6rem}
+.pc-sub{font-size:.88rem; color:var(--muted)}
+.plus-paid .pluscard{display:none!important}
 .stephead{display:flex; align-items:flex-start; gap:.75rem; margin:1.5rem 0 .9rem}
 .stephead.first{margin-top:.9rem}
 .stephead .sn{flex:none; display:grid; place-items:center; width:1.75rem; height:1.75rem; border-radius:50%; font-weight:800; font-size:.85rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 6px 12px -6px color-mix(in srgb, var(--accent) 80%, transparent)}
@@ -1890,6 +1917,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 .hero h2.mem{margin-bottom:.9rem}
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
+<script>/* v128: visitors from the Instagram ad / story / bio link see the ad's own headline and button */try{var _q=new URLSearchParams(location.search).get('src')||sessionStorage.getItem('ll-src-v1')||'';if(/^(ig|story|plan|ad|instagram)$/i.test(_q))document.documentElement.classList.add('from-ad')}catch(e){}</script>
 <script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=111';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
@@ -1936,10 +1964,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="hero">
     <div>
       <p class="eyebrow pub">Free student planner &middot; Built in Cardiff</p>
-      <h1 class="pub">Gym plans that fit <span class="hl">around your lectures</span>, not the other way round.</h1>
+      <h1 class="pub"><span class="h-std">Gym plans that fit <span class="hl">around your lectures</span>, not the other way round.</span><span class="h-ad">Lectures all day? <span class="hl">Still train.</span></span></h1>
       <p class="lede pub">Simple, affordable workout plans for students, built around your timetable, your budget, and your goals.</p>
       <div class="dayrule pub" aria-hidden="true"><div class="dr-track"><span class="dr-b dr-l" style="grid-column:1/3">Lecture</span><span class="dr-b dr-f" style="grid-column:3/4"></span><span class="dr-b dr-g" style="grid-column:4/5">Gym</span><span class="dr-b dr-f" style="grid-column:5/6"></span><span class="dr-b dr-l" style="grid-column:6/8">Lecture</span><span class="dr-b dr-f" style="grid-column:8/9"></span><span class="dr-b dr-r" style="grid-column:9/10">Run</span></div><div class="dr-ticks"><span>9:00</span><span>12:00</span><span>15:00</span><span>18:00</span></div></div>
-      <div class="btnrow pub"><a class="btn go" href="#planner">Try the planner</a><a class="btn quiet" href="#signup" data-view="signup">Make a free account</a></div>
+      <div class="btnrow pub"><a class="btn go b-std" href="#planner">Try the planner</a><a class="btn go b-ad" href="#planner">Plan my week free</a><a class="btn quiet" href="#signup" data-view="signup">Make a free account</a></div>
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
@@ -1951,7 +1979,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <div>
       <div class="week" id="planner">
         <div class="startbar pub" id="startBar" hidden>
-          <p><strong>New here? Get your plan in 3 steps</strong></p>
+          <p class="qs-exh" id="qsExH"><strong>Here’s an example week</strong></p>
+          <div class="qs-ex" role="img" aria-label="An example week: lectures in grey, gym sessions in blue, runs in orange, fitted around each other"><div class="qs-key"><span class="k-l">Lecture</span><span class="k-g">Gym</span><span class="k-r">Run</span></div><div class="qs-row"><span>Mon</span><div class="qs-cells"><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-f"></i><i class="dr-b dr-g"></i><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-f"></i><i class="dr-b dr-r"></i></div></div><div class="qs-row"><span>Tue</span><div class="qs-cells"><i class="dr-b dr-f"></i><i class="dr-b dr-g"></i><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i><i class="dr-b dr-r"></i><i class="dr-b dr-f"></i></div></div><div class="qs-row"><span>Wed</span><div class="qs-cells"><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-f"></i><i class="dr-b dr-g"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i></div></div><div class="qs-row"><span>Thu</span><div class="qs-cells"><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-g"></i><i class="dr-b dr-f"></i><i class="dr-b dr-r"></i><i class="dr-b dr-f"></i></div></div><div class="qs-row"><span>Fri</span><div class="qs-cells"><i class="dr-b dr-l"></i><i class="dr-b dr-l"></i><i class="dr-b dr-f"></i><i class="dr-b dr-g"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i><i class="dr-b dr-f"></i></div></div></div>
+          <p class="qs-exs">Make it yours: pick your lecture days and your plan appears straight away.</p>
           <p class="qs-q" id="qsDaysL">1. Which days do you have lectures?</p>
           <div class="chips" role="group" aria-labelledby="qsDaysL">
             <button type="button" class="chip" data-qsday="0" aria-pressed="false">Mon</button>
@@ -2109,6 +2139,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <p class="progress" id="progress"></p>
         <p class="plan-note" id="missNote" role="status" hidden></p>
         <ul class="plan" id="plan"></ul>
+        <div class="pluscard pub" id="plusCard" hidden>
+          <p class="pc-h"><strong>Your plan is ready. Want it to keep up with you?</strong></p>
+          <ul class="pc-list" aria-label="What Plus adds">
+            <li>Weekly reset that moves missed sessions into your new week</li>
+            <li>A progress chart for every lift</li>
+            <li>Your own exercises, and CSV export of your history</li>
+          </ul>
+          <div class="pc-btns"><button type="button" class="btn go" id="pcTerm">Term pass £7.99</button><button type="button" class="btn ghost" id="pcMonth">Plus £2.99 a month</button></div>
+          <p class="pc-sub">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
+          <p class="pc-acct" id="pcAcct" hidden><a href="#signup" data-view="signup">Make a free account</a> to keep this plan on any device first.</p>
+        </div>
         <div class="actions">
           <button type="button" class="chip" id="copyPlan">Copy my plan</button>
           <button type="button" class="chip" id="printPlan">Print my plan</button>
@@ -4965,6 +5006,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     var mateSuggestion='';
 
+
+    /* v129: after a first real plan, show what Plus adds with the term pass beside the monthly price (not for people who already have Plus) */
+    function paintPlusCard(){
+      var c=document.getElementById('plusCard'); if(!c) return;
+      var P=window.LLPlus, live=!!(P && P.live && P.live()), paid=!!(P && P.isPlus && P.isPlus());
+      var built=!!(sample && JSON.stringify(lect)!==JSON.stringify(sample));
+      var show=live && !paid && built;
+      c.hidden=!show; if(!show) return;
+      var t=document.getElementById('pcTerm'); if(t) t.hidden=!(P.hasLink && P.hasLink('term'));
+      var a=document.getElementById('pcAcct'); if(a){ var ok=false; try{ ok=!!(window.LLAccounts && LLAccounts.session && LLAccounts.session()) || !!localStorage.getItem('ll-auth-v1'); }catch(e){} a.hidden=ok; }
+    }
+    window.llPaintPlusCard=paintPlusCard;
+    document.addEventListener('ll-plus-changed',paintPlusCard);
+    setTimeout(paintPlusCard,700);
     // Remember this visitor's week in their own browser only
     function save(){
       try{ if(window.LLTrackOnce && sample && JSON.stringify(lect)!==JSON.stringify(sample)) LLTrackOnce('plan_built'); }catch(eT){}
@@ -4975,6 +5030,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },1800);
         }
       }catch(eN){}
+      try{ paintPlusCard(); }catch(eP){}
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
@@ -8898,6 +8954,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 <script>
 /* v113: footer links to /club/ and /captain/ are real addresses (so search engines can follow them); a normal tap still opens the view without a reload */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-hash]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=a.getAttribute('data-hash');});
+</script>
+<script>
+(function(){
+  function go(plan){ if(window.LLTrack) LLTrack('upgrade_clicked'); location.hash='#checkout'; if(plan==='term'){ setTimeout(function(){ var b=document.getElementById('coTerm'); if(b&&!b.hidden) b.click(); },80); } }
+  var t=document.getElementById('pcTerm'), m=document.getElementById('pcMonth');
+  if(t) t.addEventListener('click',function(){ go('term'); });
+  if(m) m.addEventListener('click',function(){ go('monthly'); });
+})();
 </script>
 </body>
 </html>

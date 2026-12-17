@@ -112,7 +112,7 @@ test('quick start and its messages read in Welsh', async ({ page }) => {
     window.__cyMiss = (kind, key, view) => { window.__misses.push(view + ' | ' + kind + ' | ' + key); };
   });
   await page.goto('/#planner');
-  await expect(page.locator('#startBar')).toContainText('Newydd yma? Cewch eich cynllun mewn 3 cham');
+  await expect(page.locator('#startBar')).toContainText('Dyma wythnos enghreifftiol');
   await page.click('#qsGo');
   await expect(page.locator('#qsMsg')).toHaveText('Dewiswch o leiaf un diwrnod.');
   await page.click('#startBar [data-qsday="2"]');
