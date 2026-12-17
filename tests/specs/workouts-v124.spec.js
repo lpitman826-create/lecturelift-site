@@ -1,5 +1,6 @@
 // v124: sessions carry a fitted warm-up, rest and effort guidance and a 4-week build; new programmes exist.
 const { test, expect } = require('@playwright/test');
+const { withProfile } = require('./helpers');
 
 test('default gym session has warm-up ramp, rest, effort and week line', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));
@@ -58,4 +59,20 @@ test('next-weight suggestion appears after a previous weight', async ({ page }) 
   await page.reload();
   await page.evaluate(() => (document.querySelector('#grid button.c.g')).click());
   await expect(page.locator('#sessList .wlast').first()).toContainText('Try 42.5 kg');
+});
+
+test('body weight log saves, charts and can be undone', async ({ page }) => {
+  await withProfile(page, 'Lewis');
+  await page.addInitScript(() => { localStorage.setItem('lecturelift-body-v1', JSON.stringify([['2026-12-01', 75]])); });
+  await page.goto('/#plus');
+  await page.fill('#bwIn', '73.5');
+  await page.click('#bwAdd');
+  await expect(page.locator('#bwMsg')).toHaveText('Saved.');
+  await expect(page.locator('#bwBox')).toBeVisible();
+  await expect(page.locator('#bwSum')).toContainText('-1.5 kg');
+  await page.fill('#bwIn', 'abc');
+  await page.click('#bwAdd');
+  await expect(page.locator('#bwMsg')).toContainText('Enter your weight');
+  await page.click('#bwUndo');
+  await expect(page.locator('#bwEmpty')).toBeVisible();
 });

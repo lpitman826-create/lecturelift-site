@@ -2413,6 +2413,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
       <li>sessions you have ticked off, saved weeks and your progress history (Plus features);</li>
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
+      <li>your body weight, if you choose to log it (kept on this device only);</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
       <li>small settings, such as whether you closed the “How it works” guide;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
@@ -3005,6 +3006,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">17 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Smarter workouts</strong><span>Sessions now group each muscle together, warm up for the first lift, and show rest times, effort and a 4-week build. There are three new programmes, a Start session timer with a recap, a suggested next weight and a Watch how link on every move.</span></li>
+      <li><strong>Body weight log</strong><span>Save your body weight under your progress on the Plus page and watch the trend. It stays on your device.</span></li>
+    </ul>
     <p class="wndate">16 December 2026</p>
     <ul class="wnlist">
       <li><strong>Plus is now paid</strong><span>Plus is £2.99 a month, £19.99 a year or a £7.99 term pass, and the Club plan is £30 a month. Pay by card on Stripe and cancel any time.</span></li>
@@ -3465,6 +3471,18 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <ul class="ltsum" id="ltSum"></ul>
       </div>
       <p class="plan-note" id="ltEmpty">Log a weight on the same exercise on two different days and a chart of it shows here. Kept on this device only.</p>
+      <h4 style="margin:1rem 0 .3rem">Body weight</h4>
+      <form id="bwForm" class="bwform" autocomplete="off">
+        <label class="plan-note" for="bwIn" style="display:block;margin:0 0 .3rem">Today’s body weight in kg</label>
+        <div class="actions"><input id="bwIn" class="txt" type="text" inputmode="decimal" maxlength="6" placeholder="kg" aria-label="Body weight in kilograms" style="max-width:7rem"><button type="submit" class="chip" id="bwAdd">Save weight</button><button type="button" class="chip" id="bwUndo" hidden>Remove latest</button></div>
+      </form>
+      <p class="plan-note" id="bwMsg" role="status" aria-live="polite"></p>
+      <div id="bwBox" hidden>
+        <svg id="bwSvg" class="ltsvg" viewBox="0 0 320 150" role="img" aria-label="Line chart of your body weight over time" focusable="false"></svg>
+        <div class="ltax" id="bwAx"></div>
+        <ul class="ltsum" id="bwSum"></ul>
+      </div>
+      <p class="plan-note" id="bwEmpty">Save your weight on two different days and a trend line shows here. Kept on this device only.</p>
       <p class="status" id="pgStatus" role="status"></p>
       <p class="plan-note">The streak counts weeks in a row where you did at least half your plan.</p>
     </div>
@@ -4515,7 +4533,45 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       sum.innerHTML='<li><span>First</span><strong>'+vs[0]+' kg</strong></li><li><span>Latest</span><strong>'+vs[n-1]+' kg</strong></li><li><span>Heaviest</span><strong>'+Math.max.apply(null,vs)+' kg</strong></li>';
     }
     (function(){ var s=el('ltSel'); if(s){ s.addEventListener('change',renderChart); } })();
+    // Body weight log: one entry a day, kept on this device only.
+    var BWK='lecturelift-body-v1';
+    function bwLoad(){ try{ var a=JSON.parse(localStorage.getItem(BWK)||'[]'); if(!Array.isArray(a)) return []; return a.filter(function(x){ return Array.isArray(x) && /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && typeof x[1]==='number' && x[1]>0 && x[1]<1000; }).sort(function(p,q){ return p[0]<q[0]?-1:(p[0]>q[0]?1:0); }).slice(-400); }catch(e){ return []; } }
+    function bwSave(a){ try{ localStorage.setItem(BWK,JSON.stringify(a)); }catch(e){} }
+    function renderBody(){
+      var box=el('bwBox'), em=el('bwEmpty'), svg=el('bwSvg'), sum=el('bwSum'), undo=el('bwUndo'); if(!box||!em||!svg||!sum) return;
+      var a=bwLoad(); if(undo){ undo.hidden=!a.length; }
+      box.hidden=a.length<2; em.hidden=a.length>=2;
+      if(a.length<2) return;
+      a=a.slice(-60);
+      var vs=a.map(function(x){ return x[1]; }), lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs);
+      if(hi===lo){ lo=Math.max(0,lo-1); hi=hi+1; }
+      var L=44,R=14,T=14,B=10,W=320,H=150, n=a.length;
+      function X(i){ return L+(W-L-R)*(n>1?i/(n-1):0.5); }
+      function Y(v){ return T+(H-T-B)*(1-(v-lo)/(hi-lo)); }
+      svg.innerHTML='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(lo)+'" y2="'+Y(lo)+'"/><line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'"/>'+
+        '<text x="'+(L-6)+'" y="'+(Y(hi)+4)+'" text-anchor="end">'+hi+' kg</text><text x="'+(L-6)+'" y="'+(Y(lo)+4)+'" text-anchor="end">'+lo+' kg</text>'+
+        '<polyline class="ln" points="'+a.map(function(x,i){ return X(i).toFixed(1)+','+Y(x[1]).toFixed(1); }).join(' ')+'"/>'+
+        a.map(function(x,i){ return '<circle class="dt" r="'+(i===n-1?6:3)+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(x[1]).toFixed(1)+'"/>'; }).join('');
+      el('bwAx').innerHTML='<span>'+esc(shortDate(a[0][0]))+'</span><span>'+esc(shortDate(a[n-1][0]))+'</span>';
+      var ch=Math.round((vs[n-1]-vs[0])*10)/10;
+      sum.innerHTML='<li><span>First</span><strong>'+vs[0]+' kg</strong></li><li><span>Latest</span><strong>'+vs[n-1]+' kg</strong></li><li><span>Change</span><strong>'+(ch>0?'+':'')+ch+' kg</strong></li>';
+    }
+    (function(){
+      var f=el('bwForm'), msg=el('bwMsg'), u=el('bwUndo');
+      if(f){ f.addEventListener('submit',function(ev){
+        ev.preventDefault();
+        var v=cleanW(el('bwIn').value);
+        if(!/^[0-9]+([.,][0-9]+)?$/.test(v)){ if(msg){ msg.textContent='Enter your weight in kg, for example 72.5.'; } return; }
+        var x=Math.round(parseFloat(v.replace(',','.'))*10)/10;
+        if(!(x>=20 && x<=500)){ if(msg){ msg.textContent='Enter your weight in kg, for example 72.5.'; } return; }
+        var a=bwLoad(), today=isoDate(new Date());
+        a=a.filter(function(r){ return r[0]!==today; }); a.push([today,x]); bwSave(a);
+        el('bwIn').value=''; if(msg){ msg.textContent='Saved.'; } renderBody();
+      }); }
+      if(u){ u.addEventListener('click',function(){ var a=bwLoad(); a.pop(); bwSave(a); if(msg){ msg.textContent='Removed the latest entry.'; } renderBody(); }); }
+    })();
     function renderBests(){
+      try{ renderBody(); }catch(e){}
       var ul=el('pbList'), em=el('pbEmpty'); if(!ul||!em) return;
       var rows=Object.keys(wlog).filter(function(k){ return typeof wlog[k].b==='number'; }).sort(function(a,b){ return wlog[b].bd<wlog[a].bd?-1:(wlog[b].bd>wlog[a].bd?1:(a<b?-1:1)); }).slice(0,12);
       ul.innerHTML=rows.map(function(k){ return '<li><span>'+esc(k)+'</span><strong>'+wlog[k].b+' kg</strong><span class="pbd">'+esc(shortDate(wlog[k].bd))+'</span></li>'; }).join('');
@@ -4548,6 +4604,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function exportCsv(){
       var rows=[['type','name','date','value','extra']];
       Object.keys(wlog).sort().forEach(function(k){ ltPoints(k).forEach(function(pt){ rows.push(['lift',k,pt[0],pt[1],'kg']); }); if(typeof wlog[k].b==='number'){ rows.push(['best',k,wlog[k].bd,wlog[k].b,'kg']); } });
+      bwLoad().forEach(function(r){ rows.push(['body','Body weight',r[0],r[1],'kg']); });
       plus.history.forEach(function(x){ rows.push(['week','',x.on,x.done,'of '+x.planned+', '+x.mins+' min']); });
       var txt=rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
       var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'})); a.download='lecturelift-log.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
