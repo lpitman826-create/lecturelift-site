@@ -1395,6 +1395,16 @@ h2{margin-bottom:.7rem}
 .qs-cells{display:grid; grid-template-columns:repeat(8,1fr); gap:3px}
 .qs-cells .dr-b{height:1.05rem; animation:none}
 .qs-cells .dr-l,.qs-key .k-l::before{background:color-mix(in srgb, var(--ink) 28%, transparent)}
+
+/* v129 plan-to-Plus card */
+.pluscard{margin:1rem 0; padding:1rem 1.1rem; border-radius:1rem; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background:color-mix(in srgb, var(--accent) 7%, var(--card,transparent))}
+.pluscard[hidden]{display:none}
+.pluscard p{margin:0 0 .5rem}
+.pc-list{list-style:none; margin:.2rem 0 .8rem; padding:0; display:grid; gap:.35rem}
+.pc-list li::before{content:"🔒"; margin-right:.5rem}
+.pc-btns{display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 .6rem}
+.pc-sub{font-size:.88rem; color:var(--muted)}
+.plus-paid .pluscard{display:none!important}
 .stephead{display:flex; align-items:flex-start; gap:.75rem; margin:1.5rem 0 .9rem}
 .stephead.first{margin-top:.9rem}
 .stephead .sn{flex:none; display:grid; place-items:center; width:1.75rem; height:1.75rem; border-radius:50%; font-weight:800; font-size:.85rem; color:var(--accent-ink); background:var(--accent); box-shadow:0 6px 12px -6px color-mix(in srgb, var(--accent) 80%, transparent)}
@@ -2129,6 +2139,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <p class="progress" id="progress"></p>
         <p class="plan-note" id="missNote" role="status" hidden></p>
         <ul class="plan" id="plan"></ul>
+        <div class="pluscard pub" id="plusCard" hidden>
+          <p class="pc-h"><strong>Your plan is ready. Want it to keep up with you?</strong></p>
+          <ul class="pc-list" aria-label="What Plus adds">
+            <li>Weekly reset that moves missed sessions into your new week</li>
+            <li>A progress chart for every lift</li>
+            <li>Your own exercises, and CSV export of your history</li>
+          </ul>
+          <div class="pc-btns"><button type="button" class="btn go" id="pcTerm">Term pass £7.99</button><button type="button" class="btn ghost" id="pcMonth">Plus £2.99 a month</button></div>
+          <p class="pc-sub">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
+          <p class="pc-acct" id="pcAcct" hidden><a href="#signup" data-view="signup">Make a free account</a> to keep this plan on any device first.</p>
+        </div>
         <div class="actions">
           <button type="button" class="chip" id="copyPlan">Copy my plan</button>
           <button type="button" class="chip" id="printPlan">Print my plan</button>
@@ -4985,6 +5006,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     var mateSuggestion='';
 
+
+    /* v129: after a first real plan, show what Plus adds with the term pass beside the monthly price (not for people who already have Plus) */
+    function paintPlusCard(){
+      var c=document.getElementById('plusCard'); if(!c) return;
+      var P=window.LLPlus, live=!!(P && P.live && P.live()), paid=!!(P && P.isPlus && P.isPlus());
+      var built=!!(sample && JSON.stringify(lect)!==JSON.stringify(sample));
+      var show=live && !paid && built;
+      c.hidden=!show; if(!show) return;
+      var t=document.getElementById('pcTerm'); if(t) t.hidden=!(P.hasLink && P.hasLink('term'));
+      var a=document.getElementById('pcAcct'); if(a){ var ok=false; try{ ok=!!(window.LLAccounts && LLAccounts.session && LLAccounts.session()) || !!localStorage.getItem('ll-auth-v1'); }catch(e){} a.hidden=ok; }
+    }
+    window.llPaintPlusCard=paintPlusCard;
+    document.addEventListener('ll-plus-changed',paintPlusCard);
+    setTimeout(paintPlusCard,700);
     // Remember this visitor's week in their own browser only
     function save(){
       try{ if(window.LLTrackOnce && sample && JSON.stringify(lect)!==JSON.stringify(sample)) LLTrackOnce('plan_built'); }catch(eT){}
@@ -4995,6 +5030,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },1800);
         }
       }catch(eN){}
+      try{ paintPlusCard(); }catch(eP){}
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
@@ -8918,6 +8954,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 <script>
 /* v113: footer links to /club/ and /captain/ are real addresses (so search engines can follow them); a normal tap still opens the view without a reload */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-hash]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=a.getAttribute('data-hash');});
+</script>
+<script>
+(function(){
+  function go(plan){ if(window.LLTrack) LLTrack('upgrade_clicked'); location.hash='#checkout'; if(plan==='term'){ setTimeout(function(){ var b=document.getElementById('coTerm'); if(b&&!b.hidden) b.click(); },80); } }
+  var t=document.getElementById('pcTerm'), m=document.getElementById('pcMonth');
+  if(t) t.addEventListener('click',function(){ go('term'); });
+  if(m) m.addEventListener('click',function(){ go('monthly'); });
+})();
 </script>
 </body>
 </html>
