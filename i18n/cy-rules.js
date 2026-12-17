@@ -147,6 +147,8 @@ add('\\{(\\d+)\\}Plus\\.\\{/\\1\\} All (\\d+) moves are unlocked with your plan\
 add('\\{(\\d+)\\}Swap for:\\{/\\1\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'}Dewis arall:{/'+m[1]+'} '+a; });
 add('Search the exercise library for “(.+)”\\{(\\d+)\\}Library\\{/\\2\\}', function(m){ return 'Chwilio’r llyfrgell ymarferion am “'+m[1]+'”{'+m[2]+'}Llyfrgell{/'+m[2]+'}'; });
 
+/* A move with a different number of sets (long sessions add a set): borrow the Welsh of the same move with another set count. */
+add('([^:]+): (\\d+) × (.+)', function(m,L){ for(var n=2;n<=5;n++){ if(n===+m[2]) continue; var w=L.t(m[1]+': '+n+' × '+m[3]); if(w) return w.replace(n+' ×',m[2]+' ×'); } return null; });
 /* ---------- prices ---------- */
 add('Save '+PR+' a month \\((\\d+)% less\\)', function(m){ return 'Arbed '+m[1]+' y mis ('+m[2]+'% yn llai)'; });
 add(PR+' a month \\('+PR+' a year\\)', function(m){ return m[1]+' y mis ('+m[2]+' y flwyddyn)'; });
