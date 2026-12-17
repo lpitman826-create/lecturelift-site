@@ -166,7 +166,20 @@ window.LL_CONFIG = window.LL_CONFIG || {
   // v109: remember that this device asked for a confirm or reset email, so the link that comes back can sign in without a question.
   // A sign-in link this device never asked for (someone else's) is shown first, never used blind.
   var AKEY = 'll-auth-asked-v1';
-  function markAsked(){ try{ localStorage.setItem(AKEY, String(Date.now())); }catch(e){} }
+  function markAsked(email){ try{ localStorage.setItem(AKEY, String(Date.now())); }catch(e){} rememberEmail(email); }
+  // v128: an email this device has typed in (sign up, log in, reset) is remembered, so a link for that same address signs in without the
+  // "Is this your account?" question, even days later. Only the address is kept, never a password.
+  var EKEY = 'll-auth-emails-v1';
+  function rememberEmail(email){
+    try{
+      var e = String(email || '').trim().toLowerCase(); if (!e) return;
+      var a = JSON.parse(localStorage.getItem(EKEY) || '[]'); if (!Array.isArray(a)) a = [];
+      a = a.filter(function(x){ return x !== e; }); a.push(e); localStorage.setItem(EKEY, JSON.stringify(a.slice(-5)));
+    }catch(x){}
+  }
+  function knowsEmail(email){
+    try{ var e = String(email || '').trim().toLowerCase(), a = JSON.parse(localStorage.getItem(EKEY) || '[]'); return !!e && Array.isArray(a) && a.indexOf(e) >= 0; }catch(x){ return false; }
+  }
 
   var A = {
     configure: function(c){ Object.keys(c || {}).forEach(function(k){ CFG[k] = c[k]; }); return A; },
@@ -177,7 +190,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 
     // Returns {status:'signed_in'} or {status:'confirm_email'} (when the project requires email confirmation).
     signUp: function(email, password, name){
-      if (configured()) markAsked();
+      if (configured()) markAsked(email);
       return needConfig() || api('/auth/v1/signup', { method: 'POST', body: { email: String(email).trim(), password: password, data: { display_name: String(name || '').trim().slice(0, 30) } } })
         .then(function(b){
           if (b && b.access_token){ writeSession(fromAuth(b)); return { status: 'signed_in' }; }
@@ -186,18 +199,19 @@ window.LL_CONFIG = window.LL_CONFIG || {
     },
     signIn: function(email, password){
       return needConfig() || api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: String(email).trim(), password: password } })
-        .then(function(b){ writeSession(fromAuth(b)); return { status: 'signed_in' }; });
+        .then(function(b){ writeSession(fromAuth(b)); rememberEmail(email); return { status: 'signed_in' }; });
     },
     signOut: function(){
       var t = S && S.access_token; writeSession(null);                       // sign out locally first, always
       return configured() && t ? api('/auth/v1/logout', { method: 'POST', token: t }).catch(function(){}) : Promise.resolve();
     },
     resetPassword: function(email){
-      if (configured()) markAsked();
+      if (configured()) markAsked(email);
       return needConfig() || api('/auth/v1/recover', { method: 'POST', body: { email: String(email).trim() } }).then(function(){ return { status: 'sent' }; });
     },
 
     // Did this device ask for an email link in the last 3 days? (Confirm and reset links expire well before that.)
+    knows: knowsEmail,
     asked: function(){ try{ var t = +localStorage.getItem(AKEY) || 0; return Date.now() - t < 3 * 864e5; }catch(e){ return false; } },
     clearAsked: function(){ try{ localStorage.removeItem(AKEY); }catch(e){} },
     // Which account does a link's token belong to? Reads it without signing in.
@@ -538,6 +552,9 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .ltsum{list-style:none;margin:.4rem 0 0;padding:0;display:flex;gap:1.2rem;flex-wrap:wrap}
 .ltsum li{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted)}
 .ltsum strong{color:var(--ink);font-size:1.05rem}
+.winlist{list-style:none; margin:0 0 .4rem; padding:0}
+.winlist li{border:1px solid var(--line); border-left:4px solid var(--accent,#2f7d4f); border-radius:10px; padding:.5rem .6rem; font-size:.92rem; margin-bottom:.35rem}
+.winlist li strong,.winlist li span{display:block}
 .bdlist{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:.4rem}
 .bdlist li{border:1px solid var(--line); border-radius:10px; padding:.5rem .6rem; font-size:.9rem}
 .bdlist li strong,.bdlist li span{display:block}
@@ -3456,6 +3473,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <button type="button" class="chip" id="pgReset">Clear history</button>
       </div>
       <div class="plan-note" id="resetCard" hidden></div>
+      <h4 style="margin:1rem 0 .3rem">Your wins</h4>
+      <ul class="winlist" id="winList" aria-label="What improved lately"></ul>
+      <p class="plan-note" id="winEmpty">Log the same exercise on two different days and what you improved shows here. Kept on this device only.</p>
       <h4 style="margin:1rem 0 .3rem">Personal bests</h4>
       <ul class="pblist" id="pbList" aria-label="Your best weight for each exercise"></ul>
       <p class="plan-note" id="pbEmpty">Log a weight on an exercise in a session and your best for it shows here. Kept on this device only.</p>
@@ -3771,7 +3791,6 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <h3>Is this your account?</h3>
       <p class="plan-sub">This link signs you in to this account:</p>
       <p class="plan-sub"><strong id="cpLoWho" data-notr></strong></p>
-      <p class="plan-note">Only carry on if it is your email address.</p>
       <div class="actions"><button type="button" class="btn" id="cpLoYes">Yes, sign me in</button><button type="button" class="btn ghost" id="cpLoNo">No, this is not me</button></div>
     </div>
 
@@ -4596,7 +4615,22 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       }); }
       if(u){ u.addEventListener('click',function(){ var a=bwLoad(); a.pop(); bwSave(a); if(msg){ msg.textContent='Removed the latest entry.'; } renderBody(); }); }
     })();
+    // v128: "you improved" moments, worked out from the weights and weeks already on this device.
+    function renderWins(){
+      var ul=el('winList'), em=el('winEmpty'); if(!ul||!em) return;
+      var rows=[], today=isoDate(new Date());
+      Object.keys(wlog).sort().forEach(function(k){
+        var p=ltPoints(k); if(p.length<2) return;
+        var a=p[p.length-2][1], b=p[p.length-1][1], d=Math.round((b-a)*100)/100;
+        if(d>0){ var recent=dayGap(p[p.length-1][0],today)<=7; rows.push([d,'<li><strong>'+esc(k)+'</strong><span>Up '+d+' kg since last time</span>'+(recent && typeof wlog[k].b==='number' && wlog[k].b===b?'<span>New best this week</span>':'')+'</li>']); }
+      });
+      rows.sort(function(x,y){ return y[0]-x[0]; });
+      var out=rows.slice(0,3).map(function(r){ return r[1]; });
+      var h=plus.history; if(h.length>=2){ var L=h[h.length-1], P=h[h.length-2]; if(L.done>P.done && L.done>0){ out.push('<li><strong>Last week</strong><span>'+L.done+' sessions, up from '+P.done+'</span></li>'); } }
+      ul.innerHTML=out.join(''); em.hidden=out.length>0;
+    }
     function renderBests(){
+      try{ renderWins(); }catch(e){}
       try{ renderBody(); }catch(e){}
       var ul=el('pbList'), em=el('pbEmpty'); if(!ul||!em) return;
       var rows=Object.keys(wlog).filter(function(k){ return typeof wlog[k].b==='number'; }).sort(function(a,b){ return wlog[b].bd<wlog[a].bd?-1:(wlog[b].bd>wlog[a].bd?1:(a<b?-1:1)); }).slice(0,12);
@@ -4769,7 +4803,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var n=t.getAttribute('data-ex'); if(!n) return;
       var v=cleanW(t.value);
       if(final){ t.value=v; }
-      var prev=wlog[n], today=isoDate(new Date()), newBest=false, ent, h;
+      var prev=wlog[n], today=isoDate(new Date()), newBest=false, gain=0, ent, h;
       if(v===''){
         if(!prev){ return; }
         h=histAfter(prev,today);
@@ -4785,7 +4819,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         if(prev && typeof prev.b==='number'){ ent.b=prev.b; ent.bd=prev.bd; }
         if(final && /^[0-9]+([.,][0-9]+)?$/.test(v)){
           var num=parseFloat(v.replace(',','.'));
-          if(isFinite(num) && num>0 && num<=2000 && (typeof ent.b!=='number' || num>ent.b)){ newBest=(typeof ent.b==='number'); ent.b=num; ent.bd=today; }
+          if(isFinite(num) && num>0 && num<=2000 && (typeof ent.b!=='number' || num>ent.b)){ newBest=(typeof ent.b==='number'); if(newBest){ gain=Math.round((num-ent.b)*100)/100; } ent.b=num; ent.bd=today; }
         }
         wlog[n]=ent;
       }
@@ -4793,7 +4827,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if(final){
         renderBests();
         var li=t.closest?t.closest('li'):null, last=li?li.querySelector('.wlast'):null;
-        if(last){ last.textContent=lastTxt(n)+(newBest?' · New best!':''); if(newBest){ try{ checkBadges(); }catch(eB){} } }
+        if(last){ last.textContent=lastTxt(n)+(newBest?' · New best!'+(gain>0?' +'+gain+' kg':''):''); if(newBest){ try{ checkBadges(); }catch(eB){} } }
       }
     }
     function flushWeight(){
@@ -7937,6 +7971,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if (A.asked()){ use(); return true; }
     // v109: this device did not ask for this link, so it may be someone else's. Show whose account it opens and let the person choose.
     A.peek(at).then(function(u){
+      if (u && A.knows(u.email)){ use(); return; }     // v128: an address this device has used before: no question
       linkOk = { use: use };
       var w = $('cpLoWho'); if (w) w.textContent = (u && u.email) || '';
       panels();

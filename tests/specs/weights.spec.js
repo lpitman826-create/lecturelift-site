@@ -87,7 +87,7 @@ test('last session\'s weight is still shown after you log today\'s, and kept as 
 
   await ex.locator('input.wlog').fill('42.5');
   await ex.locator('input.wlog').blur();
-  await expect(ex.locator('.wlast')).toHaveText('Last: 40 kg · 7 Dec · Best: 42.5 kg · New best!');
+  await expect(ex.locator('.wlast')).toHaveText('Last: 40 kg · 7 Dec · Best: 42.5 kg · New best! +2.5 kg');
   const e = (await stored(page))['Dumbbell bench press'];
   expect(e).toMatchObject({ w: '42.5', d: '2026-12-14', b: 42.5, h: [['2026-12-07', '40']] });
 
@@ -106,7 +106,7 @@ test('clearing the box and typing again keeps last session\'s weight', async ({ 
   await ex.locator('input.wlog').fill('');                      // the person deletes the old number...
   await expect.poll(async () => (await stored(page))['Dumbbell bench press'].w).toBe('');   // ...pauses long enough for it to be saved empty...
   await ex.locator('input.wlog').fill('45'); await ex.locator('input.wlog').blur();   // ...then types the new one
-  await expect(ex.locator('.wlast')).toHaveText('Last: 40 kg · 7 Dec · Best: 45 kg · New best!');
+  await expect(ex.locator('.wlast')).toHaveText('Last: 40 kg · 7 Dec · Best: 45 kg · New best! +5 kg');
 });
 
 test('a slip of the finger while typing never becomes the best', async ({ page }) => {
@@ -128,7 +128,7 @@ test('in Welsh the weights show and are kept under the English move name', async
   await page.locator('#appDayList details.det summary').first().click();
   ex = page.locator('#appDayList li.ex').first();
   await ex.locator('input.wlog').fill('42.5'); await ex.locator('input.wlog').blur();
-  await expect(ex.locator('.wlast')).toHaveText('Diwethaf: 40 kg · 7 Rhag · Gorau: 42.5 kg · Gorau newydd!');
+  await expect(ex.locator('.wlast')).toHaveText('Diwethaf: 40 kg · 7 Rhag · Gorau: 42.5 kg · Gorau newydd! +2.5 kg');
   expect(Object.keys(await stored(page))).toEqual(['Dumbbell bench press']);
 });
 
