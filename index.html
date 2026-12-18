@@ -2139,6 +2139,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <p class="progress" id="progress"></p>
         <p class="plan-note" id="missNote" role="status" hidden></p>
         <ul class="plan" id="plan"></ul>
+        <div class="actions">
+          <button type="button" class="chip" id="copyPlan">Copy my plan</button>
+          <button type="button" class="chip" id="printPlan">Print my plan</button>
+          <button type="button" class="chip" id="newweek">Start a new week</button>
+          <span class="status" id="copyStatus" role="status"></span>
+        </div>
+        <textarea class="box" id="copyBox" rows="6" readonly hidden aria-label="Plan text to copy"></textarea>
         <div class="pluscard pub" id="plusCard" hidden>
           <p class="pc-h"><strong>Your plan is ready. Want it to keep up with you?</strong></p>
           <ul class="pc-list" aria-label="What Plus adds">
@@ -2150,13 +2157,6 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <p class="pc-sub">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
           <p class="pc-acct" id="pcAcct" hidden><a href="#signup" data-view="signup">Make a free account</a> to keep this plan on any device first.</p>
         </div>
-        <div class="actions">
-          <button type="button" class="chip" id="copyPlan">Copy my plan</button>
-          <button type="button" class="chip" id="printPlan">Print my plan</button>
-          <button type="button" class="chip" id="newweek">Start a new week</button>
-          <span class="status" id="copyStatus" role="status"></span>
-        </div>
-        <textarea class="box" id="copyBox" rows="6" readonly hidden aria-label="Plan text to copy"></textarea>
         <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and progress tracking? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
       </div>
     </div>
@@ -5027,7 +5027,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       try{
         if(sample && JSON.stringify(lect)!==JSON.stringify(sample) && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
           localStorage.setItem('ll-signup-nudge-v1','1');
-          setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },1800);
+          setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },8000);   // v130: wait until the plan-ready toast has gone, so two toasts never overlap
         }
       }catch(eN){}
       try{ paintPlusCard(); }catch(eP){}
@@ -5311,7 +5311,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         picked.forEach(function(d){ (SLOTS[w]||SLOTS.both).forEach(function(si){ lect[d][si]=1; }); });
         try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
         box.hidden=true;
-        if(viewMode==='day' && picked.indexOf(showDay)<0){ showDay=picked[0]; applyView(); } else { render(); }
+        viewMode='week'; applyView();   // v130: show the whole week they just built, not one day
         var vb=el('summary'); vb=vb&&vb.previousElementSibling; if(vb && vb.scrollIntoView){ vb.scrollIntoView({block:'start'}); }   // v120: land on the plan itself, not the grid
         showToast('Your plan is ready. Tap a Gym or Run slot to see the session.',function(){ lect=prev; render(); });
       });

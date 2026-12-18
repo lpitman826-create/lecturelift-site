@@ -58,3 +58,18 @@ test('@landing no Plus card in free preview mode', async ({ page }) => {
   await page.click('#qsGo');
   await expect(page.locator('#plusCard')).toBeHidden();
 });
+
+// v130: quick start shows the whole week on phones, one toast at a time, Plus card after the plan actions
+test('@landing quick start result shows the whole week on a phone and Plus card sits below the actions', async ({ page }) => {
+  await page.addInitScript((c) => { window.LL_CONFIG = c; }, CFG);
+  await page.route('https://sb.test/**', (r) => r.fulfill({ json: [] }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#planner');
+  for (const d of [0, 2, 4]) await page.click('#startBar [data-qsday="' + d + '"]');
+  await page.click('#qsGo');
+  await expect(page.locator('.chip[data-mode="week"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('#plan li').count()).toBeGreaterThan(1);
+  await expect(page.locator('#plusCard')).toBeVisible();
+  const after = await page.evaluate(() => !!(document.getElementById('copyPlan').closest('.actions').compareDocumentPosition(document.getElementById('plusCard')) & Node.DOCUMENT_POSITION_FOLLOWING));
+  expect(after).toBe(true);
+});
