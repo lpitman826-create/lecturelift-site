@@ -34,7 +34,7 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   await expect(sb).toBeHidden();
   expect(marked(await savedWeek(page))).toEqual(['1:3', '1:4', '1:5', '3:3', '3:4', '3:5']);   // 9:00 to 12:00 on Tue and Thu
   await expect(page.locator('#toastMsg')).toHaveText('Your plan is ready. Tap a Gym or Run slot to see the session.');
-  await expect(page.locator('#dayPick [data-showday="1"]')).toHaveAttribute('aria-pressed', 'true');   // phones show a day with lectures
+  await expect(page.locator('.chip[data-mode="week"]')).toHaveAttribute('aria-pressed', 'true');   // v130: the result shows the whole week
   await expect(page.locator('#plan li').first()).toBeVisible();                                       // sessions were placed
   await page.reload();
   await expect(sb).toBeHidden();                               // it stays away once used
