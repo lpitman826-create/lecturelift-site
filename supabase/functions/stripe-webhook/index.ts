@@ -32,6 +32,12 @@ const planOf = (sub: any) => {
   if (price?.metadata?.plan === "club" || (price?.recurring?.interval === "month" && price?.unit_amount === 3000)) return "club";
   return price?.recurring?.interval === "year" ? "yearly" : "monthly";
 };
+// The recipient email typed on the gift link (a custom field whose key or label mentions "recipient"). Returns "" if not a gift.
+const giftEmail = (sess: any): string => {
+  const f = (sess.custom_fields || []).find((x: any) => /recipient/i.test(`${x.key} ${x.label?.custom ?? ""}`));
+  const v = String(f?.text?.value ?? "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : "";
+};
 const statusOf = (s: string) => (s === "active" || s === "trialing" ? s : s === "past_due" || s === "unpaid" ? "past_due" : "canceled");
 
 async function upsert(row: Record<string, unknown>) {
@@ -51,6 +57,15 @@ async function patchBySub(subId: string, row: Record<string, unknown>) {
 async function handle(ev: any) {
   const o = ev.data.object;
   if (ev.type === "checkout.session.completed") {
+    // v131: a gift term pass. The buyer types the recipient's email in a custom field on the gift link; no account needed.
+    const gift = giftEmail(o);
+    if (gift) {
+      if (o.mode === "payment" && o.payment_status === "paid") {
+        const r = await sb("gift_claims", { method: "POST", body: JSON.stringify({ session_id: o.id, email: gift, days: TERM_DAYS }), headers: { Prefer: "return=minimal,resolution=ignore-duplicates" } });
+        if (!r.ok) throw new Error("db " + (await r.text()));
+      }
+      return;
+    }
     const uid = o.client_reference_id; if (!uid) return; // not made from the site
     if (o.mode === "subscription") {
       const sub = await stripeGet(`subscriptions/${o.subscription}`);
@@ -77,6 +92,11 @@ async function handle(ev: any) {
     if (!pi) return;
     const list = await stripeGet(`checkout/sessions?payment_intent=${encodeURIComponent(pi)}&limit=1`);
     const sess = list.data?.[0];
+    const ge = sess ? giftEmail(sess) : "";
+    if (ge) { // refunded gift: switch it off if the friend has not claimed it yet
+      await sb(`gift_claims?session_id=eq.${encodeURIComponent(sess.id)}&claimed_by=is.null`, { method: "PATCH", body: JSON.stringify({ refunded: true }) });
+      return;
+    }
     if (sess?.mode === "payment" && sess.client_reference_id) {
       const cur = await getEnt(sess.client_reference_id);
       if (cur?.plan === "term") await upsert({ user_id: sess.client_reference_id, status: "canceled", plan: "term", current_period_end: new Date().toISOString() });

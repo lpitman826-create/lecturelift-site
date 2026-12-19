@@ -63,7 +63,7 @@ try{
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
-  plus: { mode: 'supabase', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
+  plus: { mode: 'supabase', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: '' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
@@ -322,6 +322,10 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (mine) pre = pre.then(function(){ return rpc('register_my_code', { p_code: mine }); });
     if (from && done !== s.userId) pre = pre.then(function(){ return rpc('claim_referral', { p_code: from }).then(function(res){
       if (res !== null && res !== 'unconfirmed'){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
+    }); });
+    // v131: gift term passes bought for this account's email are added once, when the email is confirmed.
+    pre = pre.then(function(){ return rpc('claim_my_gifts').then(function(n){
+      if (typeof n === 'number' && n > 0){ try{ if (window.LLToast) window.LLToast('A friend has gifted you 12 weeks of Plus. Enjoy!'); }catch(eG){} }
     }); });
     return pre.then(function(){ return Promise.all([
       fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end,bonus_until&user_id=eq.' + s.userId, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
@@ -3880,6 +3884,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="price-alt">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
       <p class="price-alt" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
       <p class="price-alt" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
+      <p class="price-alt" id="prGift" hidden>Or <a href="#" id="prGiftLink" target="_blank" rel="noopener">gift a term pass</a> to a friend. They get 12 weeks of Plus when they sign in with the email you give.</p>
       <p class="plan-sub" id="prSub">Everything in Free, plus extras that make it easier to stay consistent. You can try them all now on the <a href="#plus">Plus page</a>.</p>
       <ul class="feat">
         <li>Expanded exercise library with 165 moves</li>
@@ -8125,6 +8130,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
     hide('plusSoon', true); hide('prSoon', true); hide('termsRefIntro', true);
     if (P.hasLink('term')){ hide('prTerm', true); hide('prTermLive', false); }
+    if (P.hasLink('gift')){ var gl = $('prGiftLink'); if (gl){ gl.href = P.config.links.gift; } hide('prGift', false); }
     if (P.hasLink('club')){
       hide('clubSoon', true); hide('clubNote', true); hide('clubReg', true); hide('clubLiveNote', false); hide('clubBuy', false);
       var cb = $('clubBuy'); if (cb) cb.addEventListener('click', function(){
