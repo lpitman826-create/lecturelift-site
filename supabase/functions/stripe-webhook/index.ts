@@ -32,6 +32,9 @@ const planOf = (sub: any) => {
   if (price?.metadata?.plan === "club" || (price?.recurring?.interval === "month" && price?.unit_amount === 3000)) return "club";
   return price?.recurring?.interval === "year" ? "yearly" : "monthly";
 };
+// A gift: the site's gift button adds client_reference_id=gift to the gift Payment Link.
+const isGift = (sess: any) => sess?.client_reference_id === "gift";
+const giftCode = () => { const AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", n = crypto.getRandomValues(new Uint8Array(8)); return [...n].map((x) => AB[x % AB.length]).join(""); };
 const statusOf = (s: string) => (s === "active" || s === "trialing" ? s : s === "past_due" || s === "unpaid" ? "past_due" : "canceled");
 
 async function upsert(row: Record<string, unknown>) {
@@ -51,6 +54,14 @@ async function patchBySub(subId: string, row: Record<string, unknown>) {
 async function handle(ev: any) {
   const o = ev.data.object;
   if (ev.type === "checkout.session.completed") {
+    // v131: a gift term pass. Record it with a code; the buyer's thank-you page shows the link to send.
+    if (isGift(o)) {
+      if (o.mode === "payment" && o.payment_status === "paid") {
+        const r = await sb("gift_claims", { method: "POST", body: JSON.stringify({ session_id: o.id, code: giftCode(), days: TERM_DAYS }), headers: { Prefer: "return=minimal,resolution=ignore-duplicates" } });
+        if (!r.ok) throw new Error("db " + (await r.text()));
+      }
+      return;
+    }
     const uid = o.client_reference_id; if (!uid) return; // not made from the site
     if (o.mode === "subscription") {
       const sub = await stripeGet(`subscriptions/${o.subscription}`);
@@ -77,6 +88,10 @@ async function handle(ev: any) {
     if (!pi) return;
     const list = await stripeGet(`checkout/sessions?payment_intent=${encodeURIComponent(pi)}&limit=1`);
     const sess = list.data?.[0];
+    if (isGift(sess)) { // refunded gift: switch it off if the friend has not claimed it yet
+      await sb(`gift_claims?session_id=eq.${encodeURIComponent(sess.id)}&claimed_by=is.null`, { method: "PATCH", body: JSON.stringify({ refunded: true }) });
+      return;
+    }
     if (sess?.mode === "payment" && sess.client_reference_id) {
       const cur = await getEnt(sess.client_reference_id);
       if (cur?.plan === "term") await upsert({ user_id: sess.client_reference_id, status: "canceled", plan: "term", current_period_end: new Date().toISOString() });
