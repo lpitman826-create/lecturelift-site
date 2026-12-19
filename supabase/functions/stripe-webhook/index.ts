@@ -32,12 +32,9 @@ const planOf = (sub: any) => {
   if (price?.metadata?.plan === "club" || (price?.recurring?.interval === "month" && price?.unit_amount === 3000)) return "club";
   return price?.recurring?.interval === "year" ? "yearly" : "monthly";
 };
-// The recipient email typed on the gift link (a custom field whose key or label mentions "recipient"). Returns "" if not a gift.
-const giftEmail = (sess: any): string => {
-  const f = (sess.custom_fields || []).find((x: any) => /recipient/i.test(`${x.key} ${x.label?.custom ?? ""}`));
-  const v = String(f?.text?.value ?? "").trim().toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : "";
-};
+// A gift: the site's gift button adds client_reference_id=gift to the gift Payment Link.
+const isGift = (sess: any) => sess?.client_reference_id === "gift";
+const giftCode = () => { const AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", n = crypto.getRandomValues(new Uint8Array(8)); return [...n].map((x) => AB[x % AB.length]).join(""); };
 const statusOf = (s: string) => (s === "active" || s === "trialing" ? s : s === "past_due" || s === "unpaid" ? "past_due" : "canceled");
 
 async function upsert(row: Record<string, unknown>) {
@@ -57,11 +54,10 @@ async function patchBySub(subId: string, row: Record<string, unknown>) {
 async function handle(ev: any) {
   const o = ev.data.object;
   if (ev.type === "checkout.session.completed") {
-    // v131: a gift term pass. The buyer types the recipient's email in a custom field on the gift link; no account needed.
-    const gift = giftEmail(o);
-    if (gift) {
+    // v131: a gift term pass. Record it with a code; the buyer's thank-you page shows the link to send.
+    if (isGift(o)) {
       if (o.mode === "payment" && o.payment_status === "paid") {
-        const r = await sb("gift_claims", { method: "POST", body: JSON.stringify({ session_id: o.id, email: gift, days: TERM_DAYS }), headers: { Prefer: "return=minimal,resolution=ignore-duplicates" } });
+        const r = await sb("gift_claims", { method: "POST", body: JSON.stringify({ session_id: o.id, code: giftCode(), days: TERM_DAYS }), headers: { Prefer: "return=minimal,resolution=ignore-duplicates" } });
         if (!r.ok) throw new Error("db " + (await r.text()));
       }
       return;
@@ -92,8 +88,7 @@ async function handle(ev: any) {
     if (!pi) return;
     const list = await stripeGet(`checkout/sessions?payment_intent=${encodeURIComponent(pi)}&limit=1`);
     const sess = list.data?.[0];
-    const ge = sess ? giftEmail(sess) : "";
-    if (ge) { // refunded gift: switch it off if the friend has not claimed it yet
+    if (isGift(sess)) { // refunded gift: switch it off if the friend has not claimed it yet
       await sb(`gift_claims?session_id=eq.${encodeURIComponent(sess.id)}&claimed_by=is.null`, { method: "PATCH", body: JSON.stringify({ refunded: true }) });
       return;
     }

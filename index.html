@@ -323,9 +323,11 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (from && done !== s.userId) pre = pre.then(function(){ return rpc('claim_referral', { p_code: from }).then(function(res){
       if (res !== null && res !== 'unconfirmed'){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
     }); });
-    // v131: gift term passes bought for this account's email are added once, when the email is confirmed.
-    pre = pre.then(function(){ return rpc('claim_my_gifts').then(function(n){
-      if (typeof n === 'number' && n > 0){ try{ if (window.LLToast) window.LLToast('A friend has gifted you 12 weeks of Plus. Enjoy!'); }catch(eG){} }
+    // v131: a gift link (?gift=CODE) kept on this device is claimed once the person is signed in with a confirmed email.
+    var GK = 'll-gift-code-v1', gc = ''; try{ gc = localStorage.getItem(GK) || ''; }catch(e){}
+    if (gc) pre = pre.then(function(){ return rpc('claim_gift_code', { p_code: gc }).then(function(res){
+      if (res === 'ok'){ try{ localStorage.removeItem(GK); }catch(e){} try{ if (window.LLToast) window.LLToast('Your gift is added: 12 weeks of Plus. Enjoy!'); }catch(eG){} }
+      else if (res === 'bad_code' || res === 'used'){ try{ localStorage.removeItem(GK); }catch(e){} try{ if (window.LLToast) window.LLToast(res === 'used' ? 'That gift link has already been used.' : 'That gift code was not recognised.'); }catch(eG){} }
     }); });
     return pre.then(function(){ return Promise.all([
       fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end,bonus_until&user_id=eq.' + s.userId, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
@@ -1661,7 +1663,7 @@ html:not(.cloud) .cloudonly{display:none!important}
 html.cloud .localonly{display:none!important}
 html:not(.plus-live) .plusonly{display:none!important}
 html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
-#acctCard [hidden],.auth [hidden],#view-plus-success [hidden],#acctCard[hidden]{display:none!important}
+#acctCard [hidden],.auth [hidden],#view-plus-success [hidden],#view-gift-success [hidden],#acctCard[hidden]{display:none!important}
 :root{--danger:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--danger:#ff9d93}}
 :root[data-theme="dark"]{--danger:#ff9d93}
@@ -2964,6 +2966,16 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   </div>
 </main>
 
+<main id="view-gift-success" hidden>
+  <div class="about-top">
+    <p class="eyebrow">Gift</p>
+    <h2 class="about-h1" id="gfH">Your gift link</h2>
+    <p class="lede" id="gfTxt" role="status">This page shows the link for a gift once it has been paid for.</p>
+    <p class="lede" id="gfLink" hidden><strong></strong></p>
+    <div class="actions" id="gfAct"></div>
+  </div>
+</main>
+
 <main id="view-captain" hidden>
   <a class="backlink" href="#club">&larr; Back to club mode</a>
   <div class="about-top">
@@ -3884,7 +3896,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="price-alt">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
       <p class="price-alt" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
       <p class="price-alt" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
-      <p class="price-alt" id="prGift" hidden>Or <a href="#" id="prGiftLink" target="_blank" rel="noopener">gift a term pass</a> to a friend. They get 12 weeks of Plus when they sign in with the email you give.</p>
+      <p class="price-alt" id="prGift" hidden>Or <a href="#" id="prGiftLink" target="_blank" rel="noopener">gift a term pass</a>: you get a link to send to a friend, and they get 12 weeks of Plus.</p>
       <p class="plan-sub" id="prSub">Everything in Free, plus extras that make it easier to stay consistent. You can try them all now on the <a href="#plus">Plus page</a>.</p>
       <ul class="feat">
         <li>Expanded exercise library with 165 moves</li>
@@ -6063,7 +6075,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 <script>
   // Simple page switching: #home (default) and #about
   (function(){
-    var views=['home','mate','exercises','tips','about','faq','plus','pricing','login','app','privacy','terms','safety','contact','install','start','checkout','club','plus-success','whatsnew','captain'];
+    var views=['home','mate','exercises','tips','about','faq','plus','pricing','login','app','privacy','terms','safety','contact','install','start','checkout','club','plus-success','gift-success','whatsnew','captain'];
     var links=document.querySelectorAll('header a[data-view]');
     function navEnd(){
       var n=document.querySelector('header nav');
@@ -6458,7 +6470,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if((h==='login'||h==='signup') && prof && !window.LLUpgrade){ location.replace('#app'); return; }
       var cur=(views.indexOf(h)>-1)?h:'home', navKey=cur;
       if(h==='signup'){ cur='login'; navKey='signup'; }
-      var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'My space', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', 'plus-success':'Payment', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
+      var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'My space', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', 'plus-success':'Payment', 'gift-success':'Your gift', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
       document.title=(cur==='home')?TITLES.home:(TITLES[cur]+' \u00b7 LectureLift');
       var DESCS={captain:'Club mode for captains and coaches: find the training time most of the squad can make. Free to try, early version.', club:'Try club mode: a free, early tool for finding a training time around lectures and building one week for your squad.'};
       var md=document.querySelector('meta[name=description]'); if(md){ if(md.getAttribute('data-d0')===null) md.setAttribute('data-d0',md.getAttribute('content')||''); md.setAttribute('content',DESCS[cur]||md.getAttribute('data-d0')); }
@@ -8130,7 +8142,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
     hide('plusSoon', true); hide('prSoon', true); hide('termsRefIntro', true);
     if (P.hasLink('term')){ hide('prTerm', true); hide('prTermLive', false); }
-    if (P.hasLink('gift')){ var gl = $('prGiftLink'); if (gl){ gl.href = P.config.links.gift; } hide('prGift', false); }
+    if (P.hasLink('gift')){ var gl = $('prGiftLink'); if (gl){ gl.href = P.config.links.gift + '?client_reference_id=gift'; } hide('prGift', false); }
     if (P.hasLink('club')){
       hide('clubSoon', true); hide('clubNote', true); hide('clubReg', true); hide('clubLiveNote', false); hide('clubBuy', false);
       var cb = $('clubBuy'); if (cb) cb.addEventListener('click', function(){
@@ -8193,6 +8205,49 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     stopPoll = P.confirmAfterPayment(psSet);
   }
   window.addEventListener('hashchange', runSuccess);
+
+  // ---------- gifts (v131) ----------
+  (function(){
+    var OKG=/^[A-HJ-NP-Z2-9]{8}$/, sess='';
+    try{
+      var q=new URLSearchParams(location.search), g=(q.get('gift')||'').toUpperCase(), gs=q.get('gift_session')||'';
+      if(g && OKG.test(g)){ try{ localStorage.setItem('ll-gift-code-v1',g); }catch(e){} window.LLGiftIncoming=true; }
+      if(/^cs_[A-Za-z0-9_]{10,200}$/.test(gs)){ sess=gs; try{ sessionStorage.setItem('ll-gift-sess',gs); }catch(e){} }
+      if(q.has('gift')||q.has('gift_session')){ q.delete('gift'); q.delete('gift_session'); var qs=q.toString(); if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); } }
+    }catch(e){}
+    if(!sess){ try{ sess=sessionStorage.getItem('ll-gift-sess')||''; }catch(e){} }
+    if(window.LLGiftIncoming){ setTimeout(function(){ try{ if(window.LLToast) window.LLToast(A.session()?'Checking your gift…':'You have a gift: 12 weeks of Plus. Log in or make a free account to claim it.'); }catch(e){} },1200); }
+    var tries=0, timer=null;
+    function paint(code){
+      var h=$('gfH'), t=$('gfTxt'), l=$('gfLink'), act=$('gfAct'); if(!h||!t||!l||!act) return;
+      act.textContent='';
+      if(!sess){ h.textContent='Your gift link'; t.textContent='This page shows the link for a gift once it has been paid for.'; l.hidden=true; return; }
+      if(!code){ h.textContent='Getting your gift link…'; t.textContent='This usually takes a few seconds. Please keep this page open.'; l.hidden=true; return; }
+      var url='https://lecturelift.co.uk/?gift='+code;
+      h.textContent='Your gift is ready'; t.textContent='Send this link to your friend. When they open it and sign in, they get 12 weeks of Plus. Save it now: it is shown here once, and anyone with the link can use it one time.';
+      l.hidden=false; l.firstChild.textContent=url;
+      var msg='I got you 12 weeks of LectureLift Plus, the gym planner that fits around lectures. Open this to claim it:';
+      var cp=document.createElement('button'); cp.type='button'; cp.className='btn'; cp.textContent='Copy link';
+      cp.addEventListener('click',function(){ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(msg+' '+url).then(function(){ cp.textContent='Copied'; },function(){}); } });
+      var wa=document.createElement('a'); wa.className='btn ghost'; wa.target='_blank'; wa.rel='noopener'; wa.textContent='Send on WhatsApp'; wa.href='https://wa.me/?text='+encodeURIComponent(msg+' '+url);
+      act.appendChild(cp); act.appendChild(wa);
+    }
+    function run(){
+      if(timer){ clearTimeout(timer); timer=null; }
+      if(location.hash!=='#gift-success') return;
+      paint('');
+      if(!sess||!live) return;
+      tries=0;
+      (function poll(){
+        A.rpcAnon('get_gift_code',{p_session:sess}).then(function(code){
+          if(typeof code==='string' && OKG.test(code)){ paint(code); return; }
+          if(++tries<30){ timer=setTimeout(poll,2000); }
+          else { var t=$('gfTxt'); if(t) t.textContent='Your payment is received but the link is taking longer than usual. Please email hello@lecturelift.co.uk with the email you paid with and we will send it to you.'; }
+        }).catch(function(){ if(++tries<30){ timer=setTimeout(poll,3000); } });
+      })();
+    }
+    window.addEventListener('hashchange',run); run();
+  })();
 
   window.addEventListener('hashchange', function(){ authHash(); });   // an email link opened in a tab that is already on the site
   // ---------- start ----------
