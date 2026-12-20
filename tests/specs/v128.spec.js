@@ -44,7 +44,7 @@ test('@landing Plus card appears after a first plan, offers term pass first, and
   await page.click('#qsGo');
   const c = page.locator('#plusCard');
   await expect(c).toBeVisible();
-  await expect(page.locator('#pcAcct')).toBeVisible();           // guest: account line shown
+  await expect(page.locator('#saveCard')).toBeVisible();         // guest: save-plan card shown (v132)
   for (const id of ['#pcTerm', '#pcMonth']) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await page.click('#pcTerm');
   await expect(page).toHaveURL(/#checkout/);

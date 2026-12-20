@@ -33,7 +33,7 @@ try{
 /* v95 anonymous event counts. Sends only an event name and a ?src= tag to a count-only table (tools/supabase-events.sql). No cookies, no ids.
    Live site only, and never when the browser says Do Not Track / Global Privacy Control. */
 (function(){
-  var EV=['visit','plan_built','plan_shared','invite_sent','upgrade_clicked'], SK='ll-src-v1', DK='ll-evt-once-v1';
+  var EV=['visit','plan_built','plan_shared','invite_sent','upgrade_clicked','save_prompt_shown','save_prompt_clicked'], SK='ll-src-v1', DK='ll-evt-once-v1';
   function ok(){ try{ if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname); }
   function clean(v){ v=String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24); return v; }
   var src='';
@@ -1410,6 +1410,11 @@ h2{margin-bottom:.7rem}
 .pc-list li::before{content:"🔒"; margin-right:.5rem}
 .pc-btns{display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 .6rem}
 .pc-sub{font-size:.88rem; color:var(--muted)}
+.savecard{margin:1rem 0; padding:1rem 1.1rem; border-radius:1rem; border:1px solid var(--line); border-left:5px solid var(--accent); background:var(--surface); color:var(--ink)}
+.savecard[hidden]{display:none}
+.savecard p{margin:0 0 .5rem}
+.savecard .sv-x{color:var(--muted)}
+.savecard .btn{min-height:44px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none}
 .plus-paid .pluscard{display:none!important}
 .stephead{display:flex; align-items:flex-start; gap:.75rem; margin:1.5rem 0 .9rem}
 .stephead.first{margin-top:.9rem}
@@ -2152,6 +2157,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <span class="status" id="copyStatus" role="status"></span>
         </div>
         <textarea class="box" id="copyBox" rows="6" readonly hidden aria-label="Plan text to copy"></textarea>
+        <div class="savecard pub" id="saveCard" hidden>
+          <p class="pc-h"><strong>Save your plan</strong></p>
+          <p class="sv-x">Your plan is only on this device right now. A free account keeps it safe and brings it to your phone, laptop and any other device. It takes under a minute.</p>
+          <div class="pc-btns"><a class="btn go" id="svGo" href="#signup" data-view="signup">Save my plan, it’s free</a></div>
+        </div>
         <div class="pluscard pub" id="plusCard" hidden>
           <p class="pc-h"><strong>Your plan is ready. Want it to keep up with you?</strong></p>
           <ul class="pc-list" aria-label="What Plus adds">
@@ -2161,7 +2171,6 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           </ul>
           <div class="pc-btns"><button type="button" class="btn go" id="pcTerm">Term pass £7.99</button><button type="button" class="btn ghost" id="pcMonth">Plus £2.99 a month</button></div>
           <p class="pc-sub">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
-          <p class="pc-acct" id="pcAcct" hidden><a href="#signup" data-view="signup">Make a free account</a> to keep this plan on any device first.</p>
         </div>
         <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and progress tracking? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
       </div>
@@ -5032,8 +5041,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var show=live && !paid && built;
       c.hidden=!show; if(!show) return;
       var t=document.getElementById('pcTerm'); if(t) t.hidden=!(P.hasLink && P.hasLink('term'));
-      var a=document.getElementById('pcAcct'); if(a){ var ok=false; try{ ok=!!(window.LLAccounts && LLAccounts.session && LLAccounts.session()) || !!localStorage.getItem('ll-auth-v1'); }catch(e){} a.hidden=ok; }
     }
+    /* v132: guests who have built a real plan get a clear "Save your plan" card (free account); separate from the Plus card below it */
+    function paintSaveCard(){
+      var c=document.getElementById('saveCard'); if(!c) return;
+      var built=!!(sample && JSON.stringify(lect)!==JSON.stringify(sample)), signed=false;
+      try{ signed=!!(window.LLAccounts && LLAccounts.session && LLAccounts.session()) || !!localStorage.getItem('ll-auth-v1'); }catch(e){}
+      var show=built && !signed && document.documentElement.classList.contains('cloud');
+      var was=c.hidden; c.hidden=!show;
+      if(show && was){ try{ if(window.LLTrackOnce) LLTrackOnce('save_prompt_shown'); }catch(e){} }
+    }
+    window.llPaintSaveCard=paintSaveCard;
+    document.addEventListener('ll-plus-changed',paintSaveCard);
+    setTimeout(paintSaveCard,700);
+    (function(){ var g=document.getElementById('svGo'); if(g) g.addEventListener('click',function(){ try{ if(window.LLTrack) LLTrack('save_prompt_clicked'); }catch(e){} }); })();
     window.llPaintPlusCard=paintPlusCard;
     document.addEventListener('ll-plus-changed',paintPlusCard);
     setTimeout(paintPlusCard,700);
@@ -5047,7 +5068,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },8000);   // v130: wait until the plan-ready toast has gone, so two toasts never overlap
         }
       }catch(eN){}
-      try{ paintPlusCard(); }catch(eP){}
+      try{ paintPlusCard(); paintSaveCard(); }catch(eP){}
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
