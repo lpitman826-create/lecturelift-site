@@ -567,8 +567,8 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .shrow{border:1px solid var(--line,#d9dcea); border-radius:12px; padding:.8rem; margin:.6rem 0}
 .shrow h5{margin:0 0 .3rem; font-size:1rem}
 .cnotes{margin-top:.6rem; padding-top:.5rem; border-top:1px solid var(--line,#d9dcea)}
-.cnotes-ed{margin-top:.6rem}
-.cnotes-ed summary{cursor:pointer; font-weight:600}
+.cnotes-ed,.sess-ed{margin-top:.6rem}
+.cnotes-ed summary,.sess-ed summary{cursor:pointer; font-weight:600}
 .shrow .shmeta{display:flex; flex-wrap:wrap; gap:.3rem .9rem; font-size:.9rem; color:var(--muted); margin:.2rem 0 .5rem}
 .shrow input[readonly]{width:100%; font-size:.85rem; margin:.2rem 0 .5rem}
 .adjump{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.7rem 0 .2rem}
@@ -2919,6 +2919,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         </div>
         <p class="plan-note" id="jnMsg" role="status" aria-live="polite"></p>
         <div id="jnMine" hidden><h4>Your squads</h4><div id="jnList"></div></div>
+        <div id="jnSess" hidden><h4>Upcoming sessions</h4><p class="plan-sub">Tell your coach if you are coming.</p><div id="jnSessList"></div></div>
         <h4>Coach a squad</h4>
         <p class="plan-sub">Create a squad, send players the link, and load their busy times into the coach view above.</p>
         <label class="per" for="ssName">Squad name</label>
@@ -7746,8 +7747,109 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           }));
           row.appendChild(act); box.appendChild(row);
         });
-        loadNotes();
+        loadNotes(); loadSessions();
       }).catch(function(){});
+    }
+    // ---- Sessions and attendance (v133): the coach adds dated sessions, players say if they are in ----
+    var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], BLK=['morning','lunchtime','afternoon','evening'];
+    function whenTxt(r){ var d=new Date(r.day+'T12:00:00'); return DAYS[(d.getDay()+6)%7].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()]+', '+r.start_time; }
+    function sp(t){ var e=document.createElement('span'); e.textContent=t; return e; }
+    function nt(t){ var e=sp(t); e.setAttribute('data-notr',''); return e; }
+    function stat(label,n){ var p=document.createElement('span'); p.className='cwtag'; var b=document.createElement('b'); b.textContent=String(n); b.setAttribute('data-notr',''); p.appendChild(b); p.appendChild(document.createTextNode(' ')); p.appendChild(sp(label)); return p; }
+    function loadSessions(){
+      var s=me(), box=$('jnSessList'); if(!s||!box) return;
+      A().rpc('my_squad_sessions',{}).then(function(rows){
+        rows=(rows||[]).filter(function(r){ return !r.is_coach; });
+        box.textContent=''; $('jnSess').hidden=!rows.length;
+        rows.forEach(function(r){
+          var row=document.createElement('div'); row.className='shrow';
+          var h=document.createElement('h5'); h.appendChild(nt(r.title)); row.appendChild(h);
+          var m=document.createElement('p'); m.className='plan-sub'; m.style.margin='.2rem 0'; m.appendChild(nt(r.squad_name+' · '+whenTxt(r))); row.appendChild(m);
+          var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); row.appendChild(c);
+          var act=document.createElement('div'); act.className='btnrow';
+          [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
+            var b=btn(o[1],r.my_status===o[0]?'':'alt',function(){
+              A().rpc('rsvp_session',{p_session:r.session_id,p_status:r.my_status===o[0]?'':o[0]}).then(loadSessions).catch(function(e){ err('jnMsg',e); });
+            });
+            b.setAttribute('aria-pressed',r.my_status===o[0]?'true':'false'); act.appendChild(b);
+          });
+          row.appendChild(act); box.appendChild(row);
+        });
+      }).catch(function(){});
+    }
+    // Coach side: add sessions, see who is in, and copy a weekly summary for the group chat.
+    function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    function sessionsEditor(r){
+      var det=document.createElement('details'); det.className='sess-ed';
+      var sm=document.createElement('summary'); sm.textContent='Sessions and attendance'; det.appendChild(sm);
+      var intro=document.createElement('p'); intro.className='plan-sub'; intro.textContent='Add a session and players in this squad can tap if they are in. You see the headcount and who has not replied.'; det.appendChild(intro);
+      function field(lab,type,id,ml){ var l=document.createElement('label'); l.className='per'; l.textContent=lab; l.setAttribute('for',id); det.appendChild(l);
+        var i=document.createElement('input'); i.type=type; i.className='txt'; i.id=id; if(ml) i.maxLength=ml; i.autocomplete='off'; det.appendChild(i); return i; }
+      var fT=field('Session name','text','sst'+r.id,40); fT.placeholder='For example: Pitch training';
+      var fD=field('Date','date','ssd'+r.id), fH=field('Start time','time','ssh'+r.id); fH.value='18:00';
+      var msg=document.createElement('p'); msg.className='plan-note'; msg.setAttribute('role','status'); msg.setAttribute('aria-live','polite');
+      function say2(t){ msg.textContent=''; setTimeout(function(){ msg.textContent=t; },30); }
+      var add=document.createElement('div'); add.className='btnrow';
+      add.appendChild(btn('Add session','',function(){
+        var t=(fT.value||'').trim();
+        if(!t||!fD.value||!fH.value){ say2('Add a name, a date and a start time.'); return; }
+        A().rpc('add_squad_session',{p_squad:r.id,p_day:fD.value,p_time:fH.value,p_title:t}).then(function(){ fT.value=''; say2('Session added. Players see it now.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+      }));
+      det.appendChild(add); det.appendChild(msg);
+      var list=document.createElement('div'); det.appendChild(list);
+      var dg=document.createElement('div'); dg.className='btnrow';
+      var out=document.createElement('textarea'); out.className='txt'; out.rows=7; out.readOnly=true; out.hidden=true; out.setAttribute('data-notr',''); out.setAttribute('aria-label','Weekly summary');
+      var rows=[];
+      function refresh(){
+        Promise.all([A().rpc('my_squad_sessions',{}),A().rpc('squad_attendance',{p_squad:r.id})]).then(function(a){
+          var ss=(a[0]||[]).filter(function(x){ return x.squad_id===r.id; }); var att=a[1]||[]; rows=ss; list.textContent='';
+          if(!ss.length){ var p=document.createElement('p'); p.className='plan-note'; p.textContent='No sessions yet.'; list.appendChild(p); }
+          ss.forEach(function(x){
+            var row=document.createElement('div'); row.className='shrow';
+            var h=document.createElement('h5'); h.appendChild(nt(x.title+' · '+whenTxt(x))); row.appendChild(h);
+            var c=document.createElement('p'); c.className='plan-note';
+            var none=x.member_count-x.in_count-x.out_count;
+            c.appendChild(stat('in',x.in_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('can’t make it',x.out_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('no reply',none<0?0:none)); row.appendChild(c);
+            var wait=att.filter(function(y){ return y.session_id===x.session_id&&y.status==='none'; }).map(function(y){ return y.display_name; });
+            if(wait.length){ var w=document.createElement('p'); w.className='plan-note'; w.appendChild(sp('No reply yet:')); w.appendChild(document.createTextNode(' ')); w.appendChild(nt(wait.join(', '))); row.appendChild(w); }
+            var act=document.createElement('div'); act.className='btnrow';
+            act.appendChild(btn('Delete session','alt',function(){
+              if(!armed(this,'')) return;
+              A().rest('squad_sessions?id=eq.'+x.session_id,'DELETE').then(function(){ refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+            }));
+            row.appendChild(act); list.appendChild(row);
+          });
+          rows.att=att;
+        }).catch(function(){});
+      }
+      // Weekly summary for the group chat: next 7 days of sessions, who has not replied, and the best free slot.
+      function digest(){
+        var today=iso(new Date()), lim=new Date(); lim.setDate(lim.getDate()+7); var end=iso(lim);
+        A().rest('squad_members?select=display_name,busy&squad_id=eq.'+r.id).then(function(ms){
+          ms=ms||[]; var lines=['LectureLift week ahead: '+r.name], att=rows.att||[];
+          var wk=rows.filter(function(x){ return x.day>=today&&x.day<=end; });
+          if(!wk.length) lines.push('No sessions added for the next 7 days yet.');
+          wk.forEach(function(x){
+            var none=Math.max(0,x.member_count-x.in_count-x.out_count);
+            lines.push(whenTxt(x)+' '+x.title+': '+x.in_count+' in, '+x.out_count+' can’t make it, '+none+' no reply');
+            var wait=att.filter(function(y){ return y.session_id===x.session_id&&y.status==='none'; }).map(function(y){ return y.display_name; });
+            if(wait.length) lines.push('  Please reply: '+wait.join(', '));
+          });
+          var best=null;
+          if(ms.length){ for(var d=0;d<7;d++) for(var b=0;b<4;b++){
+            var busy=ms.filter(function(m){ return (m.busy||[]).indexOf(d+' '+b)>-1; }).length, free=ms.length-busy;
+            if(!best||free>best.free) best={d:d,b:b,free:free}; }
+            lines.push('Best slot for another session: '+DAYS[best.d]+' '+BLK[best.b]+' ('+best.free+' of '+ms.length+' free)'); }
+          out.value=lines.join('\n'); out.hidden=false;
+          var t=out.value; try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ say2('Summary copied. Paste it into the group chat.'); },function(){ say2('Select the text below and copy it.'); }); else say2('Select the text below and copy it.'); }catch(e){ say2('Select the text below and copy it.'); }
+          wa.href='https://wa.me/?text='+encodeURIComponent(t); wa.hidden=false;
+        }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+      }
+      dg.appendChild(btn('Copy weekly summary','alt',digest));
+      var wa=document.createElement('a'); wa.className='btn alt'; wa.target='_blank'; wa.rel='noopener'; wa.textContent='Send on WhatsApp'; wa.hidden=true; dg.appendChild(wa);
+      det.appendChild(dg); det.appendChild(out);
+      det.addEventListener('toggle',function(){ if(det.open) refresh(); });
+      return det;
     }
     // ---- coach side ----
     function loadCoach(){
@@ -7771,12 +7873,18 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(inp.value).then(ok,function(){}); return; } }catch(e){}
             try{ if(document.execCommand('copy')) ok(); }catch(e){}
           }));
+          act.appendChild(btn('Copy club page link','alt',function(){
+            var u='https://lecturelift.co.uk/club/hub/?c='+r.join_code, ok=function(){ say('ssMsg','Club page link copied. Share it in your group chat.'); };
+            try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(ok,function(){}); return; } }catch(e){}
+            say('ssMsg',u);
+          }));
           act.appendChild(btn('Load into coach view','',function(){ loadSquad(r); }));
           act.appendChild(btn('Delete squad','alt',function(){
             if(!armed(this,'')) return;
             A().rest('squads?id=eq.'+r.id,'DELETE').then(function(){ say('ssMsg','Squad deleted.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
           }));
           row.appendChild(act); box.appendChild(row);
+          row.appendChild(sessionsEditor(r));
           row.appendChild(notesEditor(r));
         });
       }).catch(function(){});
