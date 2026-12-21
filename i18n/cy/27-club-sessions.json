@@ -57,5 +57,20 @@
  "Marked as free all week. Tap Save, or join, to share it.": "Wedi’i nodi’n rhydd drwy’r wythnos. Tapiwch Cadw, neu ymunwch, i’w rannu.",
  "Saved. Your coach sees your latest busy times.": "Wedi’i gadw. Mae eich hyfforddwr yn gweld eich amseroedd prysur diweddaraf.",
  "You can also mark when each player is busy yourself (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.": "Gallwch hefyd nodi pryd mae pob chwaraewr yn brysur eich hun (darlithoedd, gwaith, unrhyw beth) ac mae’r grid yn dangos pryd mae’r rhan fwyaf o’r garfan yn rhydd. Mae pawb yn dangos fel rhydd nes i chi eu nodi, felly nodwch beth rydych chi’n ei wybod yn unig.",
- "{1}Easiest:{/1} let players mark their own busy times. Send them your squad link, then load the squad into this view. {2}Get my squad link{/2}": "{1}Hawsaf:{/1} gadewch i chwaraewyr nodi eu hamseroedd prysur eu hunain. Anfonwch ddolen eich carfan atynt, yna llwythwch y garfan i’r olwg hon. {2}Cael dolen fy ngharfan{/2}"
+ "{1}Easiest:{/1} let players mark their own busy times. Send them your squad link, then load the squad into this view. {2}Get my squad link{/2}": "{1}Hawsaf:{/1} gadewch i chwaraewyr nodi eu hamseroedd prysur eu hunain. Anfonwch ddolen eich carfan atynt, yna llwythwch y garfan i’r olwg hon. {2}Cael dolen fy ngharfan{/2}",
+ "I’m a coach or captain": "Dw i’n hyfforddwr neu’n gapten",
+ "I’m a player": "Dw i’n chwaraewr",
+ "Who are you?": "Pwy ydych chi?",
+ "Use {1}Your squads{/1} (above) to invite players, add sessions and see who is coming. Use this coach view to find the best time and build each player’s week.": "Defnyddiwch {1}Eich carfanau{/1} (uchod) i wahodd chwaraewyr, ychwanegu sesiynau a gweld pwy sy’n dod. Defnyddiwch yr olwg hyfforddwr hon i ddod o hyd i’r amser gorau ac adeiladu wythnos pob chwaraewr.",
+ "You’ve been invited to join:": "Rydych wedi’ch gwahodd i ymuno â:",
+ "It’s free. You only share when you are busy, never what for.": "Mae’n rhad ac am ddim. Dim ond pryd rydych chi’n brysur rydych chi’n ei rannu, byth y rheswm.",
+ "Sign up to join": "Cofrestru i ymuno",
+ "I already have an account": "Mae gen i gyfrif yn barod",
+ "Next:": "Nesaf:",
+ "No sessions yet. Add the first one.": "Dim sesiynau eto. Ychwanegwch y gyntaf.",
+ "Add a session": "Ychwanegu sesiwn",
+ "Copy invite link": "Copïo’r ddolen wahodd",
+ "Invite link copied. Paste it into your group chat.": "Dolen wahodd wedi’i chopïo. Gludwch hi yn sgwrs eich grŵp.",
+ "Same again next week": "Yr un peth wythnos nesaf",
+ "Added for next week.": "Wedi’i ychwanegu ar gyfer wythnos nesaf."
 }

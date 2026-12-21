@@ -20,7 +20,7 @@ test('a squad name and player names with HTML in them stay plain text', async ({
   });
   await page.goto('/#club');
   await expect(page.locator('#ssList .shrow')).toBeVisible();
-  await page.locator('#ssList .shrow button:has-text("Load into coach view")').click();
+  await page.locator('#ssList .shrow button:has-text("Get players’ busy times")').click();
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   expect(await page.locator('#ssList img, #jnList img, #clubAdmin img').count()).toBe(0);

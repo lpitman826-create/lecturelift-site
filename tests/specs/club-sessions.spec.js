@@ -122,3 +122,66 @@ test('the club page without a code explains what is missing', async ({ page }) =
   await page.goto('/club/hub/');
   await expect(page.locator('#hMeta')).toContainText('missing its squad code');
 });
+
+test('the role choice shows only the coach tools or only the player tools, and is remembered', async ({ page }) => {
+  const errors = watchErrors(page), state = { sessions: [] };
+  await setup(page, state, false);
+  await page.goto('/#club');
+  await expect(page.locator('#ssCoach')).toBeVisible();
+  await expect(page.locator('#ssPlayer')).toBeVisible();
+  await page.click('#rolePlayer');
+  await expect(page.locator('#ssCoach')).toBeHidden();
+  await expect(page.locator('#ssPlayer')).toBeVisible();
+  await expect(page.locator('#rolePlayer')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('#ssCoach')).toBeHidden();
+  await page.click('#roleCoach');
+  await expect(page.locator('#ssPlayer')).toBeHidden();
+  await expect(page.locator('#ssCoach')).toBeVisible();
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('a coach sees the next session and headcount at the top, with add, invite and nudge', async ({ page, context }) => {
+  const errors = watchErrors(page), state = { sessions: [true] };
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setup(page, state, true);
+  await page.goto('/#club');
+  const home = page.locator('#clCoachHome');
+  await expect(home).toBeVisible();
+  await expect(home).toContainText('Met Rugby');
+  await expect(home).toContainText('Next:');
+  await expect(home).toContainText('Pitch training');
+  await expect(home).toContainText('2 no reply');
+  await expect(page.locator('#view-club')).toHaveAttribute('data-role', 'coach');
+  await home.locator('button:has-text("Copy invite link")').click();
+  await expect(home.locator('#chMsg')).toContainText('Invite link copied');
+  await home.locator('button:has-text("Nudge")').click();
+  await expect(home.locator('#chMsg')).toContainText('Nudge copied');
+  await home.locator('button:has-text("Add a session")').click();
+  await expect(page.locator('#ssList details.sess-ed')).toHaveAttribute('open', '');
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('the last session details are remembered and "same again next week" adds the next one', async ({ page }) => {
+  const state = { sessions: [true] };
+  await setup(page, state, true);
+  await page.addInitScript(() => localStorage.setItem('ll-sess-last-v1', JSON.stringify({ title: 'Pitch training', time: '19:30', venue: 'Pitch 3', kind: 'training' })));
+  await page.goto('/#club');
+  const row = page.locator('#ssList details.sess-ed');
+  await row.locator('summary').click();
+  await expect(row.locator('input[type=time]')).toHaveValue('19:30');
+  await expect(row.locator('input[id^=sst]')).toHaveValue('Pitch training');
+  await expect(row.locator('input[id^=ssv]')).toHaveValue('Pitch 3');
+  await row.locator('button:has-text("Same again next week")').click();
+  await expect.poll(() => state.added).toMatchObject({ p_squad: 's1', p_time: '18:00', p_title: 'Pitch training', p_weeks: 1 });
+});
+
+test('a signed-out player with an invite sees the squad name and sign-up buttons', async ({ page }) => {
+  await withProfile(page, 'Sam');
+  await page.route(/supabase\.co\/rest\/v1\/rpc\/squad_by_code/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ name: 'Met Rugby' }]) }));
+  await page.goto('/?join=abcd2345');
+  await expect(page.locator('#ssJoinName')).toHaveText('Met Rugby');
+  await expect(page.locator('#view-club')).toHaveAttribute('data-role', 'player');
+  await page.click('#ssJoinSignup');
+  expect(await page.evaluate(() => sessionStorage.getItem('ll-after-login'))).toBe('#club');
+});
