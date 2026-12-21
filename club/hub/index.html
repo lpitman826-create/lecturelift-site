@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your club's week | LectureLift</title>
+<meta name="description" content="See your club's next sessions and join the squad on LectureLift.">
+<meta name="theme-color" content="#4868ee">
+<link rel="canonical" href="https://lecturelift.co.uk/club/hub/">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+body{font:1.05rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:2rem 1.2rem; color:#1a1d2e; background:#f6f7fb}
+main{max-width:34rem; margin:2rem auto}
+h1{font-size:1.6rem; line-height:1.2; margin:.2rem 0 .4rem}
+h2{font-size:1.15rem; margin:1.6rem 0 .4rem}
+.eyebrow{font-size:.85rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#3d5ce0; margin:0}
+ul{list-style:none; padding:0; margin:.6rem 0 0; display:grid; gap:.5rem}
+li{padding:.7rem .9rem; border:1px solid #d9dcef; border-radius:.8rem; background:#fff}
+li small{display:block; color:#5a5f7a}
+a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius:.8rem; background:#4868ee; color:#fff; font-weight:700; text-decoration:none}
+.note{color:#5a5f7a; font-size:.95rem}
+@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} li{background:#1b1e3a; border-color:#33385f} li small,.note{color:#b4b9d8} .eyebrow{color:#9db1ff}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">LectureLift club</p>
+<h1 id="hName">Your club&rsquo;s week</h1>
+<p class="note" id="hMeta">Loading&hellip;</p>
+<h2>Next sessions</h2>
+<ul id="hList"></ul>
+<p class="note" id="hEmpty" hidden>No sessions have been added yet. Your coach adds them in club mode.</p>
+<a class="btn" id="hJoin" href="/#club" hidden>Join this squad</a>
+<p class="note">Joining shares only your first name and the parts of the day you are busy. No lecture names, modules or rooms. You need a free account.</p>
+<p class="note"><a href="/captain/">How club mode works</a></p>
+</main>
+<script>
+(function(){
+  var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/\s/g,'');
+  var meta=document.getElementById('hMeta');
+  if(!/^[A-Z0-9]{8}$/.test(code)){ meta.textContent='This link is missing its squad code. Ask your coach for the link again.'; return; }
+  var j=document.getElementById('hJoin'); j.href='/?join='+code; 
+  var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var A='https://iyztarsybpxyaqwicyni.supabase.co', K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
+  fetch(A+'/rest/v1/rpc/squad_hub',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+    .then(function(r){ return r.ok?r.json():null; }).then(function(h){
+      if(!h||!h.name){ meta.textContent='No squad has that code. Check the link with your coach.'; return; }
+      document.getElementById('hName').textContent=h.name; document.title=h.name+' | LectureLift';
+      meta.textContent=h.players+(h.players===1?' player has':' players have')+' joined.'; j.hidden=false;
+      var ul=document.getElementById('hList'), s=h.sessions||[];
+      document.getElementById('hEmpty').hidden=!!s.length;
+      s.forEach(function(x){ var d=new Date(x.day+'T12:00:00'), li=document.createElement('li'), b=document.createElement('strong'), sm=document.createElement('small');
+        b.textContent=x.title; sm.textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+x.time; li.appendChild(b); li.appendChild(sm); ul.appendChild(li); });
+    }).catch(function(){ meta.textContent='Could not load the squad. Please try again in a minute.'; });
+})();
+</script>
+</body>
+</html>
