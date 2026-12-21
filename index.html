@@ -171,6 +171,72 @@ window.LL_CONFIG = window.LL_CONFIG || {
   var AKEY = 'll-auth-asked-v1';
   function markAsked(){ try{ localStorage.setItem(AKEY, String(Date.now())); }catch(e){} }
 
+  // v139 offline: club data you have seen is kept on this phone and shown when there is no signal;
+  // a few small changes (I'm in / can't make it, coach day notes, coach message) are kept and sent when the signal returns.
+  var OC_READ = /^(my_squad_sessions|squad_attendance|squad_history|get_partner|my_club_plus)$/;
+  var OC_QUEUE = { rsvp_session: 1, set_squad_note: 1, set_squad_message: 1 };
+  var OCQ = 'll-offline-queue-v1', OCP = 'll-offline-cache-v1:';
+  var OC = (function(){
+    var flushing = false, stale = false;
+    function uid(){ return S && S.user_id || ''; }
+    function lget(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
+    function lset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+    function queue(){ var q = lget(OCQ); return Array.isArray(q) ? q.filter(function(x){ return x.u === uid(); }) : []; }
+    function allQ(){ var q = lget(OCQ); return Array.isArray(q) ? q : []; }
+    function key(name, b){ return name === 'rsvp_session' ? name + b.p_session : name === 'set_squad_note' ? name + b.p_squad + ':' + b.p_day : name + b.p_squad; }
+    function say(){
+      var bar = document.getElementById('ocBar'); if (!bar) { try{ window.dispatchEvent(new Event('ll-oc')); }catch(e){} return; }
+      var n = queue().length, off = typeof navigator !== 'undefined' && navigator.onLine === false;
+      var msg = '';
+      if (off) msg = n ? 'You are offline. Showing what was saved on this phone. Your changes will send when you are back online.' : 'You are offline. Showing what was saved on this phone.';
+      else if (n) msg = 'Your changes are waiting to send.';
+      else if (stale) msg = 'Showing saved club info. It will refresh when your signal is back.';
+      bar.textContent = msg; bar.hidden = !msg;
+    }
+    function patchCache(name, b){
+      // keep the saved sessions list in step with an offline RSVP so the buttons show the choice
+      if (name !== 'rsvp_session') return;
+      var k = OCP + uid() + ':rpc:my_squad_sessions:{}', c = lget(k);
+      if (c && Array.isArray(c.v)) { c.v.forEach(function(r){ if (r.session_id === b.p_session) r.my_status = b.p_status; }); lset(k, c); }
+    }
+    function flush(){
+      if (flushing || !uid() || (navigator.onLine === false)) return Promise.resolve();
+      var q = queue(); if (!q.length) { say(); return Promise.resolve(); }
+      flushing = true;
+      var step = function(i){
+        if (i >= q.length) return Promise.resolve();
+        var it = q[i];
+        return A.rpc.__raw(it.n, it.b).then(function(){ drop(it); return step(i + 1); }, function(e){
+          if (e && e.code === 'offline') throw e;      // still no signal: keep the rest
+          drop(it); return step(i + 1);                 // refused by the server (for example no longer allowed): do not retry for ever
+        });
+      };
+      return step(0).catch(function(){}).then(function(){ flushing = false; say(); if (!queue().length) { try{ window.dispatchEvent(new Event('ll-oc-synced')); }catch(e){} } });
+    }
+    function drop(it){ lset(OCQ, allQ().filter(function(x){ return x.k !== it.k || x.u !== it.u; })); }
+    return {
+      read: function(k, run){
+        var ck = OCP + uid() + ':' + k;
+        return run().then(function(v){ lset(ck, { v: v, t: Date.now() }); if (stale) { stale = false; say(); } return v; }, function(e){
+          if (e && e.code === 'offline') { var c = lget(ck); if (c && 'v' in c) { stale = true; say(); return c.v; } }
+          throw e;
+        });
+      },
+      write: function(name, b, run){
+        return run().then(function(v){ flush(); return v; }, function(e){
+          if (!(e && e.code === 'offline') || !uid()) throw e;
+          var it = { u: uid(), k: key(name, b), n: name, b: b };
+          lset(OCQ, allQ().filter(function(x){ return !(x.k === it.k && x.u === it.u); }).concat([it]).slice(-40));
+          patchCache(name, b); say(); return null;
+        });
+      },
+      flush: flush, say: say, pending: function(){ return queue().length; },
+      clear: function(){ var u = uid(); lset(OCQ, allQ().filter(function(x){ return x.u !== u; })); say(); }
+    };
+  })();
+  window.addEventListener('online', function(){ OC.flush(); OC.say(); });
+  window.addEventListener('offline', function(){ OC.say(); });
+
   var A = {
     configure: function(c){ Object.keys(c || {}).forEach(function(k){ CFG[k] = c[k]; }); return A; },
     enabled: configured,
@@ -192,7 +258,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
         .then(function(b){ writeSession(fromAuth(b)); return { status: 'signed_in' }; });
     },
     signOut: function(){
-      var t = S && S.access_token; writeSession(null);                       // sign out locally first, always
+      var t = S && S.access_token; OC.clear(); writeSession(null);                       // sign out locally first, always
       return configured() && t ? api('/auth/v1/logout', { method: 'POST', token: t }).catch(function(){}) : Promise.resolve();
     },
     resetPassword: function(email){
@@ -252,13 +318,18 @@ window.LL_CONFIG = window.LL_CONFIG || {
 
     // Shared squads: signed-in calls to the database functions and tables (see tools/supabase-squads.sql).
     rpc: function(name, body){
-      return needConfig() || freshToken().then(function(t){ return api('/rest/v1/rpc/' + name, { method: 'POST', token: t, body: body || {} }); });
+      var run = function(){ return needConfig() || freshToken().then(function(t){ return api('/rest/v1/rpc/' + name, { method: 'POST', token: t, body: body || {} }); }); };
+      if (OC_QUEUE[name]) return OC.write(name, body || {}, run);
+      if (OC_READ.test(name)) return OC.read('rpc:' + name + ':' + JSON.stringify(body || {}), run);
+      return run();
     },
     rpcAnon: function(name, body){
       return needConfig() || api('/rest/v1/rpc/' + name, { method: 'POST', token: S && S.access_token, body: body || {} });
     },
     rest: function(path, method){
-      return needConfig() || freshToken().then(function(t){ return api('/rest/v1/' + path, { method: method || 'GET', token: t }); });
+      var run = function(){ return needConfig() || freshToken().then(function(t){ return api('/rest/v1/' + path, { method: method || 'GET', token: t }); }); };
+      if (!method || method === 'GET') return OC.read('rest:' + path, run);
+      return run();
     },
 
     deleteAccount: function(){
@@ -266,6 +337,10 @@ window.LL_CONFIG = window.LL_CONFIG || {
         .then(function(){ writeSession(null); return { status: 'deleted' }; });
     }
   };
+  A.rpc.__raw = function(name, body){ return needConfig() || freshToken().then(function(t){ return api('/rest/v1/rpc/' + name, { method: 'POST', token: t, body: body || {} }); }); };
+  A.offline = { pending: OC.pending, flush: OC.flush, say: OC.say };
+  setTimeout(function(){ OC.flush(); OC.say(); }, 1500);
+  document.addEventListener('DOMContentLoaded', function(){ OC.say(); });
   window.LLAccounts = A;
 })();
 
@@ -1691,6 +1766,8 @@ html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 #view-plus-success .actions{margin-top:1.2rem}
 .cpres .cptop em{color:var(--ink)}
 
+.ocbar{margin:0 0 1rem; padding:.6rem 1rem; border-radius:.9rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:.92rem; font-weight:600}
+.ocbar[hidden]{display:none}
 .nudge{display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; margin:0 0 1.25rem; padding:.85rem 1.1rem; border-radius:1.1rem; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
 .nudge[hidden]{display:none}
 .nudge p{flex:1 1 14rem; margin:0; font-weight:600}
@@ -3660,8 +3737,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <ul class="dsres" id="dsRes" hidden></ul>
   </div>
 
+  <p class="ocbar" id="ocBar" role="status" aria-live="polite" hidden></p>
+
   <div class="nudge" id="instNudge" hidden>
-    <p>Add LectureLift to your home screen<span>It opens like an app, with no app store.</span></p>
+    <p>Add LectureLift to your home screen<span>It opens like an app and works with no signal.</span></p>
     <a class="btn" id="nudgeGo" href="#install">Show me how</a>
     <button type="button" class="nx" id="nudgeX">Not now</button>
   </div>
