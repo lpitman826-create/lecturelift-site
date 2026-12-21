@@ -500,6 +500,7 @@ select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 #view-club[data-role="coach"] .for-player,#view-club[data-role="player"] .for-coach{display:none!important}
 #view-club[data-role] #clShared{order:-1}
 #view-club #clCoachHome{order:-2}
+#clubAdmin[data-linked] #adSec3,#clubAdmin[data-linked] #adSessBox,#clubAdmin[data-linked] #adSec5,#clubAdmin[data-linked] #adSec6,#clubAdmin[data-linked] #adShareLocal,#clubAdmin[data-linked] #bzManual,#clubAdmin[data-linked] #adNextBox,#clubAdmin[data-linked] #adStats,#clubAdmin[data-linked] #adIntroSub,#clubAdmin[data-linked] #adInviteNote,#clubAdmin[data-linked] #adPreview,#clubAdmin[data-linked] .adjump [data-jump="adSec3"],#clubAdmin[data-linked] .adjump [data-jump="adSec5"],#clubAdmin[data-linked] #adSec1 .adbody>:not(#adLinkedNote){display:none!important}
 .clubline a{font-weight:600}
 .tellcap{font:inherit; font-weight:600; color:color-mix(in srgb, var(--accent) 82%, var(--ink)); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
 .tellcap:hover{filter:brightness(.9)}
@@ -2729,7 +2730,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <div class="pcard for-coach" id="clubAdmin" hidden>
       <h3>Coach view</h3>
-      <p class="plan-sub">This starts empty, so everything here is yours. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
+      <p class="plan-sub" id="adIntroSub">This starts empty, so everything here is yours. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
       <p class="plan-note callout">Use <strong>Your squads</strong> (above) to invite players, add sessions and see who is coming. Use this coach view to find the best time and build each player&rsquo;s week.</p>
       <p class="plan-note adtoast" id="adMsg" role="status" hidden></p>
       <div class="cstats" id="adStats" aria-label="Squad summary"></div>
@@ -2746,6 +2747,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <details class="adsec" id="adSec1" open>
         <summary>1. Your squad</summary>
         <div class="adbody">
+          <div id="adLinkedNote" hidden><p class="plan-note callout" style="margin:0"></p></div>
           <label class="per" for="sqClub">Club name (optional)</label>
           <input type="text" id="sqClub" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Uni Rugby">
           <label class="per" for="sqNames">Players, one name per line (up to 30)</label>
@@ -2773,14 +2775,16 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <details class="adsec" id="adSec2">
         <summary>2. When is everyone free</summary>
         <div class="adbody">
-          <p class="plan-note callout" style="margin:0 0 .8rem"><strong>Easiest:</strong> let players mark their own busy times. Send them your squad link, then load the squad into this view. <button type="button" class="btn alt" id="adInvite">Get my squad link</button></p>
+          <p class="plan-note callout" id="adInviteNote" style="margin:0 0 .8rem"><strong>Easiest:</strong> let players mark their own busy times. Send them your squad link, then load the squad into this view. <button type="button" class="btn alt" id="adInvite">Get my squad link</button></p>
           <p class="plan-sub" style="margin:0">You can also mark when each player is busy yourself (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.</p>
+          <div id="bzManual">
           <h4>Busy times</h4>
           <label class="per" for="bzWho">Player</label>
           <select id="bzWho"></select>
           <table class="fw bz" id="bzGrid"></table>
           <p class="plan-note bznote" id="bzNote" role="status" aria-live="polite"></p>
           <div class="actions"><button type="button" class="btn alt" id="bzClear">Clear this player&rsquo;s busy times</button></div>
+          </div>
           <h4>Who is free</h4>
           <label class="per" for="fwScope">Show availability for</label>
           <select id="fwScope"></select>
@@ -2788,6 +2792,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <table class="fw" id="fwGrid"></table>
           <p class="plan-note" style="margin:.2rem 0 0" id="fwHelp">Tap a time to pick it and select everyone who is free then. The number is how many players are free, and the bar under it shows the same.</p>
           <p class="plan-note" style="margin:.2rem 0 0" id="fwCov"></p>
+          <div class="actions"><button type="button" class="btn" id="adSlotAdd" hidden>Add a session at this time</button></div>
         </div>
       </details>
 
@@ -2856,7 +2861,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       </details>
 
       <details class="adsec" id="adSec7">
-        <summary>7. Message and share</summary>
+        <summary id="adSum7">7. Message and share</summary>
         <div class="adbody">
           <h4 style="margin:0">Message to the squad</h4>
           <p class="plan-sub" style="margin:0">Players see this at the top of their page. In the real product it could also be sent to their phones.</p>
@@ -2865,6 +2870,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <div class="actions"><button type="button" class="btn" id="msgPost">Post to the squad</button><button type="button" class="btn alt" id="msgClear">Remove message</button></div>
           <p class="plan-note" id="msgCur" role="status">No message posted.</p>
 
+          <div id="adShareLocal">
           <h4>Share the squad&rsquo;s week</h4>
           <p class="plan-sub" style="margin:0">Make a short summary of every session and fixture, ready to paste into the team group chat.</p>
           <div class="actions"><button type="button" class="btn" id="shBuild">Make the summary</button></div>
@@ -2873,6 +2879,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             <textarea id="shText" class="txt" rows="9" readonly style="width:100%"></textarea>
             <div class="actions"><button type="button" class="btn alt" id="shCopy">Copy</button><a class="btn alt" id="shWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></div>
             <p class="plan-note" id="shMsg" role="status" hidden></p>
+          </div>
           </div>
         </div>
       </details>
@@ -7231,7 +7238,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var g=setup.pos[mp.value]; el.hidden=!g; el.textContent=g?('Position group: '+g+' ('+setup.sport+')'):'';
   }
   // ---- Availability: scope and optional own timetable ----
-  var slot=null;
+  var slot=null, LINKED=null;
   function scopeNames(){
     var v=document.getElementById('fwScope').value;
     if(v==='sel') return SQUAD.filter(function(n){return picked[n];});
@@ -7384,8 +7391,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var all=g.querySelectorAll('button[aria-pressed=true]'); for(var i=0;i<all.length;i++) all[i].setAttribute('aria-pressed','false');
       btn.setAttribute('aria-pressed','true');
       document.getElementById('adDay').value=DAYS[d]; document.getElementById('adTime').value=BLOCKS[b];
+      var sb=document.getElementById('adSlotAdd'); if(sb) sb.hidden=!LINKED;
       var fr=freeList(d,b);
-      if(document.getElementById('fwScope').value==='sel'){
+      if(LINKED){
+        adMsg('Picked '+DAYS[d]+' '+BLOCKS[b].toLowerCase()+': '+fr.length+' of '+N+' free. Tap Add a session at this time.');
+      } else if(document.getElementById('fwScope').value==='sel'){
         adMsg('Picked '+DAYS[d]+' '+BLOCKS[b].toLowerCase()+': '+fr.length+' of '+N+' selected players are free. Choose a type and tap Add to selected plans.');
       } else {
         SQUAD.forEach(function(n){ picked[n]=fr.indexOf(n)>=0; }); syncChips();
@@ -7556,8 +7566,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(!st||!st.admin) return; var v=document.getElementById('msgText').value.trim().slice(0,160);
     if(!v){ adMsg('Type a message first.'); return; }
     try{ localStorage.setItem(K(MK),v); }catch(e){} document.getElementById('msgText').value=''; showMsg(); refreshNext(); adMsg('Message posted to the squad.');
+    if(LINKED&&window.LLAccounts) window.LLAccounts.rpc('set_squad_message',{p_squad:LINKED.id,p_msg:v}).catch(function(){ adMsg('The message is saved here but did not reach your players. Please try again.'); });
   });
-  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(K(MK)); }catch(e){} showMsg(); refreshNext(); adMsg('Message removed.'); });
+  document.getElementById('msgClear').addEventListener('click',function(){ try{ localStorage.removeItem(K(MK)); }catch(e){} showMsg(); refreshNext(); adMsg('Message removed.');
+    if(LINKED&&window.LLAccounts) window.LLAccounts.rpc('set_squad_message',{p_squad:LINKED.id,p_msg:''}).catch(function(){}); });
   document.getElementById('shBuild').addEventListener('click',function(){
     var t=buildSummary(); document.getElementById('shText').value=t; document.getElementById('shBox').hidden=false;
     document.getElementById('shWa').setAttribute('href','https://wa.me/?text='+encodeURIComponent(t));
@@ -7655,6 +7667,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(!st||!st.admin) return; if(!armed(this,'')) return;
     own.names=[]; own.club=''; plans={}; fixtures=[]; busy={};
     try{ [OWNK,K(PK2),K(FX),K(MK),K(SK),K(BZ),CH].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+    LINKED=null; try{ localStorage.removeItem('ll-linked-squad-v1'); }catch(e){} var ad0=document.getElementById('clubAdmin'); if(ad0) ad0.removeAttribute('data-linked'); var s7=document.getElementById('adSum7'); if(s7) s7.textContent='7. Message and share'; var ln=document.getElementById('adLinkedNote'); if(ln) ln.hidden=true;
     fillSquadForm(); applySquad(); setHead(); adMsg('Club data cleared.');
   });
   [['msgText','msgPost'],['adNote','adAdd'],['fxOpp','fxAdd']].forEach(function(pr){
@@ -7792,7 +7805,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     function loadMine(){
       var s=me(); if(!s) return;
-      A().rest('squad_members?select=squad_id,display_name,busy,squads(name,join_code)&user_id=eq.'+s.userId).then(function(rows){
+      A().rest('squad_members?select=squad_id,display_name,busy,squads(name,join_code,message)&user_id=eq.'+s.userId).then(function(rows){
         var box=$('jnList'); box.textContent=''; rows=rows||[];
         $('jnMine').hidden=!rows.length;
         if(rows.length&&Array.isArray(rows[0].busy)) bzSaved=rows[0].busy.filter(function(c){ return /^[0-6] [0-3]$/.test(c); });
@@ -7800,6 +7813,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         rows.forEach(function(r){
           var sq=r.squads||{}, row=document.createElement('div'); row.className='shrow'; row.setAttribute('data-sid',r.squad_id);
           var h=document.createElement('h5'); h.textContent=sq.name||''; h.setAttribute('data-notr',''); row.appendChild(h);
+          if(sq.message){ var mp=document.createElement('p'); mp.className='plan-note callout'; mp.style.fontWeight='600'; mp.appendChild(sp('Message from your coach:')); mp.appendChild(document.createTextNode(' ')); mp.appendChild(nt(sq.message)); row.appendChild(mp); }
           var act=document.createElement('div'); act.className='btnrow';
                     act.appendChild(btn('Leave squad','alt',function(){
             if(!armed(this,'')) return;
@@ -7965,11 +7979,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     // ---- coach side ----
     var sessEd={};
-    function openAdd(id){
+    function openAdd(id,date,time){
       var det=sessEd[id]; if(!det) return; det.open=true;
+      var di=det.querySelector('input[type=date]'), ti=det.querySelector('input[type=time]'); if(date&&di) di.value=date; if(time&&ti) ti.value=time;
       if(det.scrollIntoView) det.scrollIntoView();
       var i=det.querySelector('input[type=text]'); if(i) i.focus();
     }
+    // From the free-times grid: add a session at the time the coach picked (next date that falls on that day).
+    var sb0=$('adSlotAdd'); if(sb0) sb0.addEventListener('click',function(){
+      if(!LINKED||!slot) return; var d=new Date(); d.setHours(12,0,0,0); var add=(slot.d-((d.getDay()+6)%7)+7)%7; d.setDate(d.getDate()+add);
+      openAdd(LINKED.id,iso(d),['09:00','12:30','15:00','18:30'][slot.b]);
+    });
     function copyText(t,okId,okMsg){
       var ok=function(){ say(okId,okMsg); };
       try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,function(){ say(okId,t); }); return; } }catch(e){}
@@ -8005,10 +8025,12 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     function loadCoach(){
       var s=me(); if(!s) return;
-      A().rest('squads?select=id,name,join_code,squad_members(count)&coach_id=eq.'+s.userId+'&order=created_at').then(function(rows){
+      A().rest('squads?select=id,name,join_code,message,squad_members(count)&coach_id=eq.'+s.userId+'&order=created_at').then(function(rows){
         var box=$('ssList'); box.textContent=''; rows=rows||[];
         if(rows.length&&!get(RK)&&view&&!view.getAttribute('data-role')) setRole('coach',false);
         coachHome(rows);
+        var lid=get('ll-linked-squad-v1'), tgt=rows.filter(function(x){ return x.id===lid; })[0]||(!own.names.length&&!LINKED?rows[0]:null);
+        if(tgt) loadSquad(tgt,true);
         rows.forEach(function(r){
           var row=document.createElement('div'); row.className='shrow';
           var h=document.createElement('h5'); h.textContent=r.name; h.setAttribute('data-notr',''); row.appendChild(h);
@@ -8065,10 +8087,19 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       });
       return det;
     }
-    function loadSquad(r){
+    // The coach view runs off a server squad: its players and busy times come from the squad, nothing is typed in.
+    function setLinked(r,n){
+      LINKED={id:r.id,name:r.name,code:r.join_code}; put('ll-linked-squad-v1',r.id);
+      var ad=$('clubAdmin'); if(ad) ad.setAttribute('data-linked','1'); var s7=$('adSum7'); if(s7) s7.textContent='3. Message to the squad';
+      var box=$('adLinkedNote'), p=box&&box.querySelector('p'); if(!p) return; box.hidden=false; p.textContent='';
+      p.appendChild(sp('Using your squad:')); p.appendChild(document.createTextNode(' ')); p.appendChild(nt(r.name)); p.appendChild(nt(' · '+n+' '));
+      p.appendChild(sp('players joined')); p.appendChild(document.createElement('br'));
+      p.appendChild(sp('Players mark their own busy times when they join, so there is nothing to type in. Send your invite link to add more players.'));
+    }
+    function loadSquad(r,silent){
       A().rest('squad_members?select=display_name,busy&squad_id=eq.'+r.id+'&order=display_name').then(function(rows){
         rows=rows||[];
-        if(!rows.length){ say('ssMsg','No players have joined yet.'); return; }
+        if(!rows.length&&!silent){ say('ssMsg','No players have joined yet.'); return; }
         var names=[], bz={}, seen={};
         rows.forEach(function(m){
           var base=cleanNames([m.display_name])[0]; if(!base) return;
@@ -8080,6 +8111,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         try{ localStorage.setItem(K(BZ),JSON.stringify(keep)); }catch(e){}
         own.names=names; own.club=cleanClub(r.name); saveOwn();
         fillSquadForm(); applySquad(); setHead();
+        try{ if(r.message) localStorage.setItem(K(MK),String(r.message).slice(0,160)); else localStorage.removeItem(K(MK)); }catch(e){} showMsg();
+        setLinked(r,names.length); buildFree();
+        if(silent) return;
         if(!st||!st.admin){ st={name:clubName(),c:'#4868ee',mono:false,def:true,admin:true}; save(); apply(); }
         say('ssMsg',cut?'Only the first 30 players can be loaded.':'Players and busy times are loaded into the coach view.');
         var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
