@@ -7756,15 +7756,33 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function sp(t){ var e=document.createElement('span'); e.textContent=t; return e; }
     function nt(t){ var e=sp(t); e.setAttribute('data-notr',''); return e; }
     function stat(label,n){ var p=document.createElement('span'); p.className='cwtag'; var b=document.createElement('b'); b.textContent=String(n); b.setAttribute('data-notr',''); p.appendChild(b); p.appendChild(document.createTextNode(' ')); p.appendChild(sp(label)); return p; }
+    // Day-of reminder on the Today card: sessions today or tomorrow, with one-tap replies.
+    function todayBanner(rows){
+      var tc=$('todayCard'); if(!tc) return;
+      var b=$('todaySess'); if(!b){ b=document.createElement('div'); b.id='todaySess'; b.className='tc-next'; b.hidden=true; b.style.margin='0 0 1rem'; tc.parentNode.insertBefore(b,tc); }
+      b.textContent=''; var t0=iso(new Date()), d1=new Date(); d1.setDate(d1.getDate()+1), t1=iso(d1);
+      var soon=rows.filter(function(r){ return r.day===t0||r.day===t1; }).slice(0,2);
+      b.hidden=!soon.length;
+      soon.forEach(function(r){
+        var p=document.createElement('p'); p.style.margin='.3rem 0'; var k=sp(r.day===t0?'Today:':'Tomorrow:'); k.style.fontWeight='700'; p.appendChild(k); p.appendChild(document.createTextNode(' '));
+        p.appendChild(nt(r.title+' '+r.start_time)); p.appendChild(document.createTextNode(' '));
+        if(!r.my_status){ p.appendChild(sp('Are you coming?')); p.appendChild(document.createTextNode(' ')); }
+        [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
+          var bt=btn(o[1],r.my_status===o[0]?'':'alt',function(){ A().rpc('rsvp_session',{p_session:r.session_id,p_status:r.my_status===o[0]?'':o[0]}).then(loadSessions).catch(function(){}); });
+          bt.setAttribute('aria-pressed',r.my_status===o[0]?'true':'false'); bt.style.marginRight='.4rem'; p.appendChild(bt); });
+        b.appendChild(p);
+      });
+    }
     function loadSessions(){
       var s=me(), box=$('jnSessList'); if(!s||!box) return;
       A().rpc('my_squad_sessions',{}).then(function(rows){
         rows=(rows||[]).filter(function(r){ return !r.is_coach; });
         box.textContent=''; $('jnSess').hidden=!rows.length;
+        todayBanner(rows);
         rows.forEach(function(r){
           var row=document.createElement('div'); row.className='shrow';
-          var h=document.createElement('h5'); h.appendChild(nt(r.title)); row.appendChild(h);
-          var m=document.createElement('p'); m.className='plan-sub'; m.style.margin='.2rem 0'; m.appendChild(nt(r.squad_name+' · '+whenTxt(r))); row.appendChild(m);
+          var h=document.createElement('h5'); if(r.kind==='match'){ var mt=sp('Match'); mt.className='cwtag match'; h.appendChild(mt); h.appendChild(document.createTextNode(' ')); } h.appendChild(nt(r.title)); row.appendChild(h);
+          var m=document.createElement('p'); m.className='plan-sub'; m.style.margin='.2rem 0'; m.appendChild(nt(r.squad_name+' · '+whenTxt(r)+(r.venue?' · '+r.venue:''))); row.appendChild(m);
           var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); row.appendChild(c);
           var act=document.createElement('div'); act.className='btnrow';
           [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
@@ -7786,33 +7804,48 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       function field(lab,type,id,ml){ var l=document.createElement('label'); l.className='per'; l.textContent=lab; l.setAttribute('for',id); det.appendChild(l);
         var i=document.createElement('input'); i.type=type; i.className='txt'; i.id=id; if(ml) i.maxLength=ml; i.autocomplete='off'; det.appendChild(i); return i; }
       var fT=field('Session name','text','sst'+r.id,40); fT.placeholder='For example: Pitch training';
+      var fK=document.createElement('select'); fK.id='ssk'+r.id; fK.className='txt'; var kl=document.createElement('label'); kl.className='per'; kl.textContent='Type'; kl.setAttribute('for',fK.id);
+      [['training','Training'],['match','Match']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; fK.appendChild(op); }); det.appendChild(kl); det.appendChild(fK);
       var fD=field('Date','date','ssd'+r.id), fH=field('Start time','time','ssh'+r.id); fH.value='18:00';
+      var fV=field('Place (optional)','text','ssv'+r.id,40); fV.setAttribute('data-notr','');
+      var fR=document.createElement('select'); fR.id='ssr'+r.id; fR.className='txt'; var rl=document.createElement('label'); rl.className='per'; rl.textContent='Repeat'; rl.setAttribute('for',fR.id);
+      [[1,'Just once'],[4,'Every week for 4 weeks'],[8,'Every week for 8 weeks'],[12,'Every week for 12 weeks']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; fR.appendChild(op); }); det.appendChild(rl); det.appendChild(fR);
       var msg=document.createElement('p'); msg.className='plan-note'; msg.setAttribute('role','status'); msg.setAttribute('aria-live','polite');
       function say2(t){ msg.textContent=''; setTimeout(function(){ msg.textContent=t; },30); }
       var add=document.createElement('div'); add.className='btnrow';
       add.appendChild(btn('Add session','',function(){
         var t=(fT.value||'').trim();
         if(!t||!fD.value||!fH.value){ say2('Add a name, a date and a start time.'); return; }
-        A().rpc('add_squad_session',{p_squad:r.id,p_day:fD.value,p_time:fH.value,p_title:t}).then(function(){ fT.value=''; say2('Session added. Players see it now.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+        A().rpc('add_squad_sessions',{p_squad:r.id,p_day:fD.value,p_time:fH.value,p_title:t,p_weeks:+fR.value,p_kind:fK.value,p_venue:(fV.value||'').trim()}).then(function(){ fT.value=''; say2('Session added. Players see it now.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
       }));
       det.appendChild(add); det.appendChild(msg);
       var list=document.createElement('div'); det.appendChild(list);
       var dg=document.createElement('div'); dg.className='btnrow';
       var out=document.createElement('textarea'); out.className='txt'; out.rows=7; out.readOnly=true; out.hidden=true; out.setAttribute('data-notr',''); out.setAttribute('aria-label','Weekly summary');
       var rows=[];
+      function share(t,okMsg){
+        out.value=t; out.hidden=false; wa.href='https://wa.me/?text='+encodeURIComponent(t); wa.hidden=false;
+        try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ say2(okMsg); },function(){ say2('Select the text below and copy it.'); }); else say2('Select the text below and copy it.'); }catch(e){ say2('Select the text below and copy it.'); }
+      }
       function refresh(){
         Promise.all([A().rpc('my_squad_sessions',{}),A().rpc('squad_attendance',{p_squad:r.id})]).then(function(a){
           var ss=(a[0]||[]).filter(function(x){ return x.squad_id===r.id; }); var att=a[1]||[]; rows=ss; list.textContent='';
           if(!ss.length){ var p=document.createElement('p'); p.className='plan-note'; p.textContent='No sessions yet.'; list.appendChild(p); }
           ss.forEach(function(x){
             var row=document.createElement('div'); row.className='shrow';
-            var h=document.createElement('h5'); h.appendChild(nt(x.title+' · '+whenTxt(x))); row.appendChild(h);
+            var h=document.createElement('h5'); if(x.kind==='match'){ var mt=sp('Match'); mt.className='cwtag match'; h.appendChild(mt); h.appendChild(document.createTextNode(' ')); } h.appendChild(nt(x.title+' · '+whenTxt(x)+(x.venue?' · '+x.venue:''))); row.appendChild(h);
             var c=document.createElement('p'); c.className='plan-note';
             var none=x.member_count-x.in_count-x.out_count;
             c.appendChild(stat('in',x.in_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('can’t make it',x.out_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('no reply',none<0?0:none)); row.appendChild(c);
             var wait=att.filter(function(y){ return y.session_id===x.session_id&&y.status==='none'; }).map(function(y){ return y.display_name; });
+            var yes=att.filter(function(y){ return y.session_id===x.session_id&&y.status==='in'; }).map(function(y){ return y.display_name; });
+            if(yes.length){ var yp=document.createElement('p'); yp.className='plan-note'; yp.appendChild(sp(x.kind==='match'?'Available:':'In:')); yp.appendChild(document.createTextNode(' ')); yp.appendChild(nt(yes.join(', '))); row.appendChild(yp); }
             if(wait.length){ var w=document.createElement('p'); w.className='plan-note'; w.appendChild(sp('No reply yet:')); w.appendChild(document.createTextNode(' ')); w.appendChild(nt(wait.join(', '))); row.appendChild(w); }
             var act=document.createElement('div'); act.className='btnrow';
+            if(wait.length) act.appendChild(btn('Nudge those who haven’t replied','alt',function(){
+              var t='Reminder: '+x.title+' on '+whenTxt(x)+(x.venue?' at '+x.venue:'')+'. Please tap I’m in or Can’t make it on LectureLift: '+wait.join(', ')+'. https://lecturelift.co.uk/?join='+r.join_code;
+              share(t,'Nudge copied. Paste it into the group chat.');
+            }));
             act.appendChild(btn('Delete session','alt',function(){
               if(!armed(this,'')) return;
               A().rest('squad_sessions?id=eq.'+x.session_id,'DELETE').then(function(){ refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
@@ -7840,14 +7873,24 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             var busy=ms.filter(function(m){ return (m.busy||[]).indexOf(d+' '+b)>-1; }).length, free=ms.length-busy;
             if(!best||free>best.free) best={d:d,b:b,free:free}; }
             lines.push('Best slot for another session: '+DAYS[best.d]+' '+BLK[best.b]+' ('+best.free+' of '+ms.length+' free)'); }
-          out.value=lines.join('\n'); out.hidden=false;
-          var t=out.value; try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ say2('Summary copied. Paste it into the group chat.'); },function(){ say2('Select the text below and copy it.'); }); else say2('Select the text below and copy it.'); }catch(e){ say2('Select the text below and copy it.'); }
-          wa.href='https://wa.me/?text='+encodeURIComponent(t); wa.hidden=false;
+          share(lines.join('\n'),'Summary copied. Paste it into the group chat.');
         }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
       }
       dg.appendChild(btn('Copy weekly summary','alt',digest));
+      var hist=document.createElement('div');
+      dg.appendChild(btn('Season attendance','alt',function(){
+        A().rpc('squad_history',{p_squad:r.id}).then(function(rows){
+          hist.textContent=''; rows=rows||[];
+          var any=rows.some(function(y){ return y.total>0; });
+          if(!any){ var e=document.createElement('p'); e.className='plan-note'; e.textContent='No past sessions yet. Attendance builds up as sessions happen.'; hist.appendChild(e); return; }
+          var ul=document.createElement('ul'); ul.className='plan-note'; ul.style.listStyle='none'; ul.style.padding='0';
+          rows.forEach(function(y){ var li=document.createElement('li'); li.appendChild(nt(y.display_name)); li.appendChild(document.createTextNode(': ')); var n=nt(y.said_in+' of '+y.total); li.appendChild(n); li.appendChild(document.createTextNode(' ')); li.appendChild(sp('sessions attended')); ul.appendChild(li); });
+          hist.appendChild(ul);
+          var nb=document.createElement('p'); nb.className='plan-note'; nb.textContent='Counts are based on players tapping I’m in. It is not a register.'; hist.appendChild(nb);
+        }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+      }));
       var wa=document.createElement('a'); wa.className='btn alt'; wa.target='_blank'; wa.rel='noopener'; wa.textContent='Send on WhatsApp'; wa.hidden=true; dg.appendChild(wa);
-      det.appendChild(dg); det.appendChild(out);
+      det.appendChild(dg); det.appendChild(out); det.appendChild(hist);
       det.addEventListener('toggle',function(){ if(det.open) refresh(); });
       return det;
     }

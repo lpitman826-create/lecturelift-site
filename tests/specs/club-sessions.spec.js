@@ -13,12 +13,13 @@ async function setup(page, state, asCoach) {
   await page.route(/supabase\.co\//, async (route) => {
     const u = route.request().url(), m = route.request().method();
     const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
-    if (u.includes('/rpc/add_squad_session')) { state.added = JSON.parse(route.request().postData()); state.sessions.push(true); return json('sess-1'); }
+    if (u.includes('/rpc/add_squad_sessions')) { state.added = JSON.parse(route.request().postData()); state.sessions.push(true); return json('sess-1'); }
     if (u.includes('/rpc/rsvp_session')) { state.rsvp = JSON.parse(route.request().postData()); state.mine = state.rsvp.p_status || null; return json(null); }
     if (u.includes('/rpc/my_squad_sessions')) {
       return json(state.sessions.length || !asCoach ? [{ session_id: 'sess-1', squad_id: 's1', squad_name: 'Met Rugby', day: future(2), start_time: '18:00', title: 'Pitch training',
-        is_coach: !!asCoach, my_status: state.mine || null, in_count: state.mine === 'in' ? 4 : 3, out_count: 1, member_count: 6 }] : []);
+        is_coach: !!asCoach, my_status: state.mine || null, in_count: state.mine === 'in' ? 4 : 3, out_count: 1, member_count: 6, kind: 'match', venue: 'Pitch 3' }] : []);
     }
+    if (u.includes('/rpc/squad_history')) return json([{ display_name: 'Tom', said_in: 8, said_out: 1, no_reply: 1, total: 10 }]);
     if (u.includes('/rpc/squad_attendance')) return json([{ session_id: 'sess-1', display_name: 'Priya', status: 'none' }, { session_id: 'sess-1', display_name: 'Tom', status: 'in' }]);
     if (u.includes('/rest/v1/squad_sessions') && m === 'DELETE') { state.deleted = true; state.sessions.length = 0; return route.fulfill({ status: 204, body: '' }); }
     if (u.includes('/rpc/squad_by_code')) return json([{ name: 'Met Rugby' }]);
@@ -39,7 +40,7 @@ test('a coach adds a session, sees who has not replied and copies a weekly summa
   await row.locator('input[type=text][id^=sst]').fill('Pitch training');
   await row.locator('input[type=date]').fill(future(2));
   await row.locator('button:has-text("Add session")').click();
-  await expect.poll(() => state.added).toMatchObject({ p_squad: 's1', p_title: 'Pitch training', p_time: '18:00' });
+  await expect.poll(() => state.added).toMatchObject({ p_squad: 's1', p_title: 'Pitch training', p_time: '18:00', p_weeks: 1, p_kind: 'training' });
   await expect(row).toContainText('Pitch training');
   await expect(row).toContainText('No reply yet: Priya');
   await row.locator('button:has-text("Copy weekly summary")').click();
@@ -48,11 +49,45 @@ test('a coach adds a session, sees who has not replied and copies a weekly summa
   await expect(txt).toHaveValue(/3 in, 1 can’t make it, 2 no reply/);
   await expect(txt).toHaveValue(/Please reply: Priya/);
   await expect(txt).toHaveValue(/Best slot for another session: /);
+  await expect(row).toContainText('Available: Tom');
+  await row.locator('button:has-text("Nudge those who haven")').click();
+  await expect(txt).toHaveValue(/Reminder: Pitch training on .* at Pitch 3\. .*Priya/);
+  await row.locator('button:has-text("Season attendance")').click();
+  await expect(row).toContainText('Tom: 8 of 10');
   await row.locator('button:has-text("Delete session")').click();
   await row.locator('button:has-text("Tap again to confirm")').click();
   await expect.poll(() => state.deleted).toBe(true);
   await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('repeat weekly sends the number of weeks and the match type', async ({ page }) => {
+  const state = { sessions: [] };
+  await setup(page, state, true);
+  await page.goto('/#club');
+  const row = page.locator('#ssList details.sess-ed');
+  await row.locator('summary').click();
+  await row.locator('input[type=text][id^=sst]').fill('Cardiff Uni');
+  await row.locator('select[id^=ssk]').selectOption('match');
+  await row.locator('select[id^=ssr]').selectOption('8');
+  await row.locator('input[id^=ssv]').fill('Cathays Park');
+  await row.locator('input[type=date]').fill(future(2));
+  await row.locator('button:has-text("Add session")').click();
+  await expect.poll(() => state.added).toMatchObject({ p_weeks: 8, p_kind: 'match', p_venue: 'Cathays Park', p_title: 'Cardiff Uni' });
+});
+
+test('a session today shows a reminder with one-tap replies on the Today card', async ({ page }) => {
+  const state = { sessions: [] };
+  await setup(page, state, false);
+  await page.route(/supabase\.co\/rest\/v1\/rpc\/my_squad_sessions/, (route) => {
+    const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ session_id: 'sess-1', squad_id: 's1', squad_name: 'Met Rugby', day: iso, start_time: '18:00', title: 'Pitch training', is_coach: false, my_status: null, in_count: 1, out_count: 0, member_count: 6, kind: 'training', venue: null }]) });
+  });
+  await page.goto('/#planner');
+  await expect(page.locator('#todaySess')).toContainText('Today: Pitch training 18:00');
+  await expect(page.locator('#todaySess')).toContainText('Are you coming?');
+  await page.locator('#todaySess button:has-text("I\u2019m in")').click();
+  await expect.poll(() => state.rsvp).toEqual({ p_session: 'sess-1', p_status: 'in' });
 });
 
 test('a player taps I\u2019m in and the choice is saved; tapping again clears it', async ({ page }) => {
