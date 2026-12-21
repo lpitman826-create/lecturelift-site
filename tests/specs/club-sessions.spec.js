@@ -19,6 +19,7 @@ async function setup(page, state, asCoach) {
       return json(state.sessions.length || !asCoach ? [{ session_id: 'sess-1', squad_id: 's1', squad_name: 'Met Rugby', day: future(2), start_time: '18:00', title: 'Pitch training',
         is_coach: !!asCoach, my_status: state.mine || null, in_count: state.mine === 'in' ? 4 : 3, out_count: 1, member_count: 6, kind: 'match', venue: 'Pitch 3' }] : []);
     }
+    if (u.includes('/rpc/set_squad_message')) { state.message = JSON.parse(route.request().postData()); return json(null); }
     if (u.includes('/rpc/squad_history')) return json([{ display_name: 'Tom', said_in: 8, said_out: 1, no_reply: 1, total: 10 }]);
     if (u.includes('/rpc/squad_attendance')) return json([{ session_id: 'sess-1', display_name: 'Priya', status: 'none' }, { session_id: 'sess-1', display_name: 'Tom', status: 'in' }]);
     if (u.includes('/rest/v1/squad_sessions') && m === 'DELETE') { state.deleted = true; state.sessions.length = 0; return route.fulfill({ status: 204, body: '' }); }
@@ -184,4 +185,47 @@ test('a signed-out player with an invite sees the squad name and sign-up buttons
   await expect(page.locator('#view-club')).toHaveAttribute('data-role', 'player');
   await page.click('#ssJoinSignup');
   expect(await page.evaluate(() => sessionStorage.getItem('ll-after-login'))).toBe('#club');
+});
+
+test('the coach view runs off the server squad: no typing, busy times come in, a free time becomes a session, the message reaches players', async ({ page }) => {
+  const errors = watchErrors(page), state = { sessions: [true] };
+  await setup(page, state, true);
+  await page.goto('/#club');
+  await page.click('#clTry');
+  const ad = page.locator('#clubAdmin');
+  await expect(ad).toBeVisible();
+  await expect(ad).toHaveAttribute('data-linked', '1');
+  await expect(page.locator('#adLinkedNote')).toContainText('Met Rugby');
+  await expect(page.locator('#adLinkedNote')).toContainText('2 players joined');
+  // the typing and local-only steps are gone
+  await expect(page.locator('#sqNames')).toBeHidden();
+  await expect(page.locator('#adSec3')).toBeHidden();
+  await expect(page.locator('#adSec5')).toBeHidden();
+  await expect(page.locator('#bzManual')).toBeHidden();
+  // free times come from the players' own busy times; pick a time and add a session there
+  await page.locator('#adSec2 summary').click();
+  await expect(page.locator('#fwGrid button').first()).toBeVisible();
+  await page.locator('#fwGrid button[data-d="2"][data-b="1"]').click();
+  await expect(page.locator('#adSlotAdd')).toBeVisible();
+  await page.click('#adSlotAdd');
+  const ed = page.locator('#ssList details.sess-ed');
+  await expect(ed).toHaveAttribute('open', '');
+  await expect(ed.locator('input[type=time]')).toHaveValue('12:30');
+  const dayOfWeek = await ed.locator('input[type=date]').evaluate((i) => new Date(i.value + 'T12:00:00').getDay());
+  expect(dayOfWeek).toBe(3); // Wednesday
+  // message goes to the server
+  await page.locator('#adSec7 summary').click();
+  await page.fill('#msgText', 'Pitch moved to 6pm');
+  await page.click('#msgPost');
+  await expect.poll(() => state.message).toEqual({ p_squad: 's1', p_msg: 'Pitch moved to 6pm' });
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('a player sees the coach message under their squad', async ({ page }) => {
+  const state = { sessions: [] };
+  await setup(page, state, false);
+  await page.route(/supabase\.co\/rest\/v1\/squad_members\?select=squad_id,display_name,busy/, (route) => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ squad_id: 's1', display_name: 'Sam', busy: [], squads: { name: 'Met Rugby', join_code: 'ABCD2345', message: 'Pitch moved to 6pm' } }]) }));
+  await page.goto('/#club');
+  await expect(page.locator('#jnList')).toContainText('Message from your coach: Pitch moved to 6pm');
 });
