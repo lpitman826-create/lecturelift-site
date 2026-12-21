@@ -45,5 +45,8 @@
  "Season attendance": "Presenoldeb y tymor",
  "sessions attended": "sesiwn wedi’u mynychu",
  "No past sessions yet. Attendance builds up as sessions happen.": "Dim sesiynau blaenorol eto. Mae’r presenoldeb yn cronni wrth i sesiynau ddigwydd.",
- "Counts are based on players tapping I’m in. It is not a register.": "Mae’r cyfrif yn seiliedig ar chwaraewyr yn tapio “Dw i i mewn”. Nid cofrestr mohono."
+ "Counts are based on players tapping I’m in. It is not a register.": "Mae’r cyfrif yn seiliedig ar chwaraewyr yn tapio “Dw i i mewn”. Nid cofrestr mohono.",
+ "A squad can have up to 60 upcoming sessions. Delete some old ones first.": "Gall carfan gael hyd at 60 o sesiynau i ddod. Dilëwch rai hen rai yn gyntaf.",
+ "Pick a date from today up to a year ahead.": "Dewiswch ddyddiad o heddiw hyd at flwyddyn i ddod.",
+ "Only the squad’s coach can do that.": "Dim ond hyfforddwr y garfan all wneud hynny."
 }

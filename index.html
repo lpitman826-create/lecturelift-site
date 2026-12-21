@@ -96,6 +96,9 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/squad_full/.test(m)) return fail('squad_full', 'The squad is full.');
     if (/club_plan_needed/.test(m)) return fail('club_plan_needed', 'Creating squads needs the Club plan. See Pricing to start it.');
     if (/too_many_squads/.test(m)) return fail('too_many_squads', 'You can create up to 5 squads.');
+    if (/too_many_sessions/.test(m)) return fail('too_many_sessions', 'A squad can have up to 60 upcoming sessions. Delete some old ones first.');
+    if (/bad_day/.test(m)) return fail('bad_day', 'Pick a date from today up to a year ahead.');
+    if (/not_coach|not_member/.test(m)) return fail('not_allowed', 'Only the squad’s coach can do that.');
     if (/expired|jwt|session.*missing|otp/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
     return fail('server', 'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.');
   }
