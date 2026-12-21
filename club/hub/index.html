@@ -51,7 +51,7 @@ a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius
       var ul=document.getElementById('hList'), s=h.sessions||[];
       document.getElementById('hEmpty').hidden=!!s.length;
       s.forEach(function(x){ var d=new Date(x.day+'T12:00:00'), li=document.createElement('li'), b=document.createElement('strong'), sm=document.createElement('small');
-        b.textContent=x.title; sm.textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+x.time; li.appendChild(b); li.appendChild(sm); ul.appendChild(li); });
+        b.textContent=(x.kind==='match'?'Match: ':'')+x.title; sm.textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+x.time+(x.venue?' · '+x.venue:''); li.appendChild(b); li.appendChild(sm); ul.appendChild(li); });
     }).catch(function(){ meta.textContent='Could not load the squad. Please try again in a minute.'; });
 })();
 </script>
