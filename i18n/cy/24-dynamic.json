@@ -352,7 +352,6 @@
  "Join link": "Dolen ymuno",
  "Copy link": "Copïo’r ddolen",
  "Link copied.": "Dolen wedi’i chopïo.",
- "Load into coach view": "Llwytho i’r olwg hyfforddwr",
  "Delete squad": "Dileu’r garfan",
  "Squad deleted.": "Carfan wedi’i dileu.",
  "No players have joined yet.": "Does neb wedi ymuno eto.",
@@ -419,5 +418,6 @@
  "Add a short note for a day, such as where to meet or what to bring. Players in this squad see it on that day. Leave a day empty for no note.": "Ychwanegwch nodyn byr ar gyfer diwrnod, fel ble i gwrdd neu beth i’w ddod. Mae chwaraewyr y garfan hon yn ei weld ar y diwrnod hwnnw. Gadewch ddiwrnod yn wag os nad oes nodyn.",
  "Save notes": "Cadw’r nodiadau",
  "Notes saved. Players see them on that day.": "Nodiadau wedi’u cadw. Mae’r chwaraewyr yn eu gweld ar y diwrnod hwnnw.",
- "Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.": "Mae Plus yn costio £2.99 y mis neu £19.99 y flwyddyn ac yn cael ei dalu â cherdyn drwy Stripe. Mae’r cynllun Clwb yn £30 y mis. Mae Clwb+ yn dal i fod yn rhagolwg, a does dim taliad yn cael ei gymryd amdano. Gall nodweddion a phrisiau newid, a fyddwn ni byth yn codi tâl arnoch chi heb ddweud wrthych chi’n glir yn gyntaf a chael eich cytundeb. Gweler “Canslo ac ad-daliadau” isod."
+ "Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.": "Mae Plus yn costio £2.99 y mis neu £19.99 y flwyddyn ac yn cael ei dalu â cherdyn drwy Stripe. Mae’r cynllun Clwb yn £30 y mis. Mae Clwb+ yn dal i fod yn rhagolwg, a does dim taliad yn cael ei gymryd amdano. Gall nodweddion a phrisiau newid, a fyddwn ni byth yn codi tâl arnoch chi heb ddweud wrthych chi’n glir yn gyntaf a chael eich cytundeb. Gweler “Canslo ac ad-daliadau” isod.",
+ "Get players’ busy times": "Cael amseroedd prysur y chwaraewyr"
 }

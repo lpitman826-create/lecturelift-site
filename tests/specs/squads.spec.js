@@ -58,7 +58,7 @@ test('a coach creates a squad, copies the link and loads the players into the co
   const row = page.locator('#ssList .shrow');
   await expect(row).toContainText('ABCD2345');
   await expect(row.locator('input[aria-label="Join link"]')).toHaveValue('https://lecturelift.co.uk/?join=ABCD2345');
-  await row.locator('button:has-text("Load into coach view")').click();
+  await row.locator('button:has-text("Get players’ busy times")').click();
   await expect(page.locator('#sqNames')).toHaveValue(/Priya/);
   const names = (await page.locator('#sqNames').inputValue()).split('\n');
   expect(names.sort()).toEqual(['Priya', 'Sam', 'Sam 2']);
@@ -71,7 +71,7 @@ test('a coach creates a squad, copies the link and loads the players into the co
 
 test('signed out, the squad card points to log in', async ({ page }) => {
   await page.goto('/#club');
-  await expect(page.locator('#ssOut a')).toBeVisible();
+  await expect(page.locator('#ssOut > p a')).toBeVisible();
   await expect(page.locator('#ssIn')).toBeHidden();
 });
 
@@ -97,6 +97,7 @@ test('coach notes: a coach saves a note per day and a player sees today\'s note'
   expect(state.saved).toHaveLength(7);
   expect(state.saved.find((x) => x.p_day === 2)).toEqual({ p_squad: 's1', p_day: 2, p_note: 'Gym at 6' });
   // player: joins, sees the note under the squad and on the Today card
+  await page.click('#rolePlayer');
   await page.evaluate(() => window.LL.blank());
   await page.fill('#jnCode', 'ABCD2345'); await page.click('#jnLook');
   await page.fill('#jnName', 'Sam'); await page.click('#jnGo');

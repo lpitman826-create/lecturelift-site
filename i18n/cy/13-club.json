@@ -68,7 +68,6 @@
  "For example: Cardiff Uni Rugby": "Er enghraifft: Rygbi Prifysgol Caerdydd",
  "Players, one name per line (up to 30)": "Chwaraewyr, un enw ar bob llinell (hyd at 30)",
  "Save my squad": "Cadw fy ngharfan",
- "Your squad is kept on this device only. It stays there until you tap Clear all club data at the bottom of the coach view.": "Mae eich carfan yn cael ei chadw ar y ddyfais hon yn unig. Mae’n aros yno nes i chi dapio “Clirio holl ddata’r clwb” ar waelod golwg yr hyfforddwr.",
  "Sport and positions (optional)": "Camp a safleoedd (dewisol)",
  "Give a player a position group if you want a session made for each position. Leave them as they are if you don’t.": "Rhowch grŵp safle i chwaraewr os ydych chi eisiau sesiwn wedi’i chreu ar gyfer pob safle. Gadewch nhw fel y maen nhw os nad ydych chi.",
  "Who is it for?": "Ar gyfer pwy?",
@@ -129,7 +128,6 @@
  "Summary": "Crynodeb",
  "Copy": "Copïo",
  "Send on WhatsApp": "Anfon ar WhatsApp",
- "Clear all club data": "Clirio holl ddata’r clwb",
  "Removes your squad, busy times, sessions, matches and message from this device.": "Yn tynnu eich carfan, eich amseroedd prysur, eich sesiynau, eich gemau a’ch neges oddi ar y ddyfais hon.",
  "My full week": "Fy wythnos gyfan",
  "Your own LectureLift planner, your club sessions and your coach's match days, together in one place. Your timetable stays on this device.": "Eich cynllunydd LectureLift eich hun, sesiynau eich clwb a diwrnodau gemau eich hyfforddwr, gyda’i gilydd mewn un lle. Mae eich amserlen yn aros ar y ddyfais hon.",
@@ -190,7 +188,6 @@
  "No sessions added yet.": "Dim sesiynau wedi’u hychwanegu eto.",
  "Made with LectureLift: lecturelift.co.uk": "Wedi’i wneud gyda LectureLift: lecturelift.co.uk",
  "Copied. Paste it into your group chat.": "Wedi’i gopïo. Gludwch yn eich sgwrs grŵp.",
- "Shared squad": "Carfan a rennir",
  "Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.": "Mae chwaraewyr yn ymuno â dolen ac yn dewis rhannu pryd maen nhw’n brysur. Mae hyfforddwyr yn gweld y garfan gyfan heb deipio dim. Mae angen cyfrif am ddim ar y ddau.",
  "Log in or sign up to use shared squads": "Mewngofnodi neu gofrestru i ddefnyddio carfannau a rennir",
  "Join your team’s squad": "Ymuno â charfan eich tîm",
@@ -206,5 +203,8 @@
  "For example: Cardiff Met Rugby": "Er enghraifft: Rygbi Met Caerdydd",
  "Create shared squad": "Creu carfan a rennir",
  "You are joining: {1/}": "Rydych yn ymuno â: {1/}",
- "I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus:": "Rydw i’n cynllunio fy sesiynau campfa o gwmpas fy narlithoedd gyda LectureLift. Mae’n rhad ac am ddim. Ymuna drwy fy nolen ac fe gawn ni’n dau fis o Plus am ddim:"
+ "I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus:": "Rydw i’n cynllunio fy sesiynau campfa o gwmpas fy narlithoedd gyda LectureLift. Mae’n rhad ac am ddim. Ymuna drwy fy nolen ac fe gawn ni’n dau fis o Plus am ddim:",
+ "Your squad is kept on this device only. It stays there until you tap Clear club data on this phone at the bottom of the coach view.": "Mae eich carfan yn cael ei chadw ar y ddyfais hon yn unig. Mae’n aros yno nes i chi dapio “Clirio data’r clwb ar y ffôn hwn” ar waelod golwg yr hyfforddwr.",
+ "Clear club data on this phone": "Clirio data’r clwb ar y ffôn hwn",
+ "Squad and invite link": "Carfan a dolen wahodd"
 }

@@ -496,6 +496,10 @@ button.c.e:hover{background:var(--lecture)}
 .plus-locked{opacity:.55; cursor:not-allowed}
 select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .clubline{margin:.9rem 0 0; font-size:.95rem; color:var(--muted)}
+.rolebar{display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0}
+#view-club[data-role="coach"] .for-player,#view-club[data-role="player"] .for-coach{display:none!important}
+#view-club[data-role] #clShared{order:-1}
+#view-club #clCoachHome{order:-2}
 .clubline a{font-weight:600}
 .tellcap{font:inherit; font-weight:600; color:color-mix(in srgb, var(--accent) 82%, var(--ink)); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
 .tellcap:hover{filter:brightness(.9)}
@@ -2690,10 +2694,16 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
     </ol>
     <p class="plan-note">Sending this to a captain? <a href="#captain">Here is a one-page summary</a>.</p>
+    <div class="rolebar" role="group" aria-label="Who are you?"><button type="button" class="chip" id="roleCoach" aria-pressed="false">I’m a coach or captain</button><button type="button" class="chip" id="rolePlayer" aria-pressed="false">I’m a player</button></div>
   </div>
   <h2 class="vh">Club mode</h2>
   <div class="auth">
-    <div class="pcard" id="clubOut">
+    <div class="pcard for-coach cloudonly" id="clCoachHome" hidden>
+      <h3>Your squads</h3>
+      <div id="chBody"></div>
+      <p class="plan-note" id="chMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="pcard for-coach" id="clubOut">
       <h3>Try club mode</h3>
       <p class="plan-sub">The coach view opens empty, so you fill it in with your own players. It takes a minute. No sign-up and no payment details.</p>
       <div class="actions"><button type="button" class="btn" id="clTry">Open coach view</button></div>
@@ -2701,7 +2711,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
       <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
     </div>
-    <div class="clpitch" id="clPitch">
+    <div class="clpitch for-coach" id="clPitch">
       <h2>Why a captain would use it</h2>
       <ul class="cpoints">
         <li><strong>Stop chasing the group chat</strong><span>Instead of asking &ldquo;who&rsquo;s free Tuesday?&rdquo; and scrolling through replies, mark when players are busy once and see who is free in one grid.</span></li>
@@ -2717,9 +2727,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="plan-note" style="margin-top:1rem">Know a club captain? <a id="clShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Send this page to them on WhatsApp</a></p>
     </div>
 
-    <div class="pcard" id="clubAdmin" hidden>
+    <div class="pcard for-coach" id="clubAdmin" hidden>
       <h3>Coach view</h3>
       <p class="plan-sub">This starts empty, so everything here is yours. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
+      <p class="plan-note callout">Use <strong>Your squads</strong> (above) to invite players, add sessions and see who is coming. Use this coach view to find the best time and build each player&rsquo;s week.</p>
       <p class="plan-note adtoast" id="adMsg" role="status" hidden></p>
       <div class="cstats" id="adStats" aria-label="Squad summary"></div>
       <div class="adnext" id="adNextBox" aria-live="polite"><p id="adNext" style="margin:0"></p><button type="button" class="btn" id="adNextBtn" hidden>Go</button></div>
@@ -2741,7 +2752,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
           <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
           <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
-          <p class="plan-note">Your squad is kept on this device only. It stays there until you tap Clear all club data at the bottom of the coach view.</p>
+          <p class="plan-note">Your squad is kept on this device only. It stays there until you tap Clear club data on this phone at the bottom of the coach view.</p>
           <div id="sqMore" hidden>
           <details class="adopt" id="cfBox">
             <summary>Sport and positions (optional)</summary>
@@ -2866,11 +2877,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         </div>
       </details>
 
-      <div class="actions" style="margin-top:1.2rem"><button type="button" class="btn alt" id="exReset">Clear all club data</button></div>
+      <div class="actions" style="margin-top:1.2rem"><button type="button" class="btn alt" id="exReset">Clear club data on this phone</button></div>
       <p class="plan-note">Removes your squad, busy times, sessions, matches and message from this device.</p>
     </div>
 
-    <div class="pcard" id="clubWeek" hidden>
+    <div class="pcard for-player" id="clubWeek" hidden>
       <h3>My full week</h3>
       <p class="plan-sub">Your own LectureLift planner, your club sessions and your coach's match days, together in one place. Your timetable stays on this device.</p>
       <p class="plan-note" id="cwFor"></p>
@@ -2888,7 +2899,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="plan-note" id="cwCalMsg" role="status" aria-live="polite"></p>
       <p class="plan-note">Lectures, matches and other commitments come from your planner on the Planner page. Gym and runs are your own sessions. Club sessions come from your coach. A warning shows when a club session lands in a busy part of your day.</p>
     </div>
-    <div class="pcard" id="clubCoach" hidden>
+    <div class="pcard for-player" id="clubCoach" hidden>
       <h3>From your coach</h3>
       <div class="adnext" id="pvBar"><p style="margin:0">You are previewing what a player sees. It only shows on this device.</p><button type="button" class="btn alt" id="clBackCoach">Back to coach view</button></div>
       <p class="plan-sub">Sessions your coach has added to your plan.</p>
@@ -2906,10 +2917,19 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="plan-note" id="mbBoardEmpty">No sessions ticked off yet this month.</p>
     </div>
     <div class="pcard cloudonly" id="clShared" aria-labelledby="ssH">
-      <h3 id="ssH">Shared squad</h3>
+      <h3 id="ssH">Squad and invite link</h3>
       <p class="plan-sub">Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.</p>
-      <div id="ssOut"><p class="plan-note"><a href="#login">Log in or sign up to use shared squads</a></p></div>
+      <div id="ssOut">
+        <div id="ssJoinHint" hidden>
+          <p class="plan-sub" style="margin:0">You’ve been invited to join:</p>
+          <p style="margin:.2rem 0 .4rem; font-weight:700; font-size:1.1rem" id="ssJoinName" data-notr></p>
+          <p class="plan-note" style="margin:0 0 .6rem">It’s free. You only share when you are busy, never what for.</p>
+          <div class="actions"><a class="btn" id="ssJoinSignup" href="#signup">Sign up to join</a><a class="btn alt" id="ssJoinLogin" href="#login">I already have an account</a></div>
+        </div>
+        <p class="plan-note"><a href="#login">Log in or sign up to use shared squads</a></p>
+      </div>
       <div id="ssIn" hidden>
+        <div class="for-player" id="ssPlayer">
         <h4>Join your team&rsquo;s squad</h4>
         <label class="per" for="jnCode">Squad code</label>
         <input type="text" id="jnCode" class="txt" maxlength="8" autocomplete="off" autocapitalize="characters" data-notr>
@@ -2930,6 +2950,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         </div>
         <div id="jnMine" hidden><h4>Your squads</h4><div id="jnList"></div></div>
         <div id="jnSess" hidden><h4>Upcoming sessions</h4><p class="plan-sub">Tell your coach if you are coming.</p><div id="jnSessList"></div></div>
+        </div>
+        <div class="for-coach" id="ssCoach">
         <h4>Coach a squad</h4>
         <p class="plan-sub">Create a squad, send players the link, and load their busy times into the coach view above.</p>
         <label class="per" for="ssName">Squad name</label>
@@ -2937,9 +2959,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <div class="actions"><button type="button" class="btn" id="ssCreate">Create shared squad</button></div>
         <p class="plan-note" id="ssMsg" role="status" aria-live="polite"></p>
         <div id="ssList"></div>
+        </div>
       </div>
     </div>
-    <div class="pcard" id="clubCapt">
+    <div class="pcard for-coach" id="clubCapt">
       <h3>Captain or coach?</h3>
       <p class="plan-sub">Club mode is an early version, built by one student. I&rsquo;m shaping it around what clubs actually need, so I&rsquo;d love to hear what would make it worth using for yours.</p>
       <div class="actions"><a class="btn alt" id="clMail" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20feedback&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20club%20mode%20worth%20using%20for%20us%3A%0A%0A%0AWould%20we%20use%20it%3F%20%28yes%20/%20no%20/%20maybe%29%0A">Email Lewis</a></div>
@@ -7841,10 +7864,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       function field(lab,type,id,ml){ var l=document.createElement('label'); l.className='per'; l.textContent=lab; l.setAttribute('for',id); det.appendChild(l);
         var i=document.createElement('input'); i.type=type; i.className='txt'; i.id=id; if(ml) i.maxLength=ml; i.autocomplete='off'; det.appendChild(i); return i; }
       var fT=field('Session name','text','sst'+r.id,40); fT.placeholder='For example: Pitch training';
+      var LSK='ll-sess-last-v1', last={}; try{ last=JSON.parse(localStorage.getItem(LSK)||'{}')||{}; }catch(e){ last={}; }
       var fK=document.createElement('select'); fK.id='ssk'+r.id; fK.className='txt'; var kl=document.createElement('label'); kl.className='per'; kl.textContent='Type'; kl.setAttribute('for',fK.id);
       [['training','Training'],['match','Match']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; fK.appendChild(op); }); det.appendChild(kl); det.appendChild(fK);
-      var fD=field('Date','date','ssd'+r.id), fH=field('Start time','time','ssh'+r.id); fH.value='18:00';
-      var fV=field('Place (optional)','text','ssv'+r.id,40); fV.setAttribute('data-notr','');
+      var fD=field('Date','date','ssd'+r.id), fH=field('Start time','time','ssh'+r.id); fH.value=/^\d\d:\d\d$/.test(last.time||'')?last.time:'18:00';
+      var fV=field('Place (optional)','text','ssv'+r.id,40); fV.setAttribute('data-notr',''); if(last.venue) fV.value=String(last.venue).slice(0,40);
+      if(last.kind==='match'||last.kind==='training') fK.value=last.kind;
+      if(last.title) fT.value=String(last.title).slice(0,40);
       var fR=document.createElement('select'); fR.id='ssr'+r.id; fR.className='txt'; var rl=document.createElement('label'); rl.className='per'; rl.textContent='Repeat'; rl.setAttribute('for',fR.id);
       [[1,'Just once'],[4,'Every week for 4 weeks'],[8,'Every week for 8 weeks'],[12,'Every week for 12 weeks']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; fR.appendChild(op); }); det.appendChild(rl); det.appendChild(fR);
       var msg=document.createElement('p'); msg.className='plan-note'; msg.setAttribute('role','status'); msg.setAttribute('aria-live','polite');
@@ -7853,8 +7879,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       add.appendChild(btn('Add session','',function(){
         var t=(fT.value||'').trim();
         if(!t||!fD.value||!fH.value){ say2('Add a name, a date and a start time.'); return; }
-        A().rpc('add_squad_sessions',{p_squad:r.id,p_day:fD.value,p_time:fH.value,p_title:t,p_weeks:+fR.value,p_kind:fK.value,p_venue:(fV.value||'').trim()}).then(function(){ fT.value=''; say2('Session added. Players see it now.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+        A().rpc('add_squad_sessions',{p_squad:r.id,p_day:fD.value,p_time:fH.value,p_title:t,p_weeks:+fR.value,p_kind:fK.value,p_venue:(fV.value||'').trim()}).then(function(){ try{ localStorage.setItem(LSK,JSON.stringify({title:t,time:fH.value,venue:(fV.value||'').trim(),kind:fK.value})); }catch(e){} say2('Session added. Players see it now.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
       }));
+      var again=btn('Same again next week','alt',function(){
+        var x=rows[rows.length-1]; if(!x) return;
+        var d=new Date(x.day+'T12:00:00'); d.setDate(d.getDate()+7);
+        A().rpc('add_squad_sessions',{p_squad:r.id,p_day:iso(d),p_time:x.start_time,p_title:x.title,p_weeks:1,p_kind:x.kind||'training',p_venue:x.venue||''}).then(function(){ say2('Added for next week.'); refresh(); }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
+      });
+      again.hidden=true; add.appendChild(again);
       det.appendChild(add); det.appendChild(msg);
       var list=document.createElement('div'); det.appendChild(list);
       var dg=document.createElement('div'); dg.className='btnrow';
@@ -7866,7 +7898,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       }
       function refresh(){
         Promise.all([A().rpc('my_squad_sessions',{}),A().rpc('squad_attendance',{p_squad:r.id})]).then(function(a){
-          var ss=(a[0]||[]).filter(function(x){ return x.squad_id===r.id; }); var att=a[1]||[]; rows=ss; list.textContent='';
+          var ss=(a[0]||[]).filter(function(x){ return x.squad_id===r.id; }); var att=a[1]||[]; rows=ss; list.textContent=''; again.hidden=!ss.length;
           if(!ss.length){ var p=document.createElement('p'); p.className='plan-note'; p.textContent='No sessions yet.'; list.appendChild(p); }
           ss.forEach(function(x){
             var row=document.createElement('div'); row.className='shrow';
@@ -7932,10 +7964,51 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       return det;
     }
     // ---- coach side ----
+    var sessEd={};
+    function openAdd(id){
+      var det=sessEd[id]; if(!det) return; det.open=true;
+      if(det.scrollIntoView) det.scrollIntoView();
+      var i=det.querySelector('input[type=text]'); if(i) i.focus();
+    }
+    function copyText(t,okId,okMsg){
+      var ok=function(){ say(okId,okMsg); };
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,function(){ say(okId,t); }); return; } }catch(e){}
+      say(okId,t);
+    }
+    // The coach's top card: next session and its headcount, with the three things a coach does most.
+    function coachHome(rows){
+      var card=$('clCoachHome'), box=$('chBody'); if(!card||!box) return;
+      box.textContent=''; card.hidden=!rows.length; if(!rows.length) return;
+      A().rpc('my_squad_sessions',{}).then(function(ss){
+        var today=iso(new Date()); ss=(ss||[]).filter(function(x){ return x.is_coach&&x.day>=today; }); box.textContent='';
+        rows.forEach(function(r){
+          var d=document.createElement('div'); d.className='shrow';
+          var h=document.createElement('h5'); h.appendChild(nt(r.name)); d.appendChild(h);
+          var nx=ss.filter(function(x){ return x.squad_id===r.id; })[0], none=0;
+          var p=document.createElement('p'); p.className='plan-sub'; p.style.margin='.2rem 0';
+          if(nx){ p.appendChild(sp('Next:')); p.appendChild(document.createTextNode(' ')); p.appendChild(nt(whenTxt(nx)+' '+nx.title)); } else { p.appendChild(sp('No sessions yet. Add the first one.')); }
+          d.appendChild(p);
+          if(nx){ none=Math.max(0,nx.member_count-nx.in_count-nx.out_count);
+            var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('in',nx.in_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('can’t make it',nx.out_count)); c.appendChild(document.createTextNode(' ')); c.appendChild(stat('no reply',none)); d.appendChild(c); }
+          var act=document.createElement('div'); act.className='btnrow';
+          act.appendChild(btn('Add a session','',function(){ openAdd(r.id); }));
+          act.appendChild(btn('Copy invite link','alt',function(){ copyText(joinLink(r.join_code),'chMsg','Invite link copied. Paste it into your group chat.'); }));
+          if(nx&&none>0) act.appendChild(btn('Nudge those who haven’t replied','alt',function(){
+            A().rpc('squad_attendance',{p_squad:r.id}).then(function(att){
+              var wait=(att||[]).filter(function(y){ return y.session_id===nx.session_id&&y.status==='none'; }).map(function(y){ return y.display_name; });
+              copyText('Reminder: '+nx.title+' on '+whenTxt(nx)+(nx.venue?' at '+nx.venue:'')+'. Please tap I’m in or Can’t make it on LectureLift: '+wait.join(', ')+'. '+joinLink(r.join_code),'chMsg','Nudge copied. Paste it into the group chat.');
+            }).catch(function(e){ err('chMsg',e); });
+          }));
+          d.appendChild(act); box.appendChild(d);
+        });
+      }).catch(function(){});
+    }
     function loadCoach(){
       var s=me(); if(!s) return;
       A().rest('squads?select=id,name,join_code,squad_members(count)&coach_id=eq.'+s.userId+'&order=created_at').then(function(rows){
         var box=$('ssList'); box.textContent=''; rows=rows||[];
+        if(rows.length&&!get(RK)&&view&&!view.getAttribute('data-role')) setRole('coach',false);
+        coachHome(rows);
         rows.forEach(function(r){
           var row=document.createElement('div'); row.className='shrow';
           var h=document.createElement('h5'); h.textContent=r.name; h.setAttribute('data-notr',''); row.appendChild(h);
@@ -7958,13 +8031,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(ok,function(){}); return; } }catch(e){}
             say('ssMsg',u);
           }));
-          act.appendChild(btn('Load into coach view','',function(){ loadSquad(r); }));
+          act.appendChild(btn('Get players’ busy times','',function(){ loadSquad(r); }));
           act.appendChild(btn('Delete squad','alt',function(){
             if(!armed(this,'')) return;
             A().rest('squads?id=eq.'+r.id,'DELETE').then(function(){ say('ssMsg','Squad deleted.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
           }));
           row.appendChild(act); box.appendChild(row);
-          row.appendChild(sessionsEditor(r));
+          var se=sessionsEditor(r); sessEd[r.id]=se; row.appendChild(se);
           row.appendChild(notesEditor(r));
         });
       }).catch(function(){});
@@ -8012,9 +8085,29 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         var ad=document.getElementById('clubAdmin'); if(ad&&ad.scrollIntoView) ad.scrollIntoView();
       }).catch(function(e){ err('ssMsg',e); });
     }
+    // Who is using the page: coach/captain or player. Chosen once, remembered on this device.
+    var RK='ll-club-role-v1', view=document.getElementById('view-club');
+    function setRole(r,save){
+      if(view){ if(r) view.setAttribute('data-role',r); else view.removeAttribute('data-role'); }
+      var a=$('roleCoach'), b=$('rolePlayer'); if(a) a.setAttribute('aria-pressed',r==='coach'?'true':'false'); if(b) b.setAttribute('aria-pressed',r==='player'?'true':'false');
+      if(save) put(RK,r);
+    }
+    setRole(get(RK)||(get(JK)?'player':''),false);
+    if($('roleCoach')) $('roleCoach').addEventListener('click',function(){ setRole('coach',true); });
+    if($('rolePlayer')) $('rolePlayer').addEventListener('click',function(){ setRole('player',true); });
+    // A signed-out player with an invite sees the squad name and a clear way in; after signing in they come straight back here.
+    function joinHint(){
+      var h=$('ssJoinHint'); if(!h) return; var c=get(JK);
+      if(!CODE.test(c)){ h.hidden=true; return; }
+      A().rpcAnon('squad_by_code',{p_code:c}).then(function(r){
+        if(!r||!r[0]){ h.hidden=true; return; }
+        $('ssJoinName').textContent=r[0].name; h.hidden=false;
+      }).catch(function(){ h.hidden=true; });
+    }
+    ['ssJoinSignup','ssJoinLogin'].forEach(function(id){ var a=$(id); if(a) a.addEventListener('click',function(){ try{ sessionStorage.setItem('ll-after-login','#club'); }catch(e){} }); });
     function render(){
       var s=me(); $('ssOut').hidden=!!s; $('ssIn').hidden=!s;
-      if(!s) return;
+      if(!s){ joinHint(); return; }
       var c=get(JK); if(c&&!$('jnCode').value){ $('jnCode').value=c; look(); }
       loadMine(); loadCoach();
     }
