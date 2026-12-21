@@ -419,5 +419,9 @@
  "Save notes": "Cadw’r nodiadau",
  "Notes saved. Players see them on that day.": "Nodiadau wedi’u cadw. Mae’r chwaraewyr yn eu gweld ar y diwrnod hwnnw.",
  "Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.": "Mae Plus yn costio £2.99 y mis neu £19.99 y flwyddyn ac yn cael ei dalu â cherdyn drwy Stripe. Mae’r cynllun Clwb yn £30 y mis. Mae Clwb+ yn dal i fod yn rhagolwg, a does dim taliad yn cael ei gymryd amdano. Gall nodweddion a phrisiau newid, a fyddwn ni byth yn codi tâl arnoch chi heb ddweud wrthych chi’n glir yn gyntaf a chael eich cytundeb. Gweler “Canslo ac ad-daliadau” isod.",
- "Get players’ busy times": "Cael amseroedd prysur y chwaraewyr"
+ "Get players’ busy times": "Cael amseroedd prysur y chwaraewyr",
+ "You are offline. Showing what was saved on this phone.": "Rydych all-lein. Yn dangos yr hyn sydd wedi’i gadw ar y ffôn hwn.",
+ "You are offline. Showing what was saved on this phone. Your changes will send when you are back online.": "Rydych all-lein. Yn dangos yr hyn sydd wedi’i gadw ar y ffôn hwn. Bydd eich newidiadau’n cael eu hanfon pan fyddwch ar-lein eto.",
+ "Your changes are waiting to send.": "Mae eich newidiadau’n aros i gael eu hanfon.",
+ "Showing saved club info. It will refresh when your signal is back.": "Yn dangos gwybodaeth y clwb sydd wedi’i chadw. Bydd yn diweddaru pan ddaw’r signal yn ôl."
 }
