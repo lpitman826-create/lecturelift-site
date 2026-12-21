@@ -33,7 +33,7 @@ test('a join link is remembered, tidied, and a player joins sharing only busy ti
   // the example plan is not real, so it must not be shared
   await page.fill('#jnName', 'Sam');
   await page.click('#jnGo');
-  await expect(page.locator('#jnMsg')).toContainText('Set up your own timetable');
+  await expect(page.locator('#jnMsg')).toContainText('Tap the times you are busy');
   expect(state.joined).toBeUndefined();
   await page.evaluate(() => window.LL.blank());
   await page.click('#jnGo');
@@ -104,4 +104,30 @@ test('coach notes: a coach saves a note per day and a player sees today\'s note'
   await expect(page.locator('#todayCoach')).toContainText('Bring boots, pitch 3');
   await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('a player taps their own busy times and those are what get shared', async ({ page }) => {
+  const errors = watchErrors(page), state = {};
+  await setup(page, state);
+  await page.goto('/?join=ABCD2345');
+  await expect(page.locator('#jnSquad')).toHaveText('Met Rugby');
+  await expect(page.locator('#jnBusy')).toBeVisible();
+  await page.fill('#jnName', 'Sam');
+  await page.locator('#jnBz tbody tr').nth(0).locator('button').nth(0).click();
+  await page.locator('#jnBz tbody tr').nth(2).locator('button').nth(3).click();
+  await page.click('#jnGo');
+  await expect(page.locator('#jnMsg')).toContainText('You have joined');
+  expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: ['0 0', '2 3'] });
+  await noSidewaysScroll(page);
+  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('"I\u2019m free all week" lets a player join with no busy times', async ({ page }) => {
+  const state = {};
+  await setup(page, state);
+  await page.goto('/?join=ABCD2345');
+  await page.fill('#jnName', 'Sam');
+  await page.click('#jnBzFree');
+  await page.click('#jnGo');
+  await expect.poll(() => state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: [] });
 });
