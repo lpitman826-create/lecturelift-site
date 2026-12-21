@@ -2762,7 +2762,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <details class="adsec" id="adSec2">
         <summary>2. When is everyone free</summary>
         <div class="adbody">
-          <p class="plan-sub" style="margin:0">Mark when each player is busy (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.</p>
+          <p class="plan-note callout" style="margin:0 0 .8rem"><strong>Easiest:</strong> let players mark their own busy times. Send them your squad link, then load the squad into this view. <button type="button" class="btn alt" id="adInvite">Get my squad link</button></p>
+          <p class="plan-sub" style="margin:0">You can also mark when each player is busy yourself (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.</p>
           <h4>Busy times</h4>
           <label class="per" for="bzWho">Player</label>
           <select id="bzWho"></select>
@@ -2921,6 +2922,12 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           <div class="actions"><button type="button" class="btn" id="jnGo">Share my busy times and join</button></div>
         </div>
         <p class="plan-note" id="jnMsg" role="status" aria-live="polite"></p>
+        <div id="jnBusy" hidden>
+          <h4>Your busy times</h4>
+          <p class="plan-sub">Tap the times you are busy (lectures, work, anything). Your coach only sees these blocks, never what they are for. Tap a time again to clear it.</p>
+          <table class="fw bz" id="jnBz"></table>
+          <div class="actions"><button type="button" class="btn alt" id="jnBzFree">I’m free all week</button><button type="button" class="btn" id="jnBzSave" hidden>Save my busy times</button></div>
+        </div>
         <div id="jnMine" hidden><h4>Your squads</h4><div id="jnList"></div></div>
         <div id="jnSess" hidden><h4>Upcoming sessions</h4><p class="plan-sub">Tell your coach if you are coming.</p><div id="jnSessList"></div></div>
         <h4>Coach a squad</h4>
@@ -7695,13 +7702,39 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if(!CODE.test(c)){ say('jnMsg','Enter the code your coach gave you.'); return; }
       A().rpcAnon('squad_by_code',{p_code:c}).then(function(r){
         if(!r||!r[0]){ say('jnMsg','No squad has that code. Check it and try again.'); return; }
-        found=c; $('jnSquad').textContent=r[0].name; $('jnFound').hidden=false; say('jnMsg','');
+        found=c; $('jnSquad').textContent=r[0].name; $('jnFound').hidden=false; say('jnMsg',''); bzInit(); $('jnBusy').hidden=false;
         var n=$('jnName'); if(!n.value){ var s=me(); n.value=((s&&s.name)||'').slice(0,20); }
       }).catch(function(e){ err('jnMsg',e); });
     }
+    // The player's own busy times: filled from their planner or their last save, then tapped in here.
+    var bz=[], bzTouched=false, bzSaved=null;
+    function bzBusyNow(){ if(bzTouched||bz.length) return bz.slice(); var p=myBusy(); if(p) return p; return bzSaved; }
+    function bzInit(){
+      if(bzTouched) return;
+      var p=myBusy(); if(p) bz=p; else if(bzSaved) bz=bzSaved.slice();
+      bzDraw();
+    }
+    function bzDraw(){
+      var g=$('jnBz'); if(!g) return; g.textContent='';
+      var head=document.createElement('thead'), hr=document.createElement('tr'); hr.appendChild(document.createElement('td'));
+      ['Morning','Lunch','Afternoon','Evening'].forEach(function(t){ var th=document.createElement('th'); th.setAttribute('scope','col'); th.textContent=t; hr.appendChild(th); });
+      head.appendChild(hr); g.appendChild(head);
+      var body=document.createElement('tbody');
+      DAYS.forEach(function(dn,d){
+        var tr=document.createElement('tr'), th=document.createElement('th'); th.setAttribute('scope','row'); th.textContent=dn.slice(0,3); tr.appendChild(th);
+        [0,1,2,3].forEach(function(b){
+          var td=document.createElement('td'), bt=document.createElement('button'), key=d+' '+b, on=bz.indexOf(key)>=0;
+          bt.type='button'; bt.setAttribute('aria-pressed',on?'true':'false'); bt.textContent=on?'Busy':'';
+          bt.setAttribute('aria-label',dn+' '+['morning','lunchtime','afternoon','evening'][b]+(on?', busy':', free'));
+          bt.addEventListener('click',function(){ var i=bz.indexOf(key); if(i>=0) bz.splice(i,1); else bz.push(key); bzTouched=true; bzDraw(); });
+          td.appendChild(bt); tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+      g.appendChild(body); g.setAttribute('aria-label','When you are busy, by day and time of day');
+    }
     function join(code,name,done){
-      var b=myBusy();
-      if(!b){ say('jnMsg','Set up your own timetable in the planner first, so the times you share are real.'); return; }
+      var b=bzBusyNow();
+      if(!b||(!b.length&&!bzTouched&&myBusy()===null&&!bzSaved)){ say('jnMsg','Tap the times you are busy below first, or tap “I’m free all week”.'); return; }
       if(!name){ say('jnMsg','Enter your first name.'); return; }
       A().rpc('join_squad',{p_code:code,p_name:name,p_busy:b}).then(function(){ done(); loadMine(); }).catch(function(e){ err('jnMsg',e); });
     }
@@ -7736,15 +7769,16 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     function loadMine(){
       var s=me(); if(!s) return;
-      A().rest('squad_members?select=squad_id,display_name,squads(name,join_code)&user_id=eq.'+s.userId).then(function(rows){
+      A().rest('squad_members?select=squad_id,display_name,busy,squads(name,join_code)&user_id=eq.'+s.userId).then(function(rows){
         var box=$('jnList'); box.textContent=''; rows=rows||[];
         $('jnMine').hidden=!rows.length;
+        if(rows.length&&Array.isArray(rows[0].busy)) bzSaved=rows[0].busy.filter(function(c){ return /^[0-6] [0-3]$/.test(c); });
+        bzInit(); $('jnBusy').hidden=!(rows.length||found); $('jnBzSave').hidden=!rows.length;
         rows.forEach(function(r){
           var sq=r.squads||{}, row=document.createElement('div'); row.className='shrow'; row.setAttribute('data-sid',r.squad_id);
           var h=document.createElement('h5'); h.textContent=sq.name||''; h.setAttribute('data-notr',''); row.appendChild(h);
           var act=document.createElement('div'); act.className='btnrow';
-          act.appendChild(btn('Update my shared times','alt',function(){ join(sq.join_code,r.display_name,function(){ say('jnMsg','Updated. Your coach sees your latest busy times.'); }); }));
-          act.appendChild(btn('Leave squad','alt',function(){
+                    act.appendChild(btn('Leave squad','alt',function(){
             if(!armed(this,'')) return;
             A().rest('squad_members?squad_id=eq.'+r.squad_id+'&user_id=eq.'+s.userId,'DELETE').then(function(){ say('jnMsg','You have left the squad. Your shared times are deleted.'); loadMine(); }).catch(function(e){ err('jnMsg',e); });
           }));
@@ -7985,6 +8019,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       loadMine(); loadCoach();
     }
     $('jnLook').addEventListener('click',look);
+    $('jnBzFree').addEventListener('click',function(){ bz=[]; bzTouched=true; bzDraw(); say('jnMsg','Marked as free all week. Tap Save, or join, to share it.'); });
+    $('jnBzSave').addEventListener('click',function(){
+      var s=me(); if(!s) return; var b=bz.slice();
+      A().rest('squad_members?select=squad_id,display_name,squads(join_code)&user_id=eq.'+s.userId).then(function(rows){
+        rows=rows||[]; if(!rows.length) return;
+        return Promise.all(rows.map(function(r){ return A().rpc('join_squad',{p_code:r.squads.join_code,p_name:r.display_name,p_busy:b}); })).then(function(){ say('jnMsg','Saved. Your coach sees your latest busy times.'); });
+      }).catch(function(e){ err('jnMsg',e); });
+    });
+    var inv=document.getElementById('adInvite'); if(inv) inv.addEventListener('click',function(){ var c=$('clShared'); if(c&&c.scrollIntoView) c.scrollIntoView(); });
     $('jnGo').addEventListener('click',function(){ if(found) join(found,($('jnName').value||'').trim(),function(){ put(JK,''); $('jnFound').hidden=true; $('jnCode').value=''; say('jnMsg','You have joined. Your coach can now see when you are busy.'); }); });
     $('ssCreate').addEventListener('click',function(){
       var nm=($('ssName').value||'').trim(); if(!nm){ say('ssMsg','Enter a name for the squad.'); return; }

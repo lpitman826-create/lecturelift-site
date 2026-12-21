@@ -48,5 +48,14 @@
  "Counts are based on players tapping I’m in. It is not a register.": "Mae’r cyfrif yn seiliedig ar chwaraewyr yn tapio “Dw i i mewn”. Nid cofrestr mohono.",
  "A squad can have up to 60 upcoming sessions. Delete some old ones first.": "Gall carfan gael hyd at 60 o sesiynau i ddod. Dilëwch rai hen rai yn gyntaf.",
  "Pick a date from today up to a year ahead.": "Dewiswch ddyddiad o heddiw hyd at flwyddyn i ddod.",
- "Only the squad’s coach can do that.": "Dim ond hyfforddwr y garfan all wneud hynny."
+ "Only the squad’s coach can do that.": "Dim ond hyfforddwr y garfan all wneud hynny.",
+ "Your busy times": "Eich amseroedd prysur",
+ "Tap the times you are busy (lectures, work, anything). Your coach only sees these blocks, never what they are for. Tap a time again to clear it.": "Tapiwch yr amseroedd rydych chi’n brysur (darlithoedd, gwaith, unrhyw beth). Dim ond y blociau hyn mae eich hyfforddwr yn eu gweld, byth beth ydyn nhw. Tapiwch amser eto i’w glirio.",
+ "I’m free all week": "Dw i’n rhydd drwy’r wythnos",
+ "Save my busy times": "Cadw fy amseroedd prysur",
+ "Tap the times you are busy below first, or tap “I’m free all week”.": "Tapiwch yr amseroedd rydych chi’n brysur isod yn gyntaf, neu tapiwch “Dw i’n rhydd drwy’r wythnos”.",
+ "Marked as free all week. Tap Save, or join, to share it.": "Wedi’i nodi’n rhydd drwy’r wythnos. Tapiwch Cadw, neu ymunwch, i’w rannu.",
+ "Saved. Your coach sees your latest busy times.": "Wedi’i gadw. Mae eich hyfforddwr yn gweld eich amseroedd prysur diweddaraf.",
+ "You can also mark when each player is busy yourself (lectures, work, anything) and the grid shows when most of the squad is free. Everyone shows as free until you mark them, so only mark what you know.": "Gallwch hefyd nodi pryd mae pob chwaraewr yn brysur eich hun (darlithoedd, gwaith, unrhyw beth) ac mae’r grid yn dangos pryd mae’r rhan fwyaf o’r garfan yn rhydd. Mae pawb yn dangos fel rhydd nes i chi eu nodi, felly nodwch beth rydych chi’n ei wybod yn unig.",
+ "{1}Easiest:{/1} let players mark their own busy times. Send them your squad link, then load the squad into this view. {2}Get my squad link{/2}": "{1}Hawsaf:{/1} gadewch i chwaraewyr nodi eu hamseroedd prysur eu hunain. Anfonwch ddolen eich carfan atynt, yna llwythwch y garfan i’r olwg hon. {2}Cael dolen fy ngharfan{/2}"
 }
