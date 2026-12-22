@@ -9,31 +9,23 @@
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/club/hub/">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-body{font:1.05rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:2rem 1.2rem; color:#1a1d2e; background:#f6f7fb}
-main{max-width:34rem; margin:2rem auto}
-h1{font-size:1.6rem; line-height:1.2; margin:.2rem 0 .4rem}
-h2{font-size:1.15rem; margin:1.6rem 0 .4rem}
-.eyebrow{font-size:.85rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#3d5ce0; margin:0}
-ul{list-style:none; padding:0; margin:.6rem 0 0; display:grid; gap:.5rem}
-li{padding:.7rem .9rem; border:1px solid #d9dcef; border-radius:.8rem; background:#fff}
-li small{display:block; color:#5a5f7a}
-a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius:.8rem; background:#4868ee; color:#fff; font-weight:700; text-decoration:none}
-.note{color:#5a5f7a; font-size:.95rem}
-@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} li{background:#1b1e3a; border-color:#33385f} li small,.note{color:#b4b9d8} .eyebrow{color:#9db1ff}}
-</style>
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="stylesheet" href="/pages.css">
+<script>try{ var t=localStorage.getItem('ll-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t); }catch(e){}</script>
 </head>
 <body>
-<main>
-<p class="eyebrow">LectureLift club</p>
-<h1 id="hName">Your club&rsquo;s week</h1>
-<p class="note" id="hMeta">Loading&hellip;</p>
+<header class="wrap top"><a class="brand" href="/">LectureLift</a></header>
+<main class="wrap hub">
+<h1 id="hName">Your club’s week</h1>
+<p class="lede" id="hMeta" role="status">Loading…</p>
+<div id="hBody" hidden>
 <h2>Next sessions</h2>
 <ul id="hList"></ul>
-<p class="note" id="hEmpty" hidden>No sessions have been added yet. Your coach adds them in club mode.</p>
-<a class="btn" id="hJoin" href="/#club" hidden>Join this squad</a>
-<p class="note">Joining shares only your first name and the parts of the day you are busy. No lecture names, modules or rooms. You need a free account.</p>
-<p class="note"><a href="/captain/">How club mode works</a></p>
+<p id="hEmpty" hidden>No sessions have been added yet. Your coach adds them in club mode.</p>
+<div class="acts"><a class="btn" id="hJoin" href="/#club">Join this squad</a></div>
+<p class="small" style="margin-top:1rem">Joining shares only your first name and the parts of the day you are busy. No lecture names, modules or rooms. You need a free account.</p>
+</div>
+<p class="small"><a href="/captain/">How club mode works</a></p>
 </main>
 <script>
 (function(){
@@ -47,7 +39,7 @@ a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius
     .then(function(r){ return r.ok?r.json():null; }).then(function(h){
       if(!h||!h.name){ meta.textContent='No squad has that code. Check the link with your coach.'; return; }
       document.getElementById('hName').textContent=h.name; document.title=h.name+' | LectureLift';
-      meta.textContent=h.players+(h.players===1?' player has':' players have')+' joined.'; j.hidden=false;
+      meta.textContent=h.players+(h.players===1?' player has':' players have')+' joined.'; document.getElementById('hBody').hidden=false;
       var ul=document.getElementById('hList'), s=h.sessions||[];
       document.getElementById('hEmpty').hidden=!!s.length;
       s.forEach(function(x){ var d=new Date(x.day+'T12:00:00'), li=document.createElement('li'), b=document.createElement('strong'), sm=document.createElement('small');

@@ -2659,7 +2659,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
     <p id="privCounts">We also count a few anonymous actions, such as building a first plan, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
-    <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It keeps a random visitor ID in your browser’s local storage (not a cookie) so repeat visits can be counted, and it doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
+    <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It stores nothing on your device, so it can’t tell if you have been here before. It doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
     <p id="privHeycatch2">Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Social media</h2>
@@ -2838,9 +2838,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <h2 class="about-h1">Who&rsquo;s free on Tuesday? <span class="soon">Early version</span></h2>
     <p class="lede">Plan a squad&rsquo;s training around everyone&rsquo;s lectures. Club mode shows who is free, helps you pick the time most of the squad can make, and gives you one message to send to the team.</p>
     <ol class="clsteps">
-      <li><b>1</b><span>Add your squad. Positions are optional.</span></li>
-      <li><b>2</b><span>Mark when players are busy, see when most of the squad is free and pick the best time.</span></li>
-      <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
+      <li><b>1</b><span>Make a squad and send one link. Players tap the times they are busy.</span></li>
+      <li><b>2</b><span>See when most of the squad is free and pick the best time.</span></li>
+      <li><b>3</b><span>Add the session. Players say if they are coming, and you see the headcount.</span></li>
     </ol>
     <p class="plan-note">Sending this to a captain? <a href="#captain">Here is a one-page summary</a>.</p>
     <div class="rolebar" role="group" aria-label="Who are you?"><button type="button" class="chip" id="roleCoach" aria-pressed="false">I’m a coach or captain</button><button type="button" class="chip" id="rolePlayer" aria-pressed="false">I’m a player</button></div>
@@ -2856,7 +2856,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <h3>Try club mode</h3>
       <p class="plan-sub">The coach view opens empty, so you fill it in with your own players. It takes a minute. No sign-up and no payment details.</p>
       <div class="actions"><button type="button" class="btn" id="clTry">Open coach view</button></div>
-      <p class="plan-note">Early version: your squad list is saved on this device only. Players can share busy times through a shared squad, an early pilot.</p>
+      <p class="plan-note">What you type in here is saved on this device only. To let players share their own times and say if they are coming, make a shared squad below.</p>
       <div class="btnrow"><button type="button" class="btn ghost" id="clShareTop">Send this page to a captain</button></div>
       <p class="plan-note" id="clShareTopMsg" role="status" aria-live="polite"></p>
     </div>
@@ -2878,7 +2878,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <div class="pcard for-coach" id="clubAdmin" hidden>
       <h3>Coach view</h3>
-      <p class="plan-sub" id="adIntroSub">This starts empty, so everything here is yours. Your squad and plans are saved on this device only for now, so they won&rsquo;t show on other phones yet.</p>
+      <p class="plan-sub" id="adIntroSub">This starts empty, so everything here is yours. A squad you type in yourself is saved on this device only. To let players share their own times, make a shared squad above.</p>
       <p class="plan-note callout">Use <strong>Your squads</strong> (above) to invite players, add sessions and see who is coming. Use this coach view to find the best time and build each player&rsquo;s week.</p>
       <p class="plan-note adtoast" id="adMsg" role="status" hidden></p>
       <div class="cstats" id="adStats" aria-label="Squad summary"></div>
@@ -3012,7 +3012,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <summary id="adSum7">7. Message and share</summary>
         <div class="adbody">
           <h4 style="margin:0">Message to the squad</h4>
-          <p class="plan-sub" style="margin:0">Players see this at the top of their page. In the real product it could also be sent to their phones.</p>
+          <p class="plan-sub" style="margin:0">Players see this at the top of their page.</p>
           <label class="per" for="msgText">Your message</label>
           <input type="text" id="msgText" class="txt" maxlength="160" placeholder="For example: Pitch session moved to 6pm Thursday">
           <div class="actions"><button type="button" class="btn" id="msgPost">Post to the squad</button><button type="button" class="btn alt" id="msgClear">Remove message</button></div>
@@ -3202,9 +3202,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <h2>How club mode works</h2>
     <ol class="clsteps">
-      <li><b>1</b><span>Add your squad. Positions are optional.</span></li>
-      <li><b>2</b><span>Mark when players are busy, see when most of the squad is free and pick the best time.</span></li>
-      <li><b>3</b><span>Add sessions and a message. Players tick them off.</span></li>
+      <li><b>1</b><span>Make a squad and send one link. Players tap the times they are busy.</span></li>
+      <li><b>2</b><span>See when most of the squad is free and pick the best time.</span></li>
+      <li><b>3</b><span>Add the session. Players say if they are coming, and you see the headcount.</span></li>
     </ol>
 
     <h2>What a captain gets</h2>
@@ -3212,14 +3212,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <li><strong>A who-is-free grid</strong><span>Pick the slot with the most players free, for the whole squad, one group (such as forwards or backs) or selected players.</span></li>
       <li><strong>Position and sport groups</strong><span>Ready-made sessions for rugby, football, hockey, netball, basketball and cricket, split by position group.</span></li>
       <li><strong>A message ready to send</strong><span>A weekly summary you can paste into the squad chat, or share to WhatsApp in one tap.</span></li>
-      <li><strong>A progress view</strong><span>Players tick sessions off, so you can see how the week is going.</span></li>
+      <li><strong>Who is coming</strong><span>Players tap “I’m in” or “Can’t make it”. You see the headcount and who hasn’t replied, with a nudge ready to send.</span></li>
+      <li><strong>Notes and a page for the squad</strong><span>Leave a short note for a day, and pin one link with the next sessions and a button to join.</span></li>
     </ul>
 
     <h2>What your players get</h2>
     <ul class="wnlist">
       <li><strong>A free planner</strong><span>Their own gym and running plan, built around their lectures, free to use and no account needed.</span></li>
       <li><strong>Smart rest days</strong><span>Rest days are planned around matches, so a heavy session doesn&rsquo;t land the day before a game.</span></li>
-      <li><strong>One combined week</strong><span>In club mode, a player sees their own lectures, their own gym and runs and the club sessions in one planner, with a warning when a club session lands in a busy part of their day. In this early version it works on their own device.</span></li>
+      <li><strong>Your sessions in the same place</strong><span>Your next sessions and notes show in LectureLift next to their own plan, and they reply with one tap.</span></li>
     </ul>
 
     <h2>What it costs</h2>
@@ -3227,18 +3228,18 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <h2>Where it is, honestly</h2>
     <ul class="wnlist">
-      <li><strong>Ready to try</strong><span>The free planner for each player, and club mode, which opens empty so you can type in your own squad and plan a week.</span></li>
-      <li><strong>Early version</strong><span>Club mode on its own saves everything on one device only. Shared squads are an early pilot that players opt in to with a code, and players do not need a login to use club mode on their own.</span></li>
-      <li><strong>Planned</strong><span>Sending a week of sessions from the coach to each player, and real club logins, if captains tell me it would be useful.</span></li>
+      <li><strong>Ready to use</strong><span>The free planner for each player, squads with an invite link, the who-is-free grid, sessions and replies.</span></li>
+      <li><strong>Early version</strong><span>One student makes it, so tell me when something feels rough. A squad you type in yourself, without the link, is saved on one device only.</span></li>
+      <li><strong>Next</strong><span>Whatever captains ask for most. Email me what is missing.</span></li>
     </ul>
 
     <h2>Questions captains ask</h2>
     <div class="faq">
-      <details><summary>Does every player need an account?</summary><p>No. The free planner works without an account, and club mode needs none. Joining a shared squad (an early pilot) does need a free account.</p></details>
+      <details><summary>Does every player need an account?</summary><p>To join your squad with the link, yes, a free one. That way each player decides what to share. You can also type in your players and their busy times yourself, which needs no accounts at all.</p></details>
       <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Only if a player chooses to. Players join a shared squad with a code and tap to share when they are busy, such as Monday morning. You never see lecture names, modules or rooms, and a player can leave at any time, which deletes what they shared. Without shared squads, club mode only holds the squad and busy times you type in yourself, on your own device.</p></details>
       <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. The Club plan is &pound;30 a month, with everything in Plus for up to 30 players. You can cancel any time.</p></details>
       <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
-      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>In this early version the squad is saved on one device only. On the same phone and browser it stays until you clear it. If you switch phone or clear your browser data, it&rsquo;s gone, and it doesn&rsquo;t sync to your players&rsquo; phones. Shared squads are an early pilot: players can opt in with a code and you can load them into the coach view.</p></details>
+      <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>Your shared squad is saved to your account, so log in on the new phone and it’s there. A squad you typed in yourself is only on the device you used, and clearing your browser data deletes it.</p></details>
       <details><summary>Does it only work for rugby?</summary><p>No. Club mode has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
       <details><summary>Do my players need to download anything?</summary><p>Not for club mode. It runs in the browser, so there&rsquo;s no app to install. Players can add the planner to their home screen if they want it to feel like an app.</p></details>
       <details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. LectureLift is a one-person project, so you reach me directly.</p></details>
@@ -3562,7 +3563,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </details>
     <details>
       <summary>What is club mode?</summary>
-      <p>Club mode is an early version of a tool for captains and coaches. You add your squad, see when everyone is free, pick the time most of the squad can make, add a week of sessions and a message, and players tick sessions off. On its own it saves everything on one device. Shared squads, where players share their busy times from their own phones, are an early pilot. You can try it on the <a href="#club">Club mode page</a>, which opens with an empty squad for you to fill in.</p>
+      <p>Club mode is a free tool for captains and coaches. You make a squad and send one link, and players tap when they are busy. You see when most of them are free, add sessions, and they say if they are coming. It’s an early version. You can try it on the <a href="#club">Club mode page</a>.</p>
     </details>
     <details>
       <summary>Is there a plan for clubs and teams?</summary>
@@ -9807,10 +9808,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     */
 (function(){
   if(!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  /* v140: HeyCatch stores nothing on the device. Until v139 it left a cookie and storage entries, so those are cleared here. */
+  try{
+    document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
+    [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
+  }catch(e){}
   var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
-    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
+    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });
   }).catch(function(){});
 })();
 </script>

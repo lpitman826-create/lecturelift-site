@@ -2,13 +2,20 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For captains and coaches | LectureLift</title>
-<meta name="description" content="Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Anyone who reads the site in Welsh goes to the Welsh version in the app. Everyone else, and Google, gets this page (until v139 it sent everyone away, so Google never listed it). */
+try{
+  var t=localStorage.getItem('ll-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+  if(localStorage.getItem('ll-lang-v1')==='cy') location.replace('/'+location.search+'#captain');
+}catch(e){}
+</script>
+<title>Team training planner for captains and coaches | LectureLift</title>
+<meta name="description" content="Find the training time most of your squad can make, see who is coming and send one message to the group chat. Free for uni captains and coaches.">
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/captain/">
 <meta property="og:title" content="Find the training time most of your squad can make">
-<meta property="og:description" content="Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.">
+<meta property="og:description" content="Find the training time most of your squad can make, see who is coming and send one message to the group chat. Free for uni captains and coaches.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lecturelift.co.uk/captain/">
 <meta property="og:site_name" content="LectureLift">
@@ -16,59 +23,127 @@
 <meta property="og:image" content="https://lecturelift.co.uk/og-captain.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LectureLift: gym and running plans that fit around your lectures">
+<meta property="og:image:alt" content="LectureLift for captains: find the training time most of your squad can make">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find the training time most of your squad can make">
-<meta name="twitter:description" content="Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.">
+<meta name="twitter:description" content="Find the training time most of your squad can make, see who is coming and send one message to the group chat. Free for uni captains and coaches.">
 <meta name="twitter:image" content="https://lecturelift.co.uk/og-captain.png">
-<meta name="twitter:image:alt" content="LectureLift: gym and running plans that fit around your lectures">
+<meta name="twitter:image:alt" content="LectureLift for captains: find the training time most of your squad can make">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-body{font:1.05rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:2rem 1.2rem; color:#1a1d2e; background:#f6f7fb}
-main{max-width:34rem; margin:3rem auto}
-a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius:.8rem; background:#4868ee; color:#fff; font-weight:700; text-decoration:none}
-@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} nav.crumbs a,main p a,main li a{color:#9db1ff} }
-nav.crumbs{font-size:.9rem; margin-bottom:1rem}
-nav.crumbs a{color:#3d5ce0}
-main ul{padding-left:1.2rem}
-main li{margin:.35rem 0}
-main p a,main li a{color:#3d5ce0}
-a.btn,main a.btn{color:#fff}
-h2{font-size:1.25rem; margin:1.6rem 0 .4rem}
-</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png","sameAs":["https://www.instagram.com/lecturelift/"]},{"@type":"WebPage","@id":"https://lecturelift.co.uk/captain/#page","url":"https://lecturelift.co.uk/captain/","name":"For captains and coaches","description":"Club mode helps a squad find a training time most players can make. Free to try. An early version, built by a student in Cardiff.","inLanguage":"en-GB","dateModified":"2026-12-15","isPartOf":{"@type":"WebSite","name":"LectureLift","url":"https://lecturelift.co.uk/"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"For captains and coaches","item":"https://lecturelift.co.uk/captain/"}]}]}</script>
+<link rel="preload" href="/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png","sameAs":["https://www.instagram.com/lecturelift/"]},{"@type":"WebPage","@id":"https://lecturelift.co.uk/captain/#page","url":"https://lecturelift.co.uk/captain/","name":"Find the training time most of your squad can make","description":"Find the training time most of your squad can make, see who is coming and send one message to the group chat. Free for uni captains and coaches.","inLanguage":"en-GB","dateModified":"2026-12-22","isPartOf":{"@type":"WebSite","name":"LectureLift","url":"https://lecturelift.co.uk/"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"For captains and coaches","item":"https://lecturelift.co.uk/captain/"}]}]}</script>
 </head>
 <body>
-<main>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; For captains and coaches</nav>
-<h1>LectureLift for captains and coaches</h1>
-<p>LectureLift club mode is a free tool that helps a squad find a training time most players can make. It shows who is free in one grid, so nobody has to chase the group chat. It is an early version, built by a student in Cardiff.</p>
-<a class="btn" href="/#captain">Open the captain page</a>
-<h2>How club mode works for a captain</h2>
-<ul>
-<li>You create a squad and send the players a link.</li>
-<li>Each player marks the times they are busy. Only busy blocks are shared, never lecture names.</li>
-<li>The grid shows the slot where the most players are free.</li>
-<li>You add training sessions and matches (once or every week), and players tap I’m in or Can’t make it, so you can see who is coming and nudge anyone who has not replied.</li>
-</ul>
-<h2>Related pages</h2>
-<ul>
-<li><a href="/club/">Club mode: try the squad grid</a></li>
-<li><a href="/blog/">The LectureLift blog: training and study tips</a></li>
-<li><a href="/">LectureLift: gym plans that fit around your lectures</a></li>
-</ul>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top">
+<a class="brand" href="/">LectureLift</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#planner">Planner</a><a href="/#plus">Plus</a><a href="/club/">Clubs</a><a href="/captain/" aria-current="page">For captains</a></nav>
+</header>
+<main id="main">
+<div class="wrap open">
+<div>
+<h1>Find the training time most of your squad can make</h1>
+<p class="lede">Club mode shows when your players are free around lectures, keeps track of who is coming, and writes the message for the group chat.</p>
+<div class="acts"><a class="btn" href="/#club">Open club mode</a><button type="button" class="btn alt" id="send">Send this to a captain</button></div>
+<p class="say" id="sendSay" role="status"></p>
+</div>
+<figure class="msg">
+<div class="bub">
+<p><strong>LectureLift week ahead: Hockey 2nds</strong></p>
+<p>Tue, 18:00 Pitch training: 13 in, 1 can’t make it, 2 no reply<br><em>Please reply: Isla, Ben</em></p>
+<p>Sat, 14:00 Home match: 14 in, 2 can’t make it, 0 no reply</p>
+<p>Best slot for another session: Wednesday afternoon (14 of 16 free)</p>
+</div>
+<figcaption>The weekly summary club mode writes for you, for a made-up squad. Copy it and paste it in the chat.</figcaption>
+</figure>
+</div>
+<section><div class="wrap side">
+<h2>What you get</h2>
+<dl class="rows">
+<div><dt>Who is free, counted for you</dt><dd>Every morning, lunchtime, afternoon and evening of the week, for the whole squad, one group such as the forwards, or just the players you pick.</dd></div>
+<div><dt>Who is coming</dt><dd>Players tap “I’m in” or “Can’t make it”. You see the headcount, the names, and who hasn’t replied, with a nudge ready to send.</dd></div>
+<div><dt>Training and matches in one list</dt><dd>Add a session once or every week, with the time and place. Match days are marked as matches.</dd></div>
+<div><dt>Notes that reach players on the day</dt><dd>Write “bring boots, pitch 3” against Thursday and players see it on Thursday.</dd></div>
+<div><dt>One link to pin</dt><dd>A page for your squad with the next sessions and a button to join.</dd></div>
+<div><dt>Attendance over the season</dt><dd>How often each player said yes, said no, or didn’t reply.</dd></div>
+</dl>
+</div></section>
+<section><div class="wrap side">
+<h2>What your players get</h2>
+<p>A free gym and running planner that fits around their own lectures, with your sessions, your notes and a one-tap reply in the same place.</p>
+<p>You see their first name and when they are busy. You never see lecture names, modules, rooms or their own plan.</p>
+</div></section>
+<section><div class="wrap side">
+<h2>What it costs</h2>
+<p>Club mode is free to use for squads of up to 30 players. The <a href="/#pricing">Club plan</a> is £30 a month, about £1 a player, and gives you and every player <a href="/#plus">Plus</a>. You can cancel any time.</p>
+</div></section>
+<section><div class="wrap side">
+<h2>Questions captains ask</h2>
+<div>
+<details><summary>Does every player need an account?</summary><p>To join your squad with the link, yes, a free one. That way each player decides what to share. You can also type in your players and their busy times yourself, which needs no accounts at all.</p></details>
+<details><summary>Do players have to download anything?</summary><p>No. It opens in the phone’s browser. They can add it to their home screen if they want it to feel like an app.</p></details>
+<details><summary>What if I change phone?</summary><p>Your shared squad is saved to your account, so log in on the new phone and it’s there. A squad you typed in yourself is only on the device you used.</p></details>
+<details><summary>Does it only work for rugby?</summary><p>No. The free-time grid works for any squad. There are ready-made position groups for rugby, football, hockey, netball, basketball and cricket.</p></details>
+<details><summary>Can a player leave?</summary><p>Any time, and what they shared is deleted straight away.</p></details>
+<details><summary>Who is behind it?</summary><p>Lewis, a business student in Cardiff who plays club rugby. It’s a one-person project and an early version, so you reach me directly.</p></details>
+</div>
+</div></section>
+<section class="end"><div class="wrap">
+<h2>Try it with your squad</h2>
+<p>Then tell me what would make it worth using for your club. That’s the most useful thing a captain can give.</p>
+<div class="acts"><a class="btn" href="/#club">Open club mode</a><a class="btn alt" href="mailto:hello@lecturelift.co.uk?subject=Club%20mode%20for%20our%20team&amp;body=Club%20and%20sport%3A%0A%0A%0ARoughly%20how%20many%20players%3A%0A%0A%0AWhat%20would%20make%20this%20worth%20using%20for%20us%3A%0A">Email Lewis</a></div>
+</div></section>
 </main>
-<script>location.replace('/#captain');</script>
+<footer class="wrap foot">
+<ul>
+<li><a href="/">Home</a></li><li><a href="/club/">Club mode</a></li><li><a href="/captain/">For captains and coaches</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#privacy">Privacy policy</a></li><li><a href="/#terms">Terms of use</a></li><li><a href="/#contact">Contact</a></li><li><a href="/#captain" id="cy" lang="cy" hreflang="cy">Cymraeg</a></li>
+</ul>
+<p>Made by Lewis, a uni student in Cardiff, for students.</p>
+</footer>
+<script>
+/* Count visits the same anonymous way as the planner (only an event name and a source tag; no cookies, no ids).
+   Live site only, and never with Do Not Track or Global Privacy Control. A visit here counts as src "captain-page".
+   Someone whose visit starts here carries src "captain" into the app, unless the link they followed had a tag of its own. */
+(function(){try{
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
+  if(!(window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname))) return;
+  var t=(new URLSearchParams(location.search).get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);
+  if(t||!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1',t||'captain');
+  if(sessionStorage.getItem('ll-captain-visit-sent')) return;
+  sessionStorage.setItem('ll-captain-visit-sent','1');
+  var K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
+  fetch('https://iyztarsybpxyaqwicyni.supabase.co/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_event:'visit',p_src:'captain-page'})}).catch(function(){});
+}catch(e){}})();
+</script>
+<script>
+document.getElementById('cy').addEventListener('click',function(){ try{ localStorage.setItem('ll-lang-v1','cy'); }catch(e){} });   /* the Welsh version of this page is in the app */
+(function(){   /* send this page to someone */
+  var say=document.getElementById('sendSay'), url='https://lecturelift.co.uk/captain/';
+  document.getElementById('send').addEventListener('click',function(){
+    if(navigator.share){ navigator.share({title:'LectureLift club mode',text:'Club mode: find the training time most of the squad can make.',url:url}).catch(function(){}); return; }
+    var no=function(){ say.textContent='Copy this link: '+url; };
+    try{ navigator.clipboard.writeText(url).then(function(){ say.textContent='Link copied. Paste it into a message.'; },no); }catch(e){ no(); }
+  });
+})();
+</script>
 <script type="module">
 /* HeyCatch analytics (v112). Live site only, and never with Do Not Track or Global Privacy Control.
    Loaded from esm.sh with the SDK version pinned (the guide's no-build install). Text on tapped elements is masked.
     */
 (function(){
   if(!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  /* v140: HeyCatch stores nothing on the device. Until v139 it left a cookie and storage entries, so those are cleared here. */
+  try{
+    document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
+    [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
+  }catch(e){}
   var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
-    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
+    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });
   }).catch(function(){});
 })();
 </script>

@@ -18,7 +18,14 @@ self.addEventListener('activate', function (e) {
 /* Network first (so updates show up), cache as the fallback. Same-origin GETs only.
    On a slow signal we do not wait for ever: after 4 seconds a saved copy is used if there is one, and the network answer still refreshes the cache. */
 function saved(req) {
-  return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || (req.mode === 'navigate' ? caches.match('./index.html') : null); });
+  return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    if (hit || req.mode !== 'navigate') { return hit || null; }
+    /* a page that was never opened with a signal: the app has the same things under #club and #captain (v140) */
+    var p = new URL(req.url).pathname;
+    if (/^\/club\//.test(p)) { return Response.redirect('/#club'); }
+    if (/^\/captain\//.test(p)) { return Response.redirect('/#captain'); }
+    return caches.match('./index.html');
+  });
 }
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);

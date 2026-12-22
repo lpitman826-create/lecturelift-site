@@ -2,13 +2,20 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club mode: find a squad training time | LectureLift</title>
-<meta name="description" content="Club mode is a free LectureLift tool for finding a training time around lectures and building one week of sessions for your squad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* An invite link, someone signed in, and anyone who reads the site in Welsh go straight to club mode in the app. Everyone else, and Google, gets this page (until v139 it sent everyone away, so Google never listed it). */
+try{
+  var t=localStorage.getItem('ll-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+  if(/[?&]join=/.test(location.search)||localStorage.getItem('ll-auth-v1')||localStorage.getItem('ll-lang-v1')==='cy') location.replace('/'+location.search+'#club');
+}catch(e){}
+</script>
+<title>See when your whole squad is free to train | LectureLift</title>
+<meta name="description" content="See when your squad is free to train around everyone’s lectures, pick the best time and track who is coming. Free for university clubs and teams.">
 <meta name="theme-color" content="#4868ee">
 <link rel="canonical" href="https://lecturelift.co.uk/club/">
-<meta property="og:title" content="Try club mode: who is free on Tuesday?">
-<meta property="og:description" content="Club mode is a free LectureLift tool for finding a training time around lectures and building one week of sessions for your squad.">
+<meta property="og:title" content="Who’s free on Tuesday? Club mode for uni teams">
+<meta property="og:description" content="See when your squad is free to train around everyone’s lectures, pick the best time and track who is coming. Free for university clubs and teams.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lecturelift.co.uk/club/">
 <meta property="og:site_name" content="LectureLift">
@@ -16,60 +23,122 @@
 <meta property="og:image" content="https://lecturelift.co.uk/og-club.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LectureLift: gym and running plans that fit around your lectures">
+<meta property="og:image:alt" content="LectureLift club mode: see when your squad is free to train">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Try club mode: who is free on Tuesday?">
-<meta name="twitter:description" content="Club mode is a free LectureLift tool for finding a training time around lectures and building one week of sessions for your squad.">
+<meta name="twitter:title" content="Who’s free on Tuesday? Club mode for uni teams">
+<meta name="twitter:description" content="See when your squad is free to train around everyone’s lectures, pick the best time and track who is coming. Free for university clubs and teams.">
 <meta name="twitter:image" content="https://lecturelift.co.uk/og-club.png">
-<meta name="twitter:image:alt" content="LectureLift: gym and running plans that fit around your lectures">
+<meta name="twitter:image:alt" content="LectureLift club mode: see when your squad is free to train">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-body{font:1.05rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; padding:2rem 1.2rem; color:#1a1d2e; background:#f6f7fb}
-main{max-width:34rem; margin:3rem auto}
-a.btn{display:inline-block; margin-top:1rem; padding:.8rem 1.2rem; border-radius:.8rem; background:#4868ee; color:#fff; font-weight:700; text-decoration:none}
-@media (prefers-color-scheme:dark){body{color:#eef0fb; background:#12142a} nav.crumbs a,main p a,main li a{color:#9db1ff} }
-nav.crumbs{font-size:.9rem; margin-bottom:1rem}
-nav.crumbs a{color:#3d5ce0}
-main ul{padding-left:1.2rem}
-main li{margin:.35rem 0}
-main p a,main li a{color:#3d5ce0}
-a.btn,main a.btn{color:#fff}
-h2{font-size:1.25rem; margin:1.6rem 0 .4rem}
-</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png","sameAs":["https://www.instagram.com/lecturelift/"]},{"@type":"WebPage","@id":"https://lecturelift.co.uk/club/#page","url":"https://lecturelift.co.uk/club/","name":"Club mode: find a squad training time","description":"Club mode is a free LectureLift tool for finding a training time around lectures and building one week of sessions for your squad.","inLanguage":"en-GB","dateModified":"2026-12-15","isPartOf":{"@type":"WebSite","name":"LectureLift","url":"https://lecturelift.co.uk/"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"Club mode","item":"https://lecturelift.co.uk/club/"}]}]}</script>
+<link rel="preload" href="/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lecturelift.co.uk/#organization","name":"LectureLift","url":"https://lecturelift.co.uk/","logo":"https://lecturelift.co.uk/icon-512.png","sameAs":["https://www.instagram.com/lecturelift/"]},{"@type":"WebPage","@id":"https://lecturelift.co.uk/club/#page","url":"https://lecturelift.co.uk/club/","name":"Who’s free on Tuesday? Club mode for uni teams","description":"See when your squad is free to train around everyone’s lectures, pick the best time and track who is coming. Free for university clubs and teams.","inLanguage":"en-GB","dateModified":"2026-12-22","isPartOf":{"@type":"WebSite","name":"LectureLift","url":"https://lecturelift.co.uk/"},"publisher":{"@id":"https://lecturelift.co.uk/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lecturelift.co.uk/"},{"@type":"ListItem","position":2,"name":"Club mode","item":"https://lecturelift.co.uk/club/"}]}]}</script>
 </head>
 <body>
-<main>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; Club mode</nav>
-<h1>Club mode: find a training time for your squad</h1>
-<p>Club mode is a free LectureLift tool for finding a training time around lectures and building one week of sessions for your squad. You type in when players are busy and it shows who is free. It is an early version, built by a student in Cardiff.</p>
-<a class="btn" href="/#club">Open club mode</a>
-<h2>What you can do with club mode</h2>
-<ul>
-<li>See which slot most of the squad can make.</li>
-<li>Add the sessions for the week.</li>
-<li>Copy one message to paste into the squad chat.</li>
-<li>Add repeating training sessions and match days, and see who is coming.</li>
-<li>Share a club page link with the next sessions and a join button.</li>
-</ul>
-<h2>Related pages</h2>
-<ul>
-<li><a href="/captain/">For captains and coaches: how club mode works</a></li>
-<li><a href="/blog/">The LectureLift blog: training and study tips</a></li>
-<li><a href="/">LectureLift: gym plans that fit around your lectures</a></li>
-</ul>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top">
+<a class="brand" href="/">LectureLift</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#planner">Planner</a><a href="/#plus">Plus</a><a href="/club/" aria-current="page">Clubs</a><a href="/captain/">For captains</a></nav>
+</header>
+<main id="main">
+<div class="wrap open">
+<div>
+<h1>Who’s free on Tuesday?</h1>
+<p class="lede">Club mode counts who is free around everyone’s lectures, so you can pick a training time without scrolling back through the group chat.</p>
+<div class="acts"><a class="btn" href="/#club">Open club mode</a><a class="btn alt" href="/captain/">For captains</a></div>
+</div>
+<figure class="free" id="free">
+<p class="best" id="freeSay" role="status"><b>Best time: Tuesday evening, 15 of 16 free</b><span>Can’t make it: Rhys</span></p>
+<table aria-label="How many of the 16 players are free, by day and time of day">
+<thead><tr><td></td><th scope="col">Morning</th><th scope="col">Lunch</th><th scope="col">Aftn</th><th scope="col">Evening</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mon</th><td><button type="button" style="--n:6" data-t="Monday morning" data-out="Priya, Tom, Rhys, Megan, Owen, Cerys, Isla, Ben, Leo, Hana" aria-label="Monday morning: 6 of 16 free" aria-pressed="false">6</button></td><td><button type="button" style="--n:10" data-t="Monday lunchtime" data-out="Ellie, Josh, Sam, Dan, Amir, Grace" aria-label="Monday lunchtime: 10 of 16 free" aria-pressed="false">10</button></td><td><button type="button" style="--n:8" data-t="Monday afternoon" data-out="Tom, Ellie, Rhys, Megan, Owen, Cerys, Dan, Amir" aria-label="Monday afternoon: 8 of 16 free" aria-pressed="false">8</button></td><td><button type="button" style="--n:13" data-t="Monday evening" data-out="Josh, Sam, Grace" aria-label="Monday evening: 13 of 16 free" aria-pressed="false">13</button></td></tr>
+<tr><th scope="row">Tue</th><td><button type="button" style="--n:7" data-t="Tuesday morning" data-out="Priya, Tom, Josh, Owen, Isla, Ben, Amir, Leo, Hana" aria-label="Tuesday morning: 7 of 16 free" aria-pressed="false">7</button></td><td><button type="button" style="--n:9" data-t="Tuesday lunchtime" data-out="Priya, Ellie, Megan, Cerys, Dan, Leo, Hana" aria-label="Tuesday lunchtime: 9 of 16 free" aria-pressed="false">9</button></td><td><button type="button" style="--n:10" data-t="Tuesday afternoon" data-out="Rhys, Josh, Sam, Isla, Ben, Grace" aria-label="Tuesday afternoon: 10 of 16 free" aria-pressed="false">10</button></td><td><button type="button" class="top1" style="--n:15" data-t="Tuesday evening" data-out="Rhys" aria-label="Tuesday evening: 15 of 16 free" aria-pressed="true">15</button></td></tr>
+<tr><th scope="row">Wed</th><td><button type="button" style="--n:9" data-t="Wednesday morning" data-out="Priya, Tom, Ellie, Owen, Dan, Isla, Grace" aria-label="Wednesday morning: 9 of 16 free" aria-pressed="false">9</button></td><td><button type="button" style="--n:11" data-t="Wednesday lunchtime" data-out="Megan, Sam, Cerys, Ben, Leo" aria-label="Wednesday lunchtime: 11 of 16 free" aria-pressed="false">11</button></td><td><button type="button" style="--n:14" data-t="Wednesday afternoon" data-out="Amir, Hana" aria-label="Wednesday afternoon: 14 of 16 free" aria-pressed="false">14</button></td><td><button type="button" style="--n:12" data-t="Wednesday evening" data-out="Priya, Rhys, Josh, Leo" aria-label="Wednesday evening: 12 of 16 free" aria-pressed="false">12</button></td></tr>
+<tr><th scope="row">Thu</th><td><button type="button" style="--n:5" data-t="Thursday morning" data-out="Tom, Ellie, Megan, Owen, Sam, Cerys, Dan, Ben, Amir, Grace, Hana" aria-label="Thursday morning: 5 of 16 free" aria-pressed="false">5</button></td><td><button type="button" style="--n:10" data-t="Thursday lunchtime" data-out="Priya, Sam, Cerys, Dan, Isla, Amir" aria-label="Thursday lunchtime: 10 of 16 free" aria-pressed="false">10</button></td><td><button type="button" style="--n:9" data-t="Thursday afternoon" data-out="Tom, Ellie, Rhys, Owen, Ben, Grace, Leo" aria-label="Thursday afternoon: 9 of 16 free" aria-pressed="false">9</button></td><td><button type="button" style="--n:14" data-t="Thursday evening" data-out="Josh, Hana" aria-label="Thursday evening: 14 of 16 free" aria-pressed="false">14</button></td></tr>
+<tr><th scope="row">Fri</th><td><button type="button" style="--n:8" data-t="Friday morning" data-out="Priya, Ellie, Rhys, Megan, Owen, Isla, Amir, Grace" aria-label="Friday morning: 8 of 16 free" aria-pressed="false">8</button></td><td><button type="button" style="--n:12" data-t="Friday lunchtime" data-out="Megan, Cerys, Isla, Hana" aria-label="Friday lunchtime: 12 of 16 free" aria-pressed="false">12</button></td><td><button type="button" style="--n:11" data-t="Friday afternoon" data-out="Josh, Sam, Dan, Ben, Leo" aria-label="Friday afternoon: 11 of 16 free" aria-pressed="false">11</button></td><td><button type="button" style="--n:7" data-t="Friday evening" data-out="Tom, Ellie, Josh, Cerys, Dan, Ben, Amir, Grace, Hana" aria-label="Friday evening: 7 of 16 free" aria-pressed="false">7</button></td></tr>
+</tbody></table>
+<figcaption>An example squad of 16. Tap a time to see who can’t make it.</figcaption>
+</figure>
+</div>
+<section><div class="wrap side">
+<h2>How it works</h2>
+<ol class="steps">
+<li><h3>Send one link</h3><p>Make a squad and drop the link in the group chat. Players make a free account and tap the parts of the day they are busy.</p></li>
+<li><h3>Pick the time that suits most</h3><p>The grid counts who is free each morning, lunchtime, afternoon and evening, and points out the best one.</p></li>
+<li><h3>See who is coming</h3><p>Add the session and players tap “I’m in” or “Can’t make it”. You get the headcount, and a nudge to send to anyone who hasn’t replied.</p></li>
+</ol>
+</div></section>
+<section><div class="wrap side">
+<h2>What players share</h2>
+<p>A first name and when they are busy, such as Monday morning. Coaches never see lecture names, modules, rooms or anyone’s own plan.</p>
+<p>Players can leave whenever they like, and what they shared is deleted straight away.</p>
+</div></section>
+<section><div class="wrap side">
+<h2>What players get</h2>
+<p>A free gym and running planner that fits around their own lectures, with the squad’s sessions, notes and replies in the same place.</p>
+</div></section>
+<section><div class="wrap side">
+<h2>What it costs</h2>
+<p>Club mode is free to use for squads of up to 30 players. The <a href="/#pricing">Club plan</a> is £30 a month and gives the coach and every player <a href="/#plus">Plus</a>.</p>
+<p class="small">This is an early version, made by one student in Cardiff. If your club needs something it doesn’t do yet, <a href="mailto:hello@lecturelift.co.uk?subject=Club%20mode">tell me</a>.</p>
+</div></section>
+<section class="end"><div class="wrap">
+<h2>Find your squad’s time</h2>
+<p>Try it with your own players. It takes a minute, and you can start without an account.</p>
+<div class="acts"><a class="btn" href="/#club">Open club mode</a></div>
+</div></section>
 </main>
-<script>location.replace('/'+location.search+'#club');</script>
+<footer class="wrap foot">
+<ul>
+<li><a href="/">Home</a></li><li><a href="/club/">Club mode</a></li><li><a href="/captain/">For captains and coaches</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#privacy">Privacy policy</a></li><li><a href="/#terms">Terms of use</a></li><li><a href="/#contact">Contact</a></li><li><a href="/#club" id="cy" lang="cy" hreflang="cy">Cymraeg</a></li>
+</ul>
+<p>Made by Lewis, a uni student in Cardiff, for students.</p>
+</footer>
+<script>
+/* Count visits the same anonymous way as the planner (only an event name and a source tag; no cookies, no ids).
+   Live site only, and never with Do Not Track or Global Privacy Control. A visit here counts as src "club-page".
+   Someone whose visit starts here carries src "club" into the app, unless the link they followed had a tag of its own. */
+(function(){try{
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
+  if(!(window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname))) return;
+  var t=(new URLSearchParams(location.search).get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);
+  if(t||!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1',t||'club');
+  if(sessionStorage.getItem('ll-club-visit-sent')) return;
+  sessionStorage.setItem('ll-club-visit-sent','1');
+  var K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
+  fetch('https://iyztarsybpxyaqwicyni.supabase.co/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_event:'visit',p_src:'club-page'})}).catch(function(){});
+}catch(e){}})();
+</script>
+<script>
+document.getElementById('cy').addEventListener('click',function(){ try{ localStorage.setItem('ll-lang-v1','cy'); }catch(e){} });   /* the Welsh version of this page is in the app */
+(function(){   /* tap a time in the example grid */
+  var box=document.getElementById('free'), say=document.getElementById('freeSay'), top=say.querySelector('b'), who=say.querySelector('span'), first=top.textContent;
+  box.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
+    top.textContent=b.className==='top1'?first:b.getAttribute('data-t')+', '+b.textContent+' of 16 free';
+    who.textContent='Can’t make it: '+b.getAttribute('data-out');
+  });
+})();
+</script>
 <script type="module">
 /* HeyCatch analytics (v112). Live site only, and never with Do Not Track or Global Privacy Control.
    Loaded from esm.sh with the SDK version pinned (the guide's no-build install). Text on tapped elements is masked.
     */
 (function(){
   if(!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+  /* v140: HeyCatch stores nothing on the device. Until v139 it left a cookie and storage entries, so those are cleared here. */
+  try{
+    document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
+    [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
+  }catch(e){}
   var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
-    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, install:{ framework:'web', agent:'claude-code' } });
+    m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });
   }).catch(function(){});
 })();
 </script>
