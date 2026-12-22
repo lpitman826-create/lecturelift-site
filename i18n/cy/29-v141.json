@@ -250,5 +250,22 @@
  "A web page isn’t allowed to read a calendar on another site. So each time your timetable is checked, your device sends the link to a small service we run with {1}Supabase{/1}. It opens the link, takes out everything except the times (no titles, rooms or names), sends the times back to your device and keeps nothing. This happens once a day at most, when you open LectureLift, or when you tap “Check now”. To stop it, tap “Remove the link” above your week, sign out, or delete your data below.": "Chaiff tudalen we ddim darllen calendr ar wefan arall. Felly bob tro mae eich amserlen yn cael ei gwirio, mae eich dyfais yn anfon y ddolen i wasanaeth bach rydyn ni’n ei redeg gyda {1}Supabase{/1}. Mae’n agor y ddolen, yn tynnu popeth heblaw’r amseroedd (dim teitlau, ystafelloedd nac enwau), yn anfon yr amseroedd yn ôl i’ch dyfais ac yn cadw dim. Mae hyn yn digwydd unwaith y dydd ar y mwyaf, pan fyddwch chi’n agor LectureLift, neu pan dapiwch chi “Gwirio nawr”. I’w stopio, tapiwch “Tynnu’r ddolen” uwchben eich wythnos, allgofnodwch, neu dilëwch eich data isod.",
  "{1}Supabase{/1} also runs the service that opens your timetable link, if you add one, as described above.": "Mae {1}Supabase{/1} hefyd yn rhedeg y gwasanaeth sy’n agor dolen eich amserlen, os ychwanegwch chi un, fel y disgrifir uchod.",
  "That file is too big (over 5 MB). Try exporting just one term or week.": "Mae’r ffeil honno’n rhy fawr (dros 5 MB). Rhowch gynnig ar allforio un tymor neu un wythnos yn unig.",
- "We’ll try again each day you open your plan. If your uni gave you a new link, remove this one and paste the new one.": "Byddwn ni’n rhoi cynnig arall arni bob dydd y byddwch chi’n agor eich cynllun. Os cawsoch chi ddolen newydd gan eich prifysgol, tynnwch hon a gludwch yr un newydd."
+ "We’ll try again each day you open your plan. If your uni gave you a new link, remove this one and paste the new one.": "Byddwn ni’n rhoi cynnig arall arni bob dydd y byddwch chi’n agor eich cynllun. Os cawsoch chi ddolen newydd gan eich prifysgol, tynnwch hon a gludwch yr un newydd.",
+ "Plan text to copy": "Testun y cynllun i’w gopïo",
+ "Suggestion text to copy": "Testun yr awgrym i’w gopïo",
+ "Your invite link": "Eich dolen wahodd",
+ "Calendar file text": "Testun y ffeil galendr",
+ "Your backup code": "Eich cod wrth gefn",
+ "Paste backup code": "Gludo’r cod wrth gefn",
+ "Paste your backup code here": "Gludwch eich cod wrth gefn yma",
+ "LectureLift on a phone: today’s lectures and gym session, and the whole week with sessions fitted around lectures": "LectureLift ar ffôn: darlithoedd a sesiwn gampfa heddiw, a’r wythnos gyfan gyda sesiynau wedi’u gosod o gwmpas darlithoedd",
+ "Your day and your whole week, on your phone.": "Eich diwrnod a’ch wythnos gyfan, ar eich ffôn.",
+ "Today comes first": "Heddiw sy’n dod gyntaf",
+ "Log in and you see your day: lectures, your session, your free time and training with your squad. Tabs along the bottom take you to your week, the moves, your squad and everything else.": "Mewngofnodwch ac fe welwch chi eich diwrnod: darlithoedd, eich sesiwn, eich amser rhydd a hyfforddiant gyda’ch carfan. Mae tabiau ar hyd y gwaelod yn mynd â chi at eich wythnos, y symudiadau, eich carfan a phopeth arall.",
+ "The text is bigger on every page. Settings now has text size, light or dark, and language in one place.": "Mae’r testun yn fwy ar bob tudalen. Mae maint y testun, golau neu dywyll, ac iaith i gyd mewn un lle nawr, yn Gosodiadau.",
+ "One button at the top of your week. Choose a calendar file and your lectures go in.": "Un botwm ar frig eich wythnos. Dewiswch ffeil galendr ac mae eich darlithoedd yn mynd i mewn.",
+ "Your squad, straight away": "Eich carfan, yn syth",
+ "If you’re in a squad, Clubs opens on it: the next session, who’s coming and your reply. Everything else is one tap further in.": "Os ydych chi mewn carfan, mae Clybiau’n agor arni: y sesiwn nesaf, pwy sy’n dod a’ch ateb chi. Mae popeth arall un tap ymhellach i mewn.",
+ "See a Plus programme first": "Gweld rhaglen Plus yn gyntaf",
+ "The Plus page shows a day from any of the 21 programmes, so you know what you’d get.": "Mae’r dudalen Plus yn dangos diwrnod o unrhyw un o’r 21 rhaglen, er mwyn i chi wybod beth fyddech chi’n ei gael."
 }

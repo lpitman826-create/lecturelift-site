@@ -2129,7 +2129,6 @@ html[data-ts] .tabbar a{font-size:.72rem}
 @media (max-width:359px){
   :root:not(.signedin) .brand{font-size:1rem}
   :root:not(.signedin) .authlinks a{padding:.4rem .6rem; font-size:.875rem}
-  .daybtn .dn{font-size:.8125rem}
 }
 
 /* ---------- Today ---------- */
@@ -2147,7 +2146,7 @@ section.tdmain,section.td-week{padding:0}
 }
 .tdmain .daystrip{margin:0 0 1.1rem; gap:.3rem}
 .daybtn{gap:.1rem; padding:.45rem .1rem .5rem; border-color:transparent; background:transparent; border-width:1.5px; border-radius:.75rem}
-.daybtn .dn{font-size:.875rem; font-weight:600; color:var(--muted)}
+.daybtn .dn{font-size:min(.875rem,4.2vw); font-weight:600; color:var(--muted)}
 .daybtn .dd{font-size:1.0625rem; font-weight:700; line-height:1.25}
 .daybtn.today .dn,.daybtn.today .dd{color:var(--link)}
 .daybtn .dots{min-height:.45rem; align-items:center; margin-top:.15rem}
@@ -2497,7 +2496,7 @@ label:has(> #remMins){flex-wrap:wrap}
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
 <script>/* v128: visitors from the Instagram ad / story / bio link see the ad's own headline and button */try{var _q=new URLSearchParams(location.search).get('src')||sessionStorage.getItem('ll-src-v1')||'';if(/^(ig|story|plan|ad|instagram)$/i.test(_q))document.documentElement.classList.add('from-ad')}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=111';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=112';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -2553,7 +2552,7 @@ label:has(> #remMins){flex-wrap:wrap}
       <ul class="trust pub" aria-label="Why students use it"><li>Free to use</li><li>No account needed</li><li>Works on your phone</li></ul>
       <p class="usageline pub" id="usageLine" hidden><strong id="usageN"></strong> <span>visits to LectureLift in the last 30 days</span></p>
       <p class="clubline pub">Run a team? <a href="#club">Try club mode</a></p>
-      <div class="heroart heroshots pub"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"></div>
+      <div class="heroart heroshots pub"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: today’s lectures and gym session, and the whole week with sessions fitted around lectures" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: today’s lectures and gym session, and the whole week with sessions fitted around lectures" loading="lazy" decoding="async"></div>
       <h2 class="mem">Your week</h2>
       <p class="lede mem">Mark your lectures and your training fits around them.</p>
     </div>
@@ -2790,7 +2789,7 @@ label:has(> #remMins){flex-wrap:wrap}
     </div>
   </section>
 
-  <figure class="pub appshots"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: a week of lectures with gym sessions and runs fitted around them, and a gym session with its moves" loading="lazy" decoding="async"><figcaption>Your week, and the moves for every session, on your phone.</figcaption></figure>
+  <figure class="pub appshots"><img class="shot-en" src="app-shots-en.webp" width="460" height="480" alt="LectureLift on a phone: today’s lectures and gym session, and the whole week with sessions fitted around lectures" loading="lazy" decoding="async"><img class="shot-cy" src="app-shots-cy.webp" width="460" height="480" alt="LectureLift on a phone: today’s lectures and gym session, and the whole week with sessions fitted around lectures" loading="lazy" decoding="async"><figcaption>Your day and your whole week, on your phone.</figcaption></figure>
 
   <section class="pub proof" id="proof" aria-labelledby="proofH">
     <h2 id="proofH">Straight from a player</h2>
@@ -3439,7 +3438,7 @@ label:has(> #remMins){flex-wrap:wrap}
           <label class="per" for="sqClub">Club name (optional)</label>
           <input type="text" id="sqClub" class="txt" maxlength="40" autocomplete="off" placeholder="For example: Cardiff Uni Rugby">
           <label class="per" for="sqNames">Players, one name per line (up to 30)</label>
-          <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
+          <textarea id="sqNames" class="txt" rows="6" maxlength="900" autocomplete="off" data-notr placeholder="Sam&#10;Jordan&#10;Priya"></textarea>
           <div class="actions"><button type="button" class="btn" id="sqSave">Save my squad</button></div>
           <p class="plan-note" id="sqMsg" role="status" aria-live="polite"></p>
           <p class="plan-note">Your squad is kept on this device only. It stays there until you tap Clear club data on this phone at the bottom of the coach view.</p>
@@ -3810,6 +3809,14 @@ label:has(> #remMins){flex-wrap:wrap}
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">23 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Today comes first</strong><span>Log in and you see your day: lectures, your session, your free time and training with your squad. Tabs along the bottom take you to your week, the moves, your squad and everything else.</span></li>
+      <li><strong>Easier to read</strong><span>The text is bigger on every page. Settings now has text size, light or dark, and language in one place.</span></li>
+      <li><strong>Import your timetable</strong><span>One button at the top of your week. Choose a calendar file and your lectures go in.</span></li>
+      <li><strong>Your squad, straight away</strong><span>If you’re in a squad, Clubs opens on it: the next session, who’s coming and your reply. Everything else is one tap further in.</span></li>
+      <li><strong>See a Plus programme first</strong><span>The Plus page shows a day from any of the 21 programmes, so you know what you’d get.</span></li>
+    </ul>
     <p class="wndate">22 December 2026</p>
     <ul class="wnlist">
       <li><strong>Your progress lasts</strong><span>Ticks, totals, milestones and your week streak now carry on from week to week, for everyone. Move a session and its tick moves with it. Each finished week is added to your progress on Monday.</span></li>
@@ -10455,6 +10462,7 @@ label:has(> #remMins){flex-wrap:wrap}
     }
     return false;
   }
+  function skipAttrs(el){ return el.nodeName.toUpperCase()==='TEXTAREA' ? el.hasAttribute('data-notr') || skipEl(el.parentNode) : skipEl(el); }   /* a text box holds the person's own words, but its hint and label are ours */
   function doText(n){
     var p=n.parentNode; if(!p || p.nodeType!==1) return;
     if(p.nodeName.toUpperCase()==='TITLE'){ doTitle(); return; }
@@ -10582,13 +10590,14 @@ label:has(> #remMins){flex-wrap:wrap}
   function attrsIn(el){
     doAttrs(el);
     var all=el.getElementsByTagName('*');
-    for(var i=0;i<all.length;i++){ if(!skipEl(all[i])) doAttrs(all[i]); }
+    for(var i=0;i<all.length;i++){ if(!skipAttrs(all[i])) doAttrs(all[i]); }
   }
   function walk(node){
     if(node.nodeType===3){ doText(node); return; }
     if(node.nodeType!==1) return;
     var nm=node.nodeName.toUpperCase();
     if(nm==='TITLE'){ doTitle(); return; }
+    if(nm==='TEXTAREA'){ if(!skipAttrs(node)) doAttrs(node); return; }
     if(SKIP.test(nm) || node.hasAttribute('data-notr')) return;
     if(node.parentNode && node.parentNode.nodeType===1 && skipEl(node.parentNode)) return;
     doAttrs(node);
@@ -10600,7 +10609,7 @@ label:has(> #remMins){flex-wrap:wrap}
     for(var i=0;i<list.length;i++){
       var m=list[i], t=m.target;
       if(m.type==='characterData'){ doText(t); continue; }
-      if(m.type==='attributes'){ if(t.nodeType===1 && !skipEl(t)) doAttrs(t); continue; }
+      if(m.type==='attributes'){ if(t.nodeType===1 && !skipAttrs(t)) doAttrs(t); continue; }
       if(t.nodeType!==1) continue;
       if(t.nodeName.toUpperCase()==='TITLE'){ doTitle(); continue; }
       if(skipEl(t)) continue;
@@ -10659,7 +10668,7 @@ label:has(> #remMins){flex-wrap:wrap}
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=111'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=112'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
