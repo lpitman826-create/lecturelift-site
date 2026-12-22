@@ -322,6 +322,10 @@ add('(Club|Gym|Run|Rest|Recovery|Lecture|Other): (.+)', function(m,L){ var a=T(L
 /* a time that stays as it is, then the session: "{1/} Easy run, 30 min" */
 add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
 
+/* the Plus page: a day on a programme */
+add('Your '+DF+' on', function(m){ return 'Eich '+lc1(DAY[m[1]])+' ar'; });
+add('and (\\d+) more', function(m){ return 'a '+m[1]+' arall'; });
+
 /* ---------- page titles and lists (keep these last) ---------- */
 add('(.+?) · (.+)', function(m,L){ var a=T(L,m[1]), b=T(L,m[2]); return a==null||b==null?null:a+' · '+b; });
 add("[A-Z][A-Za-z’'()\\- ]*(?:, [A-Z][A-Za-z’'()\\- ]*)+", function(m,L){ return list(L,m[0]); });

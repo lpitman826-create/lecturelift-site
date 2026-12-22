@@ -526,6 +526,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
   var c = (window.LL_CONFIG && window.LL_CONFIG.accounts) || {};
   window.LLAccounts.configure(c);
   if (window.LLAccounts.enabled()) document.documentElement.classList.add('cloud');
+  if (window.LLPlus.live()){ document.documentElement.classList.add('plus-live'); if (window.LLPlus.isPlus()) document.documentElement.classList.add('plus-paid'); }
 })();
 
 </script>
@@ -2053,7 +2054,7 @@ h2.mem{font-size:clamp(1.875rem,4.6vw,2.75rem); line-height:1.05}
 .me[aria-current="page"] .me-i{background:var(--accent); color:var(--accent-ink)}
 .me-n{max-width:9rem; overflow:hidden; text-overflow:ellipsis}
 /* The Get Plus bar keeps off the pages where people are doing something else */
-:root:is([data-page="app"],[data-page="login"],[data-page="more"],[data-page="settings"],[data-page="progress"]) .plusbar{display:none}
+:root:is([data-page="app"],[data-page="login"],[data-page="more"],[data-page="settings"],[data-page="progress"],[data-page="plus"]) .plusbar,:root[data-page="plus"] .authlinks .getplus{display:none}
 
 /* Tabs along the bottom (phones, signed in) */
 .tabbar{display:none}
@@ -2224,12 +2225,98 @@ h3+.set-l{margin-top:.9rem}
   html .dayrow .chip[data-today]::after{content:""; position:absolute; left:50%; bottom:.3rem; width:.3rem; height:.3rem; margin:0 0 0 -.15rem; border-radius:50%; background:currentColor}
 }
 
+/* ---------- Plus: what you would get, or the tools once you have it ---------- */
+.pitch,.plus-live:not(.plus-paid) .ptools{display:none}
+.plus-live:not(.plus-paid) .pitch{display:grid; gap:1.5rem; max-width:40rem; margin:0 auto 2.5rem}
+.pitch > *,.pitch-more > *{min-width:0}
+.pitch-top{padding-top:.5rem}
+.pitch-top .about-h1{margin:0 0 .75rem; line-height:1.08}
+.pitch-top .lede{margin:0; font-size:1.125rem}
+.pitch h3{margin:0 0 .4rem; font-size:1.375rem; line-height:1.25; letter-spacing:-.02em}
+.pitch-on{flex-wrap:wrap; margin:0 0 .75rem; font-size:1rem}
+.pitch-on span{flex:none}
+.pitch-on select{flex:1 1 12rem; min-width:0; text-overflow:ellipsis; min-height:44px; border-radius:.6rem; background:var(--surface); border-color:var(--card-bd); font-weight:700}
+/* The moves, with sets and reps down the right */
+.pm{list-style:none; margin:.7rem -.35rem .1rem; padding:.3rem .85rem; border-radius:.6rem; background:var(--surface); color:var(--ink)}
+.pm li{display:flex; justify-content:space-between; gap:1rem; padding:.55rem 0}
+.pm li+li{border-top:1px solid var(--line)}
+.pm li span+span{flex:none; max-width:46%; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
+.pm li.more{color:var(--muted)}
+/* The price: one row for each way to pay, and one button */
+.prs{display:grid; gap:.6rem; min-width:0; margin:0; padding:0; border:0}
+.pr{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:.9rem; margin:0; padding:.85rem 1rem; border:1.5px solid var(--card-bd); border-radius:.75rem; background:var(--surface); font-weight:400; cursor:pointer}
+.pr input{width:1.4rem; height:1.4rem; margin:0; accent-color:var(--accent)}
+.pr strong,.pr small{display:block; line-height:1.4}
+.pr strong{font-size:1.0625rem}
+.pr small{color:var(--muted); font-size:.9375rem}
+.pr b{font-size:1.375rem; font-weight:800; letter-spacing:-.02em; white-space:nowrap}
+.pr:has(input:checked){border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent)}
+.subs-off .pr{grid-template-columns:minmax(0,1fr) auto; cursor:default}
+.subs-off .pr input{display:none}
+.buy .btn,.pitch-end .btn{display:block; padding:1rem 1.4rem; text-align:center; font-size:1.0625rem}
+.buy .btn{margin-top:.9rem}
+.buy p{margin:.7rem 0 0; color:var(--muted)}
+.pitch-more{display:grid; gap:2.75rem; margin-top:1rem}
+.pitch-more > p{margin:0}
+.pitch-more > .pitch-end + p{margin-top:-1.5rem}
+/* A lift over a term: the free plan's last four sessions are the shaded part */
+.lc{margin:0; max-width:30rem}
+.lc figcaption{margin-top:.35rem; color:var(--muted); font-size:.9375rem}
+.lc-p{position:relative; margin-top:1rem}
+.lc-p svg{display:block; width:100%; height:auto; overflow:visible}
+.lc-b{fill:color-mix(in srgb, var(--accent) 14%, var(--bg))}
+.lc-x{stroke:var(--line); stroke-width:1.5}
+.lc-l{fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.lc-d circle{fill:var(--accent)}
+.lc-d .end{stroke:var(--surface); stroke-width:2}
+.lc-p span{position:absolute; line-height:1.2; font-weight:700; font-variant-numeric:tabular-nums}
+.lc-a{left:0; bottom:28%}
+.lc-z{right:2%; bottom:84%}
+.lc-p .lc-f{right:0; bottom:11%; width:33%; text-align:center; font-weight:600; font-size:.9375rem}
+.lc-w{display:flex; justify-content:space-between; margin-top:.35rem; color:var(--muted); font-size:.9375rem}
+.cmp{width:100%; margin:.9rem 0 .75rem; border-collapse:separate; border-spacing:0; line-height:1.35}
+.cmp th,.cmp td{padding:.7rem .75rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; font-weight:400}
+.cmp thead th{font-weight:800}
+.cmp tbody th{width:44%; padding-left:0; font-weight:600}
+.cmp :is(th,td):nth-child(3){background:color-mix(in srgb, var(--accent) 11%, var(--bg)); font-weight:600}
+.cmp thead th:nth-child(3){border-radius:.75rem .75rem 0 0; font-weight:800}
+.cmp tbody tr:last-child td:nth-child(3){border-radius:0 0 .75rem .75rem}
+.cmp tbody tr:last-child > *{border-bottom:0}
+.cmp .y::before{content:""; display:inline-block; width:1.15rem; height:1.15rem; vertical-align:-.15rem; background:var(--link); -webkit-mask:var(--tk) center/contain no-repeat; mask:var(--tk) center/contain no-repeat}
+.cmp .n::before{content:"\2013"; color:var(--muted)}
+.pitch .faq{max-width:none}
+.pitch .faq h3{margin:0 0 .2rem}
+@media (max-width:359px){.cmp{font-size:.9375rem} .cmp th,.cmp td{padding:.6rem .5rem} .cmp tbody th{width:38%}}
+@media (max-width:640px){   /* larger text on a phone: each line's name sits above its two answers */
+  html[data-ts] .cmp tr{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  html[data-ts] .cmp thead td{display:none}
+  html[data-ts] .cmp tbody th{grid-column:1/-1; width:auto; padding-bottom:.1rem; border-bottom:0}
+  html[data-ts] .cmp :is(thead th,td):nth-child(2){padding-left:0}
+}
+@media (min-width:900px){
+  .plus-live:not(.plus-paid) .pitch{max-width:none; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:1.75rem 4.5rem}
+  .pitch > *{grid-column:1}
+  .pitch-top{padding-top:1.75rem}
+  .pitch > .buy{grid-column:2; grid-row:1/span 3; align-self:start; position:sticky; top:6.5rem; margin-top:2rem}
+  .pitch-top .about-h1{font-size:2.75rem}
+  .pitch-end{display:none}
+  .pitch-more > .pitch-end + p{margin-top:0}
+}
+.plusmine{display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1.5rem}
+.plusmine[hidden]{display:none}
+.plusmine .facts{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.1rem .9rem; font-size:1rem}
+.plusmine .facts :is(dt,dd){padding:0; border:0}
+label:has(> #remMins){flex-wrap:wrap}
+.plusmine > a{display:inline-flex; align-items:center; min-height:44px; font-weight:600}
+
 @media (forced-colors:active){
   .tl-c input{-webkit-appearance:auto; appearance:auto}
   .tl-c input::before{content:none}
   .tl-k,.daybtn,.tabbar{border:1px solid CanvasText}
   .wkbars i{border:1px solid CanvasText}
   .wkbars i.done{background:Highlight}
+  .cmp .y::before{forced-color-adjust:none; background:CanvasText}
+  .lc-l{stroke:CanvasText}
   .tabbar a[aria-current]{text-decoration:underline}
 }
 @media print{.tabbar{display:none!important}}
@@ -2481,7 +2568,7 @@ h3+.set-l{margin-top:.9rem}
           <p class="pc-sub subsonly">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
           <p class="pc-sub pausedonly">One payment for 12 weeks of Plus, with nothing to cancel.</p>
         </div>
-        <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and full progress charts? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
+        <p class="legend pub">Want ready-made programmes, calendar reminders, saved weeks and full progress charts? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
       </div>
     </div>
   </div>
@@ -2939,7 +3026,7 @@ h3+.set-l{margin-top:.9rem}
   <div class="about-top">
     <p class="eyebrow">Starter plan</p>
     <h2 class="about-h1">Build my starter plan</h2>
-    <p class="lede">Answer three quick questions and LectureLift sets up your training days and a ready-made programme. You can change everything afterwards.</p>
+    <p class="lede">Answer three quick questions and LectureLift sets up your training days and sessions. You can change everything afterwards.</p>
   </div>
   <div class="quiz">
     <form id="quizForm" novalidate>
@@ -3889,14 +3976,90 @@ h3+.set-l{margin-top:.9rem}
 
 <main id="view-plus" hidden>
   <a class="backlink" href="#more">← More</a>
+
+  <!-- v141: people without Plus see what they would get. With Plus, or while it is free to try, the page is the tools. -->
+  <div class="pitch">
+    <div class="pitch-top">
+      <h2 class="about-h1">Follow a programme that fits your week</h2>
+      <p class="lede">Pick one of 21. Plus fits it around your lectures and squad training.</p>
+    </div>
+    <div class="pitch-day">
+      <label class="per pitch-on"><span id="pitchDayH">An example day on</span> <select id="pitchProg"></select></label>
+      <ul class="tl" id="pitchDay" aria-labelledby="pitchDayH"></ul>
+    </div>
+    <div class="buy" id="pitchBuy">
+      <fieldset class="prs">
+        <legend class="vh">Price</legend>
+        <label class="pr"><input type="radio" name="pitchPlan" value="term" checked><span><strong>Term pass, 12 weeks</strong><small>One payment, never renews</small></span><b>£7.99</b></label>
+        <label class="pr subsonly"><input type="radio" name="pitchPlan" value="yearly"><span><strong>Yearly</strong><small>Renews each year, about £1.67 a month</small></span><b id="pitchYr">£19.99</b></label>
+        <label class="pr subsonly"><input type="radio" name="pitchPlan" value="monthly"><span><strong>Monthly</strong><small>Renews each month</small></span><b id="pitchMo">£2.99</b></label>
+      </fieldset>
+      <a class="btn" href="#checkout" data-pitch>Get the term pass</a>
+      <p>Full refund within 14 days of paying.</p>
+      <p id="pitchGift" hidden>Buying for a friend? <a href="#" target="_blank" rel="noopener">Gift a term pass</a>.</p>
+      <p class="pub">New to LectureLift? <a href="#home">Make your free plan first</a>.</p>
+    </div>
+    <div class="pitch-more">
+      <figure class="lc">
+        <h3>See every lift from week one</h3>
+        <p class="plan-sub">The free plan charts your last 4 sessions of each lift. Plus keeps the whole line.</p>
+        <div class="lc-p" role="img" aria-label="Example chart: a bench press goes from 30 kg in week 1 to 42.5 kg in week 12. The free plan shows the last 4 sessions, and Plus shows all 12.">
+          <svg viewBox="0 0 340 150" aria-hidden="true" focusable="false">
+            <rect class="lc-b" x="228" y="0" width="112" height="140" rx="8"/>
+            <path class="lc-x" d="M0 140H340"/>
+            <path class="lc-l" d="M12 122L41 122L69 104L98 104L127 86L156 86L184 86L213 68L242 68L270 50L299 50L328 32"/>
+            <g class="lc-d"><circle cx="12" cy="122" r="3.5"/><circle cx="41" cy="122" r="3.5"/><circle cx="69" cy="104" r="3.5"/><circle cx="98" cy="104" r="3.5"/><circle cx="127" cy="86" r="3.5"/><circle cx="156" cy="86" r="3.5"/><circle cx="184" cy="86" r="3.5"/><circle cx="213" cy="68" r="3.5"/><circle cx="242" cy="68" r="3.5"/><circle cx="270" cy="50" r="3.5"/><circle cx="299" cy="50" r="3.5"/><circle class="end" cx="328" cy="32" r="5.5"/></g>
+          </svg>
+          <span class="lc-a" data-notr aria-hidden="true">30 kg</span><span class="lc-z" data-notr aria-hidden="true">42.5 kg</span><span class="lc-f" aria-hidden="true">Free plan</span>
+        </div>
+        <div class="lc-w" aria-hidden="true"><span>Week 1</span><span>Week 12</span></div>
+        <figcaption>Example: a bench press over 12 weeks</figcaption>
+      </figure>
+      <div>
+        <h3 id="cmpH">What Plus adds</h3>
+        <p class="plan-sub">Planning around your lectures, squads, With a mate and your backup code are free for everyone.</p>
+        <table class="cmp" aria-labelledby="cmpH">
+          <thead><tr><td></td><th scope="col">Free</th><th scope="col">Plus</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sessions</th><td>Simple</td><td>21 programmes</td></tr>
+            <tr><th scope="row">Exercise library</th><td>38 moves</td><td>165 moves</td></tr>
+            <tr><th scope="row">Moves for your sport</th><td class="n"><span class="vh">Not included</span></td><td class="y"><span class="vh">Included</span></td></tr>
+            <tr><th scope="row">Lift charts</th><td>Last 4 sessions</td><td>Every session</td></tr>
+            <tr><th scope="row">Past weeks</th><td>Last 4</td><td>Last 8, and a download</td></tr>
+            <tr><th scope="row">Saved weeks for exams or placement</th><td class="n"><span class="vh">Not included</span></td><td class="y"><span class="vh">Included</span></td></tr>
+            <tr><th scope="row">Calendar reminders</th><td class="n"><span class="vh">Not included</span></td><td class="y"><span class="vh">Included</span></td></tr>
+            <tr><th scope="row">Missed sessions moved to next week</th><td class="n"><span class="vh">Not included</span></td><td class="y"><span class="vh">Included</span></td></tr>
+          </tbody>
+        </table>
+        <p class="plan-note">Sports: rugby, football, hockey, netball, basketball and cricket.</p>
+      </div>
+      <div class="faq">
+        <h3>Before you buy</h3>
+        <details>
+          <summary>What happens when the 12 weeks are up?</summary>
+          <p>Plus ends by itself and you go back to the free plan, so there is nothing to cancel. Your plans and saved weeks stay.</p>
+        </details>
+        <details>
+          <summary>How do I get my money back?</summary>
+          <p>Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> within 14 days of paying. You don’t have to give a reason, and you get all of it back, even if you have used it.</p>
+        </details>
+        <details>
+          <summary>Is it the same for a whole team?</summary>
+          <p>Squads are free for any team: sessions, replies and shared free time. The Club plan adds Plus for up to 30 players. <a href="#pricing">See the club plans</a>.</p>
+        </details>
+      </div>
+      <p class="pitch-end"><a class="btn" href="#checkout" data-pitch>Get the term pass</a></p>
+      <p class="plan-note">Programmes are general guidance, not personal advice. Stop if something hurts, and read <a href="#safety">Health and safety</a> first.</p>
+    </div>
+  </div>
+
+  <div class="ptools">
   <div class="about-top">
-    <p class="eyebrow">Plus</p>
     <h2 class="about-h1">LectureLift Plus <span class="soon pub" id="plusSoon">Free right now</span></h2>
-    <p class="lede pub" id="plusLede">Everything in the free planner, plus the extras that keep you consistent. Try every Plus feature free right now.</p>
-    <p class="lede mem">Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code, all in one place.</p>
+    <p class="lede" id="plusLede">Everything in the free planner, plus the extras that keep you consistent. Try every Plus feature free right now.</p>
+    <div class="plusmine" id="plusMine" hidden><dl class="facts" id="plusDl"></dl><a href="#settings">Manage your plan</a></div>
     <a class="btn" href="#checkout">Get Plus</a>
   </div>
-  <div class="exbanner" id="plusLock" hidden role="status"><p><strong>These are Plus features.</strong> Ready-made programmes, saved weeks, calendar reminders, full progress charts and the full exercise library come with Plus. The planner, simple sessions, your ticks and streak, the core library, With a mate and the backup code stay free.</p><a class="btn" href="#checkout">Get Plus</a></div>
   <h2 class="vh">What Plus includes</h2>
   <div class="pgrid">
     <div class="pcard">
@@ -3925,7 +4088,7 @@ h3+.set-l{margin-top:.9rem}
     <div class="pcard">
       <h3><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></i>Reminders</h3>
       <p class="plan-sub">Put your sessions into your calendar so your phone reminds you. Add them one tap at a time to Google Calendar, or copy a calendar file for Apple or Outlook.</p>
-      <p class="plan-sub" id="nextRemTxt" style="margin:0 0 .4rem; font-weight:600" hidden></p>
+      <p class="plan-sub" id="nextRemTxt" style="margin:.8rem 0 .4rem; font-weight:600" hidden></p>
       <p style="margin:0 0 .8rem"><a class="chip" id="nextRemLink" target="_blank" rel="noopener" href="#" hidden>Remind me about my next session</a></p>
       <div class="row">
         <label class="per">Reminder in the calendar file <select id="remMins"><option value="10">10 min before</option><option value="30" selected>30 min before</option><option value="60">1 hour before</option></select></label>
@@ -3944,10 +4107,11 @@ h3+.set-l{margin-top:.9rem}
       <h3><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></i>Expanded exercise library and sport moves</h3>
       <p class="plan-sub">The Free plan has a core library of 38 moves. Plus unlocks the full library of 165, including moves built for rugby, football, hockey, netball, basketball and cricket. Filter by sport, equipment or muscle group, and every move has a how-to and an easy swap.</p>
       <div class="actions">
-        <a class="btn" href="#exercises">Open the library</a>
+        <a class="btn alt" href="#exercises">Open the library</a>
       </div>
     </div>
 
+  </div>
   </div>
 </main>
 
@@ -3995,12 +4159,12 @@ h3+.set-l{margin-top:.9rem}
         </div>
         <section class="pcard quizcard" id="quizCard" aria-labelledby="quizCardH" hidden>
           <h3 id="quizCardH">Build your starter plan in 20 seconds</h3>
-          <p class="plan-sub">Answer three quick questions and LectureLift picks your training days and a ready-made programme.</p>
+          <p class="plan-sub">Answer three quick questions and LectureLift picks your training days and sessions.</p>
           <div class="actions"><a class="btn alt" href="#start">Start the quiz</a></div>
         </section>
         <section class="pcard plusask" id="plusAsk" aria-labelledby="plusAskH">
-          <h3 id="plusAskH">Know what to lift</h3>
-          <p class="plan-sub">Plus gives every gap a full session, with sets, reps and a chart for each lift.</p>
+          <h3 id="plusAskH">Follow a programme</h3>
+          <p class="plan-sub">Plus has 21 to pick from, and charts every lift from week one.</p>
           <div class="actions"><a class="btn alt" href="#plus">See Plus</a><button type="button" class="nx" data-snooze="ll-plusask-v1">Not now</button></div>
         </section>
       </div>
@@ -6416,8 +6580,7 @@ h3+.set-l{margin-top:.9rem}
     // Plus-only features: once payments are live, free accounts see them locked.
     var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','exportCsv'];
     function paintLocks(){
-      var on=plusLocked(), bar=el('plusLock');
-      if(bar){ bar.hidden=!on; }
+      var on=plusLocked();
       LOCKED_IDS.forEach(function(id){ var x=el(id); if(x){ x.classList.toggle('plus-locked',on); if(on){ x.setAttribute('aria-disabled','true'); if(x.tagName==='INPUT'&&x.type==='text'){ x.readOnly=true; } } else { x.removeAttribute('aria-disabled'); if(x.tagName==='INPUT'&&x.type==='text'){ x.readOnly=false; } } } });
       if(!on) hideNudge();
       progInfo();
@@ -6662,6 +6825,16 @@ h3+.set-l{margin-top:.9rem}
         };
       },
       detailHtml:function(l){ return detailHtml(l); },
+      // v141: for the Plus page. Every programme by name, and session n of one, without the warm-up.
+      programmes:function(){
+        var list=function(o){ return Object.keys(o).map(function(k){ return [k,o[k].label]; }); };
+        return {gym:list(progs.gym), run:list(progs.run), pick:(goal==='sport' && sport==='rugby')?'gym:rugby':(progs.gym[gymProg]?'gym:'+gymProg:'gym:split')};
+      },
+      peek:function(kind,key,n){
+        var p=(progs[kind]||{})[key]; if(!p) return null;
+        var s=p.sessions[n%p.sessions.length], all=s.d.filter(function(l){ return l!==WU && !/^(Warm up|Dynamic warm-up)/.test(l); }), mv=all.filter(function(l){ return l.indexOf(': ')>0; });
+        return {name:s.n, moves:mv.length>2?mv.length:0, lines:mv.length>2?mv:all};
+      },
       isSample:function(){ return JSON.stringify(lect)===sampleLect; },
       // v140: the plan as one short line. It goes with a sign-up, so a plan made in Instagram's browser is still there when the email link opens in Safari.
       packPlan:function(){
@@ -6859,6 +7032,7 @@ h3+.set-l{margin-top:.9rem}
       return done?'Done for today. Nice work.'+next:(appDay===today?'Rest day today.'+next:'Rest day.');
     }
     function tlRow(cls,time,body){ var li=el2('li','tl-i '+cls); li.appendChild(el2('span','tl-t',time)); if(body){ li.appendChild(body); } return li; }
+    function busyLine(it){ return it.k==='match'?'Match':(it.k==='lec'?(it.n>1?'Lectures':'Lecture'):'Busy')+' until '+hm(it.b); }
     function sessRow(it,clock){
       var x=it.x, run=!!(clock && clock.key===x.key), box=el2('div','tl-k'), h=el2('div','tl-h');
       h.appendChild(el2('strong','tl-n',x.name));
@@ -6947,7 +7121,7 @@ h3+.set-l{margin-top:.9rem}
         var past=appDay===today && it.b<=nowM?' past':'';
         if(it.x){ ol.appendChild(sessRow(it,clock)); }
         else if(it.r){ ol.appendChild(tlRow('squad'+past,hm(it.a),squadBox(it.r))); }
-        else { ol.appendChild(tlRow(it.k+past,hm(it.a),el2('p','tl-k',it.k==='match'?'Match':(it.k==='lec'?(it.n>1?'Lectures':'Lecture'):'Busy')+' until '+hm(it.b)))); }
+        else { ol.appendChild(tlRow(it.k+past,hm(it.a),el2('p','tl-k',busyLine(it)))); }
       });
       if(!items.length){ var em=el2('li','empty',wk.length?'Rest day. Nothing planned, so enjoy the break.':'No sessions yet. Open the planner and choose your training days.'); ol.appendChild(em); }
       var mr=$('appMoveReset'); if(mr){ mr.hidden=!(LL.movedCount && LL.movedCount()>0); }
@@ -6981,6 +7155,37 @@ h3+.set-l{margin-top:.9rem}
       if(ce){ var tm=el2('button','chip','Tell a mate'); tm.type='button'; tm.addEventListener('click',function(){ var sbn=$('shareBtn'); if(sbn){ sbn.click(); } }); ce.appendChild(tm); }
       if(window.llConfetti){ window.llConfetti(); }
     }
+
+    // ---------- Plus page, for people without Plus: one day on a programme ----------
+    // Their own next session if they have a timetable, or an example.
+    var DEMO={d:0, time:'11:00', mins:45};
+    function renderPitch(){
+      var sel=$('pitchProg'), ol=$('pitchDay'), LL=window.LL, all=LL && LL.programmes(); if(!sel||!ol||!all) return;
+      if(!sel.options.length){
+        [['gym','Gym'],['run','Runs']].forEach(function(g){ var og=document.createElement('optgroup'); og.label=g[1]; all[g[0]].forEach(function(p){ var o=el2('option',null,p[1]); o.value=g[0]+':'+p[0]; og.appendChild(o); }); sel.appendChild(og); });
+        sel.value=all.pick;
+      }
+      var v=sel.value.split(':'), run=v[0]==='run', now=new Date(), today=(now.getDay()+6)%7, x=null, n=0, items=[];
+      if(!LL.isSample() && LL.summary().lectures){
+        var wk=LL.week(), mine=wk.filter(function(y){ return !!y.run===run; });
+        x=mine.filter(function(y){ return !y.done && y.d>=today; })[0]||mine[0]||null; n=Math.max(0,mine.indexOf(x));
+        if(x){ items=dayItems(x.d,wk,isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-today+x.d))); }
+      }
+      $('pitchDayH').textContent=x?'Your '+FULL[x.d]+' on':'An example day on';
+      if(!x){ x=DEMO; items=[{k:'lec',a:540,b:660,n:2},{k:run?'run':'gym',a:660,b:705,x:DEMO},{k:'squad',a:1080,b:1170}]; }
+      var at=0; items.forEach(function(it,i){ if(it.x===x) at=i; });
+      var s=LL.peek(v[0],v[1],n); ol.textContent='';
+      items.slice(Math.max(0,at-1),at+2).forEach(function(it){
+        if(it.x!==x){ ol.appendChild(tlRow('',hm(it.a),el2('p','tl-k',it.x?it.x.name:it.k==='squad'?'Squad training':busyLine(it)))); return; }
+        var box=el2('div','tl-k'), m=el2('p','tl-m'), ul=el2('ul','pm'), some=s.lines.length>4?s.lines.slice(0,3):s.lines;
+        box.appendChild(el2('strong','tl-n',s.name));
+        m.appendChild(el2('span',null,x.mins+' minutes'+(s.moves?', '+s.moves+' moves':''))); box.appendChild(m);
+        some.forEach(function(l){ var c=l.indexOf(': '), li=el2('li'); if(c>0){ li.appendChild(el2('span',null,l.slice(0,c))); li.appendChild(el2('span',null,l.slice(c+2))); } else { li.textContent=l; } ul.appendChild(li); });
+        if(some.length<s.lines.length){ ul.appendChild(el2('li','more','and '+(s.lines.length-some.length)+' more')); }
+        box.appendChild(ul); ol.appendChild(tlRow(run?'run':'gym',x.time,box));
+      });
+    }
+    if($('pitchProg')){ $('pitchProg').addEventListener('change',renderPitch); }
 
     // ---------- Progress page: milestones (the planner script fills in the rest) ----------
     function milestones(st){
@@ -7220,10 +7425,11 @@ h3+.set-l{margin-top:.9rem}
       if(cur==='app'){ appDay=null; var ce0=$('appCelebrate'); if(ce0){ ce0.hidden=true; } renderApp(); }
       if(cur==='settings'){ renderSettings(); }
       if(cur==='progress'){ renderMiles(); }
+      if(cur==='plus'){ renderPitch(); }
       if(cur!=='home' || h==='home'){ window.scrollTo(0,0); }     // (#planner, #join and so on scroll to their own place)
       else if(h==='join'){ var j=document.getElementById('join'); if(j){ j.scrollIntoView(); } }
     }
-    window.LLApp=function(){ if(location.hash==='#app'){ renderApp(); } };
+    window.LLApp=function(){ if(location.hash==='#app'){ renderApp(); } else if(location.hash==='#plus'){ renderPitch(); } };
     document.addEventListener('ll-newday',function(){ appDay=null; window.LLApp(); });
     window.addEventListener('hashchange',route);
     if(!location.hash && getProfile()){ location.replace('#app'); }
@@ -9215,15 +9421,18 @@ h3+.set-l{margin-top:.9rem}
     row(dl, 'Name', nm || s.name || '', true); row(dl, 'Email', s.email || '', true);
     var inf = P.info(), plusNow = P.isPlus();
     var paidNow = !!(inf && (inf.status === 'active' || inf.status === 'trialing') && (!inf.periodEnd || new Date(inf.periodEnd).getTime() > Date.now()));
-    if (!live){ row(dl, 'Plan', 'Plus (free preview)'); var eo = P.endsOn && P.endsOn(); if (eo) row(dl, 'Free Plus ends', eo); }
-    else if (plusNow && paidNow && inf.plan === 'term'){ row(dl, 'Plan', 'Plus term pass'); if (inf.periodEnd) row(dl, 'Ends', dateText(inf.periodEnd)); }
-    else if (plusNow && paidNow && inf.plan === 'club'){ row(dl, 'Plan', 'Club plan (Plus for your squad)'); if (inf.periodEnd) row(dl, 'Renews', dateText(inf.periodEnd)); }
-    else if (plusNow && paidNow){ row(dl, 'Plan', 'Plus, ' + (inf && inf.plan === 'yearly' ? 'yearly' : 'monthly')); if (inf && inf.periodEnd) row(dl, 'Renews', dateText(inf.periodEnd)); }
-    else if (plusNow && inf && inf.bonusUntil){ row(dl, 'Plan', 'Plus (free months from invites)'); row(dl, 'Free Plus until', dateText(inf.bonusUntil)); }
-    else if (plusNow){ row(dl, 'Plan', 'Plus (through your club)'); }
-    else if (inf && inf.status === 'past_due'){ row(dl, 'Plan', 'Plus, payment problem'); }
-    else if (inf && inf.status === 'canceled'){ row(dl, 'Plan', 'Free (Plus has ended)'); }
-    else { row(dl, 'Plan', 'Free'); }
+    var mine = [], say2 = function(k, v){ mine.push([k, v]); row(dl, k, v); };
+    if (!live){ say2('Plan', 'Plus (free preview)'); var eo = P.endsOn && P.endsOn(); if (eo) say2('Free Plus ends', eo); }
+    else if (plusNow && paidNow && inf.plan === 'term'){ say2('Plan', 'Plus term pass'); if (inf.periodEnd) say2('Ends', dateText(inf.periodEnd)); }
+    else if (plusNow && paidNow && inf.plan === 'club'){ say2('Plan', 'Club plan (Plus for your squad)'); if (inf.periodEnd) say2('Renews', dateText(inf.periodEnd)); }
+    else if (plusNow && paidNow){ say2('Plan', 'Plus, ' + (inf && inf.plan === 'yearly' ? 'yearly' : 'monthly')); if (inf && inf.periodEnd) say2('Renews', dateText(inf.periodEnd)); }
+    else if (plusNow && inf && inf.bonusUntil){ say2('Plan', 'Plus (free months from invites)'); say2('Free Plus until', dateText(inf.bonusUntil)); }
+    else if (plusNow){ say2('Plan', 'Plus (through your club)'); }
+    else if (inf && inf.status === 'past_due'){ say2('Plan', 'Plus, payment problem'); }
+    else if (inf && inf.status === 'canceled'){ say2('Plan', 'Free (Plus has ended)'); }
+    else { say2('Plan', 'Free'); }
+    // v141: the same lines at the top of the Plus page, for people who have it
+    var pdl = $('plusDl'); if (pdl){ pdl.textContent = ''; mine.forEach(function(x){ row(pdl, x[0], x[1]); }); hide('plusMine', !(live && plusNow)); }
     var gp = $('acctGetPlus'), mg = $('acctManage'), pu = P.portalUrl();
     if (gp) gp.hidden = !(live && !paidNow);
     if (mg){ mg.hidden = !(live && pu && inf && inf.status && inf.status !== 'none'); if (pu) mg.href = pu; }
@@ -9250,7 +9459,7 @@ h3+.set-l{margin-top:.9rem}
   // ---------- Get Plus: the payment screen ----------
   var COPY = {
     coLede: 'Pick a plan, then pay on Stripe’s secure page. LectureLift never sees or stores your card details.',
-    plusLede: 'Ready-made programmes, saved weeks, calendar reminders and full progress charts. From £2.99 a month, and you can cancel any time.',
+    plusLede: 'Choose a programme, save a week for exams, or put your sessions in your calendar.',
     prLede: 'Built for a student budget. The planner is free to use, and Plus adds the extras for £2.99 a month or £19.99 a year. Clubs and teams pay less per player.',
     faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and full progress charts) costs £2.99 a month or £19.99 a year, and you can cancel any time from your account page. See the Pricing page for the details.',
     homePlus: 'See Plus',
@@ -9261,7 +9470,6 @@ h3+.set-l{margin-top:.9rem}
   // v140: while only the term pass is on sale, these take the place of the lines above.
   if (P.paused()) Object.assign(COPY, {
     coLede: 'Pay on Stripe’s secure page. LectureLift never sees or stores your card details.',
-    plusLede: 'Ready-made programmes, saved weeks, calendar reminders and full progress charts. £7.99 for 12 weeks, with nothing to cancel.',
     prLede: 'Built for a student budget. The planner is free to use, and Plus adds the extras for £7.99 for 12 weeks.',
     faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and full progress charts) is £7.99 for 12 weeks. It’s one payment and it doesn’t renew. See the Pricing page for the details.',
     prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page.',
@@ -9273,7 +9481,7 @@ h3+.set-l{margin-top:.9rem}
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
     hide('plusSoon', true); hide('prSoon', true); hide('termsRefIntro', true); hide('coFree', true);
     if (P.hasLink('term')){ hide('prTerm', true); hide('prTermLive', false); }
-    if (P.hasLink('gift')){ var gl = $('prGiftLink'); if (gl){ gl.href = P.config.links.gift + '?client_reference_id=gift'; } hide('prGift', false); }
+    if (P.hasLink('gift')) [['prGift', $('prGiftLink')], ['pitchGift', $('pitchGift').querySelector('a')]].forEach(function(g){ g[1].href = P.config.links.gift + '?client_reference_id=gift'; hide(g[0], false); });
     if (P.hasLink('club')){
       hide('clubSoon', true); hide('clubNote', true); hide('clubReg', true); hide('clubLiveNote', false); hide('clubBuy', false);
       // v140: through the payment page like the other plans, so a coach sees the price, how to cancel and the refund days before paying
@@ -9282,6 +9490,15 @@ h3+.set-l{margin-top:.9rem}
     var bt = $('plusBarTxt'); var fo = P.founding ? P.founding() : { active: false };
     if (bt && !/^(Club mode|Modd clwb)/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : P.paused() ? '12 weeks of Plus for £7.99.' : 'Get Plus from £2.99 a month.';
     if (fo.configured) hide('termsFounding', false);
+    // v141: the Plus page. The button names the plan that is picked, and the payment page opens on it.
+    var pick = document.querySelectorAll('#pitchBuy input'), goes = document.querySelectorAll('a[data-pitch]'), WAY = { term: 'Get the term pass', yearly: 'Get Plus for a year', monthly: 'Get Plus monthly' };
+    var picked = function(){ var on = document.querySelector('#pitchBuy input:checked'); return on ? on.value : 'term'; };
+    var paintPick = function(){ goes.forEach(function(a){ a.textContent = WAY[picked()]; }); };
+    if (fo.active){ $('pitchMo').textContent = fo.monthly; $('pitchYr').textContent = fo.yearly; }
+    if (!P.hasLink('term')){ pick[0].closest('label').hidden = true; pick[1].checked = true; }
+    pick.forEach(function(r){ r.addEventListener('change', paintPick); });
+    goes.forEach(function(a){ a.addEventListener('click', function(){ window.LLCheckoutPlan(picked()); }); });
+    paintPick();
     hide('coAgreeRow', false);
     var agBox = $('coAgree'); if (agBox){ agBox.addEventListener('change', function(){ var am = $('coAgreeMsg'); if (am && agBox.checked) am.textContent = ''; }); }
     var pay = $('coPay');

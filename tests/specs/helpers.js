@@ -92,4 +92,45 @@ async function signOut(page) {
   await page.click('#appOut');
 }
 
-module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut };
+// the site's own settings, with the plans that renew on sale, off sale or on sale until a day
+const onSale = (page, v) => page.addInitScript((subs) => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = subs; c = x; } }); }, v);
+
+const WED = '2026-12-02T11:20:00';                      // a Wednesday in term time, just before a gym session
+// lectures: Mon 9-11, Tue 10-12, Wed 9-12, Thu 9-10 and 11-13, Fri 10-12. Gym Mon Wed Fri, runs Tue Thu.
+const LECT = Array.from({ length: 7 }, () => Array(16).fill(0));
+[[0, 9, 11], [1, 10, 12], [2, 9, 12], [3, 9, 10], [3, 11, 13], [4, 10, 12]].forEach(([d, a, b]) => { for (let h = a; h < b; h++) LECT[d][h - 6] = 1; });
+const WEEK = { lect: LECT, goal: 'muscle', train: [1, 0, 1, 0, 1, 0, 0], runDays: [0, 1, 0, 1, 0, 0, 0], when: 'mid', len: 45, runLen: 30, sport: 'general', smart: true, gymProg: 'none', runProg: 'none', done: {} };
+const training = { session_id: 'x1', squad_id: 's1', squad_name: 'Met Rugby', day: '2026-12-02', start_time: '18:00', title: 'Training', kind: 'training', venue: 'Pitch 3', in_count: 9, out_count: 2, member_count: 16, my_status: '', is_coach: false };
+const match = { session_id: 'x2', squad_id: 's1', squad_name: 'Met Rugby', day: '2026-12-05', start_time: '14:00', title: 'Swansea (A)', kind: 'match', venue: 'Fairwood', in_count: 14, out_count: 1, member_count: 16, my_status: '', is_coach: false };
+
+// Sam, signed in on that Wednesday. opt: squad false (no squad), coach true, week false (nothing planned yet), lang 'cy', paid (their Plus row), sale 'on' or 'off' (the plans that renew).
+async function samsWeek(page, context, opt = {}) {
+  const state = { users: { 'sam@example.com': { id: 'uid-1', email: 'sam@example.com', password: 'long-enough', name: 'Sam' } }, replies: [], rows: opt.squad === false ? [] : [Object.assign({}, training), Object.assign({}, match)] };
+  state.rpc = (name, body) => {
+    if (name === 'my_squad_sessions') return state.rows.map((r) => Object.assign({}, r, { is_coach: !!opt.coach }));
+    if (name === 'rsvp_session') { state.replies.push(body); state.rows.find((r) => r.session_id === body.p_session).my_status = body.p_status; return null; }
+    if (name === 'my_club_plus') return false;
+    return name === 'get_partner' || name === 'squad_attendance' ? [] : null;
+  };
+  state.rest = (u, m) => {
+    if (m !== 'GET' || opt.squad === false) return undefined;
+    if (u.includes('/rest/v1/squad_members')) return opt.coach ? [] : [{ squad_id: 's1', display_name: 'Sam', squads: { name: 'Met Rugby', join_code: 'ABCD2345' } }];
+    if (u.includes('/rest/v1/squads')) return opt.coach ? [{ id: 's1', name: 'Met Rugby', join_code: 'ABCD2345', squad_members: [{ count: 16 }] }] : [];
+    if (u.includes('/rest/v1/squad_notes')) return [{ squad_id: 's1', day: 2, note: 'Bring boots', squads: { name: 'Met Rugby' } }];
+    return undefined;
+  };
+  await mockAccounts(context, state);
+  if (opt.paid) await context.route(/rest\/v1\/entitlements/, (r) => r.fulfill({ json: [opt.paid] }));
+  if (opt.sale) await onSale(page, opt.sale);
+  await page.clock.install({ time: new Date(WED) });
+  await page.addInitScript(([week, lang, own]) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('lecturelift-profile-v1', JSON.stringify({ name: 'Sam' }));
+    localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 'x', refresh_token: 'y', user_id: 'uid-1', email: 'sam@example.com', name: 'Sam', expires_at: Date.now() + 86400000 }));
+    if (own) { localStorage.setItem('lecturelift-week-v3', JSON.stringify(week)); localStorage.setItem('lecturelift-wkstart-v1', '2026-11-30'); }
+    if (lang) localStorage.setItem('ll-lang-v1', lang);
+  }, [WEEK, opt.lang || '', opt.week !== false]);
+  return state;
+}
+
+module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek };
