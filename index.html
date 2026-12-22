@@ -9495,7 +9495,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   window.addEventListener('hashchange',function(){ setTimeout(function(){
     var h=location.hash.replace('#',''); if(h==='signup') h='login';
     var v=$('view-'+h); if(!v || v.hidden) return;
-    var hd=v.querySelector('h1')||v.querySelector('h2'); if(hd){ hd.setAttribute('tabindex','-1'); try{ hd.focus({preventScroll:true}); }catch(e){} }
+    // v140: someone who has already tapped a box on the new page keeps their keyboard
+    var a=document.activeElement, typing=a && v.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+    var hd=v.querySelector('h1')||v.querySelector('h2'); if(hd && !typing){ hd.setAttribute('tabindex','-1'); try{ hd.focus({preventScroll:true}); }catch(e){} }
     var pl=$('pageLive'); if(pl){ pl.textContent=''; setTimeout(function(){ pl.textContent=titleNow(); },30); }
   },80); });
   // First skip link: to the start of the page you are on (its target, #content, is not a real place, so it used to open Home)

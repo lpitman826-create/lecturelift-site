@@ -35,3 +35,13 @@ test('fold-outs show a sign that they open, and the day view does not ask people
   const today = page.locator('.chip[data-today]');
   expect(await today.evaluate((e) => parseFloat(getComputedStyle(e, '::after').marginLeft))).toBeGreaterThan(2);
 });
+test('a page change moves the focus to the heading, but not away from a box someone has already tapped', async ({ page }) => {
+  const focus = () => page.evaluate(() => { const a = document.activeElement; return a.id || a.tagName; });
+  const open = (hash, tap) => page.evaluate(([h, id]) => new Promise((done) => { addEventListener('hashchange', () => { if (id) document.getElementById(id).focus(); setTimeout(done, 200); }, { once: true }); location.hash = h; }), [hash, tap]);
+  await page.goto('/#about');
+  await open('#plus');
+  expect(await page.evaluate(() => { const a = document.activeElement; return [/^H[12]$/.test(a.tagName), a.closest('main').id]; })).toEqual([true, 'view-plus']);
+  await open('#about');
+  await open('#plus', 'bwIn');
+  expect(await focus()).toBe('bwIn');
+});
