@@ -20,10 +20,11 @@ self.addEventListener('activate', function (e) {
 function saved(req) {
   return caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit || req.mode !== 'navigate') { return hit || null; }
-    /* a page that was never opened with a signal: the app has the same things under #club and #captain (v140) */
+    /* a page that was never opened with a signal: the app has the same things under #club, #captain and #cancel (v140) */
     var p = new URL(req.url).pathname;
     if (/^\/club\//.test(p)) { return Response.redirect('/#club'); }
     if (/^\/captain\//.test(p)) { return Response.redirect('/#captain'); }
+    if (/^\/cancel\//.test(p)) { return Response.redirect('/#cancel'); }
     return caches.match('./index.html');
   });
 }

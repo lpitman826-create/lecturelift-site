@@ -64,8 +64,10 @@ async function handle(ev: any) {
     }
     const uid = o.client_reference_id; if (!uid) return; // not made from the site
     if (o.mode === "subscription") {
-      const sub = await stripe(`subscriptions/${o.subscription}`);
-      await upsert({ user_id: uid, status: statusOf(sub.status), plan: planOf(sub), current_period_end: iso(periodEnd(sub)), stripe_customer_id: o.customer, stripe_subscription_id: sub.id });
+      const sub = await stripe(`subscriptions/${o.subscription}`), cur = await getEnt(uid);
+      // Weeks left on a term pass are not lost when someone starts a plan: they are kept as free time next to it.
+      const left = cur?.plan === "term" && cur.status === "active" && cur.current_period_end > (cur.bonus_until ?? "") ? { bonus_until: cur.current_period_end } : {};
+      await upsert({ user_id: uid, status: statusOf(sub.status), plan: planOf(sub), current_period_end: iso(periodEnd(sub)), stripe_customer_id: o.customer, stripe_subscription_id: sub.id, ...left });
     } else if (o.mode === "payment" && o.payment_status === "paid") { // term pass
       // Never overwrite a running plan: if they already have Plus, the 12 weeks are added on top of what they have.
       const cur = await getEnt(uid), now = Date.now();
@@ -161,13 +163,15 @@ async function tell(ev: any) {
   } else return 0;
   return 1;
 }
-// Keep the words next to the Subscribe button on Stripe's own page the same as in notices.ts.
-async function buttons() {
+// Stripe's own pages: keep the words next to the Subscribe button the same as in notices.ts, and speak up if people can no longer cancel there.
+async function stripePages() {
   for (const p of (await stripe("payment_links?active=true&limit=100&expand[]=data.line_items")).data) {
     const price = p.line_items?.data?.[0]?.price; if (!price?.recurring || !price.unit_amount) continue;
     const words = buttonWords(planOf({ items: { data: [{ price }] } }), price.unit_amount, p.subscription_data?.trial_period_days ?? 0);
     if (p.custom_text?.submit?.message !== words) await stripe(`payment_links/${p.id}`, { "custom_text[submit][message]": words });
   }
+  const portal = (await stripe("billing_portal/configurations?is_default=true&limit=1")).data[0];
+  if (!portal?.active || !portal.features?.subscription_cancel?.enabled) throw new Error("cancelling is switched off in Stripe (Settings, Billing, Customer portal, Cancellations)");
 }
 // Once a day (started by the database, see tools/supabase-plan-emails-v140.sql): reminders, and anything that did not go out when it should have.
 async function everyDay() {
@@ -183,7 +187,7 @@ async function everyDay() {
   await each("list of plans", "subscriptions?expand[]=data.customer", (sub) => { plans++; return attempt(sub.id, () => notices(sub)); });
   const since = Math.floor(Date.now() / 1000) - 3 * 86400;
   await each("list of events", `events?types[]=checkout.session.completed&types[]=customer.subscription.deleted&created[gte]=${since}`, (ev) => attempt(ev.data.object.id, () => tell(ev)));
-  await attempt("words by the pay button", buttons);
+  await attempt("Stripe pages", stripePages);
   if (failed.length) await attempt("telling you", async () => {
     const day = ukDay(Date.now() / 1000), text = `These did not work today. The next try is tomorrow morning.\n\n${failed.join("\n")}\n`;
     await send(`failed:${day}`, "failed", null, day, ME, { subject: `LectureLift: ${failed.length} plan email${failed.length > 1 ? "s" : ""} didn’t go out`, text, html: `<pre>${text}</pre>` });
