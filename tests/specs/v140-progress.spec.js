@@ -296,8 +296,10 @@ test('body weights are in the backup code but never in the account copy, and sig
   await page.evaluate(() => document.getElementById('appOut').click());
   await expect(page.locator('body')).toContainText('Your body weight log is only on this device');
   expect(await page.evaluate(() => !!localStorage.getItem('ll-auth-v1'))).toBe(true);
+  await page.evaluate(() => { window.beforeSignOut = true; });
   await page.getByRole('button', { name: 'Sign out anyway' }).click();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1'))).toBeNull();
+  // signed out, and the page has opened again
+  await expect.poll(() => page.evaluate(() => [localStorage.getItem('ll-auth-v1'), !!window.beforeSignOut, document.readyState]).catch(() => null)).toEqual([null, false, 'complete']);
   // the code brings it back, joined to anything already here
   await page.goto('/#plus');
   await page.evaluate(() => localStorage.setItem('lecturelift-body-v1', JSON.stringify([['2026-12-01', 73]])));

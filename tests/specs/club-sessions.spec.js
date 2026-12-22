@@ -54,7 +54,7 @@ test('a coach adds a session, sees who has not replied and copies a weekly summa
   await row.locator('button:has-text("Nudge those who haven")').click();
   await expect(txt).toHaveValue(/Reminder: Pitch training on .* at Pitch 3\. .*Priya/);
   await row.locator('button:has-text("Replies this season")').click();
-  await expect(row).toContainText('Tom: 8 of 10');
+  await expect(row).toContainText('Tom: in for 8 of 10 sessions');
   await row.locator('button:has-text("Delete session")').click();
   await row.locator('button:has-text("Tap again to confirm")').click();
   await expect.poll(() => state.deleted).toBe(true);

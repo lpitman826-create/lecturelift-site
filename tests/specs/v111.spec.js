@@ -96,13 +96,12 @@ test('@quick blog visits count once per visit, and blog readers carry src blog i
   await page.route('**/rest/v1/rpc/track_event', r => { calls.push(JSON.parse(r.request().postData())); r.fulfill({ status: 204, body: '' }); });
   await page.route('https://app.trysoro.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await page.goto('/blog/');
-  await page.waitForTimeout(300);
+  await expect.poll(() => calls).toEqual([{ p_event: 'visit', p_src: 'blog-page' }]);
   await page.reload();
   await page.waitForTimeout(300);
-  expect(calls).toEqual([{ p_event: 'visit', p_src: 'blog-page' }]);
+  expect(calls).toHaveLength(1);
   await page.click('a.back');
-  await page.waitForTimeout(400);
-  expect(calls.slice(1)).toEqual([{ p_event: 'visit', p_src: 'blog' }]);
+  await expect.poll(() => calls.slice(1)).toEqual([{ p_event: 'visit', p_src: 'blog' }]);
 });
 
 test('quick start and its messages read in Welsh', async ({ page }) => {

@@ -214,8 +214,8 @@ test('a free account that taps a Plus feature sees the term pass price', async (
 });
 
 test('the plan-to-Plus card and the Terms match what is on sale', async ({ page }) => {
-  await sale(page, 'off'); await page.goto('/#home');
-  await page.evaluate(() => { document.getElementById('plusCard').hidden = false; });
+  await sale(page, 'off'); await page.goto('/#planner');
+  await page.click('#startBar [data-qsday="1"]'); await page.click('#qsGo');   // the card shows after a first plan
   await expect(page.locator('#pcTerm')).toBeVisible();
   await expect(page.locator('#pcMonth')).toBeHidden();
   await expect(page.locator('#plusCard .pc-sub:visible')).toHaveText('One payment for 12 weeks of Plus, with nothing to cancel.');

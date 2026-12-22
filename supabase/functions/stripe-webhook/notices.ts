@@ -7,7 +7,7 @@
 //   - a notice on the day a yearly plan renews: 14 more days to cancel with a refund              -> renewed()
 //   - a confirmation within 24 hours when someone cancels                                         -> ended()
 // Nothing in this file talks to the outside world, so tests/specs/v140-emails.spec.js can run it with any date.
-// If you change the days below, change the payment page, the Terms and the cancel page in index.html to match (tests/specs/v140-subs.spec.js compares them).
+// If you change the days below, change the payment page, the Terms and the cancel page in index.html to match (tests/specs/v140-plans.spec.js compares them).
 
 export const SITE = "https://lecturelift.co.uk", CANCEL = SITE + "/cancel", HELLO = "hello@lecturelift.co.uk";
 const OWNER = "Lewis James Pitman, trading as LectureLift";
