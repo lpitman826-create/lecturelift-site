@@ -57,6 +57,8 @@ try{
 /* ===== LectureLift launch switches. At launch, change ONLY this block. =====
    accounts.mode  'local' = no accounts, the site keeps its device-only profile (today).  'supabase' = real accounts.
    accounts.url / anonKey = Supabase > Settings > API: Project URL and the "anon public" key (safe to put here). NEVER the service_role key.
+   accounts.google   The Client ID of our Google sign-in, ending in .apps.googleusercontent.com (safe to put here; its secret is NOT, that only goes in Supabase).
+                  '' = no "Continue with Google" button. Turn Google on in Supabase > Authentication > Providers with the same Client ID first.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
    plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
@@ -67,7 +69,7 @@ try{
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   business: { address: 'CF38 2EQ, United Kingdom' },
-  accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
+  accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
   plus: { mode: 'supabase', subs: 'off', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
@@ -180,6 +182,24 @@ window.LL_CONFIG = window.LL_CONFIG || {
   var AKEY = 'll-auth-asked-v1';
   function markAsked(){ try{ localStorage.setItem(AKEY, String(Date.now())); }catch(e){} }
 
+  // v141 "Continue with Google". This page sends the person to Google, and Google sends them back here with a signed note (id_token) saying who they are.
+  // The note only counts if it answers a question asked on this device in the last 15 minutes (state). Supabase then checks that Google made it, for us, for that question (nonce).
+  // It is taken out of the address at once, before anything else on the page can see it.
+  var GKEY = 'll-google-v1', gback = null;
+  (function(){
+    var h = location.hash.slice(1); if (!/(^|&)state=/.test(h) || !/(^|&)(id_token|error)=/.test(h)) return;
+    gback = new URLSearchParams(h); try{ history.replaceState(null, '', location.pathname + location.search + '#login'); }catch(e){}
+  })();
+  function hex(a){ return Array.prototype.map.call(new Uint8Array(a), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function random(){ return hex(crypto.getRandomValues(new Uint8Array(24))); }
+  function claims(jwt){ try{ return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), function(c){ return c.charCodeAt(0); }))) || {}; }catch(e){ return {}; } }
+  // Google blocks its page inside the browsers of other apps (Instagram, TikTok and so on) and may do so in an iPhone home-screen app. There, people use their email.
+  function googleCan(){
+    var u = navigator.userAgent || '';
+    return !!(window.crypto && crypto.subtle && window.TextEncoder) && !navigator.standalone &&
+      !/Instagram|FBA[NV]|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|LinkedInApp|; wv\)/i.test(u) && !(/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u));
+  }
+
   // v139 offline: club data you have seen is kept on this phone and shown when there is no signal;
   // a few small changes (I'm in / can't make it, coach day notes, coach message) are kept and sent when the signal returns.
   var OC_READ = /^(my_squad_sessions|squad_attendance|squad_history|get_partner|my_club_plus)$/;
@@ -268,6 +288,30 @@ window.LL_CONFIG = window.LL_CONFIG || {
     signIn: function(email, password){
       return needConfig() || api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: String(email).trim(), password: password } })
         .then(function(b){ writeSession(fromAuth(b)); return { status: 'signed_in' }; });
+    },
+    // 'on' = show the button, 'no' = set up, but not possible in this browser, '' = not set up.
+    google: function(){ return configured() && CFG.google ? (googleCan() ? 'on' : 'no') : ''; },
+    googleStart: function(){
+      var n = random(), st = random();
+      return needConfig() || crypto.subtle.digest('SHA-256', new TextEncoder().encode(n)).then(function(d){
+        localStorage.setItem(GKEY, JSON.stringify({ n: n, s: st, t: Date.now() }));
+        location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CFG.google, redirect_uri: location.origin + '/', response_type: 'id_token',
+          scope: 'openid email profile', nonce: hex(d), state: st, prompt: 'select_account' }));
+      });
+    },
+    // What Google sent back with this page, once.
+    googleBack: function(){ var b = gback; gback = null; return b; },
+    googleFinish: function(p){
+      var w = null; try{ w = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); }catch(e){}
+      if (!w || w.s !== p.get('state') || Date.now() - w.t > 9e5) return Promise.reject(fail('google', 'That Google sign-in ran out. Tap “Continue with Google” to try again.'));
+      if (!p.get('id_token')) return Promise.reject(fail('google', p.get('error') === 'access_denied' ? 'You’re not signed in. Tap “Continue with Google” to try again, or use your email.' : 'Google couldn’t sign you in. Try again, or use your email.'));
+      var c = claims(p.get('id_token')), first = String(c.given_name || c.name || '').trim().split(/\s+/)[0].slice(0, 30);
+      return needConfig() || api('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'google', id_token: p.get('id_token'), nonce: w.n } }).then(function(b){
+        var s = fromAuth(b), named = !!(s && s.name); if (!s) throw fail('server');
+        if (!named) s.name = first;
+        writeSession(s); if (!named && first) A.setName(first).catch(function(){});      // a new account: the first name Google gave
+        return { status: 'signed_in' };
+      }).catch(function(e){ throw e.code === 'offline' || e.code === 'rate_limit' ? e : fail('google', 'Google couldn’t sign you in. Try again, or use your email.'); });
     },
     signOut: function(){
       var t = S && S.access_token; OC.clear(); writeSession(null);                       // sign out locally first, always
@@ -2305,6 +2349,19 @@ h3+.set-l{margin-top:.9rem}
 label:has(> #remMins){flex-wrap:wrap}
 .plusmine > a{display:inline-flex; align-items:center; min-height:44px; font-weight:600}
 
+/* a label sits nearer to its own box than to the one above */
+.txt + .per:not(.chk),.fold > .plan-sub + .per{margin-top:.9rem}
+
+/* ---------- Continue with Google: Google's own colours and G, whatever the club colours are ---------- */
+.gsi,.gsi-no,.g-only{display:none}
+.g-on .g-only,.g-on .gsi,.g-no .g-only,.g-no .gsi-no{display:revert}
+.gbtn{display:flex; align-items:center; justify-content:center; gap:.65rem; width:100%; min-height:3.1rem; margin:.35rem 0 0; padding:.6rem .9rem; border:1px solid #747775; border-radius:999px; background:#fff; background:light-dark(#fff,#131314); color:#1f1f1f; color:light-dark(#1f1f1f,#e3e3e3); font:inherit; font-weight:600; cursor:pointer}
+.gbtn svg{flex:none; width:1.25rem; height:1.25rem}
+.gbtn:hover{box-shadow:0 1px 4px rgba(31,31,31,.25)}
+.gbtn[aria-busy="true"]{opacity:.6}
+.gor{display:flex; align-items:center; gap:.8rem; margin:1.1rem 0 .9rem; color:var(--muted)}
+.gor::before,.gor::after{content:""; flex:1; border-top:1px solid var(--line)}
+
 /* ---------- Clubs: with a squad, the squad comes first ---------- */
 #view-club[data-own] > .about-top,#view-club:not([data-own]) > .sq-end,#view-club[data-wait] > :is(.about-top,.auth,.sq-end){display:none}
 #view-club[data-own] .sq-intro,#view-club[data-own][data-role="coach"] :is(#clubOut,#clPitch,#clubCapt),#view-club[data-own] #clubIn:not([data-col]){display:none}
@@ -2363,7 +2420,7 @@ label:has(> #remMins){flex-wrap:wrap}
 .sq-tools .srv{display:block!important}
 .sq-tools #fwPick:empty{display:none!important}
 .sess-add{margin-top:.9rem; padding:1rem; border:1.5px solid var(--card-bd); border-radius:.75rem; background:var(--surface)}
-.sess-f{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25rem),1fr)); gap:0 .75rem}
+.sess-f{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25rem),1fr)); gap:.6rem .75rem}
 .sess-f > *{min-width:0}
 .sess-f .wide{grid-column:1/-1}
 .sess-add .btnrow{margin-top:.9rem}
@@ -2966,6 +3023,7 @@ label:has(> #remMins){flex-wrap:wrap}
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
+      <p class="g-only">If you choose “Continue with Google”, Google tells us your name, your email address and the address of your profile picture. We use your first name and your email address, as above. The picture’s address is stored with your login, but we don’t show or use it. We never see your Google password, and we can’t see anything else in your Google account. Google knows that you signed in to LectureLift, and handles that under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
       <p>This is stored with our database and login provider, <strong>Supabase</strong>, which stores it on servers in Ireland (the EU). Your password is handled by Supabase’s login service and is stored in scrambled form, so we never see it. A small login token is kept in your browser so you stay logged in. It is strictly necessary for the account to work, and it is not used for tracking.</p>
       <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly, yearly, a term pass or a club plan, and when it renews or ends, so we know to switch Plus on for you.</p>
       <p class="plusonly subsonly">We also email you about what you bought: the details when you sign up, reminders before payments, and a confirmation when you cancel. The law says we must send these, so they are not marketing. We keep a copy, with the date we sent it.</p>
@@ -3005,6 +3063,7 @@ label:has(> #remMins){flex-wrap:wrap}
       <li class="plusonly"><strong>Stripe</strong>, if you buy Plus. Stripe takes your payment and tells us whether it went through.</li>
       <li><strong>Instagram (Meta)</strong>, only if you follow our link to Instagram.</li>
       <li><strong>Google</strong>, for the early-list form, and only if you open it. If you tap “Add to Google Calendar”, the session details you choose are passed to Google Calendar.</li>
+      <li class="g-only"><strong>Google</strong>, if you choose “Continue with Google” to sign in, as described above.</li>
       <li><strong>Our hosting provider</strong>, as described above.</li>
       <li><strong>Cloudflare</strong>, which counts visits for us without cookies, as described above.</li>
       <li><strong>HeyCatch</strong>, which counts page views and taps for us without cookies, as described above.</li>
@@ -4514,6 +4573,11 @@ label:has(> #remMins){flex-wrap:wrap}
     </div>
     <div class="pcard cloudonly" id="cpLogin" hidden>
       <h3>Log in</h3>
+      <div class="gsi">
+        <button type="button" class="gbtn" data-google><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+        <p class="plan-note">By continuing you agree to the <a href="#terms">Terms</a> and have read the <a href="#privacy">Privacy policy</a>.</p>
+        <p class="gor"><span>or use your email</span></p>
+      </div>
       <form id="cpLoginForm" novalidate>
         <label class="per" for="cpLiEmail">Email</label>
         <input type="email" id="cpLiEmail" class="txt" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
@@ -4523,11 +4587,17 @@ label:has(> #remMins){flex-wrap:wrap}
         <p class="plan-note" id="cpLiMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpLiGo">Log in</button><button type="button" class="btn ghost" id="cpLiResend" hidden>Send a new link</button><button type="button" class="linkbtn" id="cpForgot">Forgot your password?</button></div>
       </form>
+      <p class="plan-note gsi-no">Joined with Google? Tap “Forgot your password?” to choose a password, then log in with your email.</p>
       <p class="plan-note">New here? <a href="#signup">Create an account</a>. Running a club? See <a href="#club">club mode</a>.</p>
     </div>
 
     <div class="pcard cloudonly" id="cpSignup" hidden>
       <h3>Create your account</h3>
+      <div class="gsi">
+        <button type="button" class="gbtn" data-google><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+        <p class="plan-note">By continuing you agree to the <a href="#terms">Terms</a> and have read the <a href="#privacy">Privacy policy</a>.</p>
+        <p class="gor"><span>or use your email</span></p>
+      </div>
       <form id="cpSignupForm" novalidate>
         <label class="per" for="cpSuName">First name</label>
         <input type="text" id="cpSuName" class="txt" maxlength="30" autocomplete="given-name" placeholder="Your first name">
@@ -9228,6 +9298,7 @@ label:has(> #remMins){flex-wrap:wrap}
   function status(msg){ var e = $('acctSync'); if (e) e.textContent = msg; hide('acctPickBox', !syncMode); }
 
   document.documentElement.classList.add('cloud');
+  if (A.google()) document.documentElement.classList.add('g-' + A.google());
 
   // ---------- login / sign-up / reset panels ----------
   function tab(){ var b = document.querySelector('.chip[data-tab][aria-pressed="true"]'); return b ? b.getAttribute('data-tab') : 'login'; }
@@ -9372,7 +9443,7 @@ label:has(> #remMins){flex-wrap:wrap}
     var em = $('cpLiEmail').value.trim(), pw = $('cpLiPass').value;
     if (!em || !pw){ say('cpLiMsg', 'Please type your email and password.'); bad(!em ? 'cpLiEmail' : 'cpLiPass', 'cpLiMsg'); return; }
     say('cpLiMsg', ''); busy('cpLiGo', true);
-    A.signIn(em, pw).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); if (err.code === 'unconfirmed') hide('cpLiResend', false); }).then(function(){ busy('cpLiGo', false); });
+    A.signIn(em, pw).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.code === 'bad_login' && A.google() === 'on' ? 'That email and password do not match. If you joined with Google, tap “Continue with Google”.' : err.message); if (err.code === 'unconfirmed') hide('cpLiResend', false); }).then(function(){ busy('cpLiGo', false); });
   });
   if ($('cpForgot')) $('cpForgot').addEventListener('click', function(){ resetMode = true; var v = $('cpLiEmail').value.trim(); if (v) $('cpRsEmail').value = v; panels(); $('cpRsEmail').focus(); });
   if ($('cpRsBack')) $('cpRsBack').addEventListener('click', function(){ resetMode = false; panels(); });
@@ -9384,6 +9455,24 @@ label:has(> #remMins){flex-wrap:wrap}
     A.resetPassword(em).then(function(){ say('cpRsMsg', 'If there is an account for that email, we have sent a link to reset your password. Check your inbox.', true); })
       .catch(function(err){ say('cpRsMsg', err.message); }).then(function(){ busy('cpRsGo', false); });
   });
+
+  // ---------- Continue with Google (v141) ----------
+  var gBtns = document.querySelectorAll('[data-google]');
+  function gBusy(on){ Array.prototype.forEach.call(gBtns, function(b){ b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false'); }); }
+  Array.prototype.forEach.call(gBtns, function(b){
+    b.addEventListener('click', function(){
+      gBusy(true);
+      A.googleStart().catch(function(){ gBusy(false); say(tab() === 'signup' ? 'cpSuMsg' : 'cpLiMsg', 'Google couldn’t sign you in. Try again, or use your email.'); });
+    });
+  });
+  window.addEventListener('pageshow', function(e){ if (e.persisted) gBusy(false); });      // they pressed Back on Google's page
+  function googleBack(){
+    var p = A.googleBack(); if (!p) return false;
+    if (A.session()) return false;                 // already signed in here
+    window.LLUpgrade = true; go('#login'); gBusy(true); say('cpLiMsg', 'Signing you in…', true);
+    A.googleFinish(p).then(function(){ say('cpLiMsg', ''); return afterSignIn(); }).catch(function(err){ say('cpLiMsg', err.message); }).then(function(){ gBusy(false); });
+    return true;
+  }
 
   // ---------- sign up ----------
   if ($('cpSignupForm')) $('cpSignupForm').addEventListener('submit', function(e){
@@ -9741,7 +9830,7 @@ label:has(> #remMins){flex-wrap:wrap}
   window.addEventListener('hashchange', function(){ authHash(); });   // an email link opened in a tab that is already on the site
   // ---------- start ----------
   panels(); paintAcct();
-  if (!authHash()){ startupSync(); if (live && A.session()) P.refresh(); runSuccess(); }
+  if (!authHash() && !googleBack()){ startupSync(); if (live && A.session()) P.refresh(); runSuccess(); }
 })();
 </script>
 

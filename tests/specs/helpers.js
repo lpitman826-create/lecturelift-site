@@ -1,4 +1,5 @@
 // Shared helpers: collect page errors, set up a free profile on the device, and a fake Supabase for account tests.
+const crypto = require('crypto');
 const { expect } = require('@playwright/test');
 
 function watchErrors(page) {
@@ -49,6 +50,12 @@ async function mockAccounts(context, state) {
       if (!usr || usr.password !== body.password) return json({ error_description: 'Invalid login credentials', error_code: 'invalid_credentials' }, 400);
       return json(session(usr));
     }
+    if (u.includes('/auth/v1/token?grant_type=id_token')) {      // Google's note: like Supabase, only take it if it was made for the question this page asked (nonce)
+      const c = JSON.parse(Buffer.from(body.id_token.split('.')[1], 'base64url').toString());
+      if (body.provider !== 'google' || c.nonce !== crypto.createHash('sha256').update(body.nonce).digest('hex')) return json({ msg: 'Nonces mismatch', error_code: 'validation_failed' }, 400);
+      const usr = state.users[c.email] = state.users[c.email] || { id: 'uid-' + (Object.keys(state.users).length + 1), email: c.email, name: '', meta: { full_name: c.name, avatar_url: c.picture } };
+      return json(session(usr));
+    }
     if (u.includes('/auth/v1/token?grant_type=refresh_token')) {
       state.refreshes++;
       const r = state.refresh ? await state.refresh(body) : null;
@@ -95,6 +102,19 @@ async function signOut(page) {
 // the site's own settings, with the plans that renew on sale, off sale or on sale until a day
 const onSale = (page, v) => page.addInitScript((subs) => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = subs; c = x; } }); }, v);
 
+// "Continue with Google", switched on for a test, with a stand-in for Google's own page: it notes what we asked for and sends the person straight back.
+// person: what Google says about them, or null for someone who taps Cancel. Returns the list of questions asked.
+async function withGoogle(page, context, person = {}) {
+  const asked = [], b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  await page.addInitScript(() => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.accounts.google = 'test-1.apps.googleusercontent.com'; c = x; } }); });
+  await context.route(/accounts\.google\.com\//, (route) => {
+    const q = Object.fromEntries(new URL(route.request().url()).searchParams); asked.push(q);
+    const note = b64({ alg: 'RS256' }) + '.' + b64(Object.assign({ iss: 'https://accounts.google.com', aud: q.client_id, nonce: q.nonce, email: 'sian@example.com', name: 'Siân Rees', given_name: 'Siân', picture: 'https://example.com/p.jpg' }, person)) + '.sig';
+    route.fulfill({ status: 302, headers: { location: q.redirect_uri + '#' + (person ? 'id_token=' + note : 'error=access_denied') + '&state=' + q.state } });
+  });
+  return asked;
+}
+
 const WED = '2026-12-02T11:20:00';                      // a Wednesday in term time, just before a gym session
 // lectures: Mon 9-11, Tue 10-12, Wed 9-12, Thu 9-10 and 11-13, Fri 10-12. Gym Mon Wed Fri, runs Tue Thu.
 const LECT = Array.from({ length: 7 }, () => Array(16).fill(0));
@@ -133,4 +153,4 @@ async function samsWeek(page, context, opt = {}) {
   return state;
 }
 
-module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek };
+module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle };
