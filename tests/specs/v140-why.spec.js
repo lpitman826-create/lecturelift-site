@@ -27,8 +27,8 @@ for (const other of [false, true]) {
     // a plan made before signing up
     await page.evaluate(() => { window.LL.setup({ goal: 'fitter', gym: [0, 3], run: [5] }); const o = window.LL.exportData(); o.main.lect[0][3] = 1; o.main.lect[2][7] = 2; o.main.when = 'pm'; window.LL.importData(o); });
     await page.goto('/#checkout');
-    await page.click('#coTerm');
     await expect(page.locator('#coPay')).toHaveText('Make a free account to continue');
+    if (await page.locator('#coTerm').isVisible()) await page.click('#coTerm');   // with only the term pass on sale there is nothing to choose
     await page.click('#coPay');
     await expect(page).toHaveURL(/#signup$/);
     await expect(page.locator('#cpSignup')).toBeVisible();
