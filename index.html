@@ -3974,7 +3974,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <div class="pcard cloudonly" id="cpSync" hidden>
       <h3>Which plan should we keep?</h3>
-      <p class="plan-sub">This device has a plan, and your account has a different one saved. Pick the one you want to use. The other one will be replaced.</p>
+      <p class="plan-sub">This device has a plan, and your account has a different one saved. Pick the one you want to use. The other timetable will be replaced, but weights and finished weeks from both are kept.</p>
       <div class="actions"><button type="button" class="btn" id="cpUseCloud">Use the plan from my account</button><button type="button" class="btn ghost" id="cpUseHere">Keep the plan on this device</button></div>
       <p class="plan-note" id="cpSyMsg" role="alert" hidden></p>
     </div>
@@ -4428,11 +4428,26 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       return idx;
     }
 
-    // Place gym sessions and runs in free slots, with optional rest-day rules
+    // v140: a tick belongs to the session you did, not to the hour. If a lecture (or anything else) now covers that hour, the tick moves to the next free hour that day.
+    function settleTicks(){
+      Object.keys(done).forEach(function(k){
+        var q=k.split(':'), d=+q[0], s=+q[1], v=lect[d]?lect[d][s]:undefined, to=-1;
+        if(v===undefined){ delete done[k]; return; }
+        if((v===0 || (v===4 && q[2]==='g')) && !(q[2]==='r' && done[d+':'+s+':g'])) return;
+        order().some(function(i){ if(lect[d][i]===0 && !done[d+':'+i+':g'] && !done[d+':'+i+':r']){ to=i; return true; } return false; });
+        if(to<0) return;   // not one free hour left that day: the tick waits, and comes back when there is room
+        var nk=d+':'+to+':'+q[2];
+        delete done[k]; done[nk]=true;
+        if(prevDone && prevDone[k]){ delete prevDone[k]; prevDone[nk]=1; }   // it is not a new tick, so no second "Week complete"
+        if(selSess===k) selSess=nk;
+      });
+    }
+    // Place gym sessions and runs in free slots, with optional rest-day rules.
+    // Sessions already ticked off stay where they are, whatever changes around them. ahead=true plans the coming weeks instead (reminders), where nothing is done yet.
     var skips={g:{},r:{}};
     try{ var sk0=JSON.parse(localStorage.getItem('ll-skips-v1')||'null'); if(sk0 && sk0.g && sk0.r){ skips=sk0; } }catch(eSk){}
     function saveSkips(){ try{ localStorage.setItem('ll-skips-v1',JSON.stringify(skips)); }catch(eSk2){} }
-    function place(){
+    function place(ahead){
       var blank=function(){return lect.map(function(d){return d.map(function(){return 0;});});};
       var gym=blank(), run=blank(), chosen=[], runs=[], missed=[], missedRuns=[], rested=[], recovery={};
       var hasMatch=lect.map(function(row){ return row.indexOf(3)>-1; });
@@ -4445,16 +4460,22 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           if(hasMatch[prev] && !hasMatch[di]){ recovery[di]=true; }
         }
         var wantGym=!!train[di], wantRun=!!runDays[di];
-        // A gym session the person put in a slot themselves (mark 4) always stays where they put it.
-        var pins=[]; row.forEach(function(v,k){ if(v===4){ pins.push(k); } });
-        if(pins.length){ wantGym=false; why=''; }
-        if((wantGym||wantRun) && why){
-          rested.push({d:di, why:why});
-          gymStreak=0;
-          return;
-        }
+        // A gym session the person put in a slot themselves (mark 4) always stays where they put it, and so does anything already done.
+        var pins=[], own4=false, didRun=[];
+        row.forEach(function(v,k){
+          if(v===4){ own4=true; pins.push(k); }
+          else if(v===0 && !ahead && done[di+':'+k+':g']){ wantGym=false; pins.push(k); }
+          else if(v===0 && !ahead && done[di+':'+k+':r']){ wantRun=false; didRun.push(k); }
+        });
+        if(own4){ wantGym=false; why=''; }
         var s=-1, r=-1, gymPlaced=false;
         pins.forEach(function(k){ gym[di][k]=1; chosen.push([di,k]); gymPlaced=true; });
+        didRun.forEach(function(k){ run[di][k]=1; runs.push([di,k]); });
+        if((wantGym||wantRun) && why){
+          rested.push({d:di, why:why});
+          gymStreak=gymPlaced?gymStreak+1:0;
+          return;
+        }
         if(wantGym){
           if(smart && gymStreak>=2){
             rested.push({d:di, why:'rest day after two gym days in a row'});
@@ -4548,11 +4569,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function pl(n,w){ return n+' '+w+(n===1?'':'s'); }
 
     function render(){
+      settleTicks();
       var p=place();
       var all=buildItems(p);
-      var doneKeys={};
-      all.forEach(function(x){ doneKeys[x.key]=true; });
-      Object.keys(done).forEach(function(k){ if(!doneKeys[k]){ delete done[k]; } });
 
       times.forEach(function(t,si){
         days.forEach(function(d,di){
@@ -5180,15 +5199,19 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     setTimeout(paintPlusCard,700);
     // Remember this visitor's week in their own browser only
     function save(){
-      try{ if(window.LLTrackOnce && sample && JSON.stringify(lect)!==JSON.stringify(sample)) LLTrackOnce('plan_built'); }catch(eT){}
+      var own=sample && JSON.stringify(lect)!==JSON.stringify(sample) && lect.some(function(r){ return r.some(function(v){ return v>0; }); });   // v140: an empty week isn't a timetable yet
+      try{ if(window.LLTrackOnce && own) LLTrackOnce('plan_built'); }catch(eT){}
       /* v110: once per device, offer a free account right after the first real plan (cloud sites only, never if already signed in) */
       try{
-        if(sample && JSON.stringify(lect)!==JSON.stringify(sample) && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
+        if(own && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
           localStorage.setItem('ll-signup-nudge-v1','1');
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },8000);   // v130: wait until the plan-ready toast has gone, so two toasts never overlap
         }
       }catch(eN){}
       try{ paintPlusCard(); paintSaveCard(); }catch(eP){}
+      writeWeek();
+    }
+    function writeWeek(){
       try{
         localStorage.setItem(KEY, JSON.stringify({lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, done:done, mate:mate, gymProg:gymProg, runProg:runProg}));
       }catch(e){}
@@ -5198,17 +5221,19 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         return Array.isArray(r) && r.length===times.length && r.every(function(v){ return v===0||(v>=1&&v<=max&&v%1===0); });
       });
     }
+    // v140: true and false count as well. The starter quiz used to save its days that way, so they were dropped on the next visit.
     function validFlags(a){
-      return Array.isArray(a) && a.length===days.length && a.every(function(v){ return v===0||v===1; });
+      return Array.isArray(a) && a.length===days.length && a.every(function(v){ return v===0||v===1||v===true||v===false; });
     }
+    function flags(a){ return a.map(function(v){ return v?1:0; }); }
     function own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }
     function cleanState(s){
       var o={};
       if(!s || typeof s!=='object') return o;
       if(validWeek(s.lect,4)) o.lect=s.lect.map(function(r){return r.slice();});
       if(s.goal==='muscle'||s.goal==='fitter'||s.goal==='sport') o.goal=s.goal;
-      if(validFlags(s.train)) o.train=s.train.slice();
-      if(validFlags(s.runDays)) o.runDays=s.runDays.slice();
+      if(validFlags(s.train)) o.train=flags(s.train);
+      if(validFlags(s.runDays)) o.runDays=flags(s.runDays);
       if(['any','am','mid','pm','eve'].indexOf(s.when)>-1) o.when=s.when;
       if([30,45,60].indexOf(s.len)>-1) o.len=s.len;
       if([20,30,45,60].indexOf(s.runLen)>-1) o.runLen=s.runLen;
@@ -5308,6 +5333,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         if(sb && sb.scrollIntoView){ try{ sb.scrollIntoView({block:'start', behavior:'smooth'}); }catch(err){ try{ sb.scrollIntoView(true); }catch(err2){} } }
         return;
       }
+      if(lect[d][s]===4 && mark===4) delete done[d+':'+s+':g'];   // v140: taking out your own session takes its tick with it
       lect[d][s]=(lect[d][s]===mark)?0:mark;
       render();
     });
@@ -5439,17 +5465,22 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       });
     });
 
+    // v140: put another timetable in. Ticks for real sessions stay; ticks made while trying the example week go. Returns the Undo, which puts both back.
+    function swapWeek(next){
+      var prev=lect.map(function(r){return r.slice();}), ticks=JSON.parse(JSON.stringify(done));
+      if(JSON.stringify(lect)===sampleLect) done={};
+      lect=next;
+      return function(){ lect=prev; done=ticks; render(); };
+    }
     document.getElementById('clr').addEventListener('click',function(){
-      var prev=lect.map(function(r){return r.slice();});
-      lect=emptyWeek();
+      var undo=swapWeek(emptyWeek());
       render();
-      showToast('Week cleared.',function(){ lect=prev; render(); });
+      showToast('Week cleared.',undo);
     });
     document.getElementById('rst').addEventListener('click',function(){
-      var prev=lect.map(function(r){return r.slice();});
-      lect=sample.map(function(r){return r.slice();});
+      var undo=swapWeek(sample.map(function(r){return r.slice();}));
       render();
-      showToast('Example week restored.',function(){ lect=prev; render(); });
+      showToast('Example week restored.',undo);
     });
     // v111: quick start for new visitors. Pick lecture days and mornings/afternoons, and one tap builds the week.
     (function(){
@@ -5464,14 +5495,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         each.call(dayBtns,function(b){ if(b.getAttribute('aria-pressed')==='true'){ picked.push(+b.getAttribute('data-qsday')); } });
         each.call(whenBtns,function(b){ if(b.getAttribute('aria-pressed')==='true'){ w=b.getAttribute('data-qswhen'); } });
         if(!picked.length){ if(msg){ msg.textContent='Pick at least one day.'; msg.hidden=false; } return; }
-        var prev=lect.map(function(r){return r.slice();});
-        lect=emptyWeek();
+        var undo=swapWeek(emptyWeek());
         picked.forEach(function(d){ (SLOTS[w]||SLOTS.both).forEach(function(si){ lect[d][si]=1; }); });
         try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
         box.hidden=true;
         viewMode='week'; applyView();   // v130: show the whole week they just built, not one day
         var vb=el('summary'); vb=vb&&vb.previousElementSibling; if(vb && vb.scrollIntoView){ vb.scrollIntoView({block:'start'}); }   // v120: land on the plan itself, not the grid
-        showToast('Your plan is ready. Tap a Gym or Run slot to see the session.',function(){ lect=prev; render(); });
+        showToast('Your plan is ready. Tap a Gym or Run slot to see the session.',undo);
       });
     })();
     // ---- Import lectures from a calendar (.ics) file. Read in the browser only. ----
@@ -5547,14 +5577,18 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         }
         return {m:m,n:n};
       }
+      // v140: the next ordinary week. That is the first one with at least 60% as many events as the busiest week, so one lone event in the holidays isn't taken for the timetable.
       function pick(evs){
-        var m0=mondayOf(new Date()), offs=[0], i;
-        for(i=1;i<=30;i++){ offs.push(i); } for(i=1;i<=30;i++){ offs.push(-i); }
-        for(i=0;i<offs.length;i++){
-          var mon=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+7*offs[i]), r=weekSlots(evs,mon);
-          if(r.n>0){ r.mon=mon; return r; }
+        var m0=mondayOf(new Date());
+        function scan(dir){
+          var list=[], top=0, i, mon, r;
+          for(i=(dir>0?0:1);i<=30;i++){
+            mon=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+7*i*dir); r=weekSlots(evs,mon); r.mon=mon;
+            list.push(r); if(r.n>top) top=r.n;
+          }
+          return top?list.filter(function(x){ return x.n>=top*0.6; })[0]:null;
         }
-        return null;
+        return scan(1)||scan(-1);
       }
       function say(t){ msg.textContent=t; }
       inp.addEventListener('change',function(){
@@ -5568,27 +5602,27 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           if(!res.any){ say('That does not look like a calendar file. Choose a file that ends in .ics.'); return; }
           var w=pick(res.evs);
           if(!w){ say('I could not find any timed events in that file, within a few weeks of today. All-day events are skipped.'); return; }
-          var prev=lect.map(function(r){ return r.slice(); }), marked=0;
-          lect=lect.map(function(r,d){ return r.map(function(v,h){
+          var marked=0, own=JSON.stringify(lect)===sampleLect?emptyWeek():lect;   // the example week's own commitments aren't this person's
+          var undo=swapWeek(own.map(function(r,d){ return r.map(function(v,h){
             if(v===2||v===3||v===4) return v;
             if(w.m[d][h]===1){ marked++; return 1; }
             return 0;
-          }); });
+          }); }));
           render();
           say('Imported '+w.n+(w.n===1?' event':' events')+' from the week of '+w.mon.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][w.mon.getMonth()]+': '+marked+(marked===1?' slot':' slots')+' marked as lectures. Other commitments and matches were kept.');
-          showToast('Lectures imported.',function(){ lect=prev; render(); say('Import undone.'); });
+          showToast('Lectures imported.',function(){ undo(); say('Import undone.'); });
         };
         rd.readAsText(f);
       });
     })();
     document.getElementById('newweek').addEventListener('click',function(){
-      var prevDone=JSON.parse(JSON.stringify(done));
+      var ticks=JSON.parse(JSON.stringify(done)), hist=plus.history.slice();
       var logged=recordWeek();
       done={};
       render();
       showToast(logged?'Week logged and ticks cleared.':'Ticks cleared.',function(){
-        done=prevDone;
-        if(logged){ plus.history.pop(); savePlus(); }
+        done=ticks;
+        if(logged){ plus.history=hist; savePlus(); }
         render();
       });
     });
@@ -5747,8 +5781,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           plus.weeks.splice(idx,1);
           savePlus(); renderWeeks();
         } else {
-          applyState(plus.weeks[idx].state);
-          done={};
+          applyState(plus.weeks[idx].state);   // the ticks stay: what you have done this week is still done
           st.textContent='Loaded "'+plus.weeks[idx].name+'". Open the planner to see it.';
           syncUI(); applyView(); progInfo();
           if(gymSel){ gymSel.value=gymProg; } if(runSel){ runSel.value=runProg; }
@@ -5773,7 +5806,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
     function icsStamp(d){ return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'T'+pad2(d.getHours())+pad2(d.getMinutes())+'00'; }
     function buildICS(mins,repeat){
-      var items=buildItems(place());
+      var items=buildItems(place(true));
       if(!items.length) return '';
       var now=new Date(), todayIdx=(now.getDay()+6)%7;
       var stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -5828,7 +5861,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(icsBtn){
       icsBtn.addEventListener('click',function(){
         var st=el('icsStatus'), list=el('gcList'), rep=!!el('remRepeat').checked;
-        var items=buildItems(place()), now=new Date();
+        var items=buildItems(place(true)), now=new Date();
         if(!items.length){ list.innerHTML=''; st.textContent='Nothing to add yet. Pick some training days in the planner first.'; return; }
         list.innerHTML=items.map(function(x){
           return '<li><span class="wk-name"><strong>'+days[x.d]+' '+times[x.s]+'</strong> '+esc(x.txt)+'</span> <a class="chip" target="_blank" rel="noopener" href="'+esc(gcalUrl(x,rep,now))+'">Add to Google Calendar</a></li>';
@@ -5880,7 +5913,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       c.hidden=false;
       var ti=(new Date().getDay()+6)%7;
       el('todayH').textContent='Today, '+fullDays[ti];
-      var dn=all.filter(function(x){return done[x.key];}).length, s=plusLocked()?0:streak();
+      var dn=all.filter(function(x){return done[x.key];}).length, s=streak();
       el('todayMeta').textContent=dn+' of '+all.length+' done this week'+(s>0?' · '+s+'-week streak':'');
       var ul=el('todayList'); ul.textContent='';
       var mine=all.filter(function(x){return x.d===ti;});
@@ -5917,22 +5950,50 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function rollWeek(){
       var cur=mondayIso(new Date()), prev=null;
       try{ prev=localStorage.getItem(WSK); }catch(e){}
-      if(prev && /^\d{4}-\d{2}-\d{2}$/.test(prev) && prev<cur){
+      if(okDay(prev) && prev<cur){
+        settleTicks();
         var c=currentStats(), had=Object.keys(done).length>0;
-        if(c.planned && c.done && !plusLocked()){
-          var pp=prev.split('-'), sun=new Date(+pp[0],+pp[1]-1,+pp[2]+6), sunIso=isoDate(sun), last=plus.history[plus.history.length-1];
-          if(!last || last.on<prev){
-            plus.history.push({on:sunIso, planned:c.planned, done:c.done, mins:c.mins});
-            plus.history=plus.history.slice(-52); savePlus();
-          }
-        }
+        // v140: kept for free accounts too. Until v139 their finished weeks were dropped here, so totals, milestones and the streak started again every Monday.
+        if(c.planned && c.done){ var pp=prev.split('-'); logWeek(isoDate(new Date(+pp[0],+pp[1]-1,+pp[2]+6)),c,true); }
         if(had){
-          done={};
+          done={}; writeWeek();
           rollMsg=c.planned?('Last week: '+c.done+' of '+c.planned+' sessions done. Fresh week started.'):'New week. Your ticks are cleared.';
         }
       }
       try{ localStorage.setItem(WSK,cur); }catch(e2){}
     }
+    // The Monday of the week a date is in, and one line of history for each week.
+    function weekOf(iso){ var q=iso.split('-'); return mondayIso(new Date(+q[0],+q[1]-1,+q[2])); }
+    // Put a week into the history. A week finished early with the button gets the sessions done after that added to it.
+    // rolled=true is the automatic Monday one: if that week was already closed on its Sunday (by this device or another), the fuller of the two is kept.
+    function addWeek(h,on,c,rolled){
+      var mon=weekOf(on), e={on:on, planned:c.planned, done:c.done, mins:c.mins};
+      return h.filter(function(x){
+        if(weekOf(x.on)!==mon) return true;
+        if(rolled && x.on===on){ if(x.done>e.done){ e=x; } }
+        else { e.planned=Math.max(e.planned,x.planned); e.done=Math.min(e.planned,e.done+x.done); e.mins+=x.mins; }
+        return false;
+      }).concat([e]).sort(function(a,b){ return a.on<b.on?-1:(a.on>b.on?1:0); }).slice(-52);
+    }
+    function logWeek(on,c,rolled){ plus.history=addWeek(plus.history,on,c,rolled); savePlus(); }
+    // v140: a page left open overnight, or a phone waking up, moves on to the new day, and on Monday to the new week.
+    var seenDay=isoDate(new Date());
+    function dayTick(){
+      var now=isoDate(new Date()); if(now===seenDay || document.hidden) return;
+      var ad=document.activeElement;
+      if(ad && /^(INPUT|TEXTAREA|SELECT)$/.test(ad.tagName||'') && ad.type!=='checkbox') return;   // someone is typing: try again in a minute
+      var o=seenDay.split('-'), was=(new Date(+o[0],+o[1]-1,+o[2]).getDay()+6)%7;
+      seenDay=now;
+      if(showDay===was) showDay=(new Date().getDay()+6)%7;
+      loadPlus(); load();   // another tab may have saved something newer than this one holds
+      rollWeek(); syncUI(); applyView();
+      if(rollMsg){ showToast(rollMsg); rollMsg=''; }
+      try{ document.dispatchEvent(new Event('ll-newday')); }catch(e){}
+    }
+    document.addEventListener('visibilitychange',dayTick);
+    window.addEventListener('focus',dayTick);
+    window.addEventListener('pageshow',dayTick);
+    setInterval(dayTick,60000);
 
     // Progress tracking
     function currentStats(){
@@ -5943,11 +6004,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function recordWeek(){
       var c=currentStats();
       if(!c.planned || !c.done) return false;
-      var today=isoDate(new Date()), last=plus.history[plus.history.length-1];
-      if(last && last.on===today && last.done===c.done && last.planned===c.planned) return false;
-      plus.history.push({on:today, planned:c.planned, done:c.done, mins:c.mins});
-      plus.history=plus.history.slice(-52);
-      savePlus();
+      logWeek(isoDate(new Date()),c);
       return true;
     }
     function dayGap(a,b){
@@ -5964,6 +6021,16 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         n++;
       }
       return n;
+    }
+    // The longest run of weeks in the history, so the 3-week milestone stays earned after a week off.
+    function bestStreak(){
+      var h=plus.history, n=0, top=0, i;
+      for(i=0;i<h.length;i++){
+        if(h[i].done*2<h[i].planned){ n=0; continue; }
+        n=(n && dayGap(h[i-1].on,h[i].on)<=10)?n+1:1;
+        if(n>top) top=n;
+      }
+      return top;
     }
     function renderProgress(){
       var stats=el('pgStats'), bars=el('pgBars');
@@ -6052,22 +6119,26 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     // Move between devices: backup code
     function toCode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
     function fromCode(code){ return JSON.parse(decodeURIComponent(escape(atob(code)))); }
-    function makeBackup(){
+    // code=true is the backup code people keep themselves. Only that one has the body weights in it: they are never sent to the account.
+    function makeBackup(code){
       var main=cleanState(snapshot()); main.done=JSON.parse(JSON.stringify(done)); main.mate=mate.map(function(r){return r.slice();});
+      main.wk=mondayIso(new Date()); try{ var wk0=localStorage.getItem(WSK); if(okDay(wk0)) main.wk=wk0; }catch(eW){}   // v140: the Monday these ticks belong to
       var favRaw=null; try{ favRaw=JSON.parse(localStorage.getItem('lecturelift-favs-v1')||'[]'); }catch(e){}
       var logOut={}; Object.keys(wlog).forEach(function(k){ logOut[k]=wlog[k]; });
       var swOut=Object.create(null); Object.keys(exSwaps).forEach(function(k){ swOut[k]=exSwaps[k]; });   // moves you swapped, so the weights you logged for them still show on another phone
-      return {app:'lecturelift', v:1, main:main, plus:plus, log:logOut, swaps:swOut, favs:Array.isArray(favRaw)?favRaw.slice(0,200):[]};
+      var out={app:'lecturelift', v:1, main:main, plus:plus, log:logOut, swaps:swOut, favs:Array.isArray(favRaw)?favRaw.slice(0,200):[]};
+      if(code===true) out.body=bwLoad();
+      return out;
     }
     var bkMake=el('bkMake');
     if(bkMake){
       bkMake.addEventListener('click',function(){
-        var code=toCode(makeBackup());
+        var code=toCode(makeBackup(true));
         var box=el('bkBox'); box.hidden=false; box.value=code;
         copyText(code,el('bkStatus'),box);
       });
     }
-    function restoreBackup(obj){
+    function restoreBackup(obj,at){
         if(!obj || obj.app!=='lecturelift' || obj.v!==1 || !obj.main || !validWeek(obj.main.lect,4)){
           return false;
         }
@@ -6076,6 +6147,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         applyState(obj.main);
         plus=cleanPlus(obj.plus);
         savePlus();
+        // v140: ticks from an earlier week go into the history as that week, instead of showing up as this week's
+        var wk=copyWeek(obj.main,at);
+        if(wk){ try{ localStorage.setItem(WSK,wk); }catch(eW){} rollWeek(); rollMsg=''; }
+        if(Array.isArray(obj.body)){ var bw={}; bwLoad().concat(obj.body.filter(function(r){ return Array.isArray(r); })).forEach(function(r){ bw[r[0]]=r[1]; }); bwSave(Object.keys(bw).sort().map(function(d){ return [d,bw[d]]; })); bwSave(bwLoad()); }
         try{
           if(obj.log && typeof obj.log==='object' && !Array.isArray(obj.log)){
             wlog=Object.create(null);
@@ -6087,6 +6162,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             window.dispatchEvent(new Event('ll-favs-reload'));
           }
         }catch(e){}
+        showCopy();
+        return true;
+    }
+    function showCopy(){
         syncUI(); applyView(); renderWeeks(); progInfo();
         renderBests(); refreshWeightRows();
         // If My space is on screen, show what just arrived, unless that would close a session someone has open or interrupt typing.
@@ -6094,7 +6173,72 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           var ad=document.activeElement, typing=!!(ad && ad.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(ad.tagName));
           if(window.LLApp && !typing && !document.querySelector('#appDayList details[open]')){ window.LLApp(); }
         }catch(e3){}
-        return true;
+    }
+    // Which week do a copy's ticks belong to? Copies saved before v140 don't say, so the day they were saved is used.
+    function copyWeek(main,at){ return (main && okDay(main.wk))?main.wk:(at?mondayIso(new Date(at)):''); }
+    /* v140: put the account copy (saved by another phone or laptop) together with this device's, so nobody has to choose between two halves.
+       base is the copy both sides last agreed on: whatever only one side changed since then is taken from that side.
+       Ticks, finished weeks, weights, stars, swapped moves and saved weeks are joined. If both sides changed the timetable or the plan settings,
+       prefer says whose to keep ('mine' or 'theirs'); without it nothing is changed and the answer is false, so the person can be asked. */
+    function mergeData(cloud,base,at,baseAt,prefer){
+      if(!cloud || cloud.app!=='lecturelift' || cloud.v!==1 || !cloud.main || !validWeek(cloud.main.lect,4)) return false;
+      if(!base || !base.main) base=null;
+      var J=JSON.stringify, before, mine, clash=false, plan={}, t=cleanState(cloud.main), b=base?cleanState(base.main):null;
+      rollWeek(); rollMsg='';
+      mine=makeBackup(); before=J(mine);
+      var m=mine.main;
+      ['lect','goal','train','runDays','when','len','runLen','sport','smart','gymProg','runProg'].forEach(function(f){
+        if(t[f]===undefined || J(t[f])===J(m[f])) return;
+        if(b && J(b[f])===J(m[f])){ plan[f]=t[f]; return; }      // only the other one changed it
+        if(b && J(b[f])===J(t[f])) return;                        // only this one did
+        clash=true; if(prefer==='theirs') plan[f]=t[f];
+      });
+      if(clash && !prefer) return false;
+      if(t.mate && J(t.mate)!==J(m.mate) && (b?J(b.mate)===J(m.mate):J(m.mate)===J(emptyWeek()))) plan.mate=t.mate;
+      // Lists as {name: value}: a thing only one side added stays, a thing only one side took out goes.
+      function join(o,x,y){
+        var out=Object.create(null);
+        Object.keys(x).concat(Object.keys(y)).forEach(function(k){
+          var bv=o?o[k]:undefined, v=(x[k]===y[k])?x[k]:((o && bv===x[k])?y[k]:((o && bv===y[k])?x[k]:(x[k]===undefined?y[k]:x[k])));
+          if(v!==undefined) out[k]=v;
+        });
+        return out;
+      }
+      // ticks and finished weeks
+      var mw=m.wk, tw=copyWeek(cloud.main,at)||mw, td=t.done||{}, th=cleanPlus(cloud.plus).history, bd=null;
+      if(tw<mw){
+        var c=statsOf(t), q=tw.split('-');
+        if(c.planned && c.done) th=addWeek(th,isoDate(new Date(+q[0],+q[1]-1,+q[2]+6)),c,true);
+        td={};
+      } else if(base){ bd=(copyWeek(base.main,baseAt)===mw && b.done)?b.done:{}; }
+      var ticks=(clash && !base)?(prefer==='theirs'?td:m.done):join(bd,m.done,td);
+      function byWeek(h){ var o=Object.create(null); h.forEach(function(x){ var k=weekOf(x.on); o[k]=o[k]?addWeek([o[k]],x.on,x)[0]:x; }); return o; }
+      var hm=byWeek(plus.history), ht=byWeek(th), hb=base?byWeek(cleanPlus(base.plus).history):{}, hist=[];
+      Object.keys(join(null,hm,ht)).sort().forEach(function(k){
+        if(hm[k] && ht[k]) hist.push(ht[k].done>hm[k].done?ht[k]:hm[k]);
+        else if(!hb[k]) hist.push(hm[k]||ht[k]);
+      });
+      // saved weeks, swapped moves, stars
+      function asMap(list,key){ var o=Object.create(null); list.forEach(function(x){ o[key?x[key]:x]=key?J(x):1; }); return o; }
+      function strs(a){ return Array.isArray(a)?a.filter(function(x){ return typeof x==='string'; }):[]; }
+      var wk=join(base?asMap(cleanPlus(base.plus).weeks,'id'):null,asMap(plus.weeks,'id'),asMap(cleanPlus(cloud.plus).weeks,'id'));
+      var fv=Object.keys(join(base?asMap(strs(base.favs)):null,asMap(strs(mine.favs)),asMap(strs(cloud.favs)))).slice(0,200);
+      if(cloud.swaps){ exSwaps=join(base?cleanSwaps(base.swaps):null,exSwaps,cleanSwaps(cloud.swaps)); }
+      applyState(plan); done={}; Object.keys(ticks).forEach(function(k){ if(ticks[k]===true) done[k]=true; });
+      plus={weeks:Object.keys(wk).slice(0,12).map(function(k){ return JSON.parse(wk[k]); }), history:hist.slice(-52)};
+      var inc=Object.create(null); if(cloud.log && typeof cloud.log==='object'){ Object.keys(cloud.log).slice(0,300).forEach(function(k){ var e=cleanEntry(cloud.log[k]); if(e) inc[k.slice(0,60)]=e; }); }
+      wlog=mergeLogs(wlog,inc);
+      if(J(fv)!==J(mine.favs)){ try{ localStorage.setItem('lecturelift-favs-v1',J(fv)); window.dispatchEvent(new Event('ll-favs-reload')); }catch(eF){} }
+      if(J(makeBackup())!==before){ savePlus(); saveSwaps(); saveLog(); showCopy(); }
+      return true;
+    }
+    // How much of another copy's week was done, counted with that copy's own plan.
+    function statsOf(s){
+      var keep=cleanState(snapshot()), ticks=done, pals=mate, c;
+      applyState(s); if(!s.done) done={};
+      c=currentStats();
+      applyState(keep); done=ticks; mate=pals;
+      return c;
     }
     var bkRestore=el('bkRestore');
     if(bkRestore){
@@ -6117,7 +6261,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }
 
     window.LL={
-      exportData:makeBackup, importData:restoreBackup,
+      exportData:function(){ return makeBackup(); }, importData:restoreBackup, mergeData:mergeData,
+      bodyCount:function(){ return bwLoad().length; },
       // Add weights from another copy (the account, or this device) without losing newer ones: the newer weight wins, the best is the higher, earlier days are kept.
       mergeLog:function(other){
         if(!other || typeof other!=='object' || Array.isArray(other)){ return; }
@@ -6156,9 +6301,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       isSample:function(){ return JSON.stringify(lect)===sampleLect; },
       blank:function(){ lect=emptyWeek(); done={}; skips={g:{},r:{}}; saveSkips(); render(); },
       setup:function(o){
-        var t=[false,false,false,false,false,false,false], r=[false,false,false,false,false,false,false];
-        (o.gym||[]).forEach(function(d){ t[d]=true; });
-        (o.run||[]).forEach(function(d){ r[d]=true; });
+        var t=[0,0,0,0,0,0,0], r=[0,0,0,0,0,0,0];
+        (o.gym||[]).forEach(function(d){ t[d]=1; });
+        (o.run||[]).forEach(function(d){ r[d]=1; });
         skips={g:{},r:{}}; saveSkips();
         goal=o.goal; train=t; runDays=r; sport=o.sport||'general';
         gymProg=(o.gymProg && progs.gym[o.gymProg])?o.gymProg:'none';
@@ -6170,7 +6315,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       stats:function(){
         var c=currentStats(), n=c.done, m=c.mins;
         plus.history.forEach(function(x){ n+=x.done; m+=x.mins; });
-        return {planned:c.planned, done:c.done, sessions:n, mins:m, time:fmtMins(m), streak:streak(), perfect:plus.history.some(function(x){ return x.planned>0 && x.done>=x.planned; })};
+        return {planned:c.planned, done:c.done, sessions:n, mins:m, time:fmtMins(m), streak:streak(), bestStreak:bestStreak(), perfect:plus.history.some(function(x){ return x.planned>0 && x.done>=x.planned; })};
       }
     };
 
@@ -6315,11 +6460,12 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var ne=$('nameEdit'); if(ne && document.activeElement!==ne){ ne.value=p.name; }
       $('appDate').textContent=now.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'});
       var wk=LL.week(), sum=LL.summary(), st=LL.stats();
+      var noTT=!sum.lectures || LL.isSample(), begin=noTT && !st.sessions;   // v140: no timetable of their own yet (the example's lectures don't count), and nothing done
 
       // setup checklist
       var steps=[
-        {t:'Add your lectures', d:'Mark when you\u2019re busy so sessions fit around you.', ok:sum.lectures>0, href:'#home'},
-        {t:'Choose your goal and training days', d:'Your gym sessions and runs fill the free gaps.', ok:wk.length>0&&sum.lectures>0, href:'#home'},
+        {t:'Add your lectures', d:'Mark when you\u2019re busy so sessions fit around you.', ok:!noTT, href:'#home'},
+        {t:'Choose your goal and training days', d:'Your gym sessions and runs fill the free gaps.', ok:wk.length>0&&!noTT, href:'#home'},
         {t:'Complete your first session', d:'Tick it off here once it\u2019s done.', ok:st.sessions>0, href:'#home'}
       ];
       var allDone=steps.every(function(x){return x.ok;});
@@ -6335,11 +6481,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
       // hero: motto, next session, ring
       var pct=st.planned?Math.round(st.done/st.planned*100):0;
-      var motto=!st.planned?'Add your lectures and we\u2019ll fill your week.':(st.done>=st.planned?'Week complete. Nice work.':(st.streak>0?st.streak+(st.streak===1?'-week':'-week')+' streak. Keep it going.':(st.planned-st.done)+(st.planned-st.done===1?' session':' sessions')+' to go this week.'));
+      var motto=(!st.planned||begin)?'Add your lectures and we\u2019ll fill your week.':(st.done>=st.planned?'Week complete. Nice work.':(st.streak>0?st.streak+(st.streak===1?'-week':'-week')+' streak. Keep it going.':(st.planned-st.done)+(st.planned-st.done===1?' session':' sessions')+' to go this week.'));
       $('appMotto').textContent=motto;
       var nx=null; wk.forEach(function(x){ if(!nx && !x.done && x.d>=today){ nx=x; } });
       var nb=$('appNext'); nb.textContent='';
-      if(nx){
+      if(begin){
+        nb.appendChild(el2('span','ah-label','First step'));
+        nb.appendChild(el2('strong',null,'Add your lectures'));
+        var fa=el2('a','ah-btn','Open my planner'); fa.href='#home'; nb.appendChild(fa);
+      } else if(nx){
         nb.appendChild(el2('span','ah-label',nx.d===today?'Up next today':'Up next'));
         nb.appendChild(el2('strong',null,(nx.d===today?'':LL.days[nx.d]+' ')+nx.time+' \u00b7 '+nx.txt));
         var nbtn=el2('button','ah-btn','View session'); nbtn.type='button'; nbtn.setAttribute('data-goto',String(nx.d)); nb.appendChild(nbtn);
@@ -6356,7 +6506,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         var seen=false; try{ seen=!!localStorage.getItem('ll-welcome-v1'); }catch(eW){ seen=!!window.__llWel; }
         var show=!seen && st.sessions===0; w.hidden=!show; if(!show) return;
         var wt=$('appWelText'), wg=$('appWelGo'), full0=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-        if(nx){ wt.textContent='Your first session is '+(nx.d===today?'today':full0[nx.d])+' at '+nx.time+': '+nx.txt+'.'; wg.textContent='View session'; wg.setAttribute('href','#app'); wg.setAttribute('data-goto',String(nx.d)); }
+        if(nx && !noTT){ wt.textContent='Your first session is '+(nx.d===today?'today':full0[nx.d])+' at '+nx.time+': '+nx.txt+'.'; wg.textContent='View session'; wg.setAttribute('href','#app'); wg.setAttribute('data-goto',String(nx.d)); }
         else { wt.textContent='Add your lectures and we will find the gaps for your training.'; wg.textContent='Open my planner'; wg.setAttribute('href','#home'); wg.removeAttribute('data-goto'); }
       })();
       var mr=$('appMoveReset'); if(mr){ mr.hidden=!(LL.movedCount && LL.movedCount()>0); }
@@ -6413,7 +6563,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var defs=[
         {id:'first', t:'First session', d:'Complete a session', ok:st.sessions>=1, cur:st.sessions, max:1, u:'session'},
         {id:'perfect', t:'Perfect week', d:'Finish every planned session in a week', ok:st.perfect||(st.planned>0&&st.done>=st.planned)},
-        {id:'streak3', t:'3-week streak', d:'Train 3 weeks in a row', ok:st.streak>=3, cur:st.streak, max:3, u:'weeks'},
+        {id:'streak3', t:'3-week streak', d:'Train 3 weeks in a row', ok:st.bestStreak>=3, cur:st.streak, max:3, u:'weeks'},
         {id:'s10', t:'10 sessions', d:'Complete 10 sessions', ok:st.sessions>=10, cur:st.sessions, max:10, u:'sessions'},
         {id:'s25', t:'25 sessions', d:'Complete 25 sessions', ok:st.sessions>=25, cur:st.sessions, max:25, u:'sessions'},
         {id:'h10', t:'10 hours trained', d:'Train for 10 hours in total', ok:st.mins>=600, cur:Math.floor(st.mins/60), max:10, u:'hours'}
@@ -6639,6 +6789,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       else if(h==='join'){ var j=document.getElementById('join'); if(j){ j.scrollIntoView(); } }
     }
     window.LLApp=function(){ if(location.hash==='#app'){ renderApp(); } };
+    document.addEventListener('ll-newday',function(){ appDay=null; window.LLApp(); });
     window.addEventListener('hashchange',route);
     if(!location.hash && getProfile()){ var lv=null; try{ lv=localStorage.getItem('ll-lastview-v1'); }catch(e){} if(lv && lv!=='app' && ({mate:1,exercises:1,tips:1,club:1,plus:1})[lv]){ window.__llWelcome=lv; location.replace('#'+lv); } else { location.replace('#app'); } }
     route();
@@ -7000,7 +7151,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if(b){ press(b.getAttribute('data-q'),b.getAttribute('data-v')); }
   });
 
-  var GYM={1:[2],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5]};
+  var GYM={1:[2],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,3,4,6]};   // never three days in a row: the planner rests the third one
   function plan(a){
     var n=+a.days, run=0;
     if(a.goal==='fitter'){ run=Math.ceil(n/2); }
@@ -8332,27 +8483,37 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     paintAcct(); panels();
     go(t || '#app');
   }
-  // Save to the account. The account copy is looked at first, so weights logged on another device are merged in and never overwritten.
+  // The copy this device and the account last agreed on.
+  function baseOf(st){ try{ return st && st.c ? JSON.parse(st.c) : null; }catch(e){ return null; } }
+  // Save to the account. The account copy is looked at first: if another phone or laptop saved something since, the two are put together (v140),
+  // so ticks, finished weeks and weights from both are kept. If both changed the timetable or settings, the one on this device is saved.
   function pushNow(){
     var s = A.session(), LL = window.LL; if (!s || !LL) return Promise.resolve();
     var st = getSync();
     if (st && st.c === canon(LL.exportData())) return Promise.resolve();
     status('Saving…');
     return A.pull().then(function(cur){
-      if (cur && cur.data && cur.data.log && (!st || !st.at || !sameTime(st.at, cur.updatedAt))){ LL.mergeLog(cur.data.log); }
+      if (cur && cur.data && (!st || !st.at || !sameTime(st.at, cur.updatedAt))){
+        if (!LL.mergeData(cur.data, baseOf(st), cur.updatedAt, st && st.at, 'mine')) LL.mergeLog(cur.data.log);
+      }
       var d = LL.exportData(), c = canon(d);
       return A.push(d).then(function(r){ setSync(c, r.updatedAt); unsynced = false; status('Saved to your account.'); });
     }).catch(function(){ unsynced = true; status('We couldn’t save just now. Your plan is kept on this device and we will try again.'); });
   }
-  // Take the account copy, keeping any weights logged on this device, and save the combined result if it differs.
-  function adoptCloud(cloud, at){
-    var LL = window.LL, keep = LL.exportData().log;
-    if (!LL.importData(cloud)) return Promise.resolve(false);
-    LL.mergeLog(keep);
-    var merged = LL.exportData();
-    if (canon(merged) === canon(cloud)){ setSync(canon(merged), at); return Promise.resolve(true); }
-    return A.push(merged).then(function(r){ setSync(canon(merged), r.updatedAt); return true; })
+  // This device now holds the account copy, perhaps with more joined to it: note it as saved, or save the combined copy.
+  function settle(cloud, at){
+    var d = window.LL.exportData(), c = canon(d);
+    if (c === canon(cloud)){ setSync(c, at); return Promise.resolve(true); }
+    return A.push(d).then(function(r){ setSync(c, r.updatedAt); return true; })
       .catch(function(){ setSync(canon(cloud), at); unsynced = true; return true; });
+  }
+  // Take the account copy, keeping the weights and finished weeks logged on this device.
+  function adoptCloud(cloud, at){
+    var LL = window.LL, st = getSync(), log = LL.exportData().log, ex = LL.isSample();
+    if (!ex && LL.mergeData(cloud, baseOf(st), at, st && st.at, 'theirs')) return settle(cloud, at);
+    if (!LL.importData(cloud, at)) return Promise.resolve(false);
+    LL.mergeLog(log);
+    return settle(cloud, at);
   }
   function afterSignIn(){
     var s = A.session(); if (!s) return Promise.resolve();
@@ -8360,10 +8521,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     return A.pull().then(function(c){ return { ok: true, c: c }; }, function(){ return { ok: false, c: null }; }).then(function(r){
       var c = r.c, LL = window.LL, cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
       if (!r.ok){ unsynced = true; return; }        // could not reach the account copy: keep what is here and never overwrite it blind
-      var local = LL ? LL.exportData() : null, haveLocal = LL && !LL.isSample();
-      if (cloud && haveLocal && canon(cloud) !== canon(local)){ pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); return; }
+      if (!LL) return;
+      if (cloud && !LL.isSample()){
+        if (LL.mergeData(cloud, null, c.updatedAt)) return settle(cloud, c.updatedAt);      // the same timetable on both: join the ticks and weights
+        pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); return;
+      }
       if (cloud){ return adoptCloud(cloud, c.updatedAt); }
-      else if (local){ return A.push(local).then(function(r2){ setSync(canon(local), r2.updatedAt); }).catch(function(){ unsynced = true; }); }
+      if (LL.isSample()) LL.blank();       // v140: a new account starts with an empty week, not with the example's lectures
+      var local = LL.exportData();
+      return A.push(local).then(function(r2){ setSync(canon(local), r2.updatedAt); }).catch(function(){ unsynced = true; });
     }).then(function(){ if (!syncMode) finish(); });
   }
   function askNow(){ if (syncMode){ go('#login'); } }
@@ -8376,8 +8542,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     }).then(function(){ busy('cpUseCloud', false); });
   });
   if ($('cpUseHere')) $('cpUseHere').addEventListener('click', function(){
-    var LL = window.LL; busy('cpUseHere', true);
-    if (pendingCloud && pendingCloud.data) LL.mergeLog(pendingCloud.data.log);     // weights logged on the other device are kept too
+    var LL = window.LL, pc = pendingCloud, st = getSync(); busy('cpUseHere', true);
+    if (pc && pc.data && !LL.mergeData(pc.data, baseOf(st), pc.at, st && st.at, 'mine')) LL.mergeLog(pc.data.log);     // weights and finished weeks from the account copy are kept too
     var d = LL.exportData();
     A.push(d).then(function(r){ setSync(canon(d), r.updatedAt); finish(); }).catch(function(e){ say('cpSyMsg', e.message); }).then(function(){ busy('cpUseHere', false); });
   });
@@ -8468,8 +8634,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if (!cloud){ return A.push(local).then(function(r){ setSync(lc, r.updatedAt); }); }
       if (canon(cloud) === lc){ setSync(lc, c.updatedAt); return; }
       if (st && sameTime(st.at, c.updatedAt)){ return pushNow(); }                      // the cloud has not changed: this device is newer
-      if (st && st.c === lc){ if (LL.importData(cloud)) setSync(canon(LL.exportData()), c.updatedAt); return; }   // this device has not changed: take the cloud copy
-      pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); askNow();   // both changed: ask
+      if (st && st.c === lc){ return LL.importData(cloud, c.updatedAt) ? settle(cloud, c.updatedAt) : undefined; }   // this device has not changed: take the cloud copy
+      if (st && LL.mergeData(cloud, baseOf(st), c.updatedAt, st.at)) return settle(cloud, c.updatedAt);               // v140: both changed, but not the same things: join them
+      pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); askNow();   // both changed the timetable or the settings: ask
     }).catch(function(){});
   }
 
@@ -8478,6 +8645,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   // (no signal, a server problem) the person stays signed in and is told; "Sign out anyway" in that message carries on.
   var outPass = false, outBusy = false;
   function savedToAccount(){ var st = getSync(); return !!st && !!window.LL && st.c === canon(window.LL.exportData()); }
+  var bodyOk = false;     // v140: the body weights are never sent to the account, so signing out deletes the only copy. Say so first.
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('#alOut, #appOut') : null;
+    if (!b || outPass || bodyOk || !A.session() || !window.LL || !window.LLToast || !window.LL.bodyCount()) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    window.LLToast('Your body weight log is only on this device, and signing out deletes it. To keep it, make a backup code on the Plus page first.', 'Sign out anyway', function(){ bodyOk = true; try{ b.click(); }catch(e){} bodyOk = false; }, 15000);
+  }, true);
   document.addEventListener('click', function(ev){
     var b = ev.target && ev.target.closest ? ev.target.closest('#alOut, #appOut') : null;
     if (!b || outPass || !A.session() || !window.LL || savedToAccount()) return;
