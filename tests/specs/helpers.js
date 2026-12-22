@@ -29,6 +29,7 @@ async function mockAccounts(context, state) {
   state.users = state.users || {}; state.userData = state.userData || {}; state.calls = state.calls || [];
   if (state.grants === undefined) state.grants = true;
   state.pushes = 0; state.refreshes = 0;
+  await context.route(/buy\.stripe\.com\//, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: 'Stripe' }));
   await context.route(/supabase\.co\//, async (route) => {
     const req = route.request(), u = req.url(), m = req.method();
     let body = null; try { body = req.postData() ? JSON.parse(req.postData()) : null; } catch (e) {}

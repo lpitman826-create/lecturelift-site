@@ -16,6 +16,7 @@ async function signedIn(page, config, ent, club, claimRes) {
     localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 't', refresh_token: 'r', user_id: 'u1', email: 'a@b.co', name: 'A', expires_at: Date.now() + 3e6 }));
   }, config);
   const calls = [];
+  await page.route('https://buy.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: 'Stripe' }));   // a made-up address: nothing leaves the test
   await page.route(SB + '/**', async (route) => {
     const u = route.request().url(); calls.push(u.replace(SB, ''));
     if (u.includes('/rest/v1/entitlements')) return route.fulfill({ json: ent });
@@ -36,7 +37,7 @@ test('term pass: chip shows, summary is one payment, checkout link carries the a
   await expect(page.locator('#coSummary')).toContainText('£7.99');
   await expect(page.locator('#coAgreeTerm')).toBeVisible();
   await expect(page.locator('#coAgreeSub')).toBeHidden();
-  await expect(page.locator('#coPolicyTerm')).toBeVisible();
+  await expect(page.locator('#coSummary')).toContainText('nothing to cancel');
   await page.check('#coAgree');
   const [req] = await Promise.all([page.waitForRequest((r) => r.url().startsWith('https://buy.test/t')), page.click('#coPay')]);
   expect(req.url()).toContain('client_reference_id=u1');
@@ -85,7 +86,9 @@ test('Club plan button appears on Pricing with a club link and goes to Stripe', 
   await page.goto('/#pricing');
   await expect(page.locator('#clubBuy')).toBeVisible();
   await expect(page.locator('#clubReg')).toBeHidden();
-  const [req] = await Promise.all([page.waitForRequest((r) => r.url().startsWith('https://buy.test/c')), page.click('#clubBuy')]);
+  await page.click('#clubBuy');   // v140: through the payment page, like the other plans
+  await page.check('#coAgree');
+  const [req] = await Promise.all([page.waitForRequest((r) => r.url().startsWith('https://buy.test/c')), page.click('#coPay')]);
   expect(req.url()).toContain('client_reference_id=u1');
 });
 

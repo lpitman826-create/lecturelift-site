@@ -60,6 +60,7 @@ function world(start) {
     if (p === 'payment_links') return say({ data: copy(w.links), has_more: false });
     if (p.startsWith('payment_links/')) { const l = w.links.find((x) => x.id === p.split('/')[1]), msg = new URLSearchParams(body).get('custom_text[submit][message]'); l.custom_text = { submit: { message: msg } }; w.linkEdits.push(l.id); return say(l); }
     if (p === 'checkout/sessions') return say({ data: [] });
+    if (p === 'billing_portal/configurations') return say({ data: [{ active: true, features: { subscription_cancel: { enabled: !w.noCancel } } }] });
     throw new Error('unexpected Stripe question ' + url);
   };
   w.email = 'sam@example.com';
@@ -236,6 +237,21 @@ test('the term pass and the gift are confirmed in writing too', async () => {
   expect(w.mails[1].text).toContain('https://lecturelift.co.uk/?gift=' + w.db.gift_claims.cs_gift.code);
   expect(w.mails[2].text).toContain('We couldn’t match this payment to a LectureLift account');
   await until('2027-05-01'); expect(w.mails).toHaveLength(3);
+});
+test('someone with weeks left on a term pass keeps them when they start a plan', async () => {
+  await post('checkout.session.completed', { id: 'cs_term', mode: 'payment', payment_status: 'paid', created: w.now, amount_total: 799, customer: 'cus_1', client_reference_id: 'user-1', customer_details: { email: w.email } });
+  const end = w.db.entitlements['user-1'].current_period_end;
+  w.now += DAY; await buy('club');
+  expect(w.db.entitlements['user-1']).toMatchObject({ plan: 'club', status: 'active', bonus_until: end });
+  w.now += DAY; await buy('monthly', { uid: 'user-2' });
+  expect(w.db.entitlements['user-2'].bonus_until).toBeUndefined();
+});
+test('Lewis is told if people can no longer cancel on Stripe’s page', async () => {
+  expect((await daily()).status).toBe(200);
+  w.noCancel = true; w.now += DAY;
+  expect((await daily()).status).toBe(500);
+  expect(w.mails.at(-1)).toMatchObject({ to: 'hello@lecturelift.co.uk' });
+  expect(w.mails.at(-1).text).toContain('cancelling is switched off in Stripe');
 });
 test('Stripe’s own page says how to cancel next to its Subscribe button', async () => {
   const link = (id, unit_amount, interval, trial) => ({ id, subscription_data: trial ? { trial_period_days: trial } : null, custom_text: { submit: null }, line_items: { data: [{ price: { unit_amount, recurring: interval ? { interval, interval_count: 1 } : null } }] } });
