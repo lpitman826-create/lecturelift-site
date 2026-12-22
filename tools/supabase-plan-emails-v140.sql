@@ -6,7 +6,7 @@
 -- 1. A record of every plan email that was sent (what it was, which plan, when). No email addresses are kept here.
 create table if not exists public.plan_emails (
   id text primary key,                            -- for example remind:sub_123:2027-07-05, so the same email never goes out twice
-  kind text not null,                             -- welcome, early, remind, renewed, ended, term, gift, failed
+  kind text not null,                             -- welcome, early, remind, renewed, ended, term, gift, failed, ready
   subscription_id text,
   about date,                                     -- the payment, start or end day the email is about
   resend_id text,                                 -- to look the email up in Resend

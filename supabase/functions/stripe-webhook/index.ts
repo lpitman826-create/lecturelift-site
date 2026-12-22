@@ -1,12 +1,13 @@
 // LectureLift: Stripe webhook -> entitlements table, and the plan emails (v140, see notices.ts).
 // Deploy with JWT verification OFF (Stripe has no Supabase login).
-// Secrets needed: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY (emails), BUSINESS_ADDRESS (shown in the emails).
+// Secrets needed: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY (emails).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase. Run tools/supabase-plan-emails-v140.sql once before deploying.
 import { buttonWords, due, ended, periodEnd, planOf, remind, renewed, single, ukDay, welcome, type Mail } from "./notices.ts";
 
 const SB = Deno.env.get("SUPABASE_URL")!, SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY")!, WH = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
-const RESEND = Deno.env.get("RESEND_API_KEY") || "", ADDRESS = Deno.env.get("BUSINESS_ADDRESS") || "CF38 2EQ, United Kingdom";
+const RESEND = Deno.env.get("RESEND_API_KEY") || "";
+const ADDRESS = "CF38 2EQ, United Kingdom"; // shown in the emails; the same as business.address in index.html (tests/specs/v140-emails.spec.js compares them)
 const ME = "hello@lecturelift.co.uk";
 const TERM_DAYS = 84; // term pass = 12 weeks
 // Once the LIVE secret key is in place, test-mode events (for example from the old test payment links) are ignored,
@@ -188,9 +189,16 @@ async function everyDay() {
   const since = Math.floor(Date.now() / 1000) - 3 * 86400;
   await each("list of events", `events?types[]=checkout.session.completed&types[]=customer.subscription.deleted&created[gte]=${since}`, (ev) => attempt(ev.data.object.id, () => tell(ev)));
   await attempt("Stripe pages", stripePages);
+  // The very first run sends you one email, so a missing or wrong Resend key shows up now and not on the day the first reminder is due.
+  await attempt("first email", async () => {
+    if (!(await unsent(["ready"])).length) return 0;
+    const text = "The plan emails are switched on, and this is the first one.\n\nFrom now on they send themselves. You get a copy of each one here, and an email like this if one ever fails.\n";
+    await send("ready", "ready", null, ukDay(Date.now() / 1000), ME, { subject: "LectureLift: plan emails are on", text, html: `<pre style="white-space:pre-wrap">${text}</pre>` });
+    return 1;
+  });
   if (failed.length) await attempt("telling you", async () => {
     const day = ukDay(Date.now() / 1000), text = `These did not work today. The next try is tomorrow morning.\n\n${failed.join("\n")}\n`;
-    await send(`failed:${day}`, "failed", null, day, ME, { subject: `LectureLift: ${failed.length} plan email${failed.length > 1 ? "s" : ""} didn’t go out`, text, html: `<pre>${text}</pre>` });
+    await send(`failed:${day}`, "failed", null, day, ME, { subject: `LectureLift: ${failed.length} plan email${failed.length > 1 ? "s" : ""} didn’t go out`, text, html: `<pre style="white-space:pre-wrap">${text}</pre>` });
     return 0;
   });
   await sb("launch_settings?on_conflict=key", { method: "POST", body: JSON.stringify({ key: "plan_emails_last_run", value: `${new Date().toISOString()} plans ${plans} sent ${sent} failed ${failed.length}` }) });

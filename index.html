@@ -62,7 +62,7 @@ try{
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
                   'on' = on sale.  'off' = off sale, so the site only offers the term pass and the gift.  A date such as '2026-12-31' = on sale up to the end of that day, then off by itself.
                   UK rules for plans bought from 1 January 2027 ask for reminder and confirmation emails, so only use 'on' while those emails are running. See payments/go-live-switch.md.
-   business.address  The address people can write to. Shown in the Terms, the Privacy policy and at the checkout. BUSINESS_ADDRESS in Supabase (used in the emails) must say the same.
+   business.address  The address people can write to. Shown in the Terms, the Privacy policy and at the checkout. ADDRESS in supabase/functions/stripe-webhook/index.ts (used in the emails) must say the same.
    plus.endsOn    'YYYY-MM-DD'. While plus.mode is 'preview', shows "Free Plus ends on <date>" to testers. Leave '' for no notice.
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {

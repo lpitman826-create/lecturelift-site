@@ -3,10 +3,12 @@
 // with a clock that can be moved. Nothing here touches the real ones.
 const { test, expect } = require('@playwright/test');
 const { createHmac, randomUUID } = require('crypto');
+const { readFileSync } = require('fs');
 
 const DAY = 86400, realNow = Date.now, realFetch = globalThis.fetch, realError = console.error;
 const at = (s) => Date.parse(s + (s.length === 10 ? 'T14:30:00Z' : 'Z')) / 1000;
-const ENV = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service', STRIPE_SECRET_KEY: 'sk_live_pretend', STRIPE_WEBHOOK_SECRET: 'whsec_pretend', RESEND_API_KEY: 're_pretend', BUSINESS_ADDRESS: '1 Test Street, Cardiff, CF10 1AA' };
+const ENV = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service', STRIPE_SECRET_KEY: 'sk_live_pretend', STRIPE_WEBHOOK_SECRET: 'whsec_pretend', RESEND_API_KEY: 're_pretend' };
+const ADDRESS = readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8').match(/business: \{ address: '([^']+)' \}/)[1];   // what the site shows
 let handler, w, notices;
 
 test.skip(({ colorScheme }) => colorScheme === 'dark', 'no pages here, so once is enough');
@@ -19,7 +21,7 @@ test.beforeEach(() => { w = world('2027-01-05'); globalThis.fetch = w.fetch; Dat
 test.afterEach(() => { globalThis.fetch = realFetch; Date.now = realNow; console.error = realError; });
 
 function world(start) {
-  const w = { now: at(start), mails: [], db: { entitlements: {}, stripe_events: {}, gift_claims: {}, plan_emails: {}, job_tickets: {}, launch_settings: {} }, subs: {}, invoices: {}, events: [], links: [], linkEdits: [], resend: 'up', n: 0 };
+  const w = { now: at(start), mails: [], db: { entitlements: {}, stripe_events: {}, gift_claims: {}, plan_emails: { ready: { id: 'ready', kind: 'ready' } }, job_tickets: {}, launch_settings: {} }, subs: {}, invoices: {}, events: [], links: [], linkEdits: [], resend: 'up', n: 0 };
   const KEY = { entitlements: 'user_id', stripe_events: 'id', gift_claims: 'session_id', plan_emails: 'id', job_tickets: 'id', launch_settings: 'key' };
   const say = (b, status = 200) => new Response(status === 204 ? null : JSON.stringify(b), { status });
   const seen = {};   // what Resend remembers for a day
@@ -120,7 +122,7 @@ test('signing up for monthly Plus switches it on and sends the plan in writing, 
   expect(w.mails).toHaveLength(1);
   const m = w.mails[0];
   expect(m).toMatchObject({ to: 'sam@example.com', from: 'LectureLift <hello@lecturelift.co.uk>', reply_to: 'hello@lecturelift.co.uk', bcc: ['hello@lecturelift.co.uk'], subject: 'Your Plus plan in writing' });
-  for (const s of ['LectureLift Plus, £2.99 a month.', 'You paid £2.99 on 5 January 2027. Your next payment is £2.99 on 5 February 2027, and then £2.99 every month.', 'until you cancel. There is no minimum time, so the least you can pay is £2.99.', 'https://lecturelift.co.uk/cancel', 'until the end of 19 January 2027', 'The first reminder is for your payment on 5 July 2027', 'Lewis James Pitman, trading as LectureLift, 1 Test Street, Cardiff, CF10 1AA', 'Consumer Rights Act 2015']) expect(m.text).toContain(s);
+  for (const s of ['LectureLift Plus, £2.99 a month.', 'You paid £2.99 on 5 January 2027. Your next payment is £2.99 on 5 February 2027, and then £2.99 every month.', 'until you cancel. There is no minimum time, so the least you can pay is £2.99.', 'https://lecturelift.co.uk/cancel', 'until the end of 19 January 2027', 'The first reminder is for your payment on 5 July 2027', 'Lewis James Pitman, trading as LectureLift, ' + ADDRESS + '.', 'Consumer Rights Act 2015']) expect(m.text).toContain(s);
   expect(m.html).toContain('<a href="https://lecturelift.co.uk/cancel"');
   for (const x of [m.text, m.html, m.subject]) expect(x).not.toMatch(/undefined|null|NaN|Invalid/);
   await post('checkout.session.completed', session, { id: 'evt_again' });   // Stripe can send the same thing twice
@@ -212,6 +214,15 @@ test('only the database can start the daily run, and each ticket works once', as
   w.db.job_tickets[id] = { id, made_at: new Date(w.now * 1000).toISOString() };
   expect((await go(id)).status).toBe(200); expect((await go(id)).status).toBe(400);
   expect(w.db.launch_settings.plan_emails_last_run.value).toContain('plans 0 sent 0 failed 0');
+});
+test('the very first daily run sends Lewis one email, so a missing or wrong key shows up straight away', async () => {
+  w.db.plan_emails = {}; w.resend = 'down';
+  expect((await daily()).status).toBe(500);
+  expect(w.db.launch_settings.plan_emails_last_run.value).toContain('sent 0 failed 2');   // the first email, and the note that it failed
+  w.resend = 'up'; w.now += 600; expect((await daily()).status).toBe(200);
+  expect(w.mails).toHaveLength(1);
+  expect(w.mails[0]).toMatchObject({ to: 'hello@lecturelift.co.uk', subject: 'LectureLift: plan emails are on' }); expect(w.mails[0].bcc).toBeUndefined();
+  w.now += DAY; await daily(); expect(w.mails).toHaveLength(1);
 });
 test('plans that start at the end of a month are reminded about the right day', async () => {
   for (const [start, days] of [['2027-08-31', ['2028-02-29', '2028-08-31']], ['2027-10-31', ['2028-04-30', '2028-10-31']], ['2027-03-28', ['2027-09-28', '2028-03-28']]]) {
