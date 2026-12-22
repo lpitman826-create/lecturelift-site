@@ -1,6 +1,6 @@
 // v141: Today is the first page for people who are signed in, with tabs along the bottom on a phone. More, Settings and Progress hold the rest.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, withProfile, noSidewaysScroll, samsWeek: signedIn } = require('./helpers');
+const { watchErrors, noSidewaysScroll, samsWeek: signedIn } = require('./helpers');
 
 const day = (page) => page.locator('#appDayList > li').evaluateAll((l) => l.map((e) => [e.querySelector('.tl-t').textContent, (e.querySelector('.tl-n') || e.querySelector('.tl-k')).textContent].join(' ')));
 

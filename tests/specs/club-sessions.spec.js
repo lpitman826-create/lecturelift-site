@@ -36,12 +36,16 @@ test('a coach adds a session, sees who has not replied and copies a weekly summa
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await setup(page, state, true);
   await page.goto('/#club');
-  const row = page.locator('#ssList details.sess-ed');
-  await row.locator('summary').click();
-  await row.locator('input[type=text][id^=sst]').fill('Pitch training');
-  await row.locator('input[type=date]').fill(future(2));
-  await row.locator('button:has-text("Add session")').click();
+  const sq = page.locator('#ssList .sq'), form = sq.locator('.sess-add'), row = sq.locator('details.sess-ed');
+  await expect(sq).toContainText('No sessions yet. Add the first one.');
+  await sq.getByRole('button', { name: 'Add a session' }).click();
+  await form.locator('input[type=text][id^=sst]').fill('Pitch training');
+  await form.locator('input[type=date]').fill(future(2));
+  await form.getByRole('button', { name: 'Add session' }).click();
   await expect.poll(() => state.added).toMatchObject({ p_squad: 's1', p_title: 'Pitch training', p_time: '18:00', p_weeks: 1, p_kind: 'training' });
+  await expect(form).toContainText('Session added. Players see it now.');
+  await expect(sq.locator('.tl-n').first()).toHaveText('Pitch training');
+  await row.locator('summary').first().click();
   await expect(row).toContainText('Pitch training');
   await expect(row).toContainText('No reply yet: Priya');
   await row.locator('button:has-text("Copy weekly summary")').click();
@@ -66,8 +70,8 @@ test('repeat weekly sends the number of weeks and the match type', async ({ page
   const state = { sessions: [] };
   await setup(page, state, true);
   await page.goto('/#club');
-  const row = page.locator('#ssList details.sess-ed');
-  await row.locator('summary').click();
+  await page.locator('#ssList').getByRole('button', { name: 'Add a session' }).click();
+  const row = page.locator('#ssList .sess-add');
   await row.locator('input[type=text][id^=sst]').fill('Cardiff Uni');
   await row.locator('select[id^=ssk]').selectOption('match');
   await row.locator('select[id^=ssr]').selectOption('8');
@@ -141,13 +145,20 @@ test('the role choice shows only the coach tools or only the player tools, and i
   await expect(page.locator('#rolePlayer')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#ssCoach')).toBeHidden();
   await expect(page.locator('#ssPlayer')).toBeVisible();
-  // a choice is remembered
+  // they can look at the coach side, but the page opens on the squad they are in (v141)
   await page.click('#roleCoach');
   await expect(page.locator('#ssPlayer')).toBeHidden();
+  await expect(page.locator('#ssCoach')).toBeVisible();
   await page.reload();
   await expect(page.locator('#jnList')).toContainText('Met Rugby');
+  await expect(page.locator('#ssPlayer')).toBeVisible();
+  // a choice is remembered for someone who has no squad
+  member = false;
+  await page.reload();
+  await page.click('#roleCoach');
+  await page.reload();
+  await expect(page.locator('#roleCoach')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#ssPlayer')).toBeHidden();
-  await expect(page.locator('#ssCoach')).toBeVisible();
   await page.click('#rolePlayer');
   await expect(page.locator('#ssCoach')).toBeHidden();
   await expect(page.locator('#ssPlayer')).toBeVisible();
@@ -159,19 +170,21 @@ test('a coach sees the next session and headcount at the top, with add, invite a
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await setup(page, state, true);
   await page.goto('/#club');
-  const home = page.locator('#clCoachHome');
-  await expect(home).toBeVisible();
-  await expect(home).toContainText('Met Rugby');
-  await expect(home).toContainText('Next:');
-  await expect(home).toContainText('Pitch training');
-  await expect(home).toContainText('2 no reply');
+  const home = page.locator('#ssList .sq'), said = home.locator('.sq-msg').first();
+  await expect(home).toHaveCount(1);
+  await expect(home.getByRole('heading', { name: 'Met Rugby' })).toBeVisible();
+  await expect(home.getByRole('heading', { name: 'Next session' })).toBeVisible();
+  await expect(home.locator('.tl-n')).toHaveText('Pitch training');
+  await expect(home.locator('.sq-cnt')).toHaveText('3 in 1 can’t make it 2 no reply');
   await expect(page.locator('#view-club')).toHaveAttribute('data-role', 'coach');
-  await home.locator('button:has-text("Copy invite link")').click();
-  await expect(home.locator('#chMsg')).toContainText('Invite link copied');
+  await home.getByRole('button', { name: 'Copy invite link' }).click();
+  await expect(said).toContainText('Invite link copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://lecturelift.co.uk/?join=ABCD2345');
   await home.locator('button:has-text("Nudge")').click();
-  await expect(home.locator('#chMsg')).toContainText('Nudge copied');
-  await home.locator('button:has-text("Add a session")').click();
-  await expect(page.locator('#ssList details.sess-ed')).toHaveAttribute('open', '');
+  await expect(said).toContainText('Nudge copied');
+  await expect(home.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=Reminder.*Priya/);
+  await home.getByRole('button', { name: 'Add a session' }).click();
+  await expect(home.locator('.sess-add')).toBeVisible();
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
@@ -180,8 +193,8 @@ test('the last session details are remembered and "same again next week" adds th
   await setup(page, state, true);
   await page.addInitScript(() => localStorage.setItem('ll-sess-last-v1', JSON.stringify({ title: 'Pitch training', time: '19:30', venue: 'Pitch 3', kind: 'training' })));
   await page.goto('/#club');
-  const row = page.locator('#ssList details.sess-ed');
-  await row.locator('summary').click();
+  await page.locator('#ssList').getByRole('button', { name: 'Add a session' }).click();
+  const row = page.locator('#ssList .sess-add');
   await expect(row.locator('input[type=time]')).toHaveValue('19:30');
   await expect(row.locator('input[id^=sst]')).toHaveValue('Pitch training');
   await expect(row.locator('input[id^=ssv]')).toHaveValue('Pitch 3');
@@ -199,37 +212,36 @@ test('a signed-out player with an invite sees the squad name and sign-up buttons
   expect(await page.evaluate(() => window.LLWhy.get())).toBe('squad:ABCD2345');
 });
 
-test('the coach view runs off the server squad: no typing, busy times come in, a free time becomes a session, the message reaches players', async ({ page }) => {
+test('the squad’s free times come from its players, a free time becomes a session, and a message reaches them', async ({ page }) => {
   const errors = watchErrors(page), state = { sessions: [true] };
   await setup(page, state, true);
   await page.goto('/#club');
-  await page.click('#clTry');
-  const ad = page.locator('#clubAdmin');
-  await expect(ad).toBeVisible();
-  await expect(ad).toHaveAttribute('data-linked', '1');
-  await expect(page.locator('#adLinkedNote')).toContainText('Met Rugby');
-  await expect(page.locator('#adLinkedNote')).toContainText('2 players joined');
-  // the typing and local-only steps are gone
-  await expect(page.locator('#sqNames')).toBeHidden();
-  await expect(page.locator('#adSec3')).toBeHidden();
-  await expect(page.locator('#adSec5')).toBeHidden();
-  await expect(page.locator('#bzManual')).toBeHidden();
+  const sq = page.locator('#ssList .sq'), free = sq.locator('#adSec2');
+  // the typed-in coach view is for people without a squad, so none of its steps show
+  await expect(page.locator('#clubAdmin')).toBeHidden();
+  await expect(page.locator('#clubOut')).toBeHidden();
   // free times come from the players' own busy times; pick a time and add a session there
-  await page.locator('#adSec2 summary').click();
-  await expect(page.locator('#fwGrid button').first()).toBeVisible();
-  await page.locator('#fwGrid button[data-d="2"][data-b="1"]').click();
+  await free.locator('summary').click();
+  await expect(free.locator('#bzManual')).toBeHidden();
+  await expect(free.locator('#fwScope')).toBeHidden();
+  await expect(free.locator('#fwGrid button').first()).toBeVisible();
+  await expect(free.locator('#fwGrid button[data-d="0"][data-b="0"]')).toContainText('0');      // both players are busy then
+  await expect(free.locator('#fwGrid button[data-d="1"][data-b="3"]')).toContainText('1');
+  await free.locator('#fwGrid button[data-d="2"][data-b="1"]').click();
   await expect(page.locator('#adSlotAdd')).toBeVisible();
   await page.click('#adSlotAdd');
-  const ed = page.locator('#ssList details.sess-ed');
-  await expect(ed).toHaveAttribute('open', '');
-  await expect(ed.locator('input[type=time]')).toHaveValue('12:30');
-  const dayOfWeek = await ed.locator('input[type=date]').evaluate((i) => new Date(i.value + 'T12:00:00').getDay());
+  const form = sq.locator('.sess-add');
+  await expect(form.locator('input[type=time]')).toHaveValue('12:30');
+  const dayOfWeek = await form.locator('input[type=date]').evaluate((i) => new Date(i.value + 'T12:00:00').getDay());
   expect(dayOfWeek).toBe(3); // Wednesday
   // message goes to the server
-  await page.locator('#adSec7 summary').click();
-  await page.fill('#msgText', 'Pitch moved to 6pm');
-  await page.click('#msgPost');
+  const notes = sq.locator('.cnotes-ed');
+  await notes.locator('summary').click();
+  await notes.getByLabel('Message to the squad').fill('Pitch moved to 6pm');
+  await notes.getByRole('button', { name: 'Post to the squad' }).click();
   await expect.poll(() => state.message).toEqual({ p_squad: 's1', p_msg: 'Pitch moved to 6pm' });
+  await expect(notes).toContainText('Message posted to the squad.');
+  await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
