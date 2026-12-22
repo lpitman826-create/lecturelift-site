@@ -59,6 +59,7 @@ try{
    accounts.url / anonKey = Supabase > Settings > API: Project URL and the "anon public" key (safe to put here). NEVER the service_role key.
    accounts.google   The Client ID of our Google sign-in, ending in .apps.googleusercontent.com (safe to put here; its secret is NOT, that only goes in Supabase).
                   '' = no "Continue with Google" button. Turn Google on in Supabase > Authentication > Providers with the same Client ID first.
+   timetable.link    true = people can paste a link to their uni timetable, and it is checked again each day. Only once the "timetable" function is live (supabase/functions/timetable).  false = files only.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
    plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
@@ -70,6 +71,7 @@ try{
 window.LL_CONFIG = window.LL_CONFIG || {
   business: { address: 'CF38 2EQ, United Kingdom' },
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
+  timetable: { link: false },
   plus: { mode: 'supabase', subs: 'off', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
@@ -572,6 +574,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
   var c = (window.LL_CONFIG && window.LL_CONFIG.accounts) || {};
   window.LLAccounts.configure(c);
   if (window.LLAccounts.enabled()) document.documentElement.classList.add('cloud');
+  if (c.url && window.fetch && (window.LL_CONFIG.timetable || {}).link) document.documentElement.classList.add('tt-on');
   if (window.LLPlus.live()){ document.documentElement.classList.add('plus-live'); if (window.LLPlus.isPlus()) document.documentElement.classList.add('plus-paid'); }
 })();
 
@@ -982,8 +985,6 @@ button.c.mt::before{-webkit-mask:var(--ic-match) center/contain no-repeat; mask:
   .tick input.pop,.tc-btn.pop{animation:tickpop .45s ease-out}
   button.c.pop{animation:cellpop .7s ease-out}
 }
-#impFile{display:block; box-sizing:border-box; width:100%; min-height:44px; font:inherit; color:var(--ink)}
-#impFile::file-selector-button{min-height:44px; padding:.5rem 1rem; margin-right:.75rem; border-radius:.7rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:600; cursor:pointer}
 .heroart{margin:1.6rem 0 0; max-width:30rem}
 .heroart svg{display:block; width:100%; height:auto}
 .ha-card{fill:color-mix(in srgb, var(--accent) 9%, var(--surface)); stroke:color-mix(in srgb, var(--accent) 22%, var(--line)); stroke-width:1.5}
@@ -1042,6 +1043,7 @@ main:not([hidden]){animation:viewIn .45s cubic-bezier(.2,.7,.2,1) both}
 .more-inner{overflow:hidden; min-height:0; display:flex; flex-direction:column; gap:.6rem 1rem; padding:.3rem}
 .per[hidden],.chips[hidden]{display:none}
 .viewbar{margin-bottom:.9rem}
+@media (max-width:560px){.viewbar{column-gap:.5rem} .viewbar .grp{min-width:0}}   /* v141: Week, Day and My plan on one line */
 .summary{margin:.9rem 0 0; font-weight:600; font-size:.9375rem; padding:.7rem .9rem; background:var(--lecture); border-radius:.7rem; line-height:1.45}
 .btn-row{display:flex; flex-wrap:wrap; gap:.8rem}
 .btn.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line); box-shadow:none}
@@ -1185,7 +1187,7 @@ main a:not(.btn):not(.chip){color:var(--accent); text-underline-offset:.2em}
 .howto strong{color:var(--ink)}
 .toast{position:fixed; left:50%; width:max-content; bottom:calc(1rem + var(--bot)); transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:.9rem; padding:.5rem .5rem .5rem 1.1rem; border-radius:2rem; background:var(--surface); color:var(--ink); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow:0 18px 36px -14px color-mix(in srgb, var(--ink) 45%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); font-size:.9375rem; font-weight:600; max-width:calc(100vw - 2rem); animation:toastIn .3s cubic-bezier(.2,.7,.2,1) both}
 .toast[hidden]{display:none}
-.toast .chip{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; padding:.45rem 1.1rem; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent)}
+.toast .chip{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; padding:.45rem 1.1rem; flex:none; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent)}
 .toast .chip:hover{background:var(--accent); border-color:var(--accent); filter:brightness(1.08)}
 @keyframes toastIn{from{opacity:0; transform:translate(-50%,12px)} to{opacity:1; transform:translate(-50%,0)}}
 header nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent); mask-image:linear-gradient(90deg,#000 86%,transparent)}
@@ -1632,10 +1634,10 @@ main a.fcard:not(.btn):not(.chip):hover{transform:translateY(-3px); border-color
 
 /* Closing call to action banner */
 .ctabanner{display:grid; gap:1.3rem 2.5rem; align-items:center; padding:1.9rem 1.6rem; border-radius:1.6rem; color:var(--accent-ink); background:radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, #ffffff 22%, transparent), transparent 55%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 58%, #8a5cf6)); box-shadow:0 26px 50px -28px color-mix(in srgb, var(--accent) 80%, transparent)}
-@media (min-width:760px){.ctabanner{grid-template-columns:minmax(0,1fr) auto; padding:2.6rem 2.8rem}}
+@media (min-width:760px){.ctabanner{grid-template-columns:minmax(0,1fr) auto; padding:2.6rem 2.8rem} .ctabanner .btn{white-space:nowrap}}
 .ctabanner h2{margin:0 0 .5rem; color:inherit}
 .ctabanner p{margin:0; max-width:36rem; font-size:1.0625rem; opacity:.94}
-.ctabanner .btn{background:var(--accent-ink); color:var(--accent); box-shadow:0 12px 24px -12px rgba(10,20,60,.55); justify-self:start; white-space:nowrap}
+.ctabanner .btn{background:var(--accent-ink); color:var(--accent); box-shadow:0 12px 24px -12px rgba(10,20,60,.55); justify-self:start}
 :root[data-club="mono"] .ctabanner{background:var(--accent)}
 section.cta{margin:1rem 0 2rem; padding:1.9rem 1.7rem; border:1px solid var(--card-bd); border-radius:var(--radius); background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 72%); box-shadow:var(--shadow)}
 section.cta h2{margin-bottom:.4rem; font-size:clamp(1.375rem,2.8vw,1.6875rem)}
@@ -2059,7 +2061,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + var(--bot))}   /* v109:
   @page{margin:14mm}
   :root{color-scheme:light!important}
   html,body{background:#fff!important; color:#000!important}
-  header,.skip,.plusbar,.sitefoot,.toast,.llt,.backlink,.quickbar,.lechint{display:none!important}
+  header,.skip,.plusbar,.sitefoot,.toast,.llt,.backlink,.quickbar,.lechint,.imprt{display:none!important}
   *,*::before,*::after{background:transparent!important; color:#000!important; box-shadow:none!important; text-shadow:none!important; animation:none!important; transition:none!important}
   .js .reveal{opacity:1!important; transform:none!important}
   .wrap{max-width:none; padding:0}
@@ -2352,6 +2354,36 @@ label:has(> #remMins){flex-wrap:wrap}
 /* a label sits nearer to its own box than to the one above */
 .txt + .per:not(.chk),.fold > .plan-sub + .per{margin-top:.9rem}
 
+/* ---------- Import my timetable: a button, then a link (.tt-only, when timetable.link is on) or a file ---------- */
+.tt-only,.tt-on .tt-not{display:none}
+.tt-on .tt-only{display:revert}
+.imprt{margin:0 0 1.25rem}
+.impbtn{display:inline-flex; align-items:center; justify-content:center; gap:.6rem; min-height:3rem}
+.impbtn svg,.imp-ok svg{flex:none; width:1.35rem; height:1.35rem; fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.impbox{margin:.75rem 0 0; padding:1.1rem 1.1rem 1.2rem; border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius:1rem; background:color-mix(in srgb, var(--accent) 7%, var(--surface))}
+#impOut:focus{outline:none}
+.impbox p{margin:0 0 .9rem}
+.impbox .txt{max-width:none; margin-bottom:.8rem; background:var(--surface)}
+.impbox .plan-note{margin:.7rem 0 0}
+.impbox .actions{margin:0}
+.impbox .gor{margin:1.1rem 0 1rem}
+#impFile:focus-visible + label{outline:3px solid var(--accent); outline-offset:3px}
+.tt-on #impPickFile{background:var(--surface); color:var(--accent); border:1.5px solid var(--accent); box-shadow:none}
+.impbox .imp-q{margin:1.1rem 0 .5rem; font-weight:700}
+.imp-help{margin:1.1rem 0 -.5rem}
+.imp-help[open]{margin-bottom:0; padding-bottom:0}
+.imp-help ul{display:grid; gap:.7rem; margin:0; padding:0; list-style:none}
+.imp-ok{display:flex; align-items:flex-start; gap:.55rem; font-size:1.0625rem; line-height:1.4}
+.imp-ok svg{margin-top:.05rem}
+.imp-days{display:grid; gap:.3rem; margin:0 0 .9rem; padding:0; list-style:none}
+.imp-days li{display:grid; grid-template-columns:2.8rem 1fr; gap:.4rem; font-variant-numeric:tabular-nums}
+.impbox .imp-msg{margin:.9rem 0 0; font-weight:600}
+.impbox .imp-msg:empty{margin:0}
+.impbox [aria-busy="true"]{opacity:.6}
+.startbar .qs-imp{margin:.7rem 0 0; font-size:.9375rem}
+.qs-imp .linkbtn{padding:.5rem 0}
+@media (max-width:34rem){ .impbtn{width:100%} }
+
 /* ---------- Continue with Google: Google's own colours and G, whatever the club colours are ---------- */
 .gsi,.gsi-no,.g-only{display:none}
 .g-on .g-only,.g-on .gsi,.g-no .g-only,.g-no .gsi-no{display:revert}
@@ -2547,6 +2579,7 @@ label:has(> #remMins){flex-wrap:wrap}
           </div>
           <p class="qs-msg" id="qsMsg" role="status" hidden></p>
           <div class="actions"><button type="button" class="btn go" id="qsGo">Make my plan</button><button type="button" class="btn ghost" id="sbX">Skip</button></div>
+          <p class="qs-imp">Got your timetable in a calendar? <button type="button" class="linkbtn" data-import>Import it instead</button></p>
         </div>
         <details class="howto pub" id="howto">
           <summary>How it works</summary>
@@ -2563,6 +2596,46 @@ label:has(> #remMins){flex-wrap:wrap}
           <p class="tc-next" id="todayNext"></p>
         </section>
         <div class="stephead first"><span class="sn">1</span><div><strong>Add your lectures</strong><span>Tap a slot when you’re busy. Use “Mark slots as” under the grid for matches, other commitments or a gym session you want in a set slot.</span></div></div>
+        <div class="imprt" id="impWrap">
+          <button type="button" class="btn ghost impbtn" id="impOpen" aria-expanded="false" aria-controls="impBox"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h6M16 2v4M7 2v4M3 10h17M17.5 14.5v7M14.5 18.5l3 3 3-3"/></svg><span id="impLab">Import my timetable</span></button>
+          <div class="impbox" id="impBox" role="region" aria-labelledby="impLab" hidden>
+            <div id="impWays">
+              <form class="tt-only" id="ttForm" novalidate>
+                <label class="per" for="ttUrl">Paste your timetable link</label>
+                <input class="txt" type="url" id="ttUrl" placeholder="https://" data-notr autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+                <button type="submit" class="btn" id="ttGo">Add my lectures</button>
+                <p class="plan-note">When your timetable changes, your lectures here change too.</p>
+                <p class="gor"><span>or use a file</span></p>
+              </form>
+              <p class="tt-not">Get your timetable as a calendar file from your uni, Google Calendar or Outlook, then choose it here.</p>
+              <input type="file" class="vh" id="impFile" accept=".ics,.zip,text/calendar,application/zip"><label class="btn" id="impPickFile" for="impFile">Choose a calendar file</label>
+              <p class="plan-note">Everything with a set time in one week goes in as a lecture. The file stays on your device and is not uploaded.</p>
+              <div id="impWhich" role="group" aria-labelledby="impWhichQ" hidden><p class="imp-q" id="impWhichQ">Which calendar has your lectures?</p><div class="chips" id="impCals" data-notr></div></div>
+            </div>
+            <div id="ttOn" hidden>
+              <p class="imp-ok" role="status"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path id="ttMark" d=""/></svg><strong id="ttWhen"></strong></p>
+              <p id="ttHow"></p>
+              <div class="actions"><button type="button" class="btn alt" id="ttNow">Check now</button><button type="button" class="linkbtn" id="ttOff">Remove the link</button></div>
+            </div>
+            <div id="impOut" role="group" aria-labelledby="impTxt" tabindex="-1" hidden>
+              <p class="imp-ok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M8 12.4l2.7 2.7L16 9.6"/></svg><strong id="impTxt"></strong></p>
+              <ul class="imp-days" id="impDays"></ul>
+              <p>Not quite right? Tap a slot below to change it.</p>
+              <div class="actions"><button type="button" class="btn" id="impDone">See my week</button></div>
+            </div>
+            <p class="imp-msg" id="impMsg" role="status" aria-live="polite"></p>
+            <details class="fold imp-help" id="impHelp">
+              <summary>Where do I find it?</summary>
+              <ul>
+                <li><strong>Your uni timetable:</strong> look for Export, Download, Subscribe or iCal. If you can’t see one, ask your uni’s IT desk for your timetable’s iCal link.</li>
+                <li><strong>Google Calendar on a computer:</strong> open Settings, then Import and export, and choose Export.<span class="tt-only"> For a link, choose your calendar in Settings, then Integrate calendar, and copy the secret address in iCal format.</span></li>
+                <li><strong>Outlook in a browser:</strong> open Settings, then Shared calendars, and publish your calendar.<span class="tt-not"> Open the ICS link it gives you to download the file.</span><span class="tt-only"> Copy the ICS link it gives you.</span></li>
+                <li><strong>Apple Calendar on a Mac:</strong> click your calendar’s name, then choose File and Export.</li>
+                <li><strong>On an iPhone:</strong> hold your finger on the link to the file, tap Download Linked File, then look in Downloads in the Files app.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
         <p class="lechint" id="lecHint" hidden>Nothing marked yet. Tap the slots when you have lectures, and your sessions will fit around them.</p>
         <div class="row viewbar">
           <span class="grp">View</span>
@@ -2615,13 +2688,6 @@ label:has(> #remMins){flex-wrap:wrap}
             <button type="button" class="chip" id="clr">Clear all</button>
             <button type="button" class="chip" id="rst">Reset example</button>
           </div>
-          <details class="importbox" id="impBox">
-            <summary>Import lectures from a calendar file</summary>
-            <p class="plan-note">Export your uni timetable as an .ics file (Google Calendar, Outlook, Apple Calendar and most uni portals can do this), then choose it here. Timed events in one week become lectures. The file stays on your device and is not uploaded.</p>
-            <label class="per" for="impFile">Calendar file (.ics)</label>
-            <input type="file" id="impFile" accept=".ics,text/calendar">
-            <p class="plan-note" id="impMsg" role="status" aria-live="polite"></p>
-          </details>
           <div class="stephead"><span class="sn">2</span><div><strong>Choose your goal and days</strong><span>Your gym sessions and runs fill the gaps.</span></div></div>
           <div class="row"><span class="grp">Goal</span><div class="chips" role="group" aria-label="Goal">
             <button type="button" class="chip" data-goal="muscle" aria-pressed="true">Build muscle</button>
@@ -2997,6 +3063,7 @@ label:has(> #remMins){flex-wrap:wrap}
         <li class="cloudonly">If you create an account, we store your email address, first name and plan with our database provider, <strong>Supabase</strong>, so they follow you to your other devices.</li>
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
+        <li class="tt-only">If you paste a link to your uni timetable, it is kept on this device only. A small service of ours opens it to read when your lectures are. It doesn’t keep the link or the calendar.</li>
         <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are, and we never sell your information.</li>
         <li class="localonly">You can delete everything stored on this device at any time, using the button below.</li>
         <li class="cloudonly">You can delete what is stored on this device, or your whole account, at any time.</li>
@@ -3011,6 +3078,7 @@ label:has(> #remMins){flex-wrap:wrap}
     <p>When you use the planner or create a profile<span class="cloudonly"> or account</span>, LectureLift saves the following in your browser’s storage on your own device:</p>
     <ul>
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
+      <li class="tt-only">the link to your uni timetable, if you add one (kept on this device only);</li>
       <li>sessions you have ticked off, your progress history and any weeks you save;</li>
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your body weight, if you choose to log it (kept on this device only);</li>
@@ -3020,6 +3088,10 @@ label:has(> #remMins){flex-wrap:wrap}
     </ul>
     <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings from this device, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <div class="tt-only" id="privTt">
+      <h3>If you link your uni timetable</h3>
+      <p>A web page isn’t allowed to read a calendar on another site. So each time your timetable is checked, your device sends the link to a small service we run with <strong>Supabase</strong>. It opens the link, takes out everything except the times (no titles, rooms or names), sends the times back to your device and keeps nothing. This happens once a day at most, when you open LectureLift, or when you tap “Check now”. To stop it, tap “Remove the link” above your week, sign out, or delete your data below.</p>
+    </div>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
@@ -3059,6 +3131,7 @@ label:has(> #remMins){flex-wrap:wrap}
     <h2>Who we share information with</h2>
     <ul>
       <li class="cloudonly"><strong>Supabase</strong>, our database and login provider, if you create an account. It stores your account details and plan for us.</li>
+      <li class="tt-only"><strong>Supabase</strong> also runs the service that opens your timetable link, if you add one, as described above.</li>
       <li class="cloudonly"><strong>Resend</strong>, our email service, if you create an account or buy Plus. It delivers the emails we send you about your account and your plan, so it sees your email address and those emails.</li>
       <li class="plusonly"><strong>Stripe</strong>, if you buy Plus. Stripe takes your payment and tells us whether it went through.</li>
       <li><strong>Instagram (Meta)</strong>, only if you follow our link to Instagram.</li>
@@ -4083,7 +4156,8 @@ label:has(> #remMins){flex-wrap:wrap}
     </details>
     <details>
       <summary>Can I import my uni timetable?</summary>
-      <p>Yes, from a calendar file. Export your timetable as an .ics file from Google Calendar, Outlook, Apple Calendar or your uni portal, then open it under &ldquo;Import lectures from a calendar file&rdquo; on the planner. Timed events in one week become lecture slots, and you can undo it. The file is read in your browser, so it is not uploaded or kept.</p>
+      <p>Yes. Tap “Import my timetable” above your week and choose a calendar file (.ics) from your uni timetable, Google Calendar, Outlook or Apple Calendar. Your lectures go in, and you can undo it. The file is read in your browser, so it is not uploaded or kept.</p>
+      <p class="tt-only">You can also paste the link to your timetable. LectureLift then checks it each day you open your plan, so when your timetable changes, your lectures change too.</p>
     </details>
     <details>
       <summary>Can I switch to dark mode or change the colours?</summary>
@@ -6195,10 +6269,10 @@ label:has(> #remMins){flex-wrap:wrap}
         showToast('Your plan is ready. Tap a Gym or Run slot to see the session.',undo);
       });
     })();
-    // ---- Import lectures from a calendar (.ics) file. Read in the browser only. ----
+    // ---- Import my timetable (v141). From a calendar file, which is read in the browser only, or from a link that is checked again each day. ----
     (function(){
-      var inp=el('impFile'), msg=el('impMsg'); if(!inp||!msg) return;
-      var WD=['SU','MO','TU','WE','TH','FR','SA'], DAY=864e5;
+      var box=el('impBox'), btn=el('impOpen'), inp=el('impFile'), msg=el('impMsg'), out=el('impOut'), which=el('impWhich'); if(!box||!btn||!inp||!msg) return;
+      var WD=['SU','MO','TU','WE','TH','FR','SA'], MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY=864e5;
       function pad(n){ return (n<10?'0':'')+n; }
       function dk(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
       function sod(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
@@ -6208,25 +6282,39 @@ label:has(> #remMins){flex-wrap:wrap}
         var y=+m[1], mo=+m[2]-1, d=+m[3], h=+m[4], mi=+m[5], s=+(m[6]||0);
         return m[7]==='Z'?new Date(Date.UTC(y,mo,d,h,mi,s)):new Date(y,mo,d,h,mi,s);
       }
+      function dayKey(v){ var d=pdate(v); return d?dk(d):(/^\d{8}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6):''); }
       function parse(text){
-        var lines=text.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n'), evs=[], cur=null, any=false;
+        var lines=text.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n'), evs=[], cur=null, any=false, title='', inside=0, moved=[], series={}, far=31*7*DAY, now=Date.now();
         lines.forEach(function(ln){
-          if(ln==='BEGIN:VEVENT'){ cur={ex:{}}; any=true; return; }
-          if(ln==='END:VEVENT'){
-            if(cur){ if(!cur.e&&cur.s&&cur.dur) cur.e=new Date(cur.s.getTime()+cur.dur); if(cur.s&&cur.e&&cur.e>cur.s&&!cur.cancel&&evs.length<5000) evs.push(cur); }
-            cur=null; return;
-          }
-          if(!cur) return;
           var i=ln.indexOf(':'); if(i<1) return;
           var name=ln.slice(0,i).split(';')[0].toUpperCase(), val=ln.slice(i+1).trim();
+          if(name==='BEGIN'){
+            if(cur) inside++; else if(val==='VEVENT'){ cur={ex:{}}; inside=0; any=true; } else if(val==='VCALENDAR'){ any=true; }
+            return;
+          }
+          if(!cur){ if(name==='X-WR-CALNAME') title=val.replace(/\\(.)/g,'$1').slice(0,40); return; }
+          if(name==='END' && inside){ inside--; return; }
+          if(inside) return;   // a reminder inside the event has times of its own
+          if(name==='END'){
+            var c=cur; cur=null;
+            if(c.id&&c.was) moved.push(c);
+            if(!c.e&&c.s&&c.dur) c.e=new Date(c.s.getTime()+c.dur);
+            if(!c.s||!c.e||c.e<=c.s||c.cancel||evs.length>=5000) return;
+            if(!c.r&&(c.e<now-far||c.s>now+far)) return;   // only 30 weeks each way are looked at, so years of old events don't crowd out this term
+            if(c.r&&c.id) series[c.id]=c;
+            evs.push(c); return;
+          }
           if(name==='DTSTART') cur.s=pdate(val);
           else if(name==='DTEND') cur.e=pdate(val);
-          else if(name==='DURATION'){ var dm=/^PT(?:(\d+)H)?(?:(\d+)M)?$/.exec(val); if(dm) cur.dur=((+dm[1]||0)*60+(+dm[2]||0))*6e4; }
+          else if(name==='DURATION'){ var dm=/^PT?(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?$/.exec(val); if(dm) cur.dur=(((+dm[1]||0)*24+(+dm[2]||0))*60+(+dm[3]||0))*6e4; }
           else if(name==='RRULE') cur.r=val;
+          else if(name==='UID') cur.id='u'+val;
+          else if(name==='RECURRENCE-ID') cur.was=dayKey(val);
           else if(name==='STATUS'&&/CANCELLED/i.test(val)) cur.cancel=true;
-          else if(name==='EXDATE') val.split(',').forEach(function(x){ var d=pdate(x); if(d) cur.ex[dk(d)]=1; else if(/^\d{8}$/.test(x)) cur.ex[x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6)]=1; });
+          else if(name==='EXDATE') val.split(',').forEach(function(x){ var k=dayKey(x); if(k) cur.ex[k]=1; });
         });
-        return {evs:evs, any:any};
+        moved.forEach(function(c){ if(series[c.id]) series[c.id].ex[c.was]=1; });   // one week's lecture was moved or called off, so the weekly one skips that day
+        return {evs:evs, any:any, title:title};
       }
       function rule(s){
         var o={}; String(s||'').split(';').forEach(function(p){ var a=p.split('='); if(a.length===2) o[a[0].toUpperCase()]=a[1]; });
@@ -6238,7 +6326,7 @@ label:has(> #remMins){flex-wrap:wrap}
         return o;
       }
       function matches(ev,r,day){
-        var s0=sod(ev.s); if(day<s0||ev.ex[dk(day)]) return false;
+        var s0=sod(ev.s); if(day<s0) return false;
         if(r.UNT&&day>sod(r.UNT)) return false;
         if(r.FREQ==='DAILY'){ var n=Math.round((day-s0)/DAY); return n%r.INT===0; }
         var by=r.BY||[WD[ev.s.getDay()]]; if(by.indexOf(WD[day.getDay()])<0) return false;
@@ -6248,7 +6336,7 @@ label:has(> #remMins){flex-wrap:wrap}
         var nxt=new Date(day.getFullYear(),day.getMonth(),day.getDate()+1);
         var r=ev.r?rule(ev.r):null;
         if(!r) return (ev.e>day&&ev.s<nxt)?[[ev.s.getTime(),ev.e.getTime()]]:[];
-        if(!matches(ev,r,day)) return [];
+        if(ev.ex[dk(day)]||!matches(ev,r,day)) return [];
         if(r.CNT){ var c=0, d=sod(ev.s), g=0; while(d<=day&&g++<4000){ if(matches(ev,r,d)) c++; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); } if(c>r.CNT) return []; }
         var st=new Date(day.getFullYear(),day.getMonth(),day.getDate(),ev.s.getHours(),ev.s.getMinutes(),ev.s.getSeconds()).getTime();
         return [[st,st+(ev.e-ev.s)]];
@@ -6266,51 +6354,180 @@ label:has(> #remMins){flex-wrap:wrap}
             if(hit) n++;
           }); });
         }
-        return {m:m,n:n};
+        return {m:m,n:n,mon:mon};
       }
       // v140: the next ordinary week. That is the first one with at least 60% as many events as the busiest week, so one lone event in the holidays isn't taken for the timetable.
       function pick(evs){
         var m0=mondayOf(new Date());
         function scan(dir){
-          var list=[], top=0, i, mon, r;
+          var list=[], top=0, i, r;
           for(i=(dir>0?0:1);i<=30;i++){
-            mon=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+7*i*dir); r=weekSlots(evs,mon); r.mon=mon;
+            r=weekSlots(evs,new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+7*i*dir));
             list.push(r); if(r.n>top) top=r.n;
           }
           return top?list.filter(function(x){ return x.n>=top*0.6; })[0]:null;
         }
         return scan(1)||scan(-1);
       }
-      function say(t){ msg.textContent=t; }
-      // "Import my timetable" on another page: open the box here and bring it into view (the page heading takes the focus first, so wait for that)
-      document.addEventListener('click',function(e){
-        var a=e.target && e.target.closest && e.target.closest('[data-import]'), box=el('impBox'); if(!a || !box) return;
-        box.open=true;
-        setTimeout(function(){ var s=box.querySelector('summary'); if(box.scrollIntoView){ box.scrollIntoView({block:'start'}); } if(s){ try{ s.focus({preventScroll:true}); }catch(err){ s.focus(); } } },220);
-      });
+
+      // ---------- the link: kept on this device only, with the hours it gave last time ----------
+      var TK='lecturelift-timetable-v1', tt=null, busy=false, tried=0, justIn=false;
+      if(document.documentElement.classList.contains('tt-on')){ try{ tt=JSON.parse(localStorage.getItem(TK)||'null'); }catch(e){} if(!tt||!/^https:/.test(tt.u)||!validWeek(tt.g,1)) tt=null; }
+      function keep(){ try{ if(tt) localStorage.setItem(TK,JSON.stringify(tt)); else localStorage.removeItem(TK); }catch(e){} }
+      var WHY={
+        link:'That doesn’t look like a timetable link. Copy the whole link. It starts with https:// or webcal://.',
+        denied:'That link didn’t open. Check you copied all of it, or use a file instead.',
+        page:'That link opens a web page, not a calendar. In your timetable, look for Subscribe, iCal or Export and copy that link.',
+        big:'That calendar is too big. Use a link to your uni timetable only.',
+        slow:'That link took too long to open. Try again in a few minutes.',
+        busy:'Lots of links are being checked from here. Try again in ten minutes.',
+        offline:'You’re offline. Try again when you have signal.',
+        failed:'That link couldn’t be opened just now. Try again, or use a file instead.'
+      };
+      function linkFrom(v){
+        v=String(v||'').trim().replace(/^(webcals?|http):/i,'https:');
+        if(!/^[a-z]+:/i.test(v)) v='https://'+v;
+        try{
+          var u=new URL(v); if(u.protocol!=='https:'||!/\.[a-z]/i.test(u.hostname)) return '';
+          if(/(^|\.)outlook\.(office|office365|live)\.com$/.test(u.hostname)) u.pathname=u.pathname.replace(/\.html$/,'.ics');   // Outlook shows a web page link beside the calendar one
+          return u.href;
+        }catch(e){ return ''; }
+      }
+      // Our own function opens the link, because a browser isn't allowed to read another site. Only the times come back.
+      function ask(link){
+        var stop=new AbortController(), t=setTimeout(function(){ stop.abort(); },15000);
+        return fetch(window.LL_CONFIG.accounts.url+'/functions/v1/timetable',{method:'POST',body:JSON.stringify({link:link}),signal:stop.signal}).then(function(r){ return r.json(); }).then(function(j){
+          clearTimeout(t); if(typeof j.calendar!=='string') throw String(j.error); return parse(j.calendar).evs;
+        }).catch(function(e){ clearTimeout(t); throw navigator.onLine===false?'offline':(own(WHY,e)?e:'failed'); });
+      }
+
+      // ---------- what the box shows ----------
+      function say(t){ msg.textContent=t||''; if(t && msg.scrollIntoView) msg.scrollIntoView({block:'nearest'}); }
+      function work(on){ busy=on; ['ttGo','ttNow'].forEach(function(i){ el(i).setAttribute('aria-busy',on?'true':'false'); }); }
+      function onDay(iso){ var q=iso.split('-'); return +q[2]+' '+MN[+q[1]-1]; }
+      function paint(){
+        el('impWays').hidden=el('impHelp').hidden=justIn||!!tt; el('ttOn').hidden=justIn||!tt; out.hidden=!justIn;
+        el('impLab').textContent=!tt?'Import my timetable':(tt.bad?'Check your timetable link':'Timetable linked');
+        if(!tt) return;
+        el('ttMark').setAttribute('d',tt.bad?'M12 7v5.6M12 16.4v.1':'M8 12.4l2.7 2.7L16 9.6');
+        el('ttHow').textContent=tt.bad?'We’ll try again each day you open your plan. If your uni gave you a new link, remove this one and paste the new one.':'LectureLift checks your timetable each day you open your plan. When it changes, your lectures change too. Anything you change yourself stays.';
+        el('ttWhen').textContent=tt.bad?'Your link didn’t open on '+onDay(tt.bad)+'. Your lectures are as you left them.':(tt.ok===isoDate(new Date())?'Your timetable is linked. Checked today.':'Your timetable is linked. Last checked on '+onDay(tt.ok)+'.');
+      }
+      function show(on,jump){
+        box.hidden=!on; btn.setAttribute('aria-expanded',on?'true':'false'); if(!on) return;
+        justIn=false; which.hidden=true; say(''); paint();
+        if(jump) setTimeout(function(){ el('impWrap').scrollIntoView({block:'start'}); btn.focus({preventScroll:true}); },220);   // after the page heading has taken the focus
+      }
+      btn.addEventListener('click',function(){ show(box.hidden); });
+      document.addEventListener('click',function(e){ if(e.target && e.target.closest && e.target.closest('[data-import]')) show(true,true); });
+      el('impDone').addEventListener('click',function(){ show(false); btn.focus({preventScroll:true}); grid.parentNode.querySelector('.viewbar').scrollIntoView({block:'start'}); });
+
+      // Put one week's hours in as lectures. Matches, other commitments and gym sessions set by hand stay.
+      function fill(w){
+        var mine=JSON.stringify(lect)===sampleLect?emptyWeek():lect, ul=el('impDays'), sb=el('startBar');   // the example week's own commitments aren't this person's
+        var undo=swapWeek(mine.map(function(r,d){ return r.map(function(v,h){ return v>1?v:w.m[d][h]; }); }));
+        try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
+        viewMode='week'; applyView();   // all of it, not one day
+        el('impTxt').textContent=w.n+(w.n===1?' lecture':' lectures')+' added, from the week of '+w.mon.getDate()+' '+MN[w.mon.getMonth()]+'.';
+        ul.textContent='';
+        w.m.forEach(function(r,d){
+          var t=[], i, j, li, b, s;
+          for(i=0;i<r.length;i++){ if(!r[i]) continue; j=i; while(r[j+1]) j++; t.push((6+i)+':00–'+(7+j)+':00'); i=j; }
+          if(!t.length) return;
+          li=document.createElement('li'); b=document.createElement('strong'); s=document.createElement('span');
+          b.textContent=days[d]; s.textContent=t.join(', '); s.setAttribute('data-notr',''); li.appendChild(b); li.appendChild(s); ul.appendChild(li);
+        });
+        justIn=true; which.hidden=true; say(''); paint();
+        if(sb && !sb.hidden){ sb.hidden=true; el('impWrap').scrollIntoView({block:'start'}); }   // the quick start above has done its job
+        out.focus({preventScroll:true});
+        showToast('Lectures added.',function(){ undo(); tt=null; keep(); justIn=false; paint(); say('Import undone.'); });
+      }
+
+      // ---------- from a file ----------
+      // A .zip from Google Calendar holds one calendar file for each calendar.
+      function unzip(b){
+        var v=new DataView(b.buffer), dec=new TextDecoder(), end=b.length-22, jobs=[], n, p;
+        while(end>=0 && v.getUint32(end,true)!==0x06054b50) end--;
+        if(end<0 || !window.DecompressionStream) return Promise.reject();
+        try{
+          for(n=v.getUint16(end+10,true), p=v.getUint32(end+16,true); n>0; n--){
+            var how=v.getUint16(p+10,true), size=v.getUint32(p+20,true), len0=v.getUint16(p+28,true), at=v.getUint32(p+42,true), name=dec.decode(b.subarray(p+46,p+46+len0));
+            p+=46+len0+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+            if(!/\.ics$/i.test(name)) continue;
+            at+=30+v.getUint16(at+26,true)+v.getUint16(at+28,true);
+            var part=new Blob([b.subarray(at,at+size)]).stream();
+            jobs.push(new Response(how===8?part.pipeThrough(new DecompressionStream('deflate-raw')):part).text().then(function(nm,t){ return {name:nm,text:t}; }.bind(null,name.replace(/^.*\//,'').replace(/(_[a-z0-9]+@.*)?\.ics$/i,''))));
+          }
+        }catch(e){ return Promise.reject(); }
+        return Promise.all(jobs);
+      }
+      function choose(files){
+        var cals=files.map(function(f){ var p=parse(f.text); return {any:p.any, name:p.title||f.name, w:pick(p.evs)}; }), good=cals.filter(function(c){ return c.w; }), list=el('impCals');
+        if(!cals.some(function(c){ return c.any; })){ say('That does not look like a calendar file. Choose a file that ends in .ics.'); return; }
+        if(!good.length){ say('I could not find any timed events in that file, within a few weeks of today. All-day events are skipped.'); return; }
+        if(good.length===1){ fill(good[0].w); return; }
+        list.textContent='';
+        good.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c.name||'Calendar'; b.addEventListener('click',function(){ fill(c.w); }); list.appendChild(b); });
+        which.hidden=false; list.firstChild.focus();
+      }
       inp.addEventListener('change',function(){
         var f=inp.files&&inp.files[0]; if(!f) return;
-        if(f.size>2*1024*1024){ say('That file is too big (over 2 MB). Try exporting just one term or week.'); inp.value=''; return; }
+        say(''); which.hidden=true;
+        if(f.size>5*1024*1024){ say('That file is too big (over 5 MB). Try exporting just one term or week.'); inp.value=''; return; }
         var rd=new FileReader();
         rd.onerror=function(){ say('I could not read that file. Please try again.'); inp.value=''; };
         rd.onload=function(){
-          inp.value='';
-          var res=parse(String(rd.result||''));
-          if(!res.any){ say('That does not look like a calendar file. Choose a file that ends in .ics.'); return; }
-          var w=pick(res.evs);
-          if(!w){ say('I could not find any timed events in that file, within a few weeks of today. All-day events are skipped.'); return; }
-          var marked=0, own=JSON.stringify(lect)===sampleLect?emptyWeek():lect;   // the example week's own commitments aren't this person's
-          var undo=swapWeek(own.map(function(r,d){ return r.map(function(v,h){
-            if(v===2||v===3||v===4) return v;
-            if(w.m[d][h]===1){ marked++; return 1; }
-            return 0;
-          }); }));
-          render();
-          say('Imported '+w.n+(w.n===1?' event':' events')+' from the week of '+w.mon.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][w.mon.getMonth()]+': '+marked+(marked===1?' slot':' slots')+' marked as lectures. Other commitments and matches were kept.');
-          showToast('Lectures imported.',function(){ undo(); say('Import undone.'); });
+          var b=new Uint8Array(rd.result); inp.value='';
+          if(b[0]===80 && b[1]===75) unzip(b).then(choose).catch(function(){ say('That is a .zip file. Open it first, then choose the .ics file inside it.'); });
+          else choose([{name:'',text:new TextDecoder().decode(b)}]);
         };
-        rd.readAsText(f);
+        rd.readAsArrayBuffer(f);
       });
+
+      // ---------- from a link ----------
+      el('ttForm').addEventListener('submit',function(e){
+        e.preventDefault(); if(busy) return;
+        var u=linkFrom(el('ttUrl').value); if(!u){ say(WHY.link); el('ttUrl').focus(); return; }
+        work(true); say('Opening your timetable…');
+        ask(u).then(function(evs){
+          var w=pick(evs), t=isoDate(new Date());
+          tt={u:u, ok:t, wk:w?isoDate(w.mon):t, n:w?w.n:0, g:w?w.m:emptyWeek()}; keep(); work(false); el('ttUrl').value='';
+          if(w){ fill(w); } else { paint(); say('There are no lectures in it yet. They’ll go in here when your uni adds them.'); }
+        }).catch(function(why){ work(false); say(WHY[why]||WHY.failed); });
+      });
+      el('ttNow').addEventListener('click',function(){ check(true); });
+      el('ttOff').addEventListener('click',function(){ tt=null; keep(); paint(); say('Link removed. Your lectures stay as they are.'); btn.focus({preventScroll:true}); });
+      // Once a day, bring in what has changed since last time, and nothing else. A lecture someone took out or put in by hand stays that way.
+      function check(byHand){
+        var today=isoDate(new Date()), was=tt, mine=JSON.stringify(lect)===sampleLect?null:lect;
+        if(!tt||busy||(!byHand && (tt.ok===today||tt.bad===today||!mine||document.hidden||navigator.onLine===false||Date.now()-tried<6e5))) return;
+        tried=Date.now(); work(true); if(byHand) say('Opening your timetable…');
+        ask(tt.u).then(function(evs){
+          work(false); if(tt!==was) return;   // the link was taken off meanwhile
+          var q=tt.wk.split('-'), mon=mondayOf(new Date()), first=new Date(+q[0],+q[1]-1,+q[2]), w=tt.n?weekSlots(evs,first>mon?first:mon):pick(evs), n=0, undo;   // this week, or the one it started with if that is still to come
+          tt.ok=today; delete tt.bad;
+          if(w && w.n){   // a week with nothing in it, such as a holiday, leaves the plan alone
+            var all=byHand && !(mine||[]).some(function(r){ return r.indexOf(1)>-1; }), next=(mine||emptyWeek()).map(function(r,d){ return r.map(function(v,h){
+              var is=w.m[d][h]===1, had=!all && tt.g[d][h]===1;
+              if(is!==had && v===(is?0:1)){ n++; return is?1:0; }
+              return v;
+            }); });
+            tt.g=w.m; tt.n=w.n; tt.wk=isoDate(w.mon);
+            if(n){ undo=swapWeek(next); render(); moved(); tell('Your timetable has changed, so your lectures have too.',function(){ undo(); moved(); }); }
+          }
+          keep(); paint(); if(byHand) say(n?'Your lectures have changed.':'Nothing has changed.');
+        }).catch(function(why){
+          work(false); if(tt!==was) return;
+          if(/^(link|denied|page|big)$/.test(why)){ tt.bad=today; keep(); paint(); say(''); return; }   // anything else is worth another try later today
+          if(byHand) say(WHY[why]||WHY.failed);
+        });
+      }
+      function moved(){ document.dispatchEvent(new Event('ll-lectures')); }   // for Today, if that is the page they are on
+      function tell(t,undo){ if(toastEl && !toastEl.hidden){ setTimeout(function(){ tell(t,undo); },1000); return; } showToast(t,undo); }
+      function soon(){ setTimeout(check,3000); }   // lets the page, and the plan from the account, settle first
+      if(tt){ paint(); soon(); }
+      document.addEventListener('ll-newday',soon);
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) soon(); });
     })();
     document.getElementById('newweek').addEventListener('click',function(){
       var ticks=JSON.parse(JSON.stringify(done)), hist=plus.history.slice();
@@ -7421,9 +7638,10 @@ label:has(> #remMins){flex-wrap:wrap}
         else if((b=at('[data-snooze]'))){ try{ localStorage.setItem(b.getAttribute('data-snooze'),String(Date.now())); }catch(eS){} b.closest('section').hidden=true; }
       });
     }
-    document.addEventListener('ll-squad',function(){
-      var a=document.activeElement; if(location.hash==='#app' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox')){ renderApp(); }
-    });
+    // Today draws itself again when a squad or the timetable changes, but not while someone is typing on it
+    function redraw(){ var a=document.activeElement; if(location.hash==='#app' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox')){ renderApp(); } }
+    document.addEventListener('ll-squad',redraw);
+    document.addEventListener('ll-lectures',redraw);
     document.addEventListener('ll-progress',function(){ if(location.hash==='#progress'){ renderMiles(); } });
     // "Not now" on a card hides it for 30 days
     Array.prototype.forEach.call(document.querySelectorAll('[data-snooze]'),function(b){ var t=0; try{ t=+localStorage.getItem(b.getAttribute('data-snooze'))||0; }catch(eT){} if(t && Date.now()-t<30*864e5){ b.closest('section').hidden=true; } });

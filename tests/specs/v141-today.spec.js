@@ -152,8 +152,8 @@ test('a new account is asked for its lectures, and can bring in a timetable', as
   await page.click('#appSetup [data-import]');
   await expect(page.locator('#view-home')).toBeVisible();
   await page.clock.runFor(500);
-  await expect(page.locator('#impBox')).toHaveAttribute('open', '');
-  await expect(page.locator('#impBox summary')).toBeInViewport();
+  await expect(page.locator('#impBox')).toBeVisible();
+  await expect(page.locator('#impOpen')).toBeInViewport();
 });
 
 test('the Plus suggestion goes away when someone says not now', async ({ page, context }) => {

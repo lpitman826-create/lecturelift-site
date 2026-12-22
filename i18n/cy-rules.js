@@ -197,9 +197,9 @@ add('(?:Gym: (.+?) \\((\\d+) sessions in rotation\\))?(?:\\. )?(?:Runs: (.+?) \\
 add('(Updated|Saved|Deleted|Loaded) "(.+)"\\.( Open the planner to see it\\.)?', function(m){
   return ({Updated:'Wedi diweddaru',Saved:'Wedi cadw',Deleted:'Wedi dileu',Loaded:'Wedi llwytho'})[m[1]]+' “'+m[2]+'”.'+(m[3]?' Agorwch y cynllunydd i’w gweld.':'');
 });
-add('Imported (\\d+) events? from the week of (\\d{1,2}) '+M3+': (\\d+) slots? marked as lectures\\. Other commitments and matches were kept\\.', function(m){
-  return 'Wedi mewnforio '+events(m[1])+' o’r wythnos sy’n dechrau '+m[2]+' '+MO[m[3]]+': '+m[4]+' slot wedi’u marcio fel darlithoedd. Cafodd ymrwymiadau eraill a gemau eu cadw.';
-});
+add('(\\d+) lectures? added, from the week of (\\d{1,2}) '+M3+'\\.', function(m){ return 'Ychwanegwyd '+m[1]+' darlith, o’r wythnos sy’n dechrau '+m[2]+' '+MO[m[3]]+'.'; });
+add('Your timetable is linked\\. Last checked on (\\d{1,2}) '+M3+'\\.', function(m){ return 'Mae eich amserlen wedi’i chysylltu. Gwiriwyd ddiwethaf ar '+m[1]+' '+MO[m[2]]+'.'; });
+add('Your link didn’t open on (\\d{1,2}) '+M3+'\\. Your lectures are as you left them\\.', function(m){ return 'Wnaeth eich dolen ddim agor ar '+m[1]+' '+MO[m[2]]+'. Mae eich darlithoedd fel y gadawsoch chi nhw.'; });
 add('A friend invited you \\(code ([A-Z0-9]+)\\)\\. You both get a free month of Plus\\.', function(m){ return 'Cawsoch chi wahoddiad gan ffrind (cod '+m[1]+'). Bydd y ddau ohonoch chi’n cael mis o Plus am ddim.'; });
 add('(Hi|Good morning|Good afternoon|Good evening), ([^.!?]{1,40})', function(m){ return ({'Hi':'Helo','Good morning':'Bore da','Good afternoon':'Prynhawn da','Good evening':'Noswaith dda'})[m[1]]+', '+m[2]; });
 add('Welcome back, (.+)\\. Picking up where you left off\\.', function(m){ return 'Croeso’n ôl, '+m[1]+'. Rydyn ni’n parhau o’r man lle gadawoch chi.'; });
