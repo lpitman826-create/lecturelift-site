@@ -124,10 +124,9 @@ async function guest(page, context, when = WED) {
   await page.addInitScript(() => localStorage.setItem('ll-start-v1', '1'));
   return errors;
 }
-// The link part is off until the function is live. This switches it on, with the real function behind it. uni.says(url) is what the uni answers.
+// The real function, run here, with a stand-in for the uni behind it. uni.says(url) is what the uni answers.
 async function withLink(page, context, uni) {
   uni.posts = [];
-  await page.addInitScript(() => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.timetable.link = true; c = x; } }); });
   await context.route('**/functions/v1/timetable', async (route) => {
     const req = route.request(); uni.posts.push({ body: req.postData(), headers: req.headers() });
     if (uni.offline) return route.abort();
@@ -155,7 +154,7 @@ test('one clear button at the top of the week, on the quick start and on Today',
   expect((await btn.boundingBox()).y).toBeLessThan((await page.locator('#grid').boundingBox()).y);
   await btn.click();
   await expect(btn).toHaveAttribute('aria-expanded', 'true'); await expect(page.getByText('Choose a calendar file', { exact: true })).toBeVisible();
-  await expect(page.locator('#ttForm')).toBeHidden(); await expect(page.locator('.tt-only').filter({ visible: true })).toHaveCount(0);   // no link until the function is live
+  await expect(page.getByLabel('Paste your timetable link')).toBeVisible();   // a link first, or a file (v142)
   await page.click('#impHelp summary'); await expect(page.locator('#impHelp')).toContainText('Outlook in a browser: open Settings');
   await btn.click(); await expect(box(page)).toBeHidden();
   // a new visitor can go straight to it from the quick start
@@ -165,6 +164,14 @@ test('one clear button at the top of the week, on the quick start and on Today',
   await file(page, calendar(...TERM));
   await expect(page.locator('#impTxt')).toBeInViewport(); await expect(page.locator('#startBar')).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('with timetable.link switched off, only files are offered and nothing mentions a link', async ({ page, context }) => {
+  await guest(page, context);
+  await page.addInitScript(() => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.timetable.link = false; c = x; } }); });
+  await page.goto('/#home'); await page.click('#impOpen'); await page.click('#impHelp summary');
+  await expect(page.getByText('Choose a calendar file', { exact: true })).toBeVisible(); await expect(page.locator('#ttForm')).toBeHidden();
+  for (const view of ['home', 'privacy', 'faq']) { await page.evaluate((v) => { location.hash = '#' + v; }, view); await expect(page.locator('#view-' + view)).toBeVisible(); await expect(page.locator('.tt-only').filter({ visible: true })).toHaveCount(0); }
 });
 
 test('a calendar file fills in this week’s lectures, and can be undone', async ({ page, context }) => {

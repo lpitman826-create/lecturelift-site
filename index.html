@@ -71,7 +71,7 @@ try{
 window.LL_CONFIG = window.LL_CONFIG || {
   business: { address: 'CF38 2EQ, United Kingdom' },
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
-  timetable: { link: false },
+  timetable: { link: true },
   plus: { mode: 'supabase', subs: 'off', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
@@ -2496,7 +2496,7 @@ label:has(> #remMins){flex-wrap:wrap}
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
 <script>/* v128: visitors from the Instagram ad / story / bio link see the ad's own headline and button */try{var _q=new URLSearchParams(location.search).get('src')||sessionStorage.getItem('ll-src-v1')||'';if(/^(ig|story|plan|ad|instagram)$/i.test(_q))document.documentElement.classList.add('from-ad')}catch(e){}</script>
-<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=112';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
+<script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=113';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
 <style>html.cy-wait body{visibility:hidden}</style>
 </head>
 <body>
@@ -3047,7 +3047,7 @@ label:has(> #remMins){flex-wrap:wrap}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Privacy policy</h2>
-    <p class="lede">Last updated 22 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 23 December 2026. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -3809,6 +3809,10 @@ label:has(> #remMins){flex-wrap:wrap}
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">23 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Link your timetable</strong><span>Paste the link to your uni timetable and your lectures go in. LectureLift checks it each day you open your plan, so when your timetable changes, your lectures change too.</span></li>
+    </ul>
     <p class="wndate">22 December 2026</p>
     <ul class="wnlist">
       <li><strong>Today comes first</strong><span>Log in and you see your day: lectures, your session, your free time and training with your squad. Tabs along the bottom take you to your week, the moves, your squad and everything else.</span></li>
@@ -10665,7 +10669,7 @@ label:has(> #remMins){flex-wrap:wrap}
   function load(){
     if(window.LL_CY){ got(); return; }
     if(document.querySelector('script[data-cy]')) return;
-    var s=document.createElement('script'); s.src='cy.js?v=112'; s.setAttribute('data-cy','');
+    var s=document.createElement('script'); s.src='cy.js?v=113'; s.setAttribute('data-cy','');
     s.onerror=reveal; document.head.appendChild(s);
   }
   function set(cy){
