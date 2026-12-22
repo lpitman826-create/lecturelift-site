@@ -73,7 +73,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
    Add before the main script, then call LLAccounts.configure({...}) once at launch. */
 (function(){
   var CFG = { mode: 'local', url: '', anonKey: '' };
-  var SKEY = 'll-auth-v1', S = readSession(), listeners = [];
+  var SKEY = 'll-auth-v1', S = readSession(), listeners = [], carry = null;
 
   function readSession(){ try{ return JSON.parse(localStorage.getItem(SKEY)) || null; }catch(e){ return null; } }
   function writeSession(s){ S = s; try{ if(s){ localStorage.setItem(SKEY, JSON.stringify(s)); } else { localStorage.removeItem(SKEY); } }catch(e){} emit(); }
@@ -99,7 +99,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
     if (/too_many_sessions/.test(m)) return fail('too_many_sessions', 'A squad can have up to 60 upcoming sessions. Delete some old ones first.');
     if (/bad_day/.test(m)) return fail('bad_day', 'Pick a date from today up to a year ahead.');
     if (/not_coach|not_member/.test(m)) return fail('not_allowed', 'Only the squad’s coach can do that.');
-    if (/expired|jwt|session.*missing|otp/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
+    if (/otp|link.*expired/.test(m)) return fail('link_expired', 'That link has expired. Please ask for a new one.');
+    if (/expired|jwt|session.*missing/.test(m)) return fail('signin_expired', 'Your sign-in has run out. Please log in again.');
     return fail('server', 'Something went wrong on our side. Please try again in a minute. If it keeps happening, email hello@lecturelift.co.uk.');
   }
 
@@ -130,10 +131,13 @@ window.LL_CONFIG = window.LL_CONFIG || {
   function fromAuth(b){
     if (!b || !b.access_token) return null;
     var u = b.user || {};
+    noteCarry(u);
     return { access_token: b.access_token, refresh_token: b.refresh_token, user_id: u.id || (S && S.user_id),
              email: u.email || (S && S.email), name: ((u.user_metadata || {}).display_name) || (S && S.name) || '',
              expires_at: Date.now() + ((b.expires_in || 3600) - 60) * 1000 };
   }
+
+  function noteCarry(u){ var m = u && u.user_metadata && u.user_metadata.ll; if (m && typeof m === 'object') carry = m; }
 
   // Always hand back a valid token, renewing quietly when it is about to expire.
   // One renewal at a time (the page asks for several things when it opens), and never a sign-out because of a busy server or another tab.
@@ -158,7 +162,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
         if (other && other.access_token && other.user_id === S.user_id && other.refresh_token !== used && other.expires_at > Date.now()){ S = other; return S.access_token; }
         // Only a sign-in the account server itself refuses (it answers in its own JSON format) ends the session.
         // A busy or unreachable server (429, 5xx), or a wifi login page or firewall answering instead, must not log anyone out.
-        if ((e.status === 400 || e.status === 401 || e.status === 403) && e.json) writeSession(null);
+        if ((e.status === 400 || e.status === 401 || e.status === 403) && e.json){ A.ranOut = true; writeSession(null); A.ranOut = false; }
         throw e;
       })
       .then(function(t){ refreshing = null; return t; }, function(e){ refreshing = null; throw e; });
@@ -245,9 +249,11 @@ window.LL_CONFIG = window.LL_CONFIG || {
     onChange: function(f){ listeners.push(f); return function(){ listeners = listeners.filter(function(x){ return x !== f; }); }; },
 
     // Returns {status:'signed_in'} or {status:'confirm_email'} (when the project requires email confirmation).
-    signUp: function(email, password, name){
+    // extra (v140) is what LLWhy.pack() gives: it comes back with the first sign-in and is then removed.
+    signUp: function(email, password, name, extra){
       if (configured()) markAsked();
-      return needConfig() || api('/auth/v1/signup', { method: 'POST', body: { email: String(email).trim(), password: password, data: { display_name: String(name || '').trim().slice(0, 30) } } })
+      var data = { display_name: String(name || '').trim().slice(0, 30) }; if (extra) data.ll = extra;
+      return needConfig() || api('/auth/v1/signup', { method: 'POST', body: { email: String(email).trim(), password: password, data: data } })
         .then(function(b){
           if (b && b.access_token){ writeSession(fromAuth(b)); return { status: 'signed_in' }; }
           return { status: 'confirm_email' };
@@ -260,6 +266,11 @@ window.LL_CONFIG = window.LL_CONFIG || {
     signOut: function(){
       var t = S && S.access_token; OC.clear(); writeSession(null);                       // sign out locally first, always
       return configured() && t ? api('/auth/v1/logout', { method: 'POST', token: t }).catch(function(){}) : Promise.resolve();
+    },
+    // Send the "confirm your email" link again.
+    resend: function(email){
+      if (configured()) markAsked();
+      return needConfig() || api('/auth/v1/resend', { method: 'POST', body: { type: 'signup', email: String(email).trim() } }).then(function(){ return { status: 'sent' }; });
     },
     resetPassword: function(email){
       if (configured()) markAsked();
@@ -275,6 +286,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     // After an email link (confirm address or reset password) Supabase sends the person back with tokens in the page address.
     adoptTokens: function(access, refresh, expiresIn){
       return needConfig() || api('/auth/v1/user', { token: access }).then(function(u){
+        noteCarry(u);
         writeSession({ access_token: access, refresh_token: refresh, user_id: u.id, email: u.email,
                        name: ((u.user_metadata || {}).display_name) || '', expires_at: Date.now() + ((+expiresIn || 3600) - 60) * 1000 });
         return { status: 'signed_in' };
@@ -339,9 +351,45 @@ window.LL_CONFIG = window.LL_CONFIG || {
   };
   A.rpc.__raw = function(name, body){ return needConfig() || freshToken().then(function(t){ return api('/rest/v1/rpc/' + name, { method: 'POST', token: t, body: body || {} }); }); };
   A.offline = { pending: OC.pending, flush: OC.flush, say: OC.say };
+  // What came with the sign-in: things noted when the account was made, perhaps in another browser (see LLWhy below). Read once.
+  A.takeCarry = function(){ var c = carry; carry = null; return c; };
+  A.clearCarry = function(){ return needConfig() || freshToken().then(function(t){ return api('/auth/v1/user', { method: 'PUT', token: t, body: { data: { ll: null } } }); }).catch(function(){}); };
   setTimeout(function(){ OC.flush(); OC.say(); }, 1500);
   document.addEventListener('DOMContentLoaded', function(){ OC.say(); });
   window.LLAccounts = A;
+})();
+
+/* v140: why someone is making an account: to pay, to join a squad, to claim a gift or to train with a mate.
+   Kept on this device for 3 days, and sent with the sign-up, so it is still known after the email is confirmed,
+   even if that link opens in another browser (Instagram's own one first, then Safari). */
+(function(){
+  var K = 'll-why-v1', KEEP = 3 * 864e5, mem = null;
+  var OK = /^(checkout:(term|monthly|yearly)|clubplan|squad:[A-Z0-9]{8}|gift:[A-HJ-NP-Z2-9]{8}|partner:[A-Z0-9]{8})$/;
+  // codes from invite links, each kept under its own name on this device
+  var CODES = { squad: 'll-join-code-v1', gift: 'll-gift-code-v1', partner: 'll-partner-code-v1', ref: 'll-ref-from-v1' };
+  function lget(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function lset(k, v){ try{ if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); }catch(e){} }
+  function clean(v){ return typeof v === 'string' && OK.test(v) ? v : ''; }
+  var W = window.LLWhy = {
+    set: function(v){ v = clean(v); mem = v ? { v: v, t: Date.now() } : null; lset(K, mem ? JSON.stringify(mem) : ''); },
+    get: function(){ var o = mem; try{ o = JSON.parse(lget(K)) || mem; }catch(e){} return o && Date.now() - o.t < KEEP ? clean(o.v) : ''; },
+    clear: function(){ W.set(''); },
+    // What to send with a sign-up: the reason, any invite codes, and the plan made so far (packed small).
+    pack: function(plan){
+      var o = {}, w = W.get(); if (w) o.w = w;
+      ['squad', 'gift', 'partner'].forEach(function(k){ var c = lget(CODES[k]); if (clean(k + ':' + c)) o[k] = c; });
+      var r = lget(CODES.ref); if (/^[A-HJ-NP-Z2-9]{6}$/.test(r)) o.ref = r;
+      if (plan) o.plan = plan;
+      return Object.keys(o).length ? o : null;
+    },
+    // Put what came back on this device, without replacing anything already here.
+    unpack: function(o){
+      if (!o || typeof o !== 'object') return;
+      ['squad', 'gift', 'partner'].forEach(function(k){ if (clean(k + ':' + o[k]) && !lget(CODES[k])) lset(CODES[k], o[k]); });
+      if (/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || '') && !lget(CODES.ref)) lset(CODES.ref, o.ref);
+      if (!W.get()) W.set(o.w);
+    }
+  };
 })();
 
 /* LectureLift Plus entitlement layer. Built into the site, switched off until LL_CONFIG.plus is filled in.
@@ -387,9 +435,18 @@ window.LL_CONFIG = window.LL_CONFIG || {
   function info(){ var s = session(); return (live() && s && ent && ent.uid === s.userId) ? { status: ent.status, plan: ent.plan, periodEnd: ent.periodEnd, bonusUntil: bonusOn() ? ent.bonusUntil : '', clubPlus: !!ent.clubPlus } : null; }
 
   // Ask the server who has paid. Row-level security means a user can only ever read their own row.
+  // v140: two checks at once share one answer. Before, a gift was claimed twice and the second reply said "already been used".
+  var asking = null, askingFor = '';
   function refresh(){
     var s = session();
     if (!live() || !s) return Promise.resolve(isPlus());
+    if (asking && askingFor === s.token) return asking;
+    askingFor = s.token;
+    var p = asking = ask(s), end = function(){ if (asking === p) asking = null; };
+    p.then(end, end);
+    return p;
+  }
+  function ask(s){
     var c = LLAccounts.config();
     var H = { apikey: c.anonKey, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json' };
     function rpc(name, body){ return fetch(c.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: H, body: JSON.stringify(body || {}) }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
@@ -574,6 +631,14 @@ select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .rolebar{display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0}
 #view-club[data-role="coach"] .for-player,#view-club[data-role="player"] .for-coach{display:none!important}
 #view-club[data-role] #clShared{order:-1}
+/* v140: opened from an invite link: the invite is the page */
+#view-club[data-invited] .about-top,#view-club[data-invited] .auth>.pcard:not(#clShared),#view-club[data-invited] .inv-hide{display:none!important}
+#view-club[data-invited] #clShared{margin-top:.6rem}
+#view-club:not([data-invited]) .inv-only{display:none!important}
+/* someone who already has a squad comes for the squad, not for the introduction */
+#view-club[data-member][data-role="player"] .about-top>:not(.rolebar):not(.eyebrow),#view-club[data-squads][data-role="coach"] .about-top>:not(.rolebar):not(.eyebrow){display:none}
+.invname{margin:.1rem 0 .7rem; font-size:1.5rem; line-height:1.2; font-weight:800; overflow-wrap:anywhere}
+.btn.on::after{content:" \2713"}
 #view-club #clCoachHome{order:-2}
 #clubAdmin[data-linked] #adSec3,#clubAdmin[data-linked] #adSessBox,#clubAdmin[data-linked] #adSec5,#clubAdmin[data-linked] #adSec6,#clubAdmin[data-linked] #adShareLocal,#clubAdmin[data-linked] #bzManual,#clubAdmin[data-linked] #adNextBox,#clubAdmin[data-linked] #adStats,#clubAdmin[data-linked] #adIntroSub,#clubAdmin[data-linked] #adInviteNote,#clubAdmin[data-linked] #adPreview,#clubAdmin[data-linked] .adjump [data-jump="adSec3"],#clubAdmin[data-linked] .adjump [data-jump="adSec5"],#clubAdmin[data-linked] #adSec1 .adbody>:not(#adLinkedNote){display:none!important}
 .clubline a{font-weight:600}
@@ -1104,6 +1169,11 @@ nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);
 .exfilters{display:flex; flex-wrap:wrap; gap:.6rem 1.2rem}
 .exbanner{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem 1rem; padding:.8rem 1rem; margin:0 0 .8rem; border-radius:.9rem; border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background:color-mix(in srgb, var(--accent) 6%, var(--surface))}
 .exbanner[hidden]{display:none}
+/* v140: what happens after signing in, and a gift that is waiting */
+.whybox{margin:0 0 1rem; padding:.8rem 1rem; border-radius:.9rem; border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background:color-mix(in srgb, var(--accent) 9%, var(--surface)); color:var(--ink); font-weight:600; line-height:1.45}
+.whybox[hidden]{display:none}
+.giftbar{margin:.2rem 0 1rem}
+.giftbar:not([hidden]) + .plusbar{display:none}
 .exbanner p{margin:0; font-size:.92rem; color:var(--muted); flex:1 1 18rem}
 .exbanner strong{color:var(--ink)}
 .tags span.pl{background:var(--accent); color:var(--accent-ink)}
@@ -2053,6 +2123,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       </div>
     </div>
   </header>
+  <div class="exbanner giftbar cloudonly" id="giftBar" role="status" hidden><p><strong>You have a gift: 12 weeks of Plus.</strong> It’s added as soon as you make a free account or log in.</p><a class="btn" id="giftGo" href="#signup">Claim my gift</a></div>
   <div class="plusbar" id="plusBar"><span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span><span id="plusBarTxt">Plus is free to try right now.</span><a id="plusBarLink" href="#checkout">Get Plus</a><button type="button" class="pbx" id="plusBarX" aria-label="Hide this message">×</button></div>
 
 
@@ -3001,39 +3072,47 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <p class="plan-note" id="mbBoardEmpty">No sessions ticked off yet this month.</p>
     </div>
     <div class="pcard cloudonly" id="clShared" aria-labelledby="ssH">
-      <h3 id="ssH">Squad and invite link</h3>
-      <p class="plan-sub">Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.</p>
+      <h3 id="ssH" class="inv-hide">Squad and invite link</h3>
+      <p class="plan-sub inv-hide">Players join with a link and choose to share when they are busy. Coaches see the whole squad without typing anything in. Both need a free account.</p>
+      <p class="plan-note inv-only" id="ivWait" role="status">Checking your invite…</p>
       <div id="ssOut">
         <div id="ssJoinHint" hidden>
           <p class="plan-sub" style="margin:0">You’ve been invited to join:</p>
-          <p style="margin:.2rem 0 .4rem; font-weight:700; font-size:1.1rem" id="ssJoinName" data-notr></p>
-          <p class="plan-note" style="margin:0 0 .6rem">It’s free. You only share when you are busy, never what for.</p>
+          <h2 class="invname" id="ssJoinName" data-notr></h2>
+          <p class="plan-sub">Your coach is finding training times around everyone’s lectures. Tell them when you are busy, and say if you are coming to each session.</p>
+          <p class="plan-note" style="margin:0 0 .8rem">It’s free. You only share when you are busy, never what for.</p>
           <div class="actions"><a class="btn" id="ssJoinSignup" href="#signup">Sign up to join</a><a class="btn alt" id="ssJoinLogin" href="#login">I already have an account</a></div>
         </div>
-        <p class="plan-note"><a href="#login">Log in or sign up to use shared squads</a></p>
+        <p class="plan-note inv-hide"><a href="#login">Log in or sign up to use shared squads</a></p>
       </div>
       <div id="ssIn" hidden>
         <div class="for-player" id="ssPlayer">
+        <p class="whybox" id="jnDone" role="status" hidden></p>
+        <div id="jnSess" class="inv-hide" hidden><h4>Upcoming sessions</h4><p class="plan-sub">Tell your coach if you are coming.</p><div id="jnSessList"></div></div>
+        <div class="inv-hide">
         <h4>Join your team&rsquo;s squad</h4>
         <label class="per" for="jnCode">Squad code</label>
         <input type="text" id="jnCode" class="txt" maxlength="8" autocomplete="off" autocapitalize="characters" data-notr>
         <div class="actions"><button type="button" class="btn alt" id="jnLook">Find squad</button></div>
+        </div>
         <div id="jnFound" hidden>
-          <p class="plan-sub" style="margin:.8rem 0 .2rem">You are joining: <strong id="jnSquad" data-notr></strong></p>
-          <p class="plan-note callout">If you join, your coach will see your first name and the times of day you are busy, such as Monday morning. They will not see lecture names, modules or rooms. Leave the squad at any time and your shared times are deleted straight away.</p>
+          <p class="plan-sub" style="margin:.4rem 0 0">You are joining:</p>
+          <h2 class="invname" id="jnSquad" data-notr></h2>
           <label class="per" for="jnName">Your first name</label>
           <input type="text" id="jnName" class="txt" maxlength="20" autocomplete="given-name" data-notr>
-          <div class="actions"><button type="button" class="btn" id="jnGo">Share my busy times and join</button></div>
         </div>
-        <p class="plan-note" id="jnMsg" role="status" aria-live="polite"></p>
         <div id="jnBusy" hidden>
           <h4>Your busy times</h4>
           <p class="plan-sub">Tap the times you are busy (lectures, work, anything). Your coach only sees these blocks, never what they are for. Tap a time again to clear it.</p>
           <table class="fw bz" id="jnBz"></table>
-          <div class="actions"><button type="button" class="btn alt" id="jnBzFree">I’m free all week</button><button type="button" class="btn" id="jnBzSave" hidden>Save my busy times</button></div>
+          <div class="actions"><button type="button" class="btn alt" id="jnBzFree">I’m free all week</button><button type="button" class="btn inv-hide" id="jnBzSave" hidden>Save my busy times</button></div>
         </div>
-        <div id="jnMine" hidden><h4>Your squads</h4><div id="jnList"></div></div>
-        <div id="jnSess" hidden><h4>Upcoming sessions</h4><p class="plan-sub">Tell your coach if you are coming.</p><div id="jnSessList"></div></div>
+        <div id="jnGoRow" hidden>
+          <p class="plan-note callout" style="margin-top:1rem">If you join, your coach will see your first name and the times of day you are busy, such as Monday morning. They will not see lecture names, modules or rooms. Leave the squad at any time and your shared times are deleted straight away.</p>
+          <div class="actions"><button type="button" class="btn" id="jnGo">Share my busy times and join</button></div>
+        </div>
+        <p class="plan-note" id="jnMsg" role="status" aria-live="polite"></p>
+        <div id="jnMine" class="inv-hide" hidden><h4>Your squads</h4><div id="jnList"></div></div>
         </div>
         <div class="for-coach" id="ssCoach">
         <h4>Coach a squad</h4>
@@ -3046,6 +3125,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         </div>
       </div>
     </div>
+    <p class="inv-only cloudonly" style="margin:0"><button type="button" class="linkbtn" id="ivNo">Not now</button></p>
     <div class="pcard for-coach" id="clubCapt">
       <h3>Captain or coach?</h3>
       <p class="plan-sub">Club mode is an early version, built by one student. I&rsquo;m shaping it around what clubs actually need, so I&rsquo;d love to hear what would make it worth using for yours.</p>
@@ -3076,6 +3156,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know my plan renews until I cancel, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
       <p class="status" id="coAgreeMsg" role="alert"></p>
       <button type="button" class="btn" id="coPay" disabled aria-disabled="true">Payments open soon</button>
+      <p class="plan-note cloudonly" id="coHave" hidden>Already have an account? <a href="#login" id="coHaveGo">Log in</a> and you’ll come straight back here.</p>
       <p class="plan-note" id="coPolicy">Cancel any time. Full refund within 14 days of your first payment. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coPolicyTerm" hidden>One payment, no free trial and no renewal. Full refund within 14 days of paying. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coFree" style="margin-top:1rem">Plus is free to try now on the <a href="#plus">Plus page</a>. When payments open, you’ll be able to cancel any time. Want to know when? <a href="#join">Join the early list</a>.</p>
@@ -3880,6 +3961,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p class="lede" id="authLede">Create a profile to get your own space with today’s sessions, your week and your progress. It’s saved on this device only for now. Accounts that work on every device are still being built.</p>
   </div>
   <h2 class="vh">Log in or create an account</h2>
+  <p class="whybox cloudonly" id="cpWhy" role="status" hidden></p>
   <div class="auth">
     <div class="chips" role="group" aria-label="Log in or sign up">
       <button type="button" class="chip" id="tabLogin" data-tab="login" aria-pressed="true">Log in</button>
@@ -3920,7 +4002,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <input type="password" id="cpLiPass" class="txt" autocomplete="current-password" placeholder="Your password">
         <label class="per chk" for="cpLiRem"><input type="checkbox" id="cpLiRem"><span>Remember my email on this device</span></label>
         <p class="plan-note" id="cpLiMsg" role="alert" hidden></p>
-        <div class="actions"><button type="submit" class="btn" id="cpLiGo">Log in</button><button type="button" class="linkbtn" id="cpForgot">Forgot your password?</button></div>
+        <div class="actions"><button type="submit" class="btn" id="cpLiGo">Log in</button><button type="button" class="btn ghost" id="cpLiResend" hidden>Send a new link</button><button type="button" class="linkbtn" id="cpForgot">Forgot your password?</button></div>
       </form>
       <p class="plan-note">New here? <a href="#signup">Create an account</a>. Running a club? See <a href="#club">club mode</a>.</p>
     </div>
@@ -3937,7 +4019,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <p class="pwhint" id="cpSuHint">Use at least 8 characters.</p>
         <label class="per chk" for="cpSuTerms"><input type="checkbox" id="cpSuTerms"><span>I agree to the <a href="#terms">Terms</a> and have read the <a href="#privacy">Privacy policy</a>.</span></label>
         <p class="plan-note" id="cpSuMsg" role="alert" hidden></p>
-        <div class="actions"><button type="submit" class="btn" id="cpSuGo">Create account</button></div>
+        <div class="actions"><button type="submit" class="btn" id="cpSuGo">Create account</button><button type="button" class="btn ghost" id="cpSuResend" hidden>Send the email again</button></div>
       </form>
       <p class="plan-note">We will email you a link to confirm your address. Already have an account? <a href="#login">Log in</a>.</p>
     </div>
@@ -6179,7 +6261,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     /* v140: put the account copy (saved by another phone or laptop) together with this device's, so nobody has to choose between two halves.
        base is the copy both sides last agreed on: whatever only one side changed since then is taken from that side.
        Ticks, finished weeks, weights, stars, swapped moves and saved weeks are joined. If both sides changed the timetable or the plan settings,
-       prefer says whose to keep ('mine' or 'theirs'); without it nothing is changed and the answer is false, so the person can be asked. */
+       prefer 'mine' keeps this device's; without it nothing is changed and the answer is false, so the person can be asked.
+       Once they have chosen, 'theirs' or 'keep' takes the whole plan from the account or from this device. */
     function mergeData(cloud,base,at,baseAt,prefer){
       if(!cloud || cloud.app!=='lecturelift' || cloud.v!==1 || !cloud.main || !validWeek(cloud.main.lect,4)) return false;
       if(!base || !base.main) base=null;
@@ -6189,9 +6272,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var m=mine.main;
       ['lect','goal','train','runDays','when','len','runLen','sport','smart','gymProg','runProg'].forEach(function(f){
         if(t[f]===undefined || J(t[f])===J(m[f])) return;
+        if(prefer==='theirs' || prefer==='keep'){ clash=true; if(prefer==='theirs') plan[f]=t[f]; return; }
         if(b && J(b[f])===J(m[f])){ plan[f]=t[f]; return; }      // only the other one changed it
         if(b && J(b[f])===J(t[f])) return;                        // only this one did
-        clash=true; if(prefer==='theirs') plan[f]=t[f];
+        clash=true;
       });
       if(clash && !prefer) return false;
       if(t.mate && J(t.mate)!==J(m.mate) && (b?J(b.mate)===J(m.mate):J(m.mate)===J(emptyWeek()))) plan.mate=t.mate;
@@ -6299,6 +6383,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       },
       detailHtml:function(l){ return detailHtml(l); },
       isSample:function(){ return JSON.stringify(lect)===sampleLect; },
+      // v140: the plan as one short line. It goes with a sign-up, so a plan made in Instagram's browser is still there when the email link opens in Safari.
+      packPlan:function(){
+        if(JSON.stringify(lect)===sampleLect) return '';
+        return ['1',lect.map(function(r){ return r.join(''); }).join(''),goal,train.map(Number).join(''),runDays.map(Number).join(''),when,len,runLen,sport,smart?1:0].join('.');
+      },
+      unpackPlan:function(t){
+        var p=String(t||'').split('.'), n=times.length; if(p.length!==10 || p[0]!=='1' || p[1].length!==n*7) return false;
+        var bits=function(x){ return x.split('').map(Number); }, s=cleanState({lect:days.map(function(d,i){ return bits(p[1].slice(i*n,i*n+n)); }), goal:p[2], train:bits(p[3]), runDays:bits(p[4]), when:p[5], len:+p[6], runLen:+p[7], sport:p[8], smart:p[9]==='1'});
+        if(!s.lect) return false;
+        applyState(s); done={}; syncUI(); render(); return true;
+      },
       blank:function(){ lect=emptyWeek(); done={}; skips={g:{},r:{}}; saveSkips(); render(); },
       setup:function(o){
         var t=[0,0,0,0,0,0,0], r=[0,0,0,0,0,0,0];
@@ -7281,6 +7376,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   bm.addEventListener('click',function(){ plan='monthly'; draw(); });
   by.addEventListener('click',function(){ plan='yearly'; draw(); });
   if(bt) bt.addEventListener('click',function(){ plan='term'; draw(); });
+  window.LLCheckoutPlan=function(p){ if(/^(term|monthly|yearly)$/.test(p||'')){ plan=p; draw(); } };   // v140: the plan picked before signing in
   draw();
   document.addEventListener('ll-plus-changed',draw); window.addEventListener('hashchange',function(){ if(location.hash==='#checkout') draw(); });
   setTimeout(draw,600);
@@ -7939,7 +8035,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function A(){ return window.LLAccounts; }
     function me(){ var a=A(); return a&&a.enabled&&a.enabled()&&a.session?a.session():null; }
     function say(id,t){ var e=$(id); if(!e) return; e.textContent=''; setTimeout(function(){ e.textContent=t; },30); }
-    function btn(label,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn '+(cls||'alt'); b.textContent=label; b.addEventListener('click',fn); return b; }
+    function btn(label,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn '+(cls===undefined?'alt':cls); b.textContent=label; b.addEventListener('click',fn); return b; }
     function put(k,v){ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){} }
     function get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
     function joinLink(c){ return 'https://lecturelift.co.uk/?join='+c; }
@@ -7947,7 +8043,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     try{
       var q=new URLSearchParams(location.search);
       if(q.has('join')){
-        var jc=(q.get('join')||'').toUpperCase(); if(CODE.test(jc)) put(JK,jc);
+        var jc=(q.get('join')||'').toUpperCase(); if(CODE.test(jc)){ put(JK,jc); if(!me() && window.LLWhy) window.LLWhy.set('squad:'+jc); }
         q.delete('join'); var qs=q.toString();
         if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); }
         if(location.hash!=='#club') location.hash='#club'; else window.dispatchEvent(new Event('hashchange'));
@@ -7956,6 +8052,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function myBusy(){
       var L=window.LL; if(!L||!L.lectures||(L.isSample&&L.isSample())) return null;
       var g=L.lectures().grid, out=[];
+      if(!g.some(function(r){ return r.some(function(v){ return v>0; }); })) return null;   // v140: nothing marked yet means "not known", not "free all week"
       for(var d=0;d<7;d++) for(var b=0;b<4;b++) if(cwBusy(g,d,b)) out.push(d+' '+b);
       return out;
     }
@@ -7964,13 +8061,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var found=null;
     function look(){
       var c=($('jnCode').value||'').toUpperCase().replace(/\s/g,'');
-      $('jnFound').hidden=true; found=null;
+      $('jnFound').hidden=true; $('jnGoRow').hidden=true; found=null;
       if(!CODE.test(c)){ say('jnMsg','Enter the code your coach gave you.'); return; }
       A().rpcAnon('squad_by_code',{p_code:c}).then(function(r){
-        if(!r||!r[0]){ say('jnMsg','No squad has that code. Check it and try again.'); return; }
-        found=c; $('jnSquad').textContent=r[0].name; $('jnFound').hidden=false; say('jnMsg',''); bzInit(); $('jnBusy').hidden=false;
+        if(!r||!r[0]){ if(c===get(JK)) put(JK,''); invited(false); say('jnMsg','No squad has that code. Check it and try again.'); return; }
+        found=c; $('jnSquad').textContent=r[0].name; $('jnFound').hidden=false; $('jnGoRow').hidden=false; $('ivWait').hidden=true; say('jnMsg',''); bzInit(); $('jnBusy').hidden=false;
         var n=$('jnName'); if(!n.value){ var s=me(); n.value=((s&&s.name)||'').slice(0,20); }
-      }).catch(function(e){ err('jnMsg',e); });
+      }).catch(function(e){ $('ivWait').hidden=true; err('jnMsg',e); });
     }
     // The player's own busy times: filled from their planner or their last save, then tapped in here.
     var bz=[], bzTouched=false, bzSaved=null;
@@ -8033,11 +8130,17 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         t.hidden=!todays.length;
       }).catch(function(){});
     }
-    function loadMine(){
+    // c: the code from an invite link that is still waiting. Someone already in that squad (a reminder sent to the group chat) goes to the reply buttons, not to the join form.
+    function loadMine(c){
       var s=me(); if(!s) return;
       A().rest('squad_members?select=squad_id,display_name,busy,squads(name,join_code,message)&user_id=eq.'+s.userId).then(function(rows){
         var box=$('jnList'); box.textContent=''; rows=rows||[];
         $('jnMine').hidden=!rows.length;
+        if(rows.length&&!get(RK)&&view&&!view.getAttribute('data-role')){ setRole('player',false); autoPlayer=true; }
+        var here=c&&rows.filter(function(r){ return r.squads&&r.squads.join_code===c; })[0];
+        if(here){ put(JK,''); invited(false); toReplies='member'; setRole('player',false); }
+        else if(c && !$('jnCode').value){ $('jnCode').value=c; look(); }
+        if(view){ if(rows.length) view.setAttribute('data-member','1'); else view.removeAttribute('data-member'); }
         if(rows.length&&Array.isArray(rows[0].busy)) bzSaved=rows[0].busy.filter(function(c){ return /^[0-6] [0-3]$/.test(c); });
         bzInit(); $('jnBusy').hidden=!(rows.length||found); $('jnBzSave').hidden=!rows.length;
         rows.forEach(function(r){
@@ -8052,8 +8155,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           row.appendChild(act); box.appendChild(row);
         });
         loadNotes(); loadSessions();
-      }).catch(function(){});
+      }).catch(function(){ if(c && !$('jnCode').value){ $('jnCode').value=c; look(); } });
     }
+    var toReplies='', autoPlayer=false;
     // ---- Sessions and attendance (v133): the coach adds dated sessions, players say if they are in ----
     var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], BLK=['morning','lunchtime','afternoon','evening'];
     function whenTxt(r){ var d=new Date(r.day+'T12:00:00'); return DAYS[(d.getDay()+6)%7].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()]+', '+r.start_time; }
@@ -8072,11 +8176,13 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         p.appendChild(nt(r.title+' '+r.start_time)); p.appendChild(document.createTextNode(' '));
         if(!r.my_status){ p.appendChild(sp('Are you coming?')); p.appendChild(document.createTextNode(' ')); }
         [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
-          var bt=btn(o[1],r.my_status===o[0]?'':'alt',function(){ A().rpc('rsvp_session',{p_session:r.session_id,p_status:r.my_status===o[0]?'':o[0]}).then(loadSessions).catch(function(){}); });
+          var bt=btn(o[1],r.my_status===o[0]?'on':'alt',function(){ A().rpc('rsvp_session',{p_session:r.session_id,p_status:r.my_status===o[0]?'':o[0]}).then(loadSessions).catch(function(e){ er.textContent=e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'; er.hidden=false; }); });
           bt.setAttribute('aria-pressed',r.my_status===o[0]?'true':'false'); bt.style.marginRight='.4rem'; p.appendChild(bt); });
         b.appendChild(p);
       });
+      var er=document.createElement('p'); er.className='plan-note'; er.setAttribute('role','alert'); er.hidden=true; b.appendChild(er);   // v140: a reply that didn't save says so
     }
+    function done(t){ var e=$('jnDone'); if(!e) return; e.hidden=!t; e.textContent=t||''; }
     function loadSessions(){
       var s=me(), box=$('jnSessList'); if(!s||!box) return;
       A().rpc('my_squad_sessions',{}).then(function(rows){
@@ -8087,16 +8193,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           var row=document.createElement('div'); row.className='shrow';
           var h=document.createElement('h5'); if(r.kind==='match'){ var mt=sp('Match'); mt.className='cwtag match'; h.appendChild(mt); h.appendChild(document.createTextNode(' ')); } h.appendChild(nt(r.title)); row.appendChild(h);
           var m=document.createElement('p'); m.className='plan-sub'; m.style.margin='.2rem 0'; m.appendChild(nt(r.squad_name+' · '+whenTxt(r)+(r.venue?' · '+r.venue:''))); row.appendChild(m);
-          var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); row.appendChild(c);
+          var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); c.appendChild(document.createTextNode(' '));
+          c.appendChild(sp(r.my_status==='in'?'You said you’re in.':(r.my_status==='out'?'You said you can’t make it.':'You haven’t replied yet.'))); row.appendChild(c);
           var act=document.createElement('div'); act.className='btnrow';
           [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
-            var b=btn(o[1],r.my_status===o[0]?'':'alt',function(){
+            var b=btn(o[1],r.my_status===o[0]?'on':'alt',function(){
               A().rpc('rsvp_session',{p_session:r.session_id,p_status:r.my_status===o[0]?'':o[0]}).then(loadSessions).catch(function(e){ err('jnMsg',e); });
             });
             b.setAttribute('aria-pressed',r.my_status===o[0]?'true':'false'); act.appendChild(b);
           });
           row.appendChild(act); box.appendChild(row);
         });
+        var how=toReplies; toReplies='';
+        if(how==='member') done(rows.length?'You are in this squad. Tap below to say if you are coming.':'You are already in this squad. There are no sessions to reply to yet.');
+        if(how){ var to=$('clShared'); if(to&&to.scrollIntoView) to.scrollIntoView({block:'start'}); }
       }).catch(function(){});
     }
     // Coach side: add sessions, see who is in, and copy a weekly summary for the group chat.
@@ -8257,7 +8367,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var s=me(); if(!s) return;
       A().rest('squads?select=id,name,join_code,message,squad_members(count)&coach_id=eq.'+s.userId+'&order=created_at').then(function(rows){
         var box=$('ssList'); box.textContent=''; rows=rows||[];
-        if(rows.length&&!get(RK)&&view&&!view.getAttribute('data-role')) setRole('coach',false);
+        if(rows.length&&!get(RK)&&view&&(autoPlayer||!view.getAttribute('data-role'))) setRole('coach',false);
+        if(view){ if(rows.length) view.setAttribute('data-squads','1'); else view.removeAttribute('data-squads'); }
         coachHome(rows);
         var lid=get('ll-linked-squad-v1'), tgt=rows.filter(function(x){ return x.id===lid; })[0]||(!own.names.length&&!LINKED?rows[0]:null);
         if(tgt) loadSquad(tgt,true);
@@ -8359,21 +8470,28 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     setRole(get(RK)||(get(JK)?'player':''),false);
     if($('roleCoach')) $('roleCoach').addEventListener('click',function(){ setRole('coach',true); });
     if($('rolePlayer')) $('rolePlayer').addEventListener('click',function(){ setRole('player',true); });
+    // v140: while an invite is waiting, the invite is all this page shows (until then it opened with a page about club mode for coaches).
+    function invited(on){
+      if(!view) return;
+      if(on){ view.setAttribute('data-invited','1'); setRole('player',false); } else { view.removeAttribute('data-invited'); setRole(get(RK),false); }
+    }
     // A signed-out player with an invite sees the squad name and a clear way in; after signing in they come straight back here.
     function joinHint(){
-      var h=$('ssJoinHint'); if(!h) return; var c=get(JK);
+      var h=$('ssJoinHint'), w=$('ivWait'); if(!h) return; var c=get(JK);
       if(!CODE.test(c)){ h.hidden=true; return; }
       A().rpcAnon('squad_by_code',{p_code:c}).then(function(r){
-        if(!r||!r[0]){ h.hidden=true; return; }
+        w.hidden=true;
+        if(!r||!r[0]){ h.hidden=true; put(JK,''); invited(false); if(window.LLWhy) window.LLWhy.clear(); if(window.LLToast) window.LLToast('That invite link no longer works. Ask your coach for a new one.'); return; }
         $('ssJoinName').textContent=r[0].name; h.hidden=false;
-      }).catch(function(){ h.hidden=true; });
+      }).catch(function(e){ h.hidden=true; w.hidden=false; w.textContent=e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'; });
     }
-    ['ssJoinSignup','ssJoinLogin'].forEach(function(id){ var a=$(id); if(a) a.addEventListener('click',function(){ try{ sessionStorage.setItem('ll-after-login','#club'); }catch(e){} }); });
+    ['ssJoinSignup','ssJoinLogin'].forEach(function(id){ var a=$(id); if(a) a.addEventListener('click',function(){ window.LLUpgrade=true; if(window.LLWhy) window.LLWhy.set('squad:'+get(JK)); }); });
     function render(){
-      var s=me(); $('ssOut').hidden=!!s; $('ssIn').hidden=!s;
+      var s=me(), c=get(JK); if(!CODE.test(c)) c='';
+      $('ssOut').hidden=!!s; $('ssIn').hidden=!s;
+      if(c) invited(true);
       if(!s){ joinHint(); return; }
-      var c=get(JK); if(c&&!$('jnCode').value){ $('jnCode').value=c; look(); }
-      loadMine(); loadCoach();
+      loadMine(c); loadCoach();
     }
     $('jnLook').addEventListener('click',look);
     $('jnBzFree').addEventListener('click',function(){ bz=[]; bzTouched=true; bzDraw(); say('jnMsg','Marked as free all week. Tap Save, or join, to share it.'); });
@@ -8385,7 +8503,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       }).catch(function(e){ err('jnMsg',e); });
     });
     var inv=document.getElementById('adInvite'); if(inv) inv.addEventListener('click',function(){ var c=$('clShared'); if(c&&c.scrollIntoView) c.scrollIntoView(); });
-    $('jnGo').addEventListener('click',function(){ if(found) join(found,($('jnName').value||'').trim(),function(){ put(JK,''); $('jnFound').hidden=true; $('jnCode').value=''; say('jnMsg','You have joined. Your coach can now see when you are busy.'); }); });
+    $('jnGo').addEventListener('click',function(){ if(found) join(found,($('jnName').value||'').trim(),function(){ put(JK,''); invited(false); setRole('player',!get(RK)); found=null; $('jnFound').hidden=true; $('jnGoRow').hidden=true; $('jnCode').value=''; toReplies='joined'; say('jnMsg',''); done('You have joined. Your coach can now see when you are busy.'); }); });
+    if($('ivNo')) $('ivNo').addEventListener('click',function(){ put(JK,''); if(window.LLWhy) window.LLWhy.clear(); invited(false); $('jnCode').value=''; found=null; $('jnFound').hidden=true; $('jnGoRow').hidden=true; $('ssJoinHint').hidden=true; window.scrollTo(0,0); });
     $('ssCreate').addEventListener('click',function(){
       var nm=($('ssName').value||'').trim(); if(!nm){ say('ssMsg','Enter a name for the squad.'); return; }
       A().rpc('create_squad',{p_name:nm}).then(function(){ $('ssName').value=''; say('ssMsg','Squad created. Send players the link.'); loadCoach(); }).catch(function(e){ err('ssMsg',e); });
@@ -8442,8 +8561,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   }
   function setProfileKey(name){ try{ localStorage.setItem(PK, JSON.stringify({ name: (String(name || '').trim().slice(0, 30)) || 'Me' })); }catch(e){} }
   function hasProfile(){ try{ return !!localStorage.getItem(PK); }catch(e){ return false; } }
-  function getSync(){ try{ return JSON.parse(localStorage.getItem(SYNC)) || null; }catch(e){ return null; } }
-  function setSync(c, at){ try{ localStorage.setItem(SYNC, JSON.stringify({ c: c, at: at || null })); }catch(e){} }
+  // What this device and the account last agreed on. v140: it says whose account it was and goes at sign-out, so an old copy or another person's is never used.
+  function getSync(){ try{ var o = JSON.parse(localStorage.getItem(SYNC)) || null, s = A.session(); return o && o.u && s && o.u !== s.userId ? null : o; }catch(e){ return null; } }
+  function setSync(c, at){ var s = A.session(); try{ if (c) localStorage.setItem(SYNC, JSON.stringify({ c: c, at: at || null, u: s ? s.userId : '' })); else localStorage.removeItem(SYNC); }catch(e){} }
   function sameTime(a, b){ return !!a && !!b && new Date(a).getTime() === new Date(b).getTime(); }
   function dateText(iso){ try{ return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }catch(e){ return ''; } }
   function status(msg){ var e = $('acctSync'); if (e) e.textContent = msg; }
@@ -8458,6 +8578,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     hide('cpLogin', !(base && t === 'login' && !resetMode));
     hide('cpReset', !(base && t === 'login' && resetMode));
     hide('cpSignup', !(base && t === 'signup'));
+    paintWhy(base);
+  }
+  // v140: say what happens after signing in, so nobody wonders where their pass, gift or invite went.
+  var WHY = {
+    term: 'You picked the term pass. Log in or make a free account, then you’ll go straight to payment.',
+    checkout: 'You picked Plus. Log in or make a free account, then you’ll go straight to payment.',
+    clubplan: 'You picked the Club plan. Log in or make a free account, then you’ll go straight back to it.',
+    squad: 'You’re joining a squad. Log in or make a free account, then you’ll go straight back to your invite.',
+    gift: 'You have a gift: 12 weeks of Plus. Log in or make a free account, and it’s added straight away.',
+    partner: 'A mate wants to train with you. Log in or make a free account, then you’ll go straight to their invite.'
+  };
+  function paintWhy(base){
+    var e = $('cpWhy'), w = window.LLWhy.get().split(':'), t = w[1] === 'term' ? WHY.term : WHY[w[0]];
+    if (e){ e.textContent = t || ''; e.hidden = !(t && base && !A.session()); }
   }
   var lede = $('authLede');
   if (lede) lede.textContent = 'Log in or create a free account to keep your plan, week and progress safe and use them on any device.';
@@ -8474,14 +8608,23 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
   // ---------- after any successful sign-in ----------
   var unsynced = false;     // true while this device holds changes the account copy does not have yet (a save failed)
+  var Why = window.LLWhy;
+  // v140: go back to what the person came for (paying, a squad, a mate's invite), not always to My space. A gift is claimed by P.refresh().
+  function next(){
+    var w = Why.get().split(':'); Why.clear();
+    function show(id){ setTimeout(function(){ var e = $(id); if (e && !e.hidden && e.scrollIntoView) e.scrollIntoView({ block: 'start' }); }, 60); }
+    if (w[0] === 'checkout'){ if (window.LLCheckoutPlan) window.LLCheckoutPlan(w[1]); go('#checkout'); }
+    else if (w[0] === 'clubplan'){ go('#pricing'); show('clubBuy'); }
+    else if (w[0] === 'squad') go('#club');
+    else if (w[0] === 'partner'){ go('#plus'); show('ptCard'); }
+    else go('#app');
+  }
   function finish(){
     syncMode = false; pendingCloud = null; window.LLUpgrade = false;
-    var LL = window.LL; if (LL && !unsynced){ var d = LL.exportData(); setSync(canon(d), getSync() && getSync().at); }
-    if (unsynced){ schedule(); }
+    if (unsynced) schedule();
     P.refresh();
-    var t = null; try{ t = sessionStorage.getItem('ll-after-login'); sessionStorage.removeItem('ll-after-login'); }catch(e){}
     paintAcct(); panels();
-    go(t || '#app');
+    next();
   }
   // The copy this device and the account last agreed on.
   function baseOf(st){ try{ return st && st.c ? JSON.parse(st.c) : null; }catch(e){ return null; } }
@@ -8489,16 +8632,24 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   // so ticks, finished weeks and weights from both are kept. If both changed the timetable or settings, the one on this device is saved.
   function pushNow(){
     var s = A.session(), LL = window.LL; if (!s || !LL) return Promise.resolve();
+    if (syncMode){ choose(); return Promise.resolve(); }       // two different plans: nothing is saved over either until the person picks one
     var st = getSync();
     if (st && st.c === canon(LL.exportData())) return Promise.resolve();
     status('Saving…');
+    if (!st) return firstSync().then(function(){ if (syncMode) choose(); else { unsynced = false; status('Saved to your account.'); } }).catch(notSaved);   // signed in with no signal: look before saving
     return A.pull().then(function(cur){
       if (cur && cur.data && (!st || !st.at || !sameTime(st.at, cur.updatedAt))){
         if (!LL.mergeData(cur.data, baseOf(st), cur.updatedAt, st && st.at, 'mine')) LL.mergeLog(cur.data.log);
       }
       var d = LL.exportData(), c = canon(d);
       return A.push(d).then(function(r){ setSync(c, r.updatedAt); unsynced = false; status('Saved to your account.'); });
-    }).catch(function(){ unsynced = true; status('We couldn’t save just now. Your plan is kept on this device and we will try again.'); });
+    }).catch(notSaved);
+  }
+  function notSaved(){ unsynced = true; status('We couldn’t save just now. Your plan is kept on this device and we will try again.'); }
+  var asked = false;
+  function choose(){
+    status('This device and your account have different plans. Choose which one to keep.');
+    if (!asked && location.hash !== '#login' && window.LLToast){ asked = true; window.LLToast('This device and your account have different plans. Choose which one to keep.', 'Choose', askNow, 15000); }
   }
   // This device now holds the account copy, perhaps with more joined to it: note it as saved, or save the combined copy.
   function settle(cloud, at){
@@ -8507,43 +8658,51 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     return A.push(d).then(function(r){ setSync(c, r.updatedAt); return true; })
       .catch(function(){ setSync(canon(cloud), at); unsynced = true; return true; });
   }
-  // Take the account copy, keeping the weights and finished weeks logged on this device.
-  function adoptCloud(cloud, at){
-    var LL = window.LL, st = getSync(), log = LL.exportData().log, ex = LL.isSample();
-    if (!ex && LL.mergeData(cloud, baseOf(st), at, st && st.at, 'theirs')) return settle(cloud, at);
+  // Take the account copy, keeping the weights and finished weeks logged on this device. base: the copy both last agreed on, if there is one.
+  function adoptCloud(cloud, at, base, baseAt){
+    var LL = window.LL, log = LL.exportData().log;
+    if (!LL.isSample() && LL.mergeData(cloud, base, at, baseAt, 'theirs')) return settle(cloud, at);
     if (!LL.importData(cloud, at)) return Promise.resolve(false);
     LL.mergeLog(log);
     return settle(cloud, at);
   }
+  // The first look at the account from this device: right after signing in, or as soon as there is a signal again.
+  var madeBefore = '';      // the plan made before signing up, when the email link was opened in another browser
+  function firstSync(){
+    return A.pull().then(function(c){
+      var LL = window.LL, cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
+      if (!LL) return;
+      if (!cloud){
+        if (LL.isSample() && !(madeBefore && LL.unpackPlan(madeBefore))) LL.blank();       // v140: a new account starts with the plan made before signing up, or an empty week, not with the example's lectures
+        var local = LL.exportData();
+        return A.push(local).then(function(r){ setSync(canon(local), r.updatedAt); });
+      }
+      if (LL.isSample()) return adoptCloud(cloud, c.updatedAt);
+      var st = getSync(), b = baseOf(st), ba = st && st.at;                        // only there when a sign-in ran out, not after a sign-out
+      if (LL.mergeData(cloud, b, c.updatedAt, ba)) return settle(cloud, c.updatedAt);      // the same timetable on both: join the ticks and weights
+      ask(cloud, c.updatedAt, b, ba);
+    });
+  }
+  function ask(cloud, at, base, baseAt){ pendingCloud = { data: cloud, at: at, base: base, baseAt: baseAt }; syncMode = true; window.LLUpgrade = true; panels(); }
   function afterSignIn(){
     var s = A.session(); if (!s) return Promise.resolve();
     setProfileKey(s.name || (s.email ? s.email.split('@')[0] : 'Me'));
-    return A.pull().then(function(c){ return { ok: true, c: c }; }, function(){ return { ok: false, c: null }; }).then(function(r){
-      var c = r.c, LL = window.LL, cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
-      if (!r.ok){ unsynced = true; return; }        // could not reach the account copy: keep what is here and never overwrite it blind
-      if (!LL) return;
-      if (cloud && !LL.isSample()){
-        if (LL.mergeData(cloud, null, c.updatedAt)) return settle(cloud, c.updatedAt);      // the same timetable on both: join the ticks and weights
-        pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); return;
-      }
-      if (cloud){ return adoptCloud(cloud, c.updatedAt); }
-      if (LL.isSample()) LL.blank();       // v140: a new account starts with an empty week, not with the example's lectures
-      var local = LL.exportData();
-      return A.push(local).then(function(r2){ setSync(canon(local), r2.updatedAt); }).catch(function(){ unsynced = true; });
-    }).then(function(){ if (!syncMode) finish(); });
+    var bag = A.takeCarry(); if (bag){ Why.unpack(bag); madeBefore = bag.plan || ''; A.clearCarry(); }      // what was noted when the account was made
+    return firstSync().catch(function(){ unsynced = true; })        // no signal: keep what is here, and look at the account copy before saving anything over it
+      .then(function(){ if (!syncMode) finish(); });
   }
   function askNow(){ if (syncMode){ go('#login'); } }
   if ($('cpUseCloud')) $('cpUseCloud').addEventListener('click', function(){
     var pc = pendingCloud; if (!pc) return;
     busy('cpUseCloud', true);
-    adoptCloud(pc.data, pc.at).then(function(ok){
+    adoptCloud(pc.data, pc.at, pc.base, pc.baseAt).then(function(ok){
       if (!ok){ say('cpSyMsg', 'We could not read the saved plan. Your plan on this device was kept.'); return; }
       finish();
     }).then(function(){ busy('cpUseCloud', false); });
   });
   if ($('cpUseHere')) $('cpUseHere').addEventListener('click', function(){
-    var LL = window.LL, pc = pendingCloud, st = getSync(); busy('cpUseHere', true);
-    if (pc && pc.data && !LL.mergeData(pc.data, baseOf(st), pc.at, st && st.at, 'mine')) LL.mergeLog(pc.data.log);     // weights and finished weeks from the account copy are kept too
+    var LL = window.LL, pc = pendingCloud; busy('cpUseHere', true);
+    if (pc && pc.data && !LL.mergeData(pc.data, pc.base, pc.at, pc.baseAt, 'keep')) LL.mergeLog(pc.data.log);     // weights and finished weeks from the account copy are kept too
     var d = LL.exportData();
     A.push(d).then(function(r){ setSync(canon(d), r.updatedAt); finish(); }).catch(function(e){ say('cpSyMsg', e.message); }).then(function(){ busy('cpUseHere', false); });
   });
@@ -8554,7 +8713,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var em = $('cpLiEmail').value.trim(), pw = $('cpLiPass').value;
     if (!em || !pw){ say('cpLiMsg', 'Please type your email and password.'); bad(!em ? 'cpLiEmail' : 'cpLiPass', 'cpLiMsg'); return; }
     say('cpLiMsg', ''); busy('cpLiGo', true);
-    A.signIn(em, pw).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); }).then(function(){ busy('cpLiGo', false); });
+    A.signIn(em, pw).then(afterSignIn).catch(function(err){ say('cpLiMsg', err.message); if (err.code === 'unconfirmed') hide('cpLiResend', false); }).then(function(){ busy('cpLiGo', false); });
   });
   if ($('cpForgot')) $('cpForgot').addEventListener('click', function(){ resetMode = true; var v = $('cpLiEmail').value.trim(); if (v) $('cpRsEmail').value = v; panels(); $('cpRsEmail').focus(); });
   if ($('cpRsBack')) $('cpRsBack').addEventListener('click', function(){ resetMode = false; panels(); });
@@ -8576,11 +8735,24 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     if (pw.length < 8){ say('cpSuMsg', 'Please use a password with at least 8 characters.'); bad('cpSuPass', 'cpSuMsg'); return; }
     if (!$('cpSuTerms').checked){ say('cpSuMsg', 'Please tick the box to agree to the Terms and Privacy policy.'); return; }
     say('cpSuMsg', ''); busy('cpSuGo', true);
-    A.signUp(em, pw, nm).then(function(r){
+    A.signUp(em, pw, nm, Why.pack(window.LL && window.LL.packPlan ? window.LL.packPlan() : '')).then(function(r){
       if (r.status === 'signed_in') return afterSignIn();
       $('cpSuPass').value = '';
       say('cpSuMsg', 'Almost there. We sent a link to ' + em + '. Open it to confirm your email and you will be logged in. Nothing after a few minutes? Check your spam folder. If you already have an account with this email, log in instead, or use “Forgot your password?”.', true);
+      resendFor = em; hide('cpSuResend', false);
     }).catch(function(err){ say('cpSuMsg', err.message); }).then(function(){ busy('cpSuGo', false); });
+  });
+
+  // v140: send the "confirm your email" link again, from the sign-up page or after a link has run out.
+  var resendFor = '';
+  [['cpSuResend', 'cpSuMsg'], ['cpLiResend', 'cpLiMsg']].forEach(function(x){
+    var b = $(x[0]); if (b) b.addEventListener('click', function(){
+      var em = x[0] === 'cpLiResend' ? $('cpLiEmail').value.trim() : resendFor;
+      if (em.indexOf('@') < 1){ say(x[1], 'Type your email above, then tap “Send a new link”.'); bad('cpLiEmail', x[1]); return; }
+      busy(x[0], true);
+      A.resend(em).then(function(){ say(x[1], 'If that email still needs confirming, we have sent a new link. Check your inbox and spam folder.', true); })
+        .catch(function(err){ say(x[1], err.message); }).then(function(){ busy(x[0], false); });
+    });
   });
 
   // ---------- links from emails (confirm address, reset password) ----------
@@ -8590,7 +8762,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var p = new URLSearchParams(h);
     try{ history.replaceState(null, '', location.pathname + location.search + '#login'); }catch(e){}
     window.LLUpgrade = true; window.dispatchEvent(new Event('hashchange'));
-    if (p.get('error') || p.get('error_code')){ say('cpLiMsg', 'That link has expired or was already used. Ask for a new one below.'); return true; }
+    if (p.get('error') || p.get('error_code')){ say('cpLiMsg', 'That link has expired or was already used. If your email is already confirmed, just log in. If not, type your email and tap “Send a new link”.'); hide('cpLiResend', false); return true; }
     var at = p.get('access_token'), rt = p.get('refresh_token'), ex = p.get('expires_in'), rec = p.get('type') === 'recovery';
     function use(){
       A.clearAsked();
@@ -8628,6 +8800,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   // on opening the site while logged in: bring this device up to date
   function startupSync(){
     if (!A.session() || !window.LL) return;
+    if (!getSync()) return firstSync().then(function(){ if (syncMode) askNow(); }).catch(function(){ unsynced = true; });
     A.pull().then(function(c){
       var LL = window.LL, local = LL.exportData(), lc = canon(local), st = getSync();
       var cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
@@ -8636,7 +8809,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       if (st && sameTime(st.at, c.updatedAt)){ return pushNow(); }                      // the cloud has not changed: this device is newer
       if (st && st.c === lc){ return LL.importData(cloud, c.updatedAt) ? settle(cloud, c.updatedAt) : undefined; }   // this device has not changed: take the cloud copy
       if (st && LL.mergeData(cloud, baseOf(st), c.updatedAt, st.at)) return settle(cloud, c.updatedAt);               // v140: both changed, but not the same things: join them
-      pendingCloud = { data: cloud, at: c.updatedAt }; syncMode = true; window.LLUpgrade = true; panels(); askNow();   // both changed the timetable or the settings: ask
+      ask(cloud, c.updatedAt, baseOf(st), st && st.at); askNow();   // both changed the timetable or the settings: ask
     }).catch(function(){});
   }
 
@@ -8667,15 +8840,39 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   }, true);
   ['alOut', 'appOut'].forEach(function(id){
     var b = $(id); if (!b) return;
-    b.addEventListener('click', function(){
-      var LL = window.LL, d = LL ? LL.exportData() : null, done = function(){ A.signOut(); };
-      if (A.session() && d){ A.push(d).then(done, done); } else done();
+    b.addEventListener('click', function(){       // (saving first is done above; saving again here could put this copy over a newer one from another phone)
+      if (ranOut) return;
+      var was = !!A.session(); setSync('');
+      var p = A.signOut(); if (was) startClean(p);
     });
   });
+  // v140: whoever uses this device next starts clean at once. Before, the plan stayed on the open page until the next visit, and could be copied into the next person's new account.
+  function startClean(p){
+    var gone = false, go2 = function(){
+      if (gone) return; gone = true;
+      try{
+        ['ll-badges-v1', 'll-skips-v1', 'll-day-v1', 'll-club-role-v1', 'll-linked-squad-v1', 'll-sess-last-v1', 'll-why-v1', 'll-join-code-v1', 'll-partner-code-v1'].forEach(function(k){ localStorage.removeItem(k); });
+        Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ll-offline-cache-v1:') === 0) localStorage.removeItem(k); });
+        sessionStorage.removeItem('lecturelift-session');       // the check at the very top of the page then clears the plan, as on a new visit
+      }catch(e){}
+      location.reload();
+    };
+    p.then(go2, go2); setTimeout(go2, 1500);
+  }
+  var ranOut = false;
   var had = !!A.session();
   A.onChange(function(s){
     if (s){ had = true; paintAcct(); return; }
-    if (had){ had = false; if (hasProfile()){ var b = $('alOut'); if (b) b.click(); } }
+    if (!had) return;
+    had = false; if (!hasProfile()) return;
+    var b = $('alOut');
+    if (!A.ranOut){ if (b) b.click(); return; }
+    // v140: the sign-in ran out, nobody signed out. The plan stays on this device, and joins the account copy after logging in again.
+    ranOut = true; if (b) b.click(); ranOut = false;
+    try{ localStorage.removeItem('ll-forget-v1'); }catch(e){}
+    setTimeout(function(){       // (changing page hides a notice, so wait for that first)
+      if (window.LLToast && !A.session()) window.LLToast('Your sign-in has run out. Please log in again.', 'Log in', function(){ window.LLUpgrade = true; go('#login'); }, 15000);
+    }, 400);
   });
 
   // ---------- account card in My space ----------
@@ -8745,7 +8942,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       hide('clubSoon', true); hide('clubNote', true); hide('clubReg', true); hide('clubLiveNote', false); hide('clubBuy', false);
       var cb = $('clubBuy'); if (cb) cb.addEventListener('click', function(){
         var m = $('clubBuyMsg');
-        if (!A.session()){ if (m) m.textContent = 'Please log in first, then choose the Club plan again.'; try{ sessionStorage.setItem('ll-after-login', '#pricing'); }catch(e){} window.LLUpgrade = true; go('#login'); return; }
+        if (!A.session()){ Why.set('clubplan'); window.LLUpgrade = true; panels(); go('#signup'); return; }
         if (m) m.textContent = ''; P.startCheckout('club');
       });
     }
@@ -8759,11 +8956,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       var paintPay = function(){
         var s = A.session(), plusNow = P.isPaid();
         pay.disabled = !!plusNow; pay.setAttribute('aria-disabled', plusNow ? 'true' : 'false');
-        pay.textContent = plusNow ? 'You already have Plus' : (s ? 'Continue to secure payment' : 'Log in to continue');
+        pay.textContent = plusNow ? 'You already have Plus' : (s ? 'Continue to secure payment' : 'Make a free account to continue');
+        hide('coHave', !!s);
       };
+      // v140: most people who tap this have no account yet, so it opens sign-up (it used to open log-in), and the plan they picked is remembered.
+      var noAcct = function(h){ Why.set('checkout:' + (pay.getAttribute('data-plan') || 'term')); window.LLUpgrade = true; panels(); go(h); };
+      if ($('coHaveGo')) $('coHaveGo').addEventListener('click', function(e){ e.preventDefault(); noAcct('#login'); });
       pay.addEventListener('click', function(){
         if (pay.disabled) return;
-        if (!A.session()){ try{ sessionStorage.setItem('ll-after-login', '#checkout'); }catch(e){} window.LLUpgrade = true; go('#login'); return; }
+        if (!A.session()){ noAcct('#signup'); return; }
         var ag = $('coAgree'), am = $('coAgreeMsg');
         if (ag && !ag.checked){ if (am) am.textContent = 'Please tick the box to confirm before you pay.'; try{ ag.focus(); }catch(e){} return; }
         if (am) am.textContent = '';
@@ -8809,12 +9010,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var OKG=/^[A-HJ-NP-Z2-9]{8}$/, sess='';
     try{
       var q=new URLSearchParams(location.search), g=(q.get('gift')||'').toUpperCase(), gs=q.get('gift_session')||'';
-      if(g && OKG.test(g)){ try{ localStorage.setItem('ll-gift-code-v1',g); }catch(e){} window.LLGiftIncoming=true; }
+      if(g && OKG.test(g)){ try{ localStorage.setItem('ll-gift-code-v1',g); }catch(e){} window.LLGiftIncoming=true; if(!A.session()) Why.set('gift:'+g); }
       if(/^cs_[A-Za-z0-9_]{10,200}$/.test(gs)){ sess=gs; try{ sessionStorage.setItem('ll-gift-sess',gs); }catch(e){} }
       if(q.has('gift')||q.has('gift_session')){ q.delete('gift'); q.delete('gift_session'); var qs=q.toString(); if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); } }
     }catch(e){}
     if(!sess){ try{ sess=sessionStorage.getItem('ll-gift-sess')||''; }catch(e){} }
-    if(window.LLGiftIncoming){ setTimeout(function(){ try{ if(window.LLToast) window.LLToast(A.session()?'Checking your gift…':'You have a gift: 12 weeks of Plus. Log in or make a free account to claim it.'); }catch(e){} },1200); }
+    if(window.LLGiftIncoming && A.session()){ setTimeout(function(){ try{ if(window.LLToast) window.LLToast('Checking your gift…'); }catch(e){} },1200); }
+    function giftBar(){ var b=$('giftBar'), c=''; try{ c=localStorage.getItem('ll-gift-code-v1')||''; }catch(e){} if(b) b.hidden=!(OKG.test(c) && !A.session() && !/^#(login|signup)$/.test(location.hash)); }
+    window.addEventListener('hashchange',giftBar); A.onChange(giftBar); giftBar();
+    if($('giftGo')) $('giftGo').addEventListener('click',function(){ var c=''; try{ c=localStorage.getItem('ll-gift-code-v1')||''; }catch(e){} Why.set('gift:'+c); window.LLUpgrade=true; panels(); });
     var tries=0, timer=null;
     function paint(code){
       var h=$('gfH'), t=$('gfTxt'), l=$('gfLink'), act=$('gfAct'); if(!h||!t||!l||!act) return;
@@ -9514,7 +9718,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   try{
     var q=new URLSearchParams(location.search);
     if(q.has('partner')){
-      var pc=(q.get('partner')||'').toUpperCase(); if(CODE.test(pc)) put(pc);
+      var pc=(q.get('partner')||'').toUpperCase(); if(CODE.test(pc)){ put(pc); if(!me() && window.LLWhy) window.LLWhy.set('partner:'+pc); }
       q.delete('partner'); var qs=q.toString();
       if(history.replaceState){ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); }
       if(location.hash!=='#plus') location.hash='#plus'; else window.dispatchEvent(new Event('hashchange'));

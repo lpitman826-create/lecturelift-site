@@ -127,18 +127,28 @@ test('the club page without a code explains what is missing', async ({ page }) =
 test('the role choice shows only the coach tools or only the player tools, and is remembered', async ({ page }) => {
   const errors = watchErrors(page), state = { sessions: [] };
   await setup(page, state, false);
+  // not in a squad and nothing chosen yet: both sides show
+  let member = false;
+  await page.route(/supabase\.co\/rest\/v1\/squad_members\?select=squad_id/, (r) => (member ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })));
   await page.goto('/#club');
   await expect(page.locator('#ssCoach')).toBeVisible();
   await expect(page.locator('#ssPlayer')).toBeVisible();
+  // v140: someone who is already in a squad gets the player side without choosing
+  member = true;
+  await page.reload();
+  await expect(page.locator('#rolePlayer')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#ssCoach')).toBeHidden();
+  await expect(page.locator('#ssPlayer')).toBeVisible();
+  // a choice is remembered
+  await page.click('#roleCoach');
+  await expect(page.locator('#ssPlayer')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#jnList')).toContainText('Met Rugby');
+  await expect(page.locator('#ssPlayer')).toBeHidden();
+  await expect(page.locator('#ssCoach')).toBeVisible();
   await page.click('#rolePlayer');
   await expect(page.locator('#ssCoach')).toBeHidden();
   await expect(page.locator('#ssPlayer')).toBeVisible();
-  await expect(page.locator('#rolePlayer')).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
-  await expect(page.locator('#ssCoach')).toBeHidden();
-  await page.click('#roleCoach');
-  await expect(page.locator('#ssPlayer')).toBeHidden();
-  await expect(page.locator('#ssCoach')).toBeVisible();
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
@@ -184,7 +194,7 @@ test('a signed-out player with an invite sees the squad name and sign-up buttons
   await expect(page.locator('#ssJoinName')).toHaveText('Met Rugby');
   await expect(page.locator('#view-club')).toHaveAttribute('data-role', 'player');
   await page.click('#ssJoinSignup');
-  expect(await page.evaluate(() => sessionStorage.getItem('ll-after-login'))).toBe('#club');
+  expect(await page.evaluate(() => window.LLWhy.get())).toBe('squad:ABCD2345');
 });
 
 test('the coach view runs off the server squad: no typing, busy times come in, a free time becomes a session, the message reaches players', async ({ page }) => {

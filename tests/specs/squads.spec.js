@@ -35,9 +35,14 @@ test('a join link is remembered, tidied, and a player joins sharing only busy ti
   await page.click('#jnGo');
   await expect(page.locator('#jnMsg')).toContainText('Tap the times you are busy');
   expect(state.joined).toBeUndefined();
+  // v140: a week with nothing in it isn't taken to mean "free all week" until the player says so
   await page.evaluate(() => window.LL.blank());
   await page.click('#jnGo');
-  await expect(page.locator('#jnMsg')).toContainText('You have joined');
+  await expect(page.locator('#jnMsg')).toContainText('Tap the times you are busy');
+  expect(state.joined).toBeUndefined();
+  await page.getByRole('button', { name: 'I’m free all week' }).click();
+  await page.click('#jnGo');
+  await expect(page.locator('#jnDone')).toContainText('You have joined');
   expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: [] });
   await expect(page.locator('#jnList')).toContainText('Met Rugby');
   await page.click('#jnList button:has-text("Leave squad")');
@@ -98,8 +103,8 @@ test('coach notes: a coach saves a note per day and a player sees today\'s note'
   expect(state.saved.find((x) => x.p_day === 2)).toEqual({ p_squad: 's1', p_day: 2, p_note: 'Gym at 6' });
   // player: joins, sees the note under the squad and on the Today card
   await page.click('#rolePlayer');
-  await page.evaluate(() => window.LL.blank());
   await page.fill('#jnCode', 'ABCD2345'); await page.click('#jnLook');
+  await page.getByRole('button', { name: 'I’m free all week' }).click();
   await page.fill('#jnName', 'Sam'); await page.click('#jnGo');
   await expect(page.locator('#jnList .cnotes')).toContainText('Bring boots, pitch 3');
   await expect(page.locator('#todayCoach')).toContainText('Bring boots, pitch 3');
@@ -117,7 +122,7 @@ test('a player taps their own busy times and those are what get shared', async (
   await page.locator('#jnBz tbody tr').nth(0).locator('button').nth(0).click();
   await page.locator('#jnBz tbody tr').nth(2).locator('button').nth(3).click();
   await page.click('#jnGo');
-  await expect(page.locator('#jnMsg')).toContainText('You have joined');
+  await expect(page.locator('#jnDone')).toContainText('You have joined');
   expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: ['0 0', '2 3'] });
   await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
