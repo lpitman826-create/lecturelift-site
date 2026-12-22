@@ -58,12 +58,14 @@ try{
    accounts.mode  'local' = no accounts, the site keeps its device-only profile (today).  'supabase' = real accounts.
    accounts.url / anonKey = Supabase > Settings > API: Project URL and the "anon public" key (safe to put here). NEVER the service_role key.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
-   plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass, optional) and club (£30 a month, optional).   plus.portal = Stripe customer portal login link (lets people cancel).
+   plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
+   plus.subs      'off' = the plans that renew, monthly and yearly Plus, are off sale and the site only offers the term pass (v140, because of the UK subscription rules from 1 January 2027).
+                  'on' = they are back, with their prices everywhere. Read payments/go-live-switch.md first: reminder emails and new Terms are needed.
    plus.endsOn    'YYYY-MM-DD'. While plus.mode is 'preview', shows "Free Plus ends on <date>" to testers. Leave '' for no notice.
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN' },
-  plus: { mode: 'supabase', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
+  plus: { mode: 'supabase', subs: 'off', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
@@ -394,7 +396,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
 
 /* LectureLift Plus entitlement layer. Built into the site, switched off until LL_CONFIG.plus is filled in.
    'preview' (or accounts not on, or no payment links yet) = today's behaviour: signed in means Plus is unlocked while testing.
-   'supabase' + accounts on + both links = live: Plus only when the Stripe webhook has marked the account as paid. */
+   'supabase' + accounts on + something to sell (the term pass, or monthly and yearly) = live: Plus only when the Stripe webhook has marked the account as paid. */
 (function(){
   var C = (window.LL_CONFIG && window.LL_CONFIG.plus) || {};
   // Test switch: open lecturelift.co.uk/?plustest=on on YOUR device to try real (test-mode) payments; ?plustest=off undoes it. Only this browser is affected.
@@ -404,14 +406,18 @@ window.LL_CONFIG = window.LL_CONFIG || {
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ent)); }catch(e){} }
   function session(){ return window.LLAccounts && LLAccounts.session ? LLAccounts.session() : null; }
-  function live(){ return CFG.mode === 'supabase' && !!window.LLAccounts && LLAccounts.enabled() && !!CFG.links.monthly && !!CFG.links.yearly; }
+  // v140: the plans that renew can be off sale (plus.subs: 'off') while the term pass and the gift stay on sale. The class switches the wording: .subsonly and .pausedonly.
+  function paused(){ return C.subs === 'off'; }
+  if (paused()) document.documentElement.classList.add('subs-off');
+  function hasLink(k){ return !!CFG.links[k] && !(paused() && (k === 'monthly' || k === 'yearly')); }
+  function live(){ return CFG.mode === 'supabase' && !!window.LLAccounts && LLAccounts.enabled() && (hasLink('term') || (hasLink('monthly') && hasLink('yearly'))); }
   function signedIn(){ return document.documentElement.classList.contains('signedin'); }
   // Founding member price: shown only while it is configured, in date, and payments are live.
   function founding(){
     var F = C.founding || {}, L = F.links || {};
     var configured = !!(L.monthly && L.yearly && F.monthly && F.yearly);
     var inDate = !F.until || Date.now() < new Date(F.until + 'T23:59:59').getTime();
-    return { configured: configured, active: configured && inDate && live(), monthly: F.monthly || '', yearly: F.yearly || '', until: F.until || '' };
+    return { configured: configured, active: configured && inDate && live() && !paused(), monthly: F.monthly || '', yearly: F.yearly || '', until: F.until || '' };
   }
 
   function isPlus(){
@@ -480,7 +486,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
   function startCheckout(plan){
     var s = session();
     if (!s){ location.hash = '#login'; return; }
-    var key = plan === 'yearly' ? 'yearly' : plan === 'term' ? 'term' : plan === 'club' ? 'club' : 'monthly', fo = founding();
+    var key = plan === 'club' ? 'club' : plan === 'term' || paused() ? 'term' : plan === 'yearly' ? 'yearly' : 'monthly', fo = founding();
     var u = new URL(fo.active && (key === 'monthly' || key === 'yearly') ? C.founding.links[key] : CFG.links[key]);
     u.searchParams.set('client_reference_id', s.userId);
     if (s.email) u.searchParams.set('prefilled_email', s.email);
@@ -509,7 +515,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
     return function(){ stopped = true; };
   }
 
-  window.LLPlus = { config: CFG, founding: founding, live: live, isPaid: isPaid, isClub: isClub, endsOn: endsOn, bonusOn: bonusOn, hasLink: function(k){ return !!CFG.links[k]; }, isPlus: isPlus, info: info, refresh: refresh, startCheckout: startCheckout, portalUrl: portalUrl, confirmAfterPayment: confirmAfterPayment };
+  window.LLPlus = { config: CFG, founding: founding, live: live, isPaid: isPaid, isClub: isClub, endsOn: endsOn, bonusOn: bonusOn, paused: paused, hasLink: hasLink, isPlus: isPlus, info: info, refresh: refresh, startCheckout: startCheckout, portalUrl: portalUrl, confirmAfterPayment: confirmAfterPayment };
 })();
 
 (function(){
@@ -645,8 +651,8 @@ select.plus-locked,input.plus-locked[type=checkbox]{pointer-events:none}
 .tellcap{font:inherit; font-weight:600; color:color-mix(in srgb, var(--accent) 82%, var(--ink)); background:none; border:0; padding:.5rem 0; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:.2em}
 .tellcap:hover{filter:brightness(.9)}
 #homeTellCapMsg{margin-left:.4rem}
-.chip[data-today]::after{content:' today'; font-size:.68em; font-weight:600; opacity:.85}
-html[lang="cy"] .chip[data-today]::after{content:' heddiw'}
+.chip[data-today]::after{content:'today'; margin-left:.35em; font-size:.68em; font-weight:600; opacity:.85}
+html[lang="cy"] .chip[data-today]::after{content:'heddiw'}
 .plusbar a{font-weight:700; color:var(--accent-ink); background:var(--accent); padding:.3rem .9rem; border-radius:2rem; text-decoration:none; box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 75%, transparent)}
 .plusbar a:hover{filter:brightness(1.08)}
 .authstack{display:flex; flex-direction:column; align-items:flex-end; gap:.3rem}
@@ -661,6 +667,8 @@ html[lang="cy"] .chip[data-today]::after{content:' heddiw'}
 @media (max-width:560px){.authlinks .getplus{display:none}}
 .btn.alt{background:var(--surface); color:var(--accent); border:1.5px solid var(--accent); box-shadow:none}
 .btnrow{display:flex; flex-wrap:wrap; gap:.6rem}
+.plan-note+.btnrow,.plan-sub+.btnrow,.shmeta+.btnrow{margin-top:.7rem}
+.dayrule+.btnrow{margin-top:1.3rem}
 .clubplan{max-width:46rem; margin:0 0 2rem; padding:1.5rem; border-radius:1.25rem; border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface))}
 .clubplan h2{margin:0 0 .3rem}
 .clubplan .price{margin:.2rem 0 .6rem}
@@ -714,6 +722,7 @@ table.bz button:focus-visible{outline:3px solid var(--accent); outline-offset:2p
 .adnext .btn{min-height:44px; margin:0}
 .shrow{border:1px solid var(--line,#d9dcea); border-radius:12px; padding:.8rem; margin:.6rem 0}
 .shrow h5{margin:0 0 .3rem; font-size:1rem}
+.shrow .cwtag.match{display:inline-block; font-size:.75rem; font-weight:700; padding:.1rem .55rem; border-radius:2rem; margin-right:.15rem; background:var(--ink); color:var(--bg)}
 .cnotes{margin-top:.6rem; padding-top:.5rem; border-top:1px solid var(--line,#d9dcea)}
 .cnotes-ed,.sess-ed{margin-top:.6rem}
 .cnotes-ed summary,.sess-ed summary{cursor:pointer; font-weight:600}
@@ -802,7 +811,7 @@ details.adopt > summary{cursor:pointer; font-weight:600; min-height:44px; displa
 }
 .swipehint{display:none; margin:.2rem 0 .6rem; font-size:.82rem; color:var(--muted)}
 @media (max-width:620px){.swipehint{display:block}}
-.swipehint:has(+ .grid[style*="min-width: 0"]){display:none!important}
+.swipehint:has(~ .grid[style*="min-width: 0"]){display:none!important}
 .plusbar .pbx{margin-left:.2rem; font:inherit; font-size:1.1rem; line-height:1; width:2rem; height:2rem; border-radius:50%; border:0; background:transparent; color:var(--muted); cursor:pointer; box-shadow:none; padding:0}
 .plusbar .pbx:hover{background:color-mix(in srgb, var(--ink) 8%, transparent)}
 .chip[hidden]{display:none}
@@ -1820,6 +1829,7 @@ main a:not(.btn):not(.chip):not(.fcard){color:var(--link)}
 html:not(.cloud) .cloudonly{display:none!important}
 html.cloud .localonly{display:none!important}
 html:not(.plus-live) .plusonly{display:none!important}
+html.subs-off .subsonly,html:not(.subs-off) .pausedonly{display:none!important}
 html.cloud #panelLogin,html.cloud #panelSignup{display:none!important}
 #acctCard [hidden],.auth [hidden],#view-plus-success [hidden],#view-gift-success [hidden],#acctCard[hidden]{display:none!important}
 :root{--danger:#b3261e}
@@ -1899,6 +1909,10 @@ body:has(#restBar:not([hidden])) .llt, body:has(#restBar:not([hidden])) .toast{b
   select,.footact,.igfoot{min-height:44px}
   .igfoot{display:inline-flex; align-items:center}
   summary{min-height:44px; display:flex; align-items:center}
+  /* v140: display:flex drops the browser's own arrow, so fold-outs looked like plain text. (The FAQ, guide, coach sections and moves draw their own sign.) */
+  summary::before{content:""; flex:none; margin-right:.55rem; border-style:solid; border-width:.3rem 0 .3rem .42rem; border-color:transparent transparent transparent currentColor; transition:transform .15s ease}
+  details[open]>summary::before{transform:rotate(90deg)}
+  .faq summary::before,.howto summary::before,details.adsec>summary::before,.mv summary::before{content:none}
   body select,body .per select,body .pcard select{min-height:44px}
   .setup-steps a{display:inline-block; padding:.45rem 0; min-height:44px}
   input[type=checkbox]{min-width:1.4rem; min-height:1.4rem}
@@ -1957,6 +1971,7 @@ button.c.g,button.c.r{box-shadow:0 6px 14px -8px color-mix(in srgb, var(--accent
 @media (max-width:620px){
   .plusbar{display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; width:100%; text-align:left; border-radius:1.1rem; padding:.2rem .2rem .2rem .85rem; gap:.55rem; font-size:.92rem}
   .plusbar #plusBarTxt{min-width:0}
+  html:has(#view-club[data-invited]:not([hidden])) .plusbar{display:none}
   .plusbar a{white-space:nowrap}
   .plusbar .pbx{margin-left:0}
 }
@@ -2325,10 +2340,11 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
             <li>A progress chart for every lift</li>
             <li>Your own exercises, and CSV export of your history</li>
           </ul>
-          <div class="pc-btns"><button type="button" class="btn go" id="pcTerm">Term pass £7.99</button><button type="button" class="btn ghost" id="pcMonth">Plus £2.99 a month</button></div>
-          <p class="pc-sub">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
+          <div class="pc-btns"><button type="button" class="btn go" id="pcTerm">Term pass £7.99</button><button type="button" class="btn ghost subsonly" id="pcMonth">Plus £2.99 a month</button></div>
+          <p class="pc-sub subsonly">The term pass is one payment for 12 weeks, with nothing to cancel. Plus is £2.99 a month and you can cancel any time.</p>
+          <p class="pc-sub pausedonly">One payment for 12 weeks of Plus, with nothing to cancel.</p>
         </div>
-        <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and progress tracking? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
+        <p class="legend pub">Want ready-made sessions, calendar reminders, saved weeks and full progress charts? <a href="#plus" id="homePlus">Try Plus free</a>.</p>
       </div>
     </div>
   </div>
@@ -2361,7 +2377,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       <a class="fcard" href="#exercises"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></i><strong>Exercise library</strong><span class="fd">Search 165 moves by muscle group, equipment or sport. Each one has a how-to and an easy swap.</span><span class="go">Browse exercises</span></a>
       <a class="fcard" href="#mate"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></i><strong>Train with a mate</strong><span class="fd">Find the hours you and a friend are both free, then pick a session to do together.</span><span class="go">Find shared time</span></a>
       <a class="fcard" href="#tips"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></i><strong>30-minute sessions</strong><span class="fd">Five short gym sessions you can fit between lectures, with no guesswork.</span><span class="go">See the sessions</span></a>
-      <a class="fcard" href="#plus"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></i><strong>Plus extras</strong><span class="fd">Ready-made programmes, saved weeks, calendar reminders and progress, from £2.99 a month.</span><span class="go">Try Plus</span></a>
+      <a class="fcard" href="#plus"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></i><strong>Plus extras</strong><span class="fd"><span class="subsonly">Ready-made programmes, saved weeks, calendar reminders and full progress charts, from £2.99 a month.</span><span class="pausedonly">Ready-made programmes, saved weeks, calendar reminders and full progress charts. £7.99 for 12 weeks.</span></span><span class="go">See Plus</span></a>
       <a class="fcard" href="#club"><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></i><strong>Club mode</strong><span class="fd">Find a training time for your squad, in your club’s colours. The Club plan gives the whole squad Plus. Try club mode.</span><span class="go">Try club mode</span></a>
     </div>
   </section>
@@ -2594,7 +2610,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Privacy policy</h2>
-    <p class="lede">Last updated 16 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 22 December 2026. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -2623,28 +2639,29 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p>When you use the planner or create a profile<span class="cloudonly"> or account</span>, LectureLift saves the following in your browser’s storage on your own device:</p>
     <ul>
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
-      <li>sessions you have ticked off, saved weeks and your progress history (Plus features);</li>
+      <li>sessions you have ticked off, your progress history and any weeks you save;</li>
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your body weight, if you choose to log it (kept on this device only);</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
       <li>small settings, such as whether you closed the “How it works” guide;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
-    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear all club data” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
-    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear all club data” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings from this device, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
       <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
       <p>This is stored with our database and login provider, <strong>Supabase</strong>, which stores it on servers in Ireland (the EU). Your password is handled by Supabase’s login service and is stored in scrambled form, so we never see it. A small login token is kept in your browser so you stay logged in. It is strictly necessary for the account to work, and it is not used for tracking.</p>
       <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly, yearly, a term pass or a club plan, and when it renews or ends, so we know to switch Plus on for you.</p>
       <p class="plusonly">If you use an invite code, we store your invite code, who invited you (if anyone), and any free months you have earned, so we can give them out. Deleting your account removes them.</p>
+      <p class="plusonly">If you buy a gift pass, we store its code and Stripe’s reference for the payment. When someone uses the code, we store which account used it, so it only works once.</p>
       <p>We keep your account and its data until you delete your account. You can do that yourself at any time with the “Delete my account” button in My space, which removes your login and the data saved with it. If you have a paid plan that is still running, cancel it first with Manage subscription, so you are not charged again. We keep payment records, such as receipts, for as long as tax law requires, and Stripe holds its own records under its own privacy policy. You can also email us and we will do it for you.</p>
     </div>
     <div class="cloudonly" id="privSquad">
       <h3>If you join or coach a shared squad</h3>
-      <p>A squad is optional. If you join one with a code from your coach, we store your first name and the times of day you have marked as busy (for example Monday morning). We do not store lecture names, modules, rooms or your plan. Your coach, who created the squad, can see these and nobody else can, apart from us as the service provider. You can update or leave the squad at any time and your shared times are deleted straight away. We rely on your consent, which you give by tapping “Share my busy times and join”, and you can withdraw it by leaving.</p>
+      <p>A squad is optional. If you join one with a code from your coach, we store your first name, the times of day you have marked as busy (for example Monday morning) and whether you say you can make each session. We do not store lecture names, modules, rooms or your plan. Your coach, who created the squad, can see these, and so can we as the service provider. Other players only see how many people are coming, not who. You can update or leave the squad at any time. When you leave, your shared times are deleted straight away and your coach no longer sees your replies. We rely on your consent, which you give by tapping “Share my busy times and join”, and you can withdraw it by leaving.</p>
       <p>A training partner is optional. If you pair up with a mate through an invite link, we store your first name, how many sessions you have done and planned this week, your week streak, your number of badges and, with Plus, the name of your latest personal best. Only your partner can see these. We do not share weights, lectures or your timetable. Unlinking, or deleting your account, deletes what you shared.</p>
-      <p>If you create a squad, we store its name and a join code, and the first names and busy times of players who join. A coach is responsible for using these only to plan training. Deleting your account removes your squads and the times you shared.</p>
+      <p>If you create a squad, we store its name and a join code, the sessions, notes and message you add, and the first names, busy times and replies of players who join. Each squad also has its own page. Anyone with its link or code can see the squad’s name, how many players it has and its next sessions, but no names. A coach is responsible for using all this only to plan training. Deleting your account removes your squads and the times you shared.</p>
     </div>
     <h3>When you join the early list</h3>
     <p>The early list uses a Google Form. It asks for your email address and, if you choose to answer, what you find hardest about the gym. These details are collected by Google Forms and shared with us. We use them to:</p>
@@ -2682,7 +2699,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <h2>Your rights</h2>
     <p class="localonly">Under UK data protection law you can ask to see the information we hold about you, correct it, delete it, restrict or object to how we use it, and receive a copy of it. You can also withdraw your consent whenever you like. To use any of these rights, message us through the <a href="https://docs.google.com/forms/d/e/1FAIpQLScXqKrfC0jdmZ_pN2SYtXg2Y0Nx4dqOxP7KomSsqYDiWZJVug/viewform" target="_blank" rel="noopener noreferrer">early-list form</a> and say what you need. We aim to reply within one month.</p>
     <p class="cloudonly">Under UK data protection law you can ask to see the information we hold about you, correct it, delete it, restrict or object to how we use it, and receive a copy of it. You can also withdraw your consent whenever you like. To use any of these rights, email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> and say what you need, or use the <a href="https://docs.google.com/forms/d/e/1FAIpQLScXqKrfC0jdmZ_pN2SYtXg2Y0Nx4dqOxP7KomSsqYDiWZJVug/viewform" target="_blank" rel="noopener noreferrer">early-list form</a> for anything you sent us there. You can also delete your account and the data saved with it yourself, at any time, with “Delete my account” in My space. We aim to reply within one month.</p>
-    <p>If you are unhappy with how we handle your information, you can complain to the Information Commissioner’s Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a> or on 0303 123 1113. We would appreciate the chance to put things right first.</p>
+    <p>If you are unhappy with how we handle your information, email <a href="mailto:hello@lecturelift.co.uk?subject=Data%20complaint">hello@lecturelift.co.uk</a> with “Data complaint” in the subject and tell us what happened. We will confirm we have it within 30 days, look into it without delay and tell you the outcome. You can also complain to the Information Commissioner’s Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a> or on 0303 123 1113.</p>
 
     <h2>Age</h2>
     <p>LectureLift is made for university students and is intended for people aged 16 and over. Please don’t <span class="cloudonly">create an account or </span>use the early-list form if you are under 16.</p>
@@ -2712,18 +2729,18 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Terms of use</h2>
-    <p class="lede">Last updated 16 December 2026. Please read these before using LectureLift.</p>
+    <p class="lede">Last updated 22 December 2026. Please read these before using LectureLift.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
     <h2>About LectureLift</h2>
-    <p>LectureLift is an early test version of a planner that fits gym sessions and runs around a student’s lecture timetable. It is run by Lewis James Pitman, a uni student based in Cardiff (postcode CF38 2EQ, United Kingdom). By using the site you agree to these terms. If you don’t agree, please don’t use it.</p>
+    <p>LectureLift is a planner that fits gym sessions and runs around a student’s lecture timetable. It is run by Lewis James Pitman, a uni student based in Cardiff (postcode CF38 2EQ, United Kingdom). By using the site you agree to these terms. If you don’t agree, please don’t use it.</p>
 
     <h2>Using the site</h2>
     <ul>
       <li>The free planner and Plus are for personal use by people aged 16 and over. Clubs and teams can use Club mode and the Club plan for their own squads.</li>
       <li>Please don’t misuse the site, try to break or overload it, or copy it and present it as your own.</li>
-      <li>Because the site is still being built, features may change, move or stop working without notice.</li>
+      <li>LectureLift is still growing, so features may change or move. If something you have paid for stops working, email us and we will put it right.</li>
     </ul>
 
     <h2><span class="localonly">Your profile</span><span class="cloudonly">Your account</span></h2>
@@ -2735,13 +2752,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <h2>Cancellation and refunds</h2>
     <p id="termsRefIntro">Plus payments are not open yet. This is how cancelling and refunds will work when they open.</p>
-    <p><strong>Cancelling.</strong> You can cancel Plus at any time from My space, using Manage subscription. Cancelling stops the next payment. You keep Plus until the end of the period you have already paid for, then your account goes back to the free version. Your plans and saved weeks stay.</p>
+    <p><strong>Cancelling.</strong> You can cancel a plan that renews (monthly, yearly or Club) at any time from My space, using Manage subscription. Cancelling stops the next payment. You keep Plus until the end of the period you have already paid for, then your account goes back to the free version. Your plans and saved weeks stay. A term pass or a gift ends by itself, so there is nothing to cancel.</p>
     <p><strong>Billing.</strong> Monthly and yearly plans have no free trial. The first payment is taken when you subscribe, and the plan renews each month or year until you cancel.</p>
     <p id="termsFounding" hidden><strong>Founding member price.</strong> Some early members subscribe at a lower founding member price. If you do, you keep that price for as long as your subscription continues without a break, and we will not raise it during that time. If you cancel and come back later, the price on offer at that time applies. We can close the founding offer to new members at any time.</p>
     <p><strong>14-day refund.</strong> If you change your mind, you can ask for a full refund within 14 days of your first payment. Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> with the email address on your account. We will refund you within 14 days of agreeing to it, to the card you paid with.</p>
     <p><strong>After 14 days.</strong> We do not refund part-used months or years, but you can still cancel so you are not charged again. If something went wrong, such as a double charge or Plus not switching on after you paid, email us and we will put it right.</p>
     <p><strong>Renewals.</strong> Monthly plans renew every month and yearly plans every year, at the price shown when you signed up, until you cancel. Stripe emails you a receipt each time. If we change the price, we will tell you before your next payment.</p>
     <p><strong>Term pass.</strong> A term pass is one payment of £7.99 that gives you Plus for 12 weeks. It has no free trial, does not renew and there is nothing to cancel. When the 12 weeks end you go back to the free version, and your plans and saved weeks stay. You can ask for a full refund within 14 days of paying.</p>
+    <p><strong>Gift passes.</strong> A gift pass is one payment of £7.99. After you pay, you get a link to send to a friend. It gives them Plus for 12 weeks from the day they use it, and it works once. You can ask for a full refund within 14 days of paying, and we may then switch the pass off.</p>
     <p><strong>Club plan.</strong> The Club plan is £30 a month and gives a coach, and the players in their squads, Plus (up to 30 players). The coach pays and can cancel any time from their account page. The squad keeps Plus until the end of the period already paid for, and the 14-day refund applies to the first payment. Players pay nothing.</p>
     <p><strong>Deleting your account.</strong> If you have a monthly, yearly or Club plan that is still running, cancel it first with Manage subscription. You can then delete your account from My space. We do not delete an account that has a running plan, so that you are not charged after it has gone.</p>
     <p><strong>Free months from invites.</strong> When a friend uses your invite code, you each get 30 days of Plus, and you can earn up to 12 free months. Free months have no cash value, cannot be swapped for money, and can be taken away if they were gained by misuse, such as fake accounts.</p>
@@ -3145,22 +3163,22 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   <h2 class="vh">Payment</h2>
   <div class="plans">
     <div class="plan-card plus">
-      <h3>Choose how to pay</h3>
-      <div class="chips" role="group" aria-label="Billing" style="margin:.75rem 0">
+      <h3><span class="subsonly">Choose how to pay</span><span class="pausedonly">12 weeks of Plus</span></h3>
+      <div class="chips subsonly" role="group" aria-label="Billing" style="margin:.75rem 0">
         <button type="button" class="chip" id="coMonthly" aria-pressed="true">Monthly £2.99</button>
         <button type="button" class="chip" id="coYearly" aria-pressed="false">Yearly £19.99</button>
         <button type="button" class="chip" id="coTerm" aria-pressed="false" hidden>Term pass £7.99</button>
       </div>
       <dl class="plan-dl" id="coSummary"></dl>
       <p class="plan-note" id="coNote"></p>
-      <label class="per" id="coAgreeRow" hidden style="margin:.25rem 0 .9rem; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know my plan renews until I cancel, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
+      <label class="per" id="coAgreeRow" hidden style="margin:.9rem 0; font-weight:500"><input type="checkbox" id="coAgree" style="margin-top:.25rem"> <span id="coAgreeSub">I agree to the <a href="#terms">Terms</a> and I want Plus to start straight away. I know my plan renews until I cancel, and that I can cancel any time and ask for a full refund within 14 days of my first payment.</span><span id="coAgreeTerm" hidden>I agree to the <a href="#terms">Terms</a> and I want my term pass to start straight away. I know it is a single payment for 12 weeks, that it does not renew, and that I can ask for a full refund within 14 days of paying.</span></label>
       <p class="status" id="coAgreeMsg" role="alert"></p>
       <button type="button" class="btn" id="coPay" disabled aria-disabled="true">Payments open soon</button>
       <p class="plan-note cloudonly" id="coHave" hidden>Already have an account? <a href="#login" id="coHaveGo">Log in</a> and you’ll come straight back here.</p>
       <p class="plan-note" id="coPolicy">Cancel any time. Full refund within 14 days of your first payment. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coPolicyTerm" hidden>One payment, no free trial and no renewal. Full refund within 14 days of paying. See <a href="#terms">Cancellation and refunds</a> in the Terms.</p>
       <p class="plan-note" id="coFree" style="margin-top:1rem">Plus is free to try now on the <a href="#plus">Plus page</a>. When payments open, you’ll be able to cancel any time. Want to know when? <a href="#join">Join the early list</a>.</p>
-      <p class="plan-note">Buying for a team? See the <a href="#pricing">club plans</a>: £30 a month covers up to 30 players, and Club+ adds just 75p a month for each player after the first 30.</p>
+      <p class="plan-note">Buying for a team? <a href="#pricing">See the club plans</a>.</p>
     </div>
   </div>
 </main>
@@ -3224,7 +3242,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </ul>
 
     <h2>What it costs</h2>
-    <p>The planner is free. Club mode is free to try now. The Club plan is &pound;30 a month for up to 30 players (about &pound;1 a player), with everything in Plus. Club+, for bigger squads, will add 75p a month for each player after that and is not open yet. The prices are on the <a href="#pricing">Pricing page</a>.</p>
+    <p>The planner is free for every player, and club mode is free for squads of up to 30. If you want Plus for the whole squad, the Club plan is &pound;30 a month, about &pound;1 a player. The details are on the <a href="#pricing">Pricing page</a>.</p>
 
     <h2>Where it is, honestly</h2>
     <ul class="wnlist">
@@ -3237,7 +3255,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <div class="faq">
       <details><summary>Does every player need an account?</summary><p>To join your squad with the link, yes, a free one. That way each player decides what to share. You can also type in your players and their busy times yourself, which needs no accounts at all.</p></details>
       <details><summary>Are players&rsquo; timetables shared with me?</summary><p>Only if a player chooses to. Players join a shared squad with a code and tap to share when they are busy, such as Monday morning. You never see lecture names, modules or rooms, and a player can leave at any time, which deletes what they shared. Without shared squads, club mode only holds the squad and busy times you type in yourself, on your own device.</p></details>
-      <details><summary>Is it free?</summary><p>The planner is free and club mode is free to try. The Club plan is &pound;30 a month, with everything in Plus for up to 30 players. You can cancel any time.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. The planner is free for every player, and club mode is free for squads of up to 30. The Club plan is extra: it gives every player Plus.</p></details>
       <details><summary>What do you need from me?</summary><p>A few minutes to try club mode, and honest feedback: what would make it worth using for your club, and what is missing. That&rsquo;s the most useful thing a captain can give.</p></details>
       <details><summary>What happens to my squad if I switch phone or clear my browser?</summary><p>Your shared squad is saved to your account, so log in on the new phone and it’s there. A squad you typed in yourself is only on the device you used, and clearing your browser data deletes it.</p></details>
       <details><summary>Does it only work for rugby?</summary><p>No. Club mode has position groups for rugby, football, hockey, netball, basketball and cricket, and the who-is-free grid works for any squad.</p></details>
@@ -3270,6 +3288,25 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p class="eyebrow">What&rsquo;s new</p>
     <h2 class="about-h1">What&rsquo;s new in LectureLift</h2>
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
+  </div>
+  <div class="inst">
+    <p class="wndate">22 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Your progress lasts</strong><span>Ticks, totals, milestones and your week streak now carry on from week to week, for everyone. Move a session and its tick moves with it. Each finished week is added to your progress on Monday.</span></li>
+      <li><strong>Your quiz days stay as you set them</strong><span>The training days you pick in the starter quiz are still there the next time you visit.</span></li>
+      <li><strong>Back to where you were</strong><span>If you open a squad invite, a gift or Get Plus and then make an account, you come straight back to it.</span></li>
+      <li><strong>Plus is one simple payment</strong><span>Plus is £7.99 for 12 weeks, with nothing to cancel. The monthly and yearly plans are off sale for now.</span></li>
+      <li><strong>Visit counts without cookies</strong><span>The tool that counts visits no longer stores anything on your device.</span></li>
+    </ul>
+    <p class="wndate">21 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Squads that reply</strong><span>Coaches add training and matches, and players tap “I’m in” or “Can’t make it”. Coaches see the headcount, leave notes and copy a weekly summary, and every squad has a page to share.</span></li>
+      <li><strong>Works with no signal</strong><span>Your squad’s sessions still open when you are offline, and your replies are sent once the signal is back.</span></li>
+    </ul>
+    <p class="wndate">19 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Gift a term pass</strong><span>Buy 12 weeks of Plus for a friend. You get a link to send, and it is added when they make an account or log in.</span></li>
+    </ul>
   </div>
   <div class="inst">
     <p class="wndate">17 December 2026</p>
@@ -3559,7 +3596,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </details>
     <details>
       <summary>Can I cancel Plus or get a refund?</summary>
-      <p>Yes. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
+      <p class="subsonly">Yes. You can cancel any time and keep Plus until the end of what you have paid for. If you change your mind, you can ask for a full refund within 14 days of your first payment. The details are in the <a href="#terms">Terms</a>.</p>
+      <p class="pausedonly">There is nothing to cancel. The term pass is one payment, and it ends by itself after 12 weeks. If you change your mind, you can ask for a full refund within 14 days of paying. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
       <summary>What is club mode?</summary>
@@ -3567,7 +3605,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </details>
     <details>
       <summary>Is there a plan for clubs and teams?</summary>
-      <p>The Club plan is £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ will be £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. The Club plan is open now and Club+ is not open yet. You can try club mode on the <a href="#club">Club mode page</a>, and see the Club plan on the Pricing page.</p>
+      <p>The Club plan is £30 a month for up to 30 players, with everything in Plus. For clubs with more than 30 players, Club+ will be £30 a month for the first 30 players and 75p a month for each extra player, so larger squads pay less per player. The <a href="#pricing">Pricing page</a> says which plans are open. Club mode itself is free, and you can try it on the <a href="#club">Club mode page</a>.</p>
     </details>
     <details>
       <summary>Can my coach or captain see my timetable?</summary>
@@ -3660,7 +3698,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <p class="lede mem">Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code, all in one place.</p>
     <a class="btn" href="#checkout">Get Plus</a>
   </div>
-  <div class="exbanner" id="plusLock" hidden role="status"><p><strong>These are Plus features.</strong> Ready-made programmes, saved weeks, calendar reminders, progress tracking and the full exercise library come with Plus. The planner, simple sessions, the core library, With a mate and the backup code stay free.</p><a class="btn" href="#checkout">Get Plus</a></div>
+  <div class="exbanner" id="plusLock" hidden role="status"><p><strong>These are Plus features.</strong> Ready-made programmes, saved weeks, calendar reminders, full progress charts and the full exercise library come with Plus. The planner, simple sessions, your ticks and streak, the core library, With a mate and the backup code stay free.</p><a class="btn" href="#checkout">Get Plus</a></div>
   <h2 class="vh">What Plus includes</h2>
   <div class="pgrid">
     <div class="pcard">
@@ -3713,7 +3751,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 
     <div class="pcard">
       <h3><i class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></i>Progress</h3>
-      <p class="plan-sub">Tick sessions off in the planner. When the week is over, finish it here to keep a record.</p>
+      <p class="plan-sub">Tick sessions off in the planner. Each week is added here by itself on Monday.</p>
       <ul class="stats" id="pgStats"></ul>
       <div class="bars" id="pgBars" aria-label="Sessions completed in your last weeks"></div>
       <div class="actions">
@@ -4104,10 +4142,12 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </div>
     <div class="plan-card plus">
       <h3>Plus <span class="soon" id="prSoon">Free right now</span></h3>
-      <p class="price">£2.99 <small>per month</small></p>
-      <p class="price-alt">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
-      <p class="price-alt" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
-      <p class="price-alt" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
+      <p class="price subsonly">£2.99 <small>per month</small></p>
+      <p class="price pausedonly">£7.99 <small>for 12 weeks</small></p>
+      <p class="price-alt pausedonly">One payment, about 67p a week. It ends by itself, so there’s nothing to cancel.</p>
+      <p class="price-alt subsonly">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
+      <p class="price-alt subsonly" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
+      <p class="price-alt subsonly" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
       <p class="price-alt" id="prGift" hidden>Or <a href="#" id="prGiftLink" target="_blank" rel="noopener">gift a term pass</a>: you get a link to send to a friend, and they get 12 weeks of Plus.</p>
       <p class="plan-sub" id="prSub">Everything in Free, plus extras that make it easier to stay consistent. You can try them all now on the <a href="#plus">Plus page</a>.</p>
       <ul class="feat">
@@ -4116,7 +4156,8 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         <li>Ready-made gym and running programmes with exercises and sets</li>
         <li>Save several weeks, such as exam or placement weeks</li>
         <li>Calendar reminders: add your sessions to your calendar</li>
-        <li>Progress tracking and weekly streaks</li>
+        <li>Full lift charts and progress history, which you can download</li>
+        <li>A weekly reset that moves missed sessions into your new week</li>
       </ul>
       <p class="plan-note" id="prNote">Try Plus free right now, with no card needed. We’ll always tell you clearly before anything is charged.</p>
       <div class="plan-cta"><a class="btn" href="#checkout">Get Plus</a></div>
@@ -4138,7 +4179,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     </section>
     <ul class="trustrow" aria-label="Why it’s safe to pay">
       <li class="tr-lock">Secure payment by Stripe</li>
-      <li class="tr-cancel">Cancel any time</li>
+      <li class="tr-cancel"><span class="subsonly">Cancel any time</span><span class="pausedonly">Nothing to cancel</span></li>
       <li class="tr-shield">No tracking cookies</li>
       <li class="tr-pin">Built in Cardiff</li>
     </ul>
@@ -4147,7 +4188,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     <section class="clubplan plan-card" id="clubPlusPlan" aria-labelledby="clubPlusH">
       <h3 id="clubPlusH">Club+ <span class="soon">Coming soon</span></h3>
       <p class="price">75p <small>for each player after the first 30</small></p>
-      <p class="plan-sub">Got more than 30 players? Your first 30 are covered at the normal Club plan price of £30 a month, and every extra player is just 75p a month. The bigger the squad, the less each player costs: you benefit from economies of scale. The standard Club plan works out at about £1 a player, and Plus bought one by one is £2.99 a month each.</p>
+      <p class="plan-sub">Got more than 30 players? Your first 30 are covered at the normal Club plan price of £30 a month, and every extra player is just 75p a month. The bigger the squad, the less each player costs: you benefit from economies of scale. The standard Club plan works out at about £1 a player a month.</p>
       <ul class="feat">
         <li>Everything in Plus for every player in your squad</li>
         <li>£30 a month covers your first 30 players</li>
@@ -6134,10 +6175,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       bars.innerHTML=last.length?last.map(function(x){
         var pct=Math.round(x.done/x.planned*100);
         return '<div class="bar-col"><div class="bar" style="height:'+Math.max(pct,6)+'%" title="'+x.done+' of '+x.planned+' sessions"></div><span class="bar-n">'+x.done+'/'+x.planned+'</span><span class="bar-d">'+esc(shortDate(x.on))+'</span></div>';
-      }).join(''):'<p class="note">Finish a week to see your progress here. Tick off sessions in the planner, then press Finish this week.</p>';
+      }).join(''):'<p class="note">Your finished weeks show here. Tick off sessions in the planner, and each week is added on Monday.</p>';
     }
     // Plus-only features: once payments are live, free accounts see them locked.
-    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','pgReset','exportCsv'];
+    var LOCKED_IDS=['gymProg','runProg','wkName','wkSave','remMins','remRepeat','icsBtn','icsCopy','nextRemLink','finishWeek','exportCsv'];
     function paintLocks(){
       var on=plusLocked(), bar=el('plusLock');
       if(bar){ bar.hidden=!on; }
@@ -6146,20 +6187,20 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       progInfo();
     }
     // The friendly message when someone reaches for a Plus feature.
-    var NUDGE_FOR={exportCsv:'Download and full history',gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',nextRemLink:'Calendar reminders',finishWeek:'Progress tracking',pgReset:'Progress tracking'};
+    var NUDGE_FOR={exportCsv:'Download and full history',gymProg:'Ready-made programmes',runProg:'Ready-made programmes',wkName:'Saved weeks',wkSave:'Saved weeks',remMins:'Calendar reminders',remRepeat:'Calendar reminders',icsBtn:'Calendar reminders',icsCopy:'Calendar reminders',nextRemLink:'Calendar reminders',finishWeek:'The weekly reset'};
     var nudgeFrom=null;
     function hideNudge(){ var n=el('plusNudge'); if(n&&!n.hidden){ n.hidden=true; if(nudgeFrom&&nudgeFrom.focus){ try{ nudgeFrom.focus({preventScroll:true}); }catch(x){} } nudgeFrom=null; } }
     function showNudge(feature,from){
       var n=el('plusNudge'); if(!n) return;
       var fo=(window.LLPlus&&window.LLPlus.founding)?window.LLPlus.founding():{active:false};
       el('pnTitle').textContent=feature+' is part of Plus';
-      el('pnTxt').textContent='Plus is £2.99 a month or £19.99 a year. You can cancel any time.'+(fo.active?' Founding members pay '+fo.monthly+' a month and keep that price while they stay subscribed.':'');
+      el('pnTxt').textContent=(window.LLPlus&&window.LLPlus.paused&&window.LLPlus.paused())?'Plus is £7.99 for 12 weeks. It’s one payment, with nothing to cancel.':'Plus is £2.99 a month or £19.99 a year. You can cancel any time.'+(fo.active?' Founding members pay '+fo.monthly+' a month and keep that price while they stay subscribed.':'');
       nudgeFrom=from||null; n.hidden=false;
       try{ el('pnGo').focus({preventScroll:true}); }catch(x){}
     }
     function lockedHit(t){
       if(!t||!t.closest) return null;
-      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#nextRemLink,#finishWeek,#pgReset,#exportCsv'); if(c) return c;
+      var c=t.closest('#wkSave,#wkList [data-act],#icsBtn,#icsCopy,#nextRemLink,#finishWeek,#exportCsv'); if(c) return c;
       var lab=t.closest('label'); if(lab){ var inner=lab.querySelector('#gymProg,#runProg,#remMins,#remRepeat'); if(inner) return inner; }
       if(t.id==='wkName') return t;
       return null;
@@ -6195,7 +6236,9 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     var pgReset=el('pgReset');
     if(pgReset){
       pgReset.addEventListener('click',function(){
+        var was=plus.history; if(!was.length){ el('pgStatus').textContent='There is no history to clear yet.'; return; }
         plus.history=[]; savePlus(); el('pgStatus').textContent='Progress history cleared.'; renderProgress();
+        if(window.LLToast) window.LLToast('Progress history cleared.','Undo',function(){ plus.history=was; savePlus(); el('pgStatus').textContent=''; renderProgress(); },10000);
       });
     }
 
@@ -6833,8 +6876,10 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
         var top=row('Club+ for '+n+' players ('+m(30)+' + '+(n-30)+' × 75p)',m(cp)+' a month ('+m(cp*12)+' a year)',null,0);
         top.appendChild(el2('em',null,'About '+Math.round(cp/n*100)+'p a player a month')); top.className='cptop'; ul.appendChild(top);
         ul.appendChild(row('Compared with '+Math.ceil(n/30)+' standard Club plans ('+m(clubs)+')','You pay '+m(cp),clubs-cp,Math.round((clubs-cp)/clubs*100)));
+        if(!(window.LLPlus && window.LLPlus.paused && window.LLPlus.paused())){
         ul.appendChild(row('Compared with everyone on Plus monthly ('+m(mo)+')','You pay '+m(cp),mo-cp,Math.round((mo-cp)/mo*100)));
         ul.appendChild(row('Compared with everyone on Plus yearly ('+m(yr)+' a month)','You pay '+m(cp),yr-cp,Math.round((yr-cp)/yr*100)));
+        }
         out.appendChild(ul);
       }
       inp.addEventListener('input',calc); calc();
@@ -7349,13 +7394,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
 </script>
 <script>
 (function(){
-  var plan='monthly', sum=document.getElementById('coSummary'), note=document.getElementById('coNote');
+  var paused=!!(window.LLPlus && window.LLPlus.paused && window.LLPlus.paused());   // v140: only the term pass is on sale
+  var plan=paused?'term':'monthly', sum=document.getElementById('coSummary'), note=document.getElementById('coNote');
   var bm=document.getElementById('coMonthly'), by=document.getElementById('coYearly'), bt=document.getElementById('coTerm');
   if(!sum||!bm||!by) return;
   function row(k,v){ return '<dt>'+k+'</dt><dd>'+v+'</dd>'; }
   function draw(){
     var liveNow=!!(window.LLPlus && window.LLPlus.live && window.LLPlus.live());
-    var hasTerm=liveNow && !!window.LLPlus.hasLink('term'); if(bt) bt.hidden=!hasTerm; if(plan==='term' && !hasTerm) plan='monthly';
+    var hasTerm=liveNow && !!window.LLPlus.hasLink('term'); if(bt) bt.hidden=!hasTerm; if(paused) plan='term'; else if(plan==='term' && !hasTerm) plan='monthly';
     bm.setAttribute('aria-pressed', plan==='monthly'); by.setAttribute('aria-pressed', plan==='yearly'); if(bt) bt.setAttribute('aria-pressed', plan==='term');
     var isT=(plan==='term'), e1=document.getElementById('coAgreeSub'), e2=document.getElementById('coAgreeTerm'), e3=document.getElementById('coPolicy'), e4=document.getElementById('coPolicyTerm');
     if(e1) e1.hidden=isT; if(e2) e2.hidden=!isT; if(e3) e3.hidden=isT; if(e4) e4.hidden=!isT;
@@ -7434,7 +7480,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     root.removeAttribute('data-club'); root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
     if(st){ if(st.mono){ root.setAttribute('data-club','mono'); } else if(!st.def){ root.style.setProperty('--accent',st.c); root.style.setProperty('--accent-ink',ink(st.c)); } }
     var fe=document.getElementById('faqEnds'); if(fe) fe.hidden=!((window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():'');
-    if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; var bi=(window.LLPlus&&window.LLPlus.info)?window.LLPlus.info():null, bd=(bi&&bi.bonusUntil&&!(window.LLPlus.isPaid&&window.LLPlus.isPaid()))?Math.ceil((new Date(bi.bonusUntil).getTime()-Date.now())/864e5):0; t.textContent=bd>0?('Your free Plus ends in '+bd+(bd===1?' day':' days')+'. Keep it from £2.99 a month.'):(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?'Get Plus from £2.99 a month.':(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
+    if(t){ var eo=(window.LLPlus&&window.LLPlus.endsOn)?window.LLPlus.endsOn():''; var bi=(window.LLPlus&&window.LLPlus.info)?window.LLPlus.info():null, bd=(bi&&bi.bonusUntil&&!(window.LLPlus.isPaid&&window.LLPlus.isPaid()))?Math.ceil((new Date(bi.bonusUntil).getTime()-Date.now())/864e5):0; var ps=!!(window.LLPlus&&window.LLPlus.paused&&window.LLPlus.paused()); t.textContent=bd>0?('Your free Plus ends in '+bd+(bd===1?' day':' days')+'. '+(ps?'12 more weeks is £7.99.':'Keep it from £2.99 a month.')):(window.LLPlus&&window.LLPlus.live&&window.LLPlus.live())?(ps?'12 weeks of Plus for £7.99.':'Get Plus from £2.99 a month.'):(eo?'Free Plus ends on '+eo+'.':'Plus is free to try right now.'); }
     if(a){ a.textContent='Get Plus'; a.setAttribute('href','#checkout'); }
     out.hidden=!!st; inn.hidden=!st;
     var ad=document.getElementById('clubAdmin'), co=document.getElementById('clubCoach');
@@ -8194,7 +8240,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
           var row=document.createElement('div'); row.className='shrow';
           var h=document.createElement('h5'); if(r.kind==='match'){ var mt=sp('Match'); mt.className='cwtag match'; h.appendChild(mt); h.appendChild(document.createTextNode(' ')); } h.appendChild(nt(r.title)); row.appendChild(h);
           var m=document.createElement('p'); m.className='plan-sub'; m.style.margin='.2rem 0'; m.appendChild(nt(r.squad_name+' · '+whenTxt(r)+(r.venue?' · '+r.venue:''))); row.appendChild(m);
-          var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); c.appendChild(document.createTextNode(' '));
+          var c=document.createElement('p'); c.className='plan-note'; c.appendChild(stat('going',r.in_count)); c.appendChild(document.createTextNode('. '));
           c.appendChild(sp(r.my_status==='in'?'You said you’re in.':(r.my_status==='out'?'You said you can’t make it.':'You haven’t replied yet.'))); row.appendChild(c);
           var act=document.createElement('div'); act.className='btnrow';
           [['in','I’m in'],['out','Can’t make it']].forEach(function(o){
@@ -8214,7 +8260,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
     function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
     function sessionsEditor(r){
       var det=document.createElement('details'); det.className='sess-ed';
-      var sm=document.createElement('summary'); sm.textContent='Sessions and attendance'; det.appendChild(sm);
+      var sm=document.createElement('summary'); sm.textContent='Sessions and replies'; det.appendChild(sm);
       var intro=document.createElement('p'); intro.className='plan-sub'; intro.textContent='Add a session and players in this squad can tap if they are in. You see the headcount and who has not replied.'; det.appendChild(intro);
       function field(lab,type,id,ml){ var l=document.createElement('label'); l.className='per'; l.textContent=lab; l.setAttribute('for',id); det.appendChild(l);
         var i=document.createElement('input'); i.type=type; i.className='txt'; i.id=id; if(ml) i.maxLength=ml; i.autocomplete='off'; det.appendChild(i); return i; }
@@ -8302,15 +8348,15 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       }
       dg.appendChild(btn('Copy weekly summary','alt',digest));
       var hist=document.createElement('div');
-      dg.appendChild(btn('Season attendance','alt',function(){
+      dg.appendChild(btn('Replies this season','alt',function(){
         A().rpc('squad_history',{p_squad:r.id}).then(function(rows){
           hist.textContent=''; rows=rows||[];
           var any=rows.some(function(y){ return y.total>0; });
-          if(!any){ var e=document.createElement('p'); e.className='plan-note'; e.textContent='No past sessions yet. Attendance builds up as sessions happen.'; hist.appendChild(e); return; }
+          if(!any){ var e=document.createElement('p'); e.className='plan-note'; e.textContent='No past sessions yet. Replies are counted once a session has happened.'; hist.appendChild(e); return; }
           var ul=document.createElement('ul'); ul.className='plan-note'; ul.style.listStyle='none'; ul.style.padding='0';
-          rows.forEach(function(y){ var li=document.createElement('li'); li.appendChild(nt(y.display_name)); li.appendChild(document.createTextNode(': ')); var n=nt(y.said_in+' of '+y.total); li.appendChild(n); li.appendChild(document.createTextNode(' ')); li.appendChild(sp('sessions attended')); ul.appendChild(li); });
+          rows.forEach(function(y){ var li=document.createElement('li'); li.appendChild(nt(y.display_name)); li.appendChild(document.createTextNode(': ')); li.appendChild(sp('in for '+y.said_in+' of '+y.total+(y.total===1?' session':' sessions'))); ul.appendChild(li); });
           hist.appendChild(ul);
-          var nb=document.createElement('p'); nb.className='plan-note'; nb.textContent='Counts are based on players tapping I’m in. It is not a register.'; hist.appendChild(nb);
+          var nb=document.createElement('p'); nb.className='plan-note'; nb.textContent='This counts who tapped “I’m in”. It doesn’t show who turned up.'; hist.appendChild(nb);
         }).catch(function(e){ say2(e&&e.message?e.message:'Something went wrong on our side. Please try again in a minute.'); });
       }));
       var wa=document.createElement('a'); wa.className='btn alt'; wa.target='_blank'; wa.rel='noopener'; wa.textContent='Send on WhatsApp'; wa.hidden=true; dg.appendChild(wa);
@@ -8925,14 +8971,25 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   var COPY = {
     coLede: 'Pick a plan, then pay on Stripe’s secure page. LectureLift never sees or stores your card details.',
     coFree: 'You can cancel any time from your account page.',
-    plusLede: 'Ready-made programmes, saved weeks, calendar reminders, progress tracking and a backup code. From £2.99 a month, and you can cancel any time.',
+    plusLede: 'Ready-made programmes, saved weeks, calendar reminders and full progress charts. From £2.99 a month, and you can cancel any time.',
     prLede: 'Built for a student budget. The planner is free to use, and Plus adds the extras for £2.99 a month or £19.99 a year. Clubs and teams pay less per player.',
-    faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and progress tracking) costs £2.99 a month or £19.99 a year, and you can cancel any time from your account page. See the Pricing page for the details.',
+    faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and full progress charts) costs £2.99 a month or £19.99 a year, and you can cancel any time from your account page. See the Pricing page for the details.',
     homePlus: 'See Plus',
     prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page and cancel any time.',
     prNote: 'Cancel any time. Full refund within 14 days of your first payment.',
     termsPlus: 'Plus costs £2.99 a month or £19.99 a year and is paid by card through Stripe. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
   };
+  // v140: while only the term pass is on sale, these take the place of the lines above.
+  if (P.paused()) Object.assign(COPY, {
+    coLede: 'Pay on Stripe’s secure page. LectureLift never sees or stores your card details.',
+    coFree: 'When the 12 weeks end, nothing more is taken. You can buy another pass whenever you like.',
+    plusLede: 'Ready-made programmes, saved weeks, calendar reminders and full progress charts. £7.99 for 12 weeks, with nothing to cancel.',
+    prLede: 'Built for a student budget. The planner is free to use, and Plus adds the extras for £7.99 for 12 weeks. Clubs and teams pay less per player.',
+    faqFree: 'The planner is free to use. Plus (extra programmes, saved weeks, reminders and full progress charts) is £7.99 for 12 weeks. It’s one payment and it doesn’t renew. See the Pricing page for the details.',
+    prSub: 'Everything in Free, plus extras that make it easier to stay consistent. Pay by card on Stripe’s secure page.',
+    prNote: 'Full refund within 14 days of paying.',
+    termsPlus: 'Plus is sold as a term pass: £7.99 for 12 weeks, paid by card through Stripe. The monthly and yearly Plus plans are not on sale at the moment. The Club plan is £30 a month. Club+ is still a preview and no payment is taken for it. Features and prices may change, and we will never charge you without clearly telling you first and getting your agreement. See Cancellation and refunds below.'
+  });
   if (live){
     document.documentElement.classList.add('plus-live');
     Object.keys(COPY).forEach(function(id){ var e = $(id); if (e) e.textContent = COPY[id]; });
@@ -8948,7 +9005,7 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
       });
     }
     var bt = $('plusBarTxt'); var fo = P.founding ? P.founding() : { active: false };
-    if (bt && !/^(Club mode|Modd clwb)/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : 'Get Plus from £2.99 a month.';
+    if (bt && !/^(Club mode|Modd clwb)/.test(bt.textContent)) bt.textContent = fo.active ? ('Founding member price: Plus from ' + fo.monthly + ' a month.') : P.paused() ? '12 weeks of Plus for £7.99.' : 'Get Plus from £2.99 a month.';
     if (fo.configured) hide('termsFounding', false);
     hide('coAgreeRow', false);
     var agBox = $('coAgree'); if (agBox){ agBox.addEventListener('change', function(){ var am = $('coAgreeMsg'); if (am && agBox.checked) am.textContent = ''; }); }
