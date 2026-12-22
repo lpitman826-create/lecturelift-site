@@ -52,8 +52,8 @@ test('every page reads in Welsh, with nothing left in English', async ({ page })
   test.setTimeout(60000);
   const errors = watchErrors(page);
   await inWelsh(page);
-  const views = ['home', 'app', 'exercises', 'plus', 'mate', 'tips', 'start', 'pricing', 'checkout', 'club', 'captain',
-    'whatsnew', 'faq', 'install', 'about', 'contact', 'safety', 'privacy', 'terms', 'login', 'signup', 'plus-success'];
+  const views = ['home', 'app', 'exercises', 'plus', 'mate', 'tips', 'start', 'pricing', 'checkout', 'cancel', 'club', 'captain',
+    'whatsnew', 'faq', 'install', 'about', 'contact', 'safety', 'privacy', 'terms', 'login', 'signup', 'plus-success', 'gift-success'];
   for (const v of views) {
     await page.goto('/#' + v);
     await page.waitForTimeout(150);
@@ -63,6 +63,31 @@ test('every page reads in Welsh, with nothing left in English', async ({ page })
   expect(misses).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+// v140: the pages that change with the plan someone has, the plan they pick, and which plans are on sale
+for (const subs of ['on', 'off']) {
+  test(`every page reads in Welsh, whatever plan someone has, with plans that renew ${subs} sale`, async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = watchErrors(page);
+    let ent = [], misses = [];
+    await inWelsh(page);
+    await page.addInitScript((v) => {
+      let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = v; c = x; } });
+      localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 't', refresh_token: 'r', user_id: 'u1', email: 'a@b.co', name: 'Sam', expires_at: Date.now() + 3e6 }));
+      localStorage.setItem('lecturelift-profile-v1', JSON.stringify({ name: 'Sam' }));
+    }, subs);
+    await page.route(/\.supabase\.co\//, (r) => r.fulfill({ json: r.request().url().includes('/entitlements') ? ent : r.request().url().includes('my_club_plus') ? false : [] }));
+    for (const [plan, status] of [['none', 'none'], ['monthly', 'active'], ['yearly', 'active'], ['term', 'active'], ['club', 'active'], ['monthly', 'past_due']]) {
+      ent = plan === 'none' ? [] : [{ status, plan, current_period_end: '2030-01-11T12:00:00Z', bonus_until: null }];
+      await page.goto('/#home'); await page.reload();
+      for (const v of ['app', 'cancel', 'plus', 'pricing', 'faq', 'terms', 'checkout']) { await page.evaluate((h) => { location.hash = '#' + h; }, v); await page.waitForTimeout(120); }
+      for (const id of ['coMonthly', 'coYearly', 'coTerm', 'clubBuy']) { await page.evaluate((i) => document.getElementById(i).click(), id); await page.waitForTimeout(40); }
+      misses = misses.concat(await page.evaluate(() => window.__misses));
+    }
+    expect(misses).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('filters and drop-down menus still work in Welsh', async ({ page }) => {
   await inWelsh(page);

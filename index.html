@@ -9008,14 +9008,14 @@ h2.mem{font-size:clamp(2.5rem,6.4vw,4.4rem); line-height:1}
   // ---------- account card in My space ----------
   var pb = $('profBarTxt');
   if (pb) pb.innerHTML = 'Your profile, plan and progress are saved to your account, so they follow you to any device. Signing out closes your space on this device. <a href="#privacy">Privacy and your data</a>';
-  function row(dl, k, v){ var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.appendChild(dt); dl.appendChild(dd); }
+  function row(dl, k, v, typed){ var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; if (typed) dd.setAttribute('data-notr', ''); dl.appendChild(dt); dl.appendChild(dd); }   // typed: a name or email stays as it is in Welsh
   function paintAcct(){
     var s = A.session(), dl = $('acctDl'); if (!dl) return;
     dl.textContent = '';
     var nm = ''; try{ nm = (JSON.parse(localStorage.getItem(PK)) || {}).name || ''; }catch(e){}
     hide('acctLocalOnly', !!s); hide('acctSync', !s); hide('acctDel', !s);
     if (!s){ row(dl, 'Account', 'None yet. This space is only on this device.'); hide('acctGetPlus', true); hide('acctManage', true); return; }
-    row(dl, 'Name', nm || s.name || ''); row(dl, 'Email', s.email || '');
+    row(dl, 'Name', nm || s.name || '', true); row(dl, 'Email', s.email || '', true);
     var inf = P.info(), plusNow = P.isPlus();
     var paidNow = !!(inf && (inf.status === 'active' || inf.status === 'trialing') && (!inf.periodEnd || new Date(inf.periodEnd).getTime() > Date.now()));
     if (!live){ row(dl, 'Plan', 'Plus (free preview)'); var eo = P.endsOn && P.endsOn(); if (eo) row(dl, 'Free Plus ends', eo); }
