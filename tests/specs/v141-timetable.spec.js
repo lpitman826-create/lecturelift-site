@@ -278,7 +278,7 @@ test('Today shows the change as well', async ({ page, context }) => {
   await page.evaluate(() => { location.hash = '#app'; }); await onDay(page, '2026-12-03');
   await expect(page.locator('#appDayList')).toContainText('Lecture until 10:00');
   // signing out takes the link off this device
-  await signOut(page); await expect.poll(() => stored(page)).toBeNull();
+  await signOut(page); await expect.poll(() => stored(page).catch(() => 'the page is reloading')).toBeNull();
 });
 
 test('holidays, and a timetable that isn’t out yet', async ({ page, context }) => {

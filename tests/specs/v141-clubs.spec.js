@@ -140,7 +140,7 @@ test('a guest who starts from the Clubs page comes back to it after making an ac
 });
 
 test('on a laptop the squad is on the left and its sessions on the right', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, baseURL: 'http://localhost:8790', serviceWorkers: 'block' }), page = await context.newPage();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }), page = await context.newPage();
   await samsWeek(page, context, { coach: true });
   await page.goto('/#club');
   const name = page.getByRole('heading', { name: 'Met Rugby' }), next = page.getByRole('heading', { name: 'Next session' });

@@ -14,7 +14,7 @@ test('the button only shows once a Client ID is filled in', async ({ page, conte
   await expect(page.locator('#privCloud')).not.toContainText('Continue with Google', { useInnerText: true });
 });
 
-test('someone new joins with one tap: no password, no email to confirm, and the plan they made is kept', async ({ page, context }) => {
+test('someone new joins with one tap: no password, no email to confirm, and the plan they made is kept', async ({ page, context, baseURL }) => {
   const errors = watchErrors(page), state = { confirm: true };
   await mockAccounts(context, state);
   const asked = await withGoogle(page, context);
@@ -29,7 +29,7 @@ test('someone new joins with one tap: no password, no email to confirm, and the 
   await expect(page.locator('#appHello')).toContainText('Siân');
   // what we asked Google for
   expect(asked).toHaveLength(1);
-  expect(asked[0]).toMatchObject({ client_id: 'test-1.apps.googleusercontent.com', redirect_uri: 'http://localhost:8790/', response_type: 'id_token', scope: 'openid email profile', prompt: 'select_account' });
+  expect(asked[0]).toMatchObject({ client_id: 'test-1.apps.googleusercontent.com', redirect_uri: baseURL, response_type: 'id_token', scope: 'openid email profile', prompt: 'select_account' });
   expect(asked[0].nonce).toMatch(/^[0-9a-f]{64}$/);
   expect(asked[0].state).toMatch(/^[0-9a-f]{48}$/);
   // the first name is saved to the account, and the plan went with it
@@ -90,7 +90,7 @@ test('a wrong password mentions Google', async ({ page, context }) => {
 });
 
 test('inside Instagram’s own browser, where Google blocks it, the email way is offered instead', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: 'http://localhost:8790', serviceWorkers: 'block',
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block',
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 360.0.0.30.109 (iPhone15,2; iOS 18_1; en_GB)' });
   const page = await context.newPage();
   await mockAccounts(context, {});

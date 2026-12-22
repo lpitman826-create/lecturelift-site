@@ -53,6 +53,15 @@ test('starting and finishing a session times it, ticks it off and keeps your pla
   expect(errors).toEqual([]);
 });
 
+test('a finished day says so', async ({ page, context }) => {
+  await signedIn(page, context, { squad: false });
+  await page.goto('/#app');
+  await page.click('.daybtn[data-day="0"]'); await page.click('#appDayList .tl-c input');
+  await expect(page.locator('#appLine')).toHaveText('All done. Nice work.');                 // Monday, looked at on Wednesday
+  await page.click('.daybtn[data-day="2"]'); await page.click('#appDayList .tl-c input');
+  await expect(page.locator('#appLine')).toHaveText(/^Done for today\. Nice work\. Next up: Thursday /);
+});
+
 test('a session can be moved to another gap that day and put back', async ({ page, context }) => {
   await signedIn(page, context, { squad: false });
   await page.goto('/#app');

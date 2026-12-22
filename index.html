@@ -6520,7 +6520,7 @@ label:has(> #remMins){flex-wrap:wrap}
               return v;
             }); });
             tt.g=w.m; tt.n=w.n; tt.wk=isoDate(w.mon);
-            if(n){ undo=swapWeek(next); render(); moved(); tell('Your timetable has changed, so your lectures have too.',function(){ undo(); moved(); }); }
+            if(n){ undo=swapWeek(next); render(); tellToday(); tell('Your timetable has changed, so your lectures have too.',function(){ undo(); tellToday(); }); }
           }
           keep(); paint(); if(byHand) say(n?'Your lectures have changed.':'Nothing has changed.');
         }).catch(function(why){
@@ -6529,7 +6529,7 @@ label:has(> #remMins){flex-wrap:wrap}
           if(byHand) say(WHY[why]||WHY.failed);
         });
       }
-      function moved(){ document.dispatchEvent(new Event('ll-lectures')); }   // for Today, if that is the page they are on
+      function tellToday(){ document.dispatchEvent(new Event('ll-lectures')); }   // draws it again, if that is the page they are on
       function tell(t,undo){ if(toastEl && !toastEl.hidden){ setTimeout(function(){ tell(t,undo); },1000); return; } showToast(t,undo); }
       function soon(){ setTimeout(check,3000); }   // lets the page, and the plan from the account, settle first
       if(tt){ paint(); soon(); }
@@ -7426,7 +7426,7 @@ label:has(> #remMins){flex-wrap:wrap}
       if(parts.length) return parts.join(', then ')+'.';
       var nx=null; wk.forEach(function(x){ if(!nx && !x.done && x.d>today){ nx=x; } });
       var next=(appDay===today && nx)?' Next up: '+FULL[nx.d]+' '+nx.time+', '+nx.txt+'.':'';
-      return done?'Done for today. Nice work.'+next:(appDay===today?'Rest day today.'+next:'Rest day.');
+      return done?(appDay===today?'Done for today. Nice work.'+next:'All done. Nice work.'):(appDay===today?'Rest day today.'+next:'Rest day.');
     }
     function tlRow(cls,time,body){ var li=el2('li','tl-i '+cls); li.appendChild(el2('span','tl-t',time)); if(body){ li.appendChild(body); } return li; }
     function busyLine(it){ return it.k==='match'?'Match':(it.k==='lec'?(it.n>1?'Lectures':'Lecture'):'Busy')+' until '+hm(it.b); }
