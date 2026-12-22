@@ -1,6 +1,6 @@
 // v140: signing in, signing out and saving when things are not tidy: no signal, a shared computer, two devices, a sign-in that has run out.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, mockAccounts, pageHidden } = require('./helpers');
+const { watchErrors, mockAccounts, pageHidden, signOut } = require('./helpers');
 
 const EMAIL = 'sam@example.com', PW = 'long-enough';
 const user = (id = 'uid-1', email = EMAIL) => ({ id, email, password: PW, name: 'Sam' });
@@ -38,7 +38,7 @@ test('signing in with no signal never puts the example week over the plan in the
   expect(state.pushes).toBe(0);
   down = false;
   await page.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }));
-  await page.locator('#appWeekH').click(); await page.clock.fastForward(5000);   // the signal is back, and something is tapped
+  await page.locator('#appDate').click(); await page.clock.fastForward(5000);   // the signal is back, and something is tapped
   await expect.poll(async () => (await main(page)).lect[2][8]).toBe(1);
   expect(state.userData['uid-1'].data.main.lect[2][8]).toBe(1);
   expect(await page.evaluate(() => window.LL.isSample())).toBe(false);
@@ -58,11 +58,12 @@ test('two different plans found later: nothing is saved over either until the pe
   await logIn(page);
   await expect(page).toHaveURL(/#app$/);
   down = false;
-  await page.locator('#appWeekH').click(); await page.clock.fastForward(5000);
+  await page.locator('#appDate').click(); await page.clock.fastForward(5000);
   await expect(page.locator('#llToastTxt')).toContainText('have different plans');
+  await page.goto('/#settings');
   await expect(page.locator('#acctSync')).toContainText('Choose which one to keep');
   expect(JSON.stringify(state.userData['uid-1'])).toBe(saved);
-  await page.click('#llToastBtn');
+  await page.click('#acctPick');                                                 // the notice has gone, so Settings has a button for it too
   await expect(page.locator('#cpSync')).toBeVisible();
   await page.click('#cpUseHere');
   await expect(page).toHaveURL(/#app$/);
@@ -102,7 +103,7 @@ test('on a shared computer, the next person starts clean as soon as someone sign
   await logIn(page);
   await expect(page).toHaveURL(/#app$/);
   await page.evaluate(() => { localStorage.setItem('ll-club-role-v1', 'coach'); localStorage.setItem('ll-offline-cache-v1:uid-1:rest:x', '{"v":["Alex"]}'); });
-  await page.click('#appOut');
+  await signOut(page);
   await expect.poll(() => page.evaluate(() => [localStorage.getItem('ll-auth-v1'), window.LL && window.LL.isSample()]).catch(() => null)).toEqual([null, true]);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /sync|role|offline-cache|log-v1|profile/.test(k)))).toEqual([]);
   // the next person, same tab, makes a new account: it starts empty
@@ -123,7 +124,7 @@ test('signing out on the laptop does not put its older copy over what the phone 
   await expect.poll(() => !!state.userData['uid-1']).toBe(true);
   const newer = JSON.parse(JSON.stringify(state.userData['uid-1'].data)); newer.main.lect[1][1] = 1;
   state.userData['uid-1'] = { data: newer, updated_at: '2026-12-07T12:00:00.000Z' };
-  await page.click('#appOut');
+  await signOut(page);
   await expect.poll(() => auth(page).catch(() => 'x')).toBeNull();
   expect(state.userData['uid-1']).toEqual({ data: newer, updated_at: '2026-12-07T12:00:00.000Z' });
 });

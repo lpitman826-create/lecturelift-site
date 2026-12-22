@@ -42,7 +42,7 @@ test('session timer starts, finishes with a recap; library has Watch how', async
   await expect(page.locator('#sessStart')).toHaveText('Finish session');
   await page.locator('#sessList .setb').first().click();
   await page.click('#sessStart');
-  await expect(page.locator('#sessTimer')).toContainText(/Session complete: 1 min, 1 set, 0 new bests/);
+  await expect(page.locator('#sessTimer')).toContainText(/Session complete: 1 min, 1 set$/);
   await expect(page.locator('#sessDone')).toHaveText('Mark as not done');
   await page.goto('/#exercises');
   await page.locator('.exhead').first().click();
@@ -64,7 +64,7 @@ test('next-weight suggestion appears after a previous weight', async ({ page }) 
 test('body weight log saves, charts and can be undone', async ({ page }) => {
   await withProfile(page, 'Lewis');
   await page.addInitScript(() => { localStorage.setItem('lecturelift-body-v1', JSON.stringify([['2026-12-01', 75]])); });
-  await page.goto('/#plus');
+  await page.goto('/#progress');
   await page.fill('#bwIn', '73.5');
   await page.click('#bwAdd');
   await expect(page.locator('#bwMsg')).toHaveText('Saved.');

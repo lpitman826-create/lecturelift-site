@@ -1,4 +1,4 @@
-// Club colours in My space: new accents, colour pairs and the header stripe.
+// Club colours in Settings: accents, colour pairs and the header stripe.
 const { test, expect } = require('@playwright/test');
 const { watchErrors, withProfile, noSidewaysScroll } = require('./helpers');
 
@@ -13,7 +13,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 test('@quick a club colour pair sets the accent and the stripe, a plain colour clears it', async ({ page }) => {
   await withProfile(page);
   const errors = watchErrors(page);
-  await page.goto('/#app');
+  await page.goto('/#settings');
   await expect(page.locator('#appPairs .pairbtn')).toHaveCount(8);
   await page.getByRole('button', { name: 'Navy and gold' }).click();
   const root = page.locator('html');

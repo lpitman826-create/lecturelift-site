@@ -116,7 +116,8 @@ test('a free plan keeps its totals, milestones and streak when Monday comes', as
   await page.reload();
   const st = await stats(page);
   expect(st).toMatchObject({ planned: 5, done: 4, sessions: 16, streak: 3, bestStreak: 3 });
-  await expect(page.locator('#appStats')).toContainText('16');
+  await page.goto('/#progress');
+  await expect(page.locator('#pgStats')).toContainText('16');
   await expect(page.locator('#appBadges .badge.on')).toContainText(['First session', '3-week streak', '10 sessions']);
   // two weeks off: the streak ends, the milestone it earned does not
   await at(page, '2027-01-18T18:00:00');
@@ -157,7 +158,7 @@ test('a page left open overnight moves on to the new day, and on Monday to the n
   await page.reload();
   expect(await stats(page)).toMatchObject({ done: 0, sessions: 4 });
   // someone typing a weight is left alone until they finish
-  await page.evaluate(() => { location.hash = '#plus'; });
+  await page.evaluate(() => { location.hash = '#progress'; });
   await page.locator('#bwIn').focus();
   await at(page, '2026-12-15T07:30:00');
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -270,9 +271,10 @@ test('a new account starts with an empty week and is asked for its lectures, not
   await expect(page).toHaveURL(/#app$/);
   expect(await page.evaluate(() => window.LL.summary().lectures)).toBe(0);
   expect(state.userData['uid-1'].data.main.lect.flat().every((v) => v === 0)).toBe(true);
-  await expect(page.locator('#appNext')).toContainText('Add your lectures');
-  await expect(page.locator('#appSteps li.done')).toHaveCount(0);
-  await expect(page.locator('#appWelText')).toContainText('Add your lectures');
+  await expect(page.locator('#appLine')).toHaveText('Add your lectures and we’ll fill your week.');
+  await expect(page.locator('#appSetup')).toBeVisible();
+  await expect(page.locator('#appSetup .btn').first()).toHaveText('Add my lectures');
+  await expect(page.locator('#appWk')).toBeHidden();                  // nothing to count yet
   await noSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
@@ -284,7 +286,7 @@ test('body weights are in the backup code but never in the account copy, and sig
   await page.goto('/#login');
   await page.fill('#cpLiEmail', 'bw@example.com'); await page.fill('#cpLiPass', 'long-enough'); await page.click('#cpLiGo');
   await expect(page).toHaveURL(/#app$/);
-  await page.goto('/#plus');
+  await page.goto('/#progress');
   await page.fill('#bwIn', '72.5'); await page.press('#bwIn', 'Enter');
   await page.evaluate(() => document.getElementById('bkMake').click());
   const code = await page.inputValue('#bkBox');
@@ -292,8 +294,8 @@ test('body weights are in the backup code but never in the account copy, and sig
   expect((await read(code)).body).toEqual([['2026-12-07', 72.5]]);
   expect(await page.evaluate(() => 'body' in window.LL.exportData())).toBe(false);
   expect(JSON.stringify(state.userData)).not.toContain('72.5');
-  await page.goto('/#app');
-  await page.evaluate(() => document.getElementById('appOut').click());
+  await page.goto('/#settings');
+  await page.click('#appOut');
   await expect(page.locator('body')).toContainText('Your body weight log is only on this device');
   expect(await page.evaluate(() => !!localStorage.getItem('ll-auth-v1'))).toBe(true);
   await page.evaluate(() => { window.beforeSignOut = true; });
@@ -301,7 +303,7 @@ test('body weights are in the backup code but never in the account copy, and sig
   // signed out, and the page has opened again
   await expect.poll(() => page.evaluate(() => [localStorage.getItem('ll-auth-v1'), !!window.beforeSignOut, document.readyState]).catch(() => null)).toEqual([null, false, 'complete']);
   // the code brings it back, joined to anything already here
-  await page.goto('/#plus');
+  await page.goto('/#settings');
   await page.evaluate(() => localStorage.setItem('lecturelift-body-v1', JSON.stringify([['2026-12-01', 73]])));
   await page.evaluate((c) => { document.getElementById('bkIn').value = c; document.getElementById('bkRestore').click(); }, code);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lecturelift-body-v1')))).toEqual([['2026-12-01', 73], ['2026-12-07', 72.5]]);

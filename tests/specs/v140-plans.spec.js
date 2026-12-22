@@ -137,8 +137,8 @@ for (const [name, ent, text] of [
   await expect(page.locator('#cnGo')).toHaveAttribute('href', /prefilled_email=a%40b\.co/);
   await expect(page.locator('#cnGo')).toBeVisible();
 });
-test('My space has a "Manage or cancel" button for a plan that is running', async ({ page }) => {
-  await signedIn(page, paid('yearly')); await page.goto('/#app');
+test('Settings has a "Manage or cancel" button for a plan that is running', async ({ page }) => {
+  await signedIn(page, paid('yearly')); await page.goto('/#settings');
   await expect(page.locator('#acctDl')).toContainText('Plus, yearly'); await expect(page.locator('#acctDl')).toContainText('Renews');
   await expect(page.locator('#acctManage')).toHaveText('Manage or cancel');
   await expect(page.locator('#acctManage')).toHaveAttribute('href', /^https:\/\/billing\.stripe\.com\//);
@@ -198,7 +198,7 @@ test('checkout goes straight to the term pass, and an old monthly choice does to
 
 test('someone who already pays monthly still sees their plan and can manage it', async ({ page }) => {
   await sale(page, 'off'); await signedIn(page, paid('monthly'));
-  await page.goto('/#app');
+  await page.goto('/#settings');
   await expect(page.locator('#acctDl')).toContainText('Plus, monthly');
   await expect(page.locator('#acctDl')).toContainText('Renews');
   await expect(page.locator('#acctManage')).toBeVisible();

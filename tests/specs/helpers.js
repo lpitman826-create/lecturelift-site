@@ -86,4 +86,10 @@ function emailLink(state) {
   return `/#access_token=at-${usr.id}&expires_in=3600&refresh_token=rt-${usr.id}&token_type=bearer&type=signup`;
 }
 
-module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink };
+// Sign out is on the Settings page (v141).
+async function signOut(page) {
+  await page.evaluate(() => { location.hash = '#settings'; });
+  await page.click('#appOut');
+}
+
+module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut };

@@ -53,7 +53,7 @@ test('the Undo note and a second note do not sit on top of each other', async ({
   expect(b.y + b.height).toBeLessThanOrEqual(a.y + 1);
 });
 
-test('My space shows the date the British way', async ({ page }) => {
+test('Today shows the date the British way', async ({ page }) => {
   await withProfile(page);
   await page.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
   await page.goto('/#app');

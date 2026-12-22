@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const { watchErrors, withProfile, noSidewaysScroll } = require('./helpers');
 
 const VIEWS = ['home', 'about', 'captain', 'checkout', 'club', 'contact', 'exercises', 'faq', 'install',
-  'login', 'mate', 'plus', 'plus-success', 'pricing', 'privacy', 'safety', 'start', 'terms', 'tips', 'whatsnew'];
+  'login', 'mate', 'more', 'plus', 'plus-success', 'pricing', 'privacy', 'progress', 'safety', 'settings', 'start', 'terms', 'tips', 'whatsnew'];
 
 for (const v of VIEWS) {
   test(`@quick #${v} opens with one heading, no errors, no sideways scroll`, async ({ page }) => {
@@ -17,7 +17,7 @@ for (const v of VIEWS) {
   });
 }
 
-test('@quick #app needs a profile and opens My space with one', async ({ page }) => {
+test('@quick #app needs a profile and opens Today with one', async ({ page }) => {
   await page.goto('/#app');
   await expect(page.locator('#view-login')).toBeVisible();
   await withProfile(page);
@@ -25,6 +25,8 @@ test('@quick #app needs a profile and opens My space with one', async ({ page })
   await page.goto('/#app');
   await page.reload();
   await expect(page.locator('#view-app')).toBeVisible();
+  await expect(page.locator('main:not([hidden])')).toHaveCount(1);
+  await expect(page.locator('#view-app h2#appDate')).toBeVisible();        // the page's own heading is the date
   await noSidewaysScroll(page);
   expect(errors).toEqual([]);
 });

@@ -58,7 +58,7 @@ test('a long notice at the bottom of the screen wraps inside its box instead of 
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/#home');
   await page.waitForFunction(() => !!window.LLToast);
-  for (const [msg, label] of [['You are offline. Everything you change is kept on this device.', null], ['Welcome back, Lewis. Picking up where you left off.', 'Go to My space']]) {
+  for (const [msg, label] of [['You are offline. Everything you change is kept on this device.', null], ['Welcome back, Lewis. Picking up where you left off.', 'Go to Today']]) {
     await page.evaluate(([m, l]) => window.LLToast(m, l, l ? function () {} : null, 20000), [msg, label]);
     await expect(page.locator('#llToast')).toBeVisible();
     await page.waitForTimeout(450);                                // it slides in

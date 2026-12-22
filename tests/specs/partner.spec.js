@@ -34,7 +34,7 @@ async function setup(page, state, lang) {
 test('invite a partner shows a share link and only shares counts once paired', async ({ page }) => {
   const errors = watchErrors(page), state = {};
   await setup(page, state);
-  await page.goto('/#plus');
+  await page.goto('/#mate');
   await page.click('#ptBody .btn');
   await expect(page.locator('#ptLink')).toHaveValue('https://lecturelift.co.uk/?partner=ABCD2345');
   expect(state.created.p_name).toBe('Sam');
@@ -64,9 +64,9 @@ test('a partner link is remembered, tidied, and joining shows the partner number
 test('partner card reads in Welsh with nothing left in English', async ({ page }) => {
   const state = { row: { paired: true, code: 'ABCD2345', partner_name: 'Priya', done: 3, planned: 4, streak: 2, badges: 1, last_pr: 'Back squat' } };
   await setup(page, state, 'cy');
-  await page.goto('/#plus');
+  await page.goto('/#mate');
   await expect(page.locator('#ptBody')).toContainText('Priya');
-  expect((await page.evaluate(() => window.__misses)).filter((m) => m.startsWith('plus |'))).toEqual([]);
+  expect((await page.evaluate(() => window.__misses)).filter((m) => m.startsWith('mate |'))).toEqual([]);
 });
 
 test('invite panel reads in Welsh', async ({ page }) => {
@@ -74,5 +74,5 @@ test('invite panel reads in Welsh', async ({ page }) => {
   await setup(page, state, 'cy');
   await page.goto('/?partner=ABCD2345');
   await expect(page.locator('#ptBody')).toContainText('Priya');
-  expect((await page.evaluate(() => window.__misses)).filter((m) => m.startsWith('plus |'))).toEqual([]);
+  expect((await page.evaluate(() => window.__misses)).filter((m) => m.startsWith('mate |'))).toEqual([]);
 });

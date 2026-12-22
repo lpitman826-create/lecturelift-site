@@ -101,13 +101,14 @@ test('coach notes: a coach saves a note per day and a player sees today\'s note'
   await expect(ed.locator('[role=status]')).toContainText('Notes saved');
   expect(state.saved).toHaveLength(7);
   expect(state.saved.find((x) => x.p_day === 2)).toEqual({ p_squad: 's1', p_day: 2, p_note: 'Gym at 6' });
-  // player: joins, sees the note under the squad and on the Today card
+  // player: joins, sees the note under the squad and on the Today page
   await page.click('#rolePlayer');
   await page.fill('#jnCode', 'ABCD2345'); await page.click('#jnLook');
   await page.getByRole('button', { name: 'I’m free all week' }).click();
   await page.fill('#jnName', 'Sam'); await page.click('#jnGo');
   await expect(page.locator('#jnList .cnotes')).toContainText('Bring boots, pitch 3');
-  await expect(page.locator('#todayCoach')).toContainText('Bring boots, pitch 3');
+  await page.goto('/#app');
+  await expect(page.locator('#appNote')).toContainText('Bring boots, pitch 3');
   await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });

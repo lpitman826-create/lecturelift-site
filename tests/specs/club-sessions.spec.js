@@ -77,17 +77,19 @@ test('repeat weekly sends the number of weeks and the match type', async ({ page
   await expect.poll(() => state.added).toMatchObject({ p_weeks: 8, p_kind: 'match', p_venue: 'Cathays Park', p_title: 'Cardiff Uni' });
 });
 
-test('a session today shows a reminder with one-tap replies on the Today card', async ({ page }) => {
+test('a session today is in the day on the Today page, with one-tap replies', async ({ page }) => {
   const state = { sessions: [] };
   await setup(page, state, false);
   await page.route(/supabase\.co\/rest\/v1\/rpc\/my_squad_sessions/, (route) => {
     const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ session_id: 'sess-1', squad_id: 's1', squad_name: 'Met Rugby', day: iso, start_time: '18:00', title: 'Pitch training', is_coach: false, my_status: null, in_count: 1, out_count: 0, member_count: 6, kind: 'training', venue: null }]) });
   });
-  await page.goto('/#planner');
-  await expect(page.locator('#todaySess')).toContainText('Today: Pitch training 18:00');
-  await expect(page.locator('#todaySess')).toContainText('Are you coming?');
-  await page.locator('#todaySess button:has-text("I\u2019m in")').click();
+  await page.goto('/#app');
+  const row = page.locator('#appDayList .tl-i.squad');
+  await expect(row.locator('.tl-t')).toHaveText('18:00');
+  await expect(row).toContainText('Pitch training');
+  await expect(row).toContainText('Met Rugby');
+  await row.locator('button:has-text("I\u2019m in")').click();
   await expect.poll(() => state.rsvp).toEqual({ p_session: 'sess-1', p_status: 'in' });
 });
 
