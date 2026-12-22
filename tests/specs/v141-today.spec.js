@@ -154,6 +154,25 @@ test('people without an account keep the menu at the top, which tucks away while
   await expect(page.locator('header')).not.toHaveClass(/tuck/);
 });
 
+test('every page opens at its top, at once: from a tab, and after signing out at the end of Settings', async ({ page, context }) => {
+  await signedIn(page, context);
+  await page.goto('/#app');
+  await expect(page.locator('#appDayList .tl-i.squad')).toBeVisible();
+  const y = await page.evaluate(() => new Promise((done) => {
+    scrollTo({ top: 500, behavior: 'instant' }); const from = scrollY;
+    addEventListener('hashchange', () => done([from, scrollY]), { once: true });
+    document.querySelector('#tabBar a[href="#home"]').click();
+  }));
+  expect(y).toEqual([500, 0]);
+  await page.evaluate(() => { location.hash = '#settings'; });
+  await page.locator('#appOut').scrollIntoViewIfNeeded();
+  await page.evaluate(() => { window.before = true; });
+  await page.click('#appOut');
+  await expect(page.locator('html')).not.toHaveClass(/signedin/);
+  await expect(page.locator('header')).toContainText('Log in');
+  await expect.poll(() => page.evaluate(() => [!!window.before, scrollY]).catch(() => 'the page is reloading')).toEqual([false, 0]);
+});
+
 test('a new account is asked for its lectures, and can bring in a timetable', async ({ page, context }) => {
   await signedIn(page, context, { squad: false, week: false });
   await page.goto('/#app');

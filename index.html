@@ -7823,7 +7823,7 @@ label:has(> #remMins){flex-wrap:wrap}
       if(cur==='settings'){ renderSettings(); }
       if(cur==='progress'){ renderMiles(); }
       if(cur==='plus'){ renderPitch(); }
-      if(cur!=='home' || h==='home'){ window.scrollTo(0,0); }     // (#planner, #join and so on scroll to their own place)
+      if(cur!=='home' || h==='home'){ window.scrollTo({top:0,left:0,behavior:'instant'}); }     // a new page starts at its top at once, not after a long glide. (#planner, #join and so on scroll to their own place)
       else if(h==='join'){ var j=document.getElementById('join'); if(j){ j.scrollIntoView(); } }
     }
     window.LLApp=function(){ if(location.hash==='#app'){ renderApp(); } else if(location.hash==='#plus'){ renderPitch(); } };
