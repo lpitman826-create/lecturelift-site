@@ -222,7 +222,7 @@ test('signing out right after a change saves it to the account first, then signs
   await page.click('#appOut');                                    // straight away, before the usual few seconds are up
   await expect(page).toHaveURL(/#home$/);
   expect(cloudLog(state)['Dumbbell bench press'].w).toBe('42.5');
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1')).catch(() => 'reloading')).toBeNull();
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
@@ -242,7 +242,7 @@ for (const [lang, say, anyway] of [[null, 'isn’t saved to your account yet', '
     expect((await stored(page))['Dumbbell bench press'].w).toBe('40');
     await page.click('#llToastBtn');                              // the person chose to go ahead
     await expect(page).toHaveURL(/#home$/);
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1'))).toBeNull();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1')).catch(() => 'reloading')).toBeNull();
     expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
   });
 }

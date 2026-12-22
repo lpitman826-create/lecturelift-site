@@ -169,6 +169,12 @@ add('Plus is £2.99 a month or £19.99 a year\\. You can cancel any time\\. Foun
 add('This feature is part of Plus', function(){ return 'Mae’r nodwedd hon yn rhan o Plus'; });
 add('(.+) is part of Plus', function(m,L){ var a=T(L,m[1]); return a==null?null:a+': rhan o Plus'; });
 add('Plus, (monthly|yearly)', function(m){ return 'Plus, '+(m[1]==='monthly'?'yn fisol':'yn flynyddol'); });
+/* plans that renew: the payment page, the cancel page and the countdown for free Plus (v140) */
+add(PR+' today, then '+PR+' every (month|year) until you cancel\\.( That is about '+PR+' a month\\.)?', function(m){ return m[1]+' heddiw, yna '+m[2]+(m[3]==='month'?' bob mis':' bob blwyddyn')+' nes i chi ganslo.'+(m[4]?' Mae hynny tua '+m[5]+' y mis.':''); });
+add(PR+', for one (month|year)\\. You can stop after that\\.', function(m){ return m[1]+', am un '+(m[2]==='month'?'mis':'flwyddyn')+'. Gallwch chi stopio ar ôl hynny.'; });
+add('You have (monthly Plus|yearly Plus|the Club plan)\\. It is paid up to (\\d{1,2}) '+MF+' (\\d{4})\\.', function(m){ return 'Mae gennych '+({'monthly Plus':'chi Plus misol','yearly Plus':'chi Plus blynyddol','the Club plan':'chi’r cynllun Clwb'})[m[1]]+'. Rydych chi wedi talu tan '+m[2]+' '+MON[m[3]]+' '+m[4]+'.'; });
+add('You have a term pass\\. It ends by itself on (\\d{1,2}) '+MF+' (\\d{4}), so there is nothing to cancel\\.', function(m){ return 'Mae gennych chi docyn tymor. Mae’n dod i ben ar ei ben ei hun ar '+m[1]+' '+MON[m[2]]+' '+m[3]+', felly does dim byd i’w ganslo.'; });
+add('Your free Plus ends in (\\d+) days?\\. (?:(12 more weeks is )|Keep it from )'+PR+'( a month)?\\.', function(m){ return 'Mae eich Plus am ddim yn dod i ben ymhen '+days(m[1])+'. '+(m[2]?'Mae 12 wythnos arall yn '+m[3]+'.':'Cadwch ef o '+m[3]+' y mis.'); });
 
 /* ---------- planner extras: programmes, saved weeks, import, invites ---------- */
 add('(?:Gym: (.+?) \\((\\d+) sessions in rotation\\))?(?:\\. )?(?:Runs: (.+?) \\((\\d+) sessions in rotation\\))?\\. Open the planner and tap "See the session" under each item\\.', function(m,L){
@@ -203,6 +209,8 @@ add('No players are in (.+) yet\\.', function(m,L){ var a=T(L,m[1]); return a==n
 add('(\\d+) players? selected\\.', function(m){ return +m[1]===1?'1 chwaraewr wedi’i ddewis.':plr(m[1])+' wedi’u dewis.'; });
 add('Removed all sessions for (\\d+) players?\\.', function(m){ return 'Wedi tynnu pob sesiwn ar gyfer '+plr(m[1])+'.'; });
 add('(.+) is busy at (\\d+) times?\\. Busy times entered for (\\d+) of (\\d+) players? so far\\.', function(m){ return 'Mae '+m[1]+' yn brysur ar '+m[2]+' adeg. Amseroedd prysur wedi’u rhoi ar gyfer '+m[3]+' o '+plr(m[4])+' hyd yma.'; });
+add(DF+' (morning|lunchtime|afternoon|evening), (free|busy)', function(m){ return uc1(dayBlock(F2S[m[1]],m[2]))+', yn '+(m[3]==='busy'?'brysur':'rhydd'); });
+add('in for (\\d+) of (\\d+) sessions?', function(m){ return 'yn dod i '+m[1]+' o '+m[2]+' sesiwn'; });
 add('Tap a time when (.+) is busy\\. Tap it again to clear it\\.', function(m){ return 'Tapiwch amser pan fydd '+m[1]+' yn brysur. Tapiwch ef eto i’w glirio.'; });
 add('(.+) is busy on '+D3+' (morning|lunchtime|afternoon|evening)', function(m){ return 'Mae '+m[1]+' yn brysur '+dayBlock(m[2],m[3]); });
 add('When (.+) is busy, by day and time of day', function(m){ return 'Pryd mae '+m[1]+' yn brysur, fesul diwrnod ac adeg o’r dydd'; });
@@ -300,6 +308,9 @@ add('((?:'+D3.slice(1,-1)+') (?:morning|lunchtime|afternoon|evening) (?:gym|run)
 
 /* a calendar event title in club mode: "Club: Gym - bring boots", "Gym: Upper body, 45 min" */
 add('(Club|Gym|Run|Rest|Recovery|Lecture|Other): (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:L.t(m[1])+': '+a; });
+
+/* a time that stays as it is, then the session: "{1/} Easy run, 30 min" */
+add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
 
 /* ---------- page titles and lists (keep these last) ---------- */
 add('(.+?) · (.+)', function(m,L){ var a=T(L,m[1]), b=T(L,m[2]); return a==null||b==null?null:a+' · '+b; });

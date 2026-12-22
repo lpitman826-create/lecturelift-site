@@ -24,7 +24,8 @@ test('Plus and Pricing no longer read like a test project, and Pricing shows the
   await page.goto('/#pricing');
   const pricing = page.locator('#view-pricing');
   await expect(pricing).not.toContainText(/while we test|feels fair|planned at/);
-  await expect(page.locator('.trustrow li')).toHaveText(['Secure payment by Stripe', 'Cancel any time', 'No tracking cookies', 'Built in Cardiff']);
+  const cancel = await page.evaluate(() => (LLPlus.paused() ? 'Nothing to cancel' : 'Cancel any time'));   // v140: depends on whether plans that renew are on sale
+  await expect(page.locator('.trustrow li')).toHaveText(['Secure payment by Stripe', cancel, 'No tracking cookies', 'Built in Cardiff'], { useInnerText: true });
   await noSidewaysScroll(page);
 });
 
