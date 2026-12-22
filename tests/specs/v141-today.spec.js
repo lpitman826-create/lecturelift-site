@@ -147,9 +147,10 @@ test('people without an account keep the menu at the top, which tucks away while
   await expect(page.locator('#tabBar')).toBeHidden();
   const nav = page.locator('header nav');
   await expect(nav).toBeInViewport();
-  for (const y of [300, 600, 900]) await page.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), y);
+  const scroll = (y) => page.evaluate((t) => new Promise((ok) => { scrollTo({ top: t, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(ok)); }), y);      // and give the page time to see it
+  for (const y of [300, 600, 900]) await scroll(y);
   await expect(page.locator('header')).toHaveClass(/tuck/);
-  await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' }));
+  await scroll(700);
   await expect(page.locator('header')).not.toHaveClass(/tuck/);
 });
 
