@@ -88,7 +88,7 @@ test('a squad invite is the first thing on the page, and survives signing up in 
   await expect(tab.locator('#jnDone')).toContainText('You have joined');
   expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: ['0 1'] });
   await expect(tab.locator('#jnSessList')).toContainText('Pitch training');
-  await expect.poll(() => inView(tab, '#jnSess h4')).toBe(true);     // (the page glides there)
+  await expect.poll(() => inView(tab, '#jnSess > h3')).toBe(true);     // (the page glides there)
   await noSidewaysScroll(tab);
   expect(errors).toEqual([]);
   await ctx.close();
@@ -106,12 +106,13 @@ test('a reminder link opened by someone already in the squad goes to the reply b
   await expect(page).toHaveURL(/#club$/);
   const yes = page.locator('#jnSessList button', { hasText: 'I’m in' }), no = page.locator('#jnSessList button', { hasText: 'Can’t make it' });
   await expect(yes).toBeVisible();
-  await expect.poll(() => inView(page, '#jnSessList .btnrow')).toBe(true);
+  await expect.poll(() => inView(page, '#jnSessList .tl-a')).toBe(true);
   await expect(page.locator('#jnFound')).toBeHidden();
-  await expect(page.locator('#jnSessList')).toContainText('You haven’t replied yet.');
+  await expect(yes).toHaveAttribute('aria-pressed', 'false');
+  await expect(no).toHaveAttribute('aria-pressed', 'false');
   await yes.click();
-  await expect(page.locator('#jnSessList')).toContainText('You said you’re in.');
   await expect(yes).toHaveAttribute('aria-pressed', 'true');
+  await expect(no).toHaveAttribute('aria-pressed', 'false');
   const bg = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await bg(yes)).not.toBe(await bg(no));       // the chosen one looks chosen
   // the invite is used up: the next visit is the normal page

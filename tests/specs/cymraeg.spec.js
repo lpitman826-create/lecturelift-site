@@ -40,8 +40,10 @@ test('the choice is remembered and new content is translated too', async ({ page
   await inWelsh(page);
   await page.goto('/#app');
   await expect(page.locator('html')).toHaveAttribute('lang', 'cy');
-  await expect(page.locator('#appRefH')).toHaveText('Gwahodd ffrind, cael mis am ddim');
   await expect(page.locator('#appHello')).toContainText(/(Bore da|Prynhawn da|Noswaith dda), Lewis/);
+  await expect(page.locator('#tabBar')).toHaveText(/Heddiw\s*Wythnos\s*Symudiadau\s*Carfan\s*Mwy/);
+  await page.goto('/#more');
+  await expect(page.locator('#appRefH')).toHaveText('Gwahodd ffrind, cael mis am ddim');
   await page.goto('/#home');
   await expect(page.locator('#grid')).toContainText('Darlith');
   // a sentence built from numbers and days
@@ -52,7 +54,7 @@ test('every page reads in Welsh, with nothing left in English', async ({ page })
   test.setTimeout(60000);
   const errors = watchErrors(page);
   await inWelsh(page);
-  const views = ['home', 'app', 'exercises', 'plus', 'mate', 'tips', 'start', 'pricing', 'checkout', 'cancel', 'club', 'captain',
+  const views = ['home', 'app', 'more', 'settings', 'progress', 'exercises', 'plus', 'mate', 'tips', 'start', 'pricing', 'checkout', 'cancel', 'club', 'captain',
     'whatsnew', 'faq', 'install', 'about', 'contact', 'safety', 'privacy', 'terms', 'login', 'signup', 'plus-success', 'gift-success'];
   for (const v of views) {
     await page.goto('/#' + v);
@@ -80,7 +82,7 @@ for (const subs of ['on', 'off']) {
     for (const [plan, status] of [['none', 'none'], ['monthly', 'active'], ['yearly', 'active'], ['term', 'active'], ['club', 'active'], ['monthly', 'past_due']]) {
       ent = plan === 'none' ? [] : [{ status, plan, current_period_end: '2030-01-11T12:00:00Z', bonus_until: null }];
       await page.goto('/#home'); await page.reload();
-      for (const v of ['app', 'cancel', 'plus', 'pricing', 'faq', 'terms', 'checkout']) { await page.evaluate((h) => { location.hash = '#' + h; }, v); await page.waitForTimeout(120); }
+      for (const v of ['app', 'settings', 'cancel', 'plus', 'pricing', 'faq', 'terms', 'checkout']) { await page.evaluate((h) => { location.hash = '#' + h; }, v); await page.waitForTimeout(120); }
       for (const id of ['coMonthly', 'coYearly', 'coTerm', 'clubBuy']) { await page.evaluate((i) => document.getElementById(i).click(), id); await page.waitForTimeout(40); }
       misses = misses.concat(await page.evaluate(() => window.__misses));
     }

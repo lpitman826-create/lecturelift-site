@@ -2,7 +2,7 @@
 // the cancel page, and the switch that takes those plans off sale (LL_CONFIG.plus.subs: 'on', 'off' or a last day).
 // These tests run on the site's real settings, with only that switch changed.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, withProfile, noSidewaysScroll } = require('./helpers');
+const { watchErrors, withProfile, noSidewaysScroll, onSale: sale } = require('./helpers');
 const N = require('../../supabase/functions/stripe-webhook/notices.ts');   // the emails, so the page and the emails can be compared
 
 const RENEWS = /£2\.99|£19\.99|per month\b|monthly|yearly/i;
@@ -16,8 +16,6 @@ const words = (page, sel, not) => page.evaluate(([s, n]) => {
   return out;
 }, [sel, not || '']);
 
-// the site's own settings, with the plans that renew on sale, off sale or on sale until a day
-const sale = (page, v) => page.addInitScript((subs) => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = subs; c = x; } }); }, v);
 const paid = (plan, days = 20, status = 'active') => [{ status, plan, current_period_end: new Date(Date.now() + days * 864e5).toISOString(), bonus_until: null }];
 const stripePage = (page) => page.route(/buy\.stripe\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'Stripe' }));
 const toStripe = (page, act) => Promise.all([page.waitForRequest((r) => /buy\.stripe\.com/.test(r.url())), act()]).then((a) => a[0].url());
@@ -137,8 +135,8 @@ for (const [name, ent, text] of [
   await expect(page.locator('#cnGo')).toHaveAttribute('href', /prefilled_email=a%40b\.co/);
   await expect(page.locator('#cnGo')).toBeVisible();
 });
-test('My space has a "Manage or cancel" button for a plan that is running', async ({ page }) => {
-  await signedIn(page, paid('yearly')); await page.goto('/#app');
+test('Settings has a "Manage or cancel" button for a plan that is running', async ({ page }) => {
+  await signedIn(page, paid('yearly')); await page.goto('/#settings');
   await expect(page.locator('#acctDl')).toContainText('Plus, yearly'); await expect(page.locator('#acctDl')).toContainText('Renews');
   await expect(page.locator('#acctManage')).toHaveText('Manage or cancel');
   await expect(page.locator('#acctManage')).toHaveAttribute('href', /^https:\/\/billing\.stripe\.com\//);
@@ -198,7 +196,7 @@ test('checkout goes straight to the term pass, and an old monthly choice does to
 
 test('someone who already pays monthly still sees their plan and can manage it', async ({ page }) => {
   await sale(page, 'off'); await signedIn(page, paid('monthly'));
-  await page.goto('/#app');
+  await page.goto('/#settings');
   await expect(page.locator('#acctDl')).toContainText('Plus, monthly');
   await expect(page.locator('#acctDl')).toContainText('Renews');
   await expect(page.locator('#acctManage')).toBeVisible();
@@ -207,9 +205,9 @@ test('someone who already pays monthly still sees their plan and can manage it',
 
 test('a free account that taps a Plus feature sees the term pass price', async ({ page }) => {
   await sale(page, 'off'); await signedIn(page);
-  await page.goto('/#plus');
-  await expect.poll(() => page.evaluate(() => document.getElementById('wkSave').classList.contains('plus-locked'))).toBe(true);
-  await page.click('#wkSave', { force: true });   // marked as locked, but still tappable: the tap explains Plus
+  await page.goto('/#progress');
+  await expect.poll(() => page.evaluate(() => document.getElementById('exportCsv').classList.contains('plus-locked'))).toBe(true);
+  await page.click('#exportCsv', { force: true });   // marked as locked, but still tappable: the tap explains Plus
   await expect(page.locator('#pnTxt')).toHaveText('Plus is £7.99 for 12 weeks. It’s one payment, with nothing to cancel.');
 });
 

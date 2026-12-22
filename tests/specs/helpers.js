@@ -1,4 +1,5 @@
 // Shared helpers: collect page errors, set up a free profile on the device, and a fake Supabase for account tests.
+const crypto = require('crypto');
 const { expect } = require('@playwright/test');
 
 function watchErrors(page) {
@@ -49,6 +50,12 @@ async function mockAccounts(context, state) {
       if (!usr || usr.password !== body.password) return json({ error_description: 'Invalid login credentials', error_code: 'invalid_credentials' }, 400);
       return json(session(usr));
     }
+    if (u.includes('/auth/v1/token?grant_type=id_token')) {      // Google's note: like Supabase, only take it if it was made for the question this page asked (nonce)
+      const c = JSON.parse(Buffer.from(body.id_token.split('.')[1], 'base64url').toString());
+      if (body.provider !== 'google' || c.nonce !== crypto.createHash('sha256').update(body.nonce).digest('hex')) return json({ msg: 'Nonces mismatch', error_code: 'validation_failed' }, 400);
+      const usr = state.users[c.email] = state.users[c.email] || { id: 'uid-' + (Object.keys(state.users).length + 1), email: c.email, name: '', meta: { full_name: c.name, avatar_url: c.picture } };
+      return json(session(usr));
+    }
     if (u.includes('/auth/v1/token?grant_type=refresh_token')) {
       state.refreshes++;
       const r = state.refresh ? await state.refresh(body) : null;
@@ -86,4 +93,64 @@ function emailLink(state) {
   return `/#access_token=at-${usr.id}&expires_in=3600&refresh_token=rt-${usr.id}&token_type=bearer&type=signup`;
 }
 
-module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink };
+// Sign out is on the Settings page (v141).
+async function signOut(page) {
+  await page.evaluate(() => { location.hash = '#settings'; });
+  await page.click('#appOut');
+}
+
+// the site's own settings, with the plans that renew on sale, off sale or on sale until a day
+const onSale = (page, v) => page.addInitScript((subs) => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = subs; c = x; } }); }, v);
+
+// "Continue with Google", switched on for a test, with a stand-in for Google's own page: it notes what we asked for and sends the person straight back.
+// person: what Google says about them, or null for someone who taps Cancel. Returns the list of questions asked.
+async function withGoogle(page, context, person = {}) {
+  const asked = [], b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  await page.addInitScript(() => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.accounts.google = 'test-1.apps.googleusercontent.com'; c = x; } }); });
+  await context.route(/accounts\.google\.com\//, (route) => {
+    const q = Object.fromEntries(new URL(route.request().url()).searchParams); asked.push(q);
+    const note = b64({ alg: 'RS256' }) + '.' + b64(Object.assign({ iss: 'https://accounts.google.com', aud: q.client_id, nonce: q.nonce, email: 'sian@example.com', name: 'Siân Rees', given_name: 'Siân', picture: 'https://example.com/p.jpg' }, person)) + '.sig';
+    route.fulfill({ status: 302, headers: { location: q.redirect_uri + '#' + (person ? 'id_token=' + note : 'error=access_denied') + '&state=' + q.state } });
+  });
+  return asked;
+}
+
+const WED = '2026-12-02T11:20:00';                      // a Wednesday in term time, just before a gym session
+// lectures: Mon 9-11, Tue 10-12, Wed 9-12, Thu 9-10 and 11-13, Fri 10-12. Gym Mon Wed Fri, runs Tue Thu.
+const LECT = Array.from({ length: 7 }, () => Array(16).fill(0));
+[[0, 9, 11], [1, 10, 12], [2, 9, 12], [3, 9, 10], [3, 11, 13], [4, 10, 12]].forEach(([d, a, b]) => { for (let h = a; h < b; h++) LECT[d][h - 6] = 1; });
+const WEEK = { lect: LECT, goal: 'muscle', train: [1, 0, 1, 0, 1, 0, 0], runDays: [0, 1, 0, 1, 0, 0, 0], when: 'mid', len: 45, runLen: 30, sport: 'general', smart: true, gymProg: 'none', runProg: 'none', done: {} };
+const training = { session_id: 'x1', squad_id: 's1', squad_name: 'Met Rugby', day: '2026-12-02', start_time: '18:00', title: 'Training', kind: 'training', venue: 'Pitch 3', in_count: 9, out_count: 2, member_count: 16, my_status: '', is_coach: false };
+const match = { session_id: 'x2', squad_id: 's1', squad_name: 'Met Rugby', day: '2026-12-05', start_time: '14:00', title: 'Swansea (A)', kind: 'match', venue: 'Fairwood', in_count: 14, out_count: 1, member_count: 16, my_status: '', is_coach: false };
+
+// Sam, signed in on that Wednesday. opt: squad false (no squad), coach true, week false (nothing planned yet), lang 'cy', paid (their Plus row), sale 'on' or 'off' (the plans that renew).
+async function samsWeek(page, context, opt = {}) {
+  const state = { users: { 'sam@example.com': { id: 'uid-1', email: 'sam@example.com', password: 'long-enough', name: 'Sam' } }, replies: [], rows: opt.squad === false ? [] : [Object.assign({}, training), Object.assign({}, match)] };
+  state.rpc = (name, body) => {
+    if (name === 'my_squad_sessions') return state.rows.map((r) => Object.assign({}, r, { is_coach: !!opt.coach }));
+    if (name === 'rsvp_session') { state.replies.push(body); state.rows.find((r) => r.session_id === body.p_session).my_status = body.p_status; return null; }
+    if (name === 'my_club_plus') return false;
+    return name === 'get_partner' || name === 'squad_attendance' ? [] : null;
+  };
+  state.rest = (u, m) => {
+    if (m !== 'GET' || opt.squad === false) return undefined;
+    if (u.includes('/rest/v1/squad_members')) return opt.coach ? [] : [{ squad_id: 's1', display_name: 'Sam', squads: { name: 'Met Rugby', join_code: 'ABCD2345' } }];
+    if (u.includes('/rest/v1/squads')) return opt.coach ? [{ id: 's1', name: 'Met Rugby', join_code: 'ABCD2345', squad_members: [{ count: 16 }] }] : [];
+    if (u.includes('/rest/v1/squad_notes')) return [{ squad_id: 's1', day: 2, note: 'Bring boots', squads: { name: 'Met Rugby' } }];
+    return undefined;
+  };
+  await mockAccounts(context, state);
+  if (opt.paid) await context.route(/rest\/v1\/entitlements/, (r) => r.fulfill({ json: [opt.paid] }));
+  if (opt.sale) await onSale(page, opt.sale);
+  await page.clock.install({ time: new Date(WED) });
+  await page.addInitScript(([week, lang, own]) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('lecturelift-profile-v1', JSON.stringify({ name: 'Sam' }));
+    localStorage.setItem('ll-auth-v1', JSON.stringify({ access_token: 'x', refresh_token: 'y', user_id: 'uid-1', email: 'sam@example.com', name: 'Sam', expires_at: Date.now() + 86400000 }));
+    if (own) { localStorage.setItem('lecturelift-week-v3', JSON.stringify(week)); localStorage.setItem('lecturelift-wkstart-v1', '2026-11-30'); }
+    if (lang) localStorage.setItem('ll-lang-v1', lang);
+  }, [WEEK, opt.lang || '', opt.week !== false]);
+  return state;
+}
+
+module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle };

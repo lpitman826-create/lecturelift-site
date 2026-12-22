@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }, info) => {
 
 const LOG = 'lecturelift-log-v1';
 const data = { 'Goblet squat': { w: '24', d: '2026-12-07', b: 24, bd: '2026-12-07', h: [['2026-11-23', '16'], ['2026-11-30', '20']] } };
-async function open(page, hash = '#plus') {
+async function open(page, hash = '#progress') {
   await withProfile(page);
   await page.addInitScript(([k, v]) => { try { localStorage.setItem('ll-welcome-v1', '1'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, [LOG, data]);
   await page.goto('/' + hash);
@@ -18,8 +18,9 @@ async function open(page, hash = '#plus') {
 test('badges show a first PR and the toast', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
-  await expect(page.locator('#bdList li').nth(3)).not.toHaveClass(/off/);
-  await expect(page.locator('#bdList li').nth(4)).toHaveClass(/off/);
+  await expect(page.locator('#bdList .badge')).toHaveCount(3);
+  await expect(page.locator('#bdList .badge.on')).toHaveCount(1);
+  await expect(page.locator('#bdList .badge.on')).toContainText('First PR');
   await expect(page.locator('#bdToast')).toContainText('First PR');
   expect(errors).toEqual([]);
 });

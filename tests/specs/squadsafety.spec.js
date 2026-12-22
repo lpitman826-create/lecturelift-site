@@ -19,8 +19,10 @@ test('a squad name and player names with HTML in them stay plain text', async ({
     return json([]);
   });
   await page.goto('/#club');
-  await expect(page.locator('#ssList .shrow')).toBeVisible();
-  await page.locator('#ssList .shrow button:has-text("Get players’ busy times")').click();
+  await expect(page.locator('#jnList h2')).toHaveText(EVIL);
+  await page.click('#roleCoach');
+  await expect(page.locator('#ssList .sq h2')).toHaveText(EVIL);
+  await page.locator('#ssList .sq #adSum2').click();
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   expect(await page.locator('#ssList img, #jnList img, #clubAdmin img').count()).toBe(0);

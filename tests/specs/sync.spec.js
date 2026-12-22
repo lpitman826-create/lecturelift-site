@@ -2,7 +2,7 @@
 // Found on 8 Dec 2026: the database was missing permissions so nothing ever reached the account, and a sign-in on a
 // device with its own weights replaced them with the account's copy without asking.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, mockAccounts, pageHidden } = require('./helpers');
+const { watchErrors, mockAccounts, pageHidden, signOut } = require('./helpers');
 
 const MON = new Date('2026-12-07T10:00:00');
 const LOG = 'lecturelift-log-v1';
@@ -89,7 +89,7 @@ test('weights typed here are saved to the account, and still there after signing
   await pageHidden(page);                                       // phone locked straight after typing
   await expect.poll(() => cloudLog(state)['Dumbbell bench press'].w).toBe('42.5');
   expect(cloudLog(state)['Dumbbell bench press'].h).toEqual([['2026-12-01', '35']]);
-  await page.click('#appOut');                                  // sign out
+  await signOut(page);
 
   // a brand-new visit (new tab, nothing saved on the device): sign in again
   const again = await context.newPage();
@@ -219,7 +219,7 @@ test('signing out right after a change saves it to the account first, then signs
   await expect(page).toHaveURL(/#app$/);
   await page.locator('#appDayList details.det summary').first().click();
   await page.locator('#appDayList li.ex').first().locator('input.wlog').fill('42.5');
-  await page.click('#appOut');                                    // straight away, before the usual few seconds are up
+  await signOut(page);                                          // straight away, before the usual few seconds are up
   await expect(page).toHaveURL(/#home$/);
   expect(cloudLog(state)['Dumbbell bench press'].w).toBe('42.5');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ll-auth-v1')).catch(() => 'reloading')).toBeNull();
@@ -234,10 +234,10 @@ for (const [lang, say, anyway] of [[null, 'isn’t saved to your account yet', '
     await expect(page).toHaveURL(/#app$/);
     await page.locator('#appDayList details.det summary').first().click();
     await page.locator('#appDayList li.ex').first().locator('input.wlog').fill('40');
-    await page.click('#appOut');
+    await signOut(page);
     await expect(page.locator('#llToastTxt')).toContainText(say);
     await expect(page.locator('#llToastBtn')).toHaveText(anyway);
-    await expect(page).toHaveURL(/#app$/);                        // still in My space and still signed in: nothing was thrown away
+    await expect(page).toHaveURL(/#settings$/);                   // still on Settings and still signed in: nothing was thrown away
     expect(await page.evaluate(() => !!localStorage.getItem('ll-auth-v1'))).toBe(true);
     expect((await stored(page))['Dumbbell bench press'].w).toBe('40');
     await page.click('#llToastBtn');                              // the person chose to go ahead

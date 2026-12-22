@@ -45,8 +45,8 @@ test('a join link is remembered, tidied, and a player joins sharing only busy ti
   await expect(page.locator('#jnDone')).toContainText('You have joined');
   expect(state.joined).toEqual({ p_code: 'ABCD2345', p_name: 'Sam', p_busy: [] });
   await expect(page.locator('#jnList')).toContainText('Met Rugby');
-  await page.click('#jnList button:has-text("Leave squad")');
-  await page.click('#jnList button:has-text("Tap again to confirm")');
+  await page.click('#jnLeave button:has-text("Leave squad")');
+  await page.click('#jnLeave button:has-text("Tap again to confirm")');
   await expect(page.locator('#jnMsg')).toContainText('You have left');
   expect(state.left).toBe(true);
   await noSidewaysScroll(page);
@@ -60,23 +60,26 @@ test('a coach creates a squad, copies the link and loads the players into the co
   await page.fill('#ssName', 'Met Rugby');
   await page.click('#ssCreate');
   await expect.poll(() => state.created).toEqual({ p_name: 'Met Rugby' });
-  const row = page.locator('#ssList .shrow');
+  const row = page.locator('#ssList .sq');
+  await expect(row).toContainText('Squad created. Send players the link.');
+  await row.getByText('Invite link and code').click();
   await expect(row).toContainText('ABCD2345');
-  await expect(row.locator('input[aria-label="Join link"]')).toHaveValue('https://lecturelift.co.uk/?join=ABCD2345');
-  await row.locator('button:has-text("Get players’ busy times")').click();
+  await expect(row.getByLabel('Join link')).toHaveValue('https://lecturelift.co.uk/?join=ABCD2345');
+  await row.locator('#adSum2').click();
   await expect(page.locator('#sqNames')).toHaveValue(/Priya/);
   const names = (await page.locator('#sqNames').inputValue()).split('\n');
   expect(names.sort()).toEqual(['Priya', 'Sam', 'Sam 2']);
   const bz = await page.evaluate(() => JSON.parse(localStorage.getItem('lecturelift-clubbusy-own-v1')));
   expect(bz['Sam']).toEqual(['0 1', '2 3']);
   expect(bz['Sam 2']).toEqual(['1 0']);   // an invalid block is dropped
-  await expect(page.locator('#clubAdmin')).toBeVisible();
+  await expect(row.locator('#fwGrid')).toBeVisible();
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
 test('signed out, the squad card points to log in', async ({ page }) => {
   await page.goto('/#club');
-  await expect(page.locator('#ssOut > p a')).toBeVisible();
+  await expect(page.locator('#ssOutUp')).toHaveAttribute('href', '#signup');
+  await expect(page.locator('#ssOutIn')).toBeVisible();
   await expect(page.locator('#ssIn')).toBeHidden();
 });
 
@@ -95,19 +98,20 @@ test('coach notes: a coach saves a note per day and a player sees today\'s note'
   await page.click('#ssCreate');
   const ed = page.locator('#ssList .cnotes-ed');
   await ed.locator('summary').click();
-  await expect(ed.locator('input').nth(today)).toHaveValue('Bring boots, pitch 3');
-  await ed.locator('input').nth(2).fill('Gym at 6');
+  await expect(ed.locator(`input[data-day="${today}"]`)).toHaveValue('Bring boots, pitch 3');
+  await ed.locator('input[data-day="2"]').fill('Gym at 6');
   await ed.locator('button:has-text("Save notes")').click();
-  await expect(ed.locator('[role=status]')).toContainText('Notes saved');
+  await expect(ed.locator('[role=status]').last()).toContainText('Notes saved');
   expect(state.saved).toHaveLength(7);
   expect(state.saved.find((x) => x.p_day === 2)).toEqual({ p_squad: 's1', p_day: 2, p_note: 'Gym at 6' });
-  // player: joins, sees the note under the squad and on the Today card
+  // player: joins, sees the note under the squad and on the Today page
   await page.click('#rolePlayer');
   await page.fill('#jnCode', 'ABCD2345'); await page.click('#jnLook');
   await page.getByRole('button', { name: 'I’m free all week' }).click();
   await page.fill('#jnName', 'Sam'); await page.click('#jnGo');
   await expect(page.locator('#jnList .cnotes')).toContainText('Bring boots, pitch 3');
-  await expect(page.locator('#todayCoach')).toContainText('Bring boots, pitch 3');
+  await page.goto('/#app');
+  await expect(page.locator('#appNote')).toContainText('Bring boots, pitch 3');
   await noSidewaysScroll(page);
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });

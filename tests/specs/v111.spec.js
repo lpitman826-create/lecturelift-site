@@ -73,7 +73,7 @@ test('@quick after signing out, the next visit goes back to the example week', a
   });
   await page.reload();
   expect(marked(await savedWeek(page))).toEqual(['4:8']);
-  await page.evaluate(() => document.getElementById('alOut').click());
+  await page.evaluate(() => document.getElementById('appOut').click());
   expect(await page.evaluate(() => localStorage.getItem('ll-forget-v1'))).toBe('1');
   const tab = await context.newPage();
   await tab.goto('/#planner');

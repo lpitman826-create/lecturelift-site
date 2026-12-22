@@ -10,7 +10,7 @@ test('the Privacy page covers squad replies, the squad page, gifts and how to co
 
 test('clearing the progress history is free, and can be undone', async ({ page }) => {
   await withProfile(page);
-  await page.goto('/#plus');
+  await page.goto('/#progress');
   await page.evaluate(() => localStorage.setItem('lecturelift-plus-v1', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('lecturelift-plus-v1') || '{}'), { history: [{ on: '2026-12-13', planned: 5, done: 4, mins: 180 }] }))));
   await page.reload();
   await expect(page.locator('#pgBars .bar-col')).toHaveCount(1);
@@ -32,8 +32,9 @@ test('fold-outs show a sign that they open, and the day view does not ask people
   await expect(hint).toBeVisible();
   await page.locator('#planner button', { hasText: /^Day$/ }).click();
   await expect(hint).toBeHidden();
-  const today = page.locator('.chip[data-today]');
-  expect(await today.evaluate((e) => parseFloat(getComputedStyle(e, '::after').marginLeft))).toBeGreaterThan(2);
+  const today = page.locator('.chip[data-today]');               // a dot marks today on a phone (v141), and the button says so out loud
+  expect(await today.evaluate((e) => { const c = getComputedStyle(e, '::after'); return [c.content, parseFloat(c.width) > 3]; })).toEqual(['""', true]);
+  await expect(today).toHaveAttribute('aria-label', /\(today\)$/);
 });
 test('a page change moves the focus to the heading, but not away from a box someone has already tapped', async ({ page }) => {
   const focus = () => page.evaluate(() => { const a = document.activeElement; return a.id || a.tagName; });
@@ -42,6 +43,6 @@ test('a page change moves the focus to the heading, but not away from a box some
   await open('#plus');
   expect(await page.evaluate(() => { const a = document.activeElement; return [/^H[12]$/.test(a.tagName), a.closest('main').id]; })).toEqual([true, 'view-plus']);
   await open('#about');
-  await open('#plus', 'bwIn');
+  await open('#progress', 'bwIn');
   expect(await focus()).toBe('bwIn');
 });

@@ -88,6 +88,16 @@ add('(Rest day today\\.|Done for today\\. Nice work\\.) Next up: '+DF+' '+TM+', 
   var a=T(L,m[4]); if(a==null) return null;
   return (m[1].charAt(0)==='R'?'Diwrnod gorffwys heddiw.':'Wedi gorffen am heddiw. Gwaith da.')+' Nesaf: '+DAY[m[2]]+' '+m[3]+', '+a+'.';
 });
+/* the Today page: "Gym at 12:00, then training at 18:00." and the lines down the day (v141) */
+var DO={gym:'campfa','a run':'rhediad',run:'rhediad',training:'hyfforddiant',match:'gêm','a match':'gêm'};
+add('((?:Gym|Run|Training|Match) at '+TM+'(?:, then (?:gym|a run|training|a match) at '+TM+')*)\\.', function(m){
+  return uc1(m[1].split(', then ').map(function(p){ var x=p.split(' at '); return DO[lc1(x[0])]+' am '+x[1]; }).join(', yna '))+'.';
+});
+add('(\\d+) minutes(?:, (\\d+) moves?)?', function(m){ return mins(m[1])+(m[2]?', '+m[2]+' symudiad':''); });
+add('(\\d+) moves?', function(m){ return m[1]+' symudiad'; });
+add('(Lectures?|Free|Busy) until '+TM, function(m){ return ({Lecture:'Darlith',Lectures:'Darlithoedd',Free:'Yn rhydd',Busy:'Yn brysur'})[m[1]]+' tan '+m[2]; });
+add('(\\d+) going so far', function(m){ return m[1]+' yn dod hyd yma'; });
+add('\\{(\\d+)\\}'+D3+' (\\d{1,2}) '+M3+'\\{/\\1\\}, '+TM, function(m){ return '{'+m[1]+'}'+DY[m[2]]+' '+m[3]+' '+MO[m[4]]+'{/'+m[1]+'}, '+m[5]; });
 add('Your first session is (today|'+DF.slice(1,-1)+') at '+TM+': (.+)\\.', function(m,L){
   var a=T(L,m[3]); if(a==null) return null;
   return 'Mae eich sesiwn gyntaf '+(m[1]==='today'?'heddiw':'ddydd '+DW[F2S[m[1]]])+' am '+m[2]+': '+a+'.';
@@ -125,7 +135,7 @@ add('Rest timer started for (\\d+) seconds\\.', function(m){ return 'Mae’r ams
 /* weights people type stay as typed: "Last: 60 kg · 7 Dec · Best: 65 kg · New best!" */
 add('Last: (.+?) · (\\d{1,2}) '+M3+'(?: · Best: (.+?))?(?: · Try (.+?) kg)?( · New best!)?', function(m,L){ return 'Diwethaf: '+K(L,m[1])+' · '+m[2]+' '+MO[m[3]]+(m[4]?' · Gorau: '+K(L,m[4]):'')+(m[5]?' · Rhowch gynnig ar '+m[5]+' kg':'')+(m[6]?' · Gorau newydd!':''); });
 add('Session time (\\d+:\\d{2})', function(m){ return 'Amser y sesiwn '+m[1]; });
-add('Session complete: (\\d+) min, (\\d+) sets?, (\\d+) new bests?', function(m){ return 'Sesiwn wedi’i chwblhau: '+mins(m[1])+', '+m[2]+' set, '+m[3]+' gorau newydd'; });
+add('Session complete: (\\d+) min(?:, (\\d+) sets?)?(?:, (\\d+) new bests?)?', function(m){ return 'Sesiwn wedi’i chwblhau: '+mins(m[1])+(m[2]?', '+m[2]+' set':'')+(m[3]?', '+m[3]+' gorau newydd':''); });
 add('Best: (.+?)( · New best!)?', function(m,L){ return 'Gorau: '+K(L,m[1])+(m[2]?' · Gorau newydd!':''); });
 add('([\\d.,]+) kg', function(m){ return m[1]+' kg'; });
 add('New badge: (.+)!', function(m,L){ var a=m[1].split(', ').map(function(x){ return K(L,x); }); return (a.length>1?'Bathodynnau newydd: ':'Bathodyn newydd: ')+a.join(', ')+'!'; });
@@ -187,9 +197,9 @@ add('(?:Gym: (.+?) \\((\\d+) sessions in rotation\\))?(?:\\. )?(?:Runs: (.+?) \\
 add('(Updated|Saved|Deleted|Loaded) "(.+)"\\.( Open the planner to see it\\.)?', function(m){
   return ({Updated:'Wedi diweddaru',Saved:'Wedi cadw',Deleted:'Wedi dileu',Loaded:'Wedi llwytho'})[m[1]]+' “'+m[2]+'”.'+(m[3]?' Agorwch y cynllunydd i’w gweld.':'');
 });
-add('Imported (\\d+) events? from the week of (\\d{1,2}) '+M3+': (\\d+) slots? marked as lectures\\. Other commitments and matches were kept\\.', function(m){
-  return 'Wedi mewnforio '+events(m[1])+' o’r wythnos sy’n dechrau '+m[2]+' '+MO[m[3]]+': '+m[4]+' slot wedi’u marcio fel darlithoedd. Cafodd ymrwymiadau eraill a gemau eu cadw.';
-});
+add('(\\d+) lectures? added, from the week of (\\d{1,2}) '+M3+'\\.', function(m){ return 'Ychwanegwyd '+m[1]+' darlith, o’r wythnos sy’n dechrau '+m[2]+' '+MO[m[3]]+'.'; });
+add('Your timetable is linked\\. Last checked on (\\d{1,2}) '+M3+'\\.', function(m){ return 'Mae eich amserlen wedi’i chysylltu. Gwiriwyd ddiwethaf ar '+m[1]+' '+MO[m[2]]+'.'; });
+add('Your link didn’t open on (\\d{1,2}) '+M3+'\\. Your lectures are as you left them\\.', function(m){ return 'Wnaeth eich dolen ddim agor ar '+m[1]+' '+MO[m[2]]+'. Mae eich darlithoedd fel y gadawsoch chi nhw.'; });
 add('A friend invited you \\(code ([A-Z0-9]+)\\)\\. You both get a free month of Plus\\.', function(m){ return 'Cawsoch chi wahoddiad gan ffrind (cod '+m[1]+'). Bydd y ddau ohonoch chi’n cael mis o Plus am ddim.'; });
 add('(Hi|Good morning|Good afternoon|Good evening), ([^.!?]{1,40})', function(m){ return ({'Hi':'Helo','Good morning':'Bore da','Good afternoon':'Prynhawn da','Good evening':'Noswaith dda'})[m[1]]+', '+m[2]; });
 add('Welcome back, (.+)\\. Picking up where you left off\\.', function(m){ return 'Croeso’n ôl, '+m[1]+'. Rydyn ni’n parhau o’r man lle gadawoch chi.'; });
@@ -311,6 +321,13 @@ add('(Club|Gym|Run|Rest|Recovery|Lecture|Other): (.+)', function(m,L){ var a=T(L
 
 /* a time that stays as it is, then the session: "{1/} Easy run, 30 min" */
 add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
+
+/* the Clubs page */
+add('(\\d+) players?', function(m){ return plr(m[1]); });
+
+/* the Plus page: a day on a programme */
+add('Your '+DF+' on', function(m){ return 'Eich '+lc1(DAY[m[1]])+' ar'; });
+add('and (\\d+) more', function(m){ return 'a '+m[1]+' arall'; });
 
 /* ---------- page titles and lists (keep these last) ---------- */
 add('(.+?) · (.+)', function(m,L){ var a=T(L,m[1]), b=T(L,m[2]); return a==null||b==null?null:a+' · '+b; });

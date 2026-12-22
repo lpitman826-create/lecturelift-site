@@ -126,7 +126,7 @@ ${body}
 }
 
 const HOW = [
-  `Go to ${CANCEL}, or open My space on the site and tap “Manage or cancel”. You can also email ${HELLO} and say you want to cancel.`,
+  `Go to ${CANCEL}, or open Settings on the site and tap “Manage or cancel”. You can also email ${HELLO} and say you want to cancel.`,
 ];
 const refundHow = `Email ${HELLO}, or reply to this email, and say you want to cancel and have your money back. You don’t have to give a reason.`;
 const refundWhat = (what: string) => `${what} then stops, and we pay you back within 14 days to the card you paid with. We don’t take anything off, even if you have used it.`;
@@ -237,7 +237,7 @@ export function ended(sub: any, paid: number): Mail {
     now ? "Your account is back on the free version, and your timetable and saved weeks are still there." : `You keep ${thing} until then. After that your account goes back to the free version, and your timetable and saved weeks stay.`,
     ...(now ? ["If you cancelled inside your 14 days to change your mind, you get all of your money back within 14 days, to the card you paid with. If it hasn’t arrived by then, reply to this email."]
       : w && paid ? [`You are still inside your 14 days to change your mind, which finish at the end of ${say(w.to)}. If you would rather stop now and have your ${pounds(paid)} back, reply to this email by then and say so.`] : []),
-    ...(now ? [] : [`Want to stay after all? You can switch it back on before ${say(day)}: open My space on the site and tap “Manage or cancel”.`]),
+    ...(now ? [] : [`Want to stay after all? You can switch it back on before ${say(day)}: open Settings on the site and tap “Manage or cancel”.`]),
   ]);
 }
 

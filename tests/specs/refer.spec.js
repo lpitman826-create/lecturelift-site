@@ -1,4 +1,4 @@
-// "Invite a friend" in My space: personal code, share link, and arriving from someone's link.
+// "Invite a friend" on the More page: personal code, share link, and arriving from someone's link.
 const { test, expect } = require('@playwright/test');
 const { watchErrors, withProfile, noSidewaysScroll } = require('./helpers');
 
@@ -6,7 +6,7 @@ test('shows a stable six-character code and shares a link with it', async ({ pag
   const errors = watchErrors(page);
   await withProfile(page);
   await page.addInitScript(() => { navigator.share = (d) => { window.__shared = d; return Promise.resolve(); }; });
-  await page.goto('/#app');
+  await page.goto('/#more');
   const code = page.locator('#refCode');
   await expect(code).toHaveText(/^[A-HJ-NP-Z2-9]{6}$/);
   await expect(page.locator('#refBox')).toBeHidden();
@@ -27,7 +27,7 @@ test('copies the link when there is no share sheet', async ({ page }) => {
     delete Navigator.prototype.share;
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } } });
   });
-  await page.goto('/#app');
+  await page.goto('/#more');
   await page.click('#refShare');
   await expect(page.locator('#refMsg')).toHaveText(/copied/);
   expect(await page.evaluate(() => window.__copied)).toContain('lecturelift.co.uk/?ref=');
@@ -39,6 +39,7 @@ test('an invite link is remembered, tidied from the address and shown', async ({
   expect(page.url()).not.toContain('ref=');
   expect(page.url()).toContain('#app');
   expect(await page.evaluate(() => localStorage.getItem('ll-ref-from-v1'))).toBe('ABC234');
+  await page.goto('/#more');
   await expect(page.locator('#refFrom')).toBeVisible();
   await expect(page.locator('#refFrom')).toContainText('ABC234');
 });
@@ -50,5 +51,7 @@ test('a bad or own code is ignored', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('ll-ref-from-v1'))).toBeNull();
   await page.goto('/?ref=<b>x#app');
   expect(await page.evaluate(() => localStorage.getItem('ll-ref-from-v1'))).toBeNull();
+  await page.goto('/#more');
+  await expect(page.locator('#refCode')).toBeVisible();
   await expect(page.locator('#refFrom')).toBeHidden();
 });
