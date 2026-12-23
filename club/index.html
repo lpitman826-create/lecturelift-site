@@ -103,13 +103,18 @@ try{
    Someone whose visit starts here carries src "club" into the app, unless the link they followed had a tag of its own. */
 (function(){try{
   if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
-  if(!(window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname))) return;
+  if(!(window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)))) return;
   var t=(new URLSearchParams(location.search).get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);
   if(t||!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1',t||'club');
-  if(sessionStorage.getItem('ll-club-visit-sent')) return;
-  sessionStorage.setItem('ll-club-visit-sent','1');
-  var K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
-  fetch('https://iyztarsybpxyaqwicyni.supabase.co/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_event:'visit',p_src:'club-page'})}).catch(function(){});
+  /* v145: counted only once a person touches, clicks, scrolls or types, as in the planner */
+  var IN=['pointerdown','touchstart','wheel','keydown'];
+  function first(e){ if(!e.isTrusted) return; IN.forEach(function(t){ removeEventListener(t,first,true); }); try{
+    if(sessionStorage.getItem('ll-club-visit-sent')) return;
+    sessionStorage.setItem('ll-club-visit-sent','1');
+    var K='sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN';
+    fetch('https://iyztarsybpxyaqwicyni.supabase.co/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_event:'visit',p_src:'club-page'})}).catch(function(){});
+  }catch(x){} }
+  IN.forEach(function(t){ addEventListener(t,first,{capture:true,passive:true}); });
 }catch(e){}})();
 </script>
 <script>

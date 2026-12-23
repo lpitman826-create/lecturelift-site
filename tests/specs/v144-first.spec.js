@@ -117,7 +117,7 @@ async function live(page, driven) {
 }
 test('each step from visit to plan is counted once', async ({ page }) => {
   const { calls, names } = await live(page, false);
-  await page.goto('https://lecturelift.co.uk/plan/?src=ig'); await expect.poll(names).toEqual(['visit']);
+  await page.goto('https://lecturelift.co.uk/plan/?src=ig'); await page.keyboard.press('Shift'); await expect.poll(names).toEqual(['visit']);
   await days(page, [0, 2], 'am'); await expect.poll(names).toEqual(['visit', 'day_tapped']);
   await page.click('#qsGo'); await expect.poll(names).toEqual(['visit', 'day_tapped', 'plan_built']);
   await page.click('#readyDays'); await days(page, [4]); await page.click('#qsGo');

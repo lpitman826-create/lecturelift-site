@@ -112,11 +112,15 @@ test('@quick blog visits count once per visit, and blog readers carry src blog i
   await page.route('**/rest/v1/rpc/track_event', r => { calls.push(JSON.parse(r.request().postData())); r.fulfill({ status: 204, body: '' }); });
   await page.route('https://app.trysoro.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await page.goto('/blog/');
+  await page.keyboard.press('Shift');   // v145: a visit counts once someone does something
   await expect.poll(() => calls).toEqual([{ p_event: 'visit', p_src: 'blog-page' }]);
   await page.reload();
+  await page.keyboard.press('Shift');
   await page.waitForTimeout(300);
   expect(calls).toHaveLength(1);
   await page.click('a.back');
+  await page.waitForURL((u) => u.pathname === '/');
+  await page.keyboard.press('Shift');
   await expect.poll(() => calls.slice(1)).toEqual([{ p_event: 'visit', p_src: 'blog' }]);
 });
 
