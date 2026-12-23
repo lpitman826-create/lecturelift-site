@@ -2460,7 +2460,6 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .ready h2:focus,.mailcard h3:focus,.mailnote h2:focus{outline:none}
 .rd-sum{margin:0 0 .75rem; font-size:1.0313rem; line-height:1.36; color:var(--muted)}
 #readyWeek{margin-top:.45rem}
-#readyWeek .qs-row[data-key]{cursor:pointer}
 #readyWeek .qs-cells .dr-b{height:1.4rem}
 #readyWeek .qs-hours{font-size:.75rem; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
 #readyWeek .qs-hours .qs-cells span{min-width:0; white-space:nowrap}
@@ -2472,10 +2471,10 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .rd-more{display:flex; flex-wrap:wrap; justify-content:center; gap:0 1.4rem; margin:.7rem 0 0; font-size:.9375rem}
 #readyAsk > *{margin:.75rem 0 0}
 
-/* Email my week */
-.mailcard,.mailnote{margin:1rem 0; padding:.95rem 1.05rem 1rem; border:1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); border-radius:1.1rem; background:color-mix(in srgb, var(--accent) 9%, var(--surface))}
-.mailcard h3,.mailnote h2{margin:0 0 .2rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
-.mailcard p,.mailnote p{margin:0 0 .65rem; font-size:.9688rem; line-height:1.4}
+/* Email my week, and the free account when that is the ask */
+.mailcard,.mailnote,.ready .savecard{margin:1rem 0; padding:.95rem 1.05rem 1rem; border:1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); border-radius:1.1rem; background:color-mix(in srgb, var(--accent) 9%, var(--surface))}
+.mailcard h3,.mailnote h2,.ready .savecard .pc-h{margin:0 0 .2rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
+.mailcard p,.mailnote p,.ready .savecard p{margin:0 0 .65rem; font-size:.9688rem; line-height:1.4}
 .mailcard .mc-to{margin-bottom:.2rem; font-weight:700; overflow-wrap:anywhere}
 .mailnote .actions{display:flex; flex-wrap:wrap; gap:.6rem; margin:.2rem 0 0}
 .mc-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem}

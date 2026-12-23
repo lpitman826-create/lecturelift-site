@@ -39,8 +39,8 @@ async function quickStart(page, days = [0, 2, 3], when = 'am') {
 async function emailIt(page, to = 'sam@example.com') { await page.fill('#mcIn', to); await page.click('#mcGo'); await expect(page.locator('#mcH')).toHaveText('Sent. Check your inbox.'); }
 
 test('someone from Instagram emails themselves their week, opens it in another browser and asks for Sundays', async ({ page, browser }, info) => {
-  const errors = watchErrors(page); await device(page);
-  await page.goto('/plan/?src=ig'); await quickStart(page);
+  const errors = watchErrors(page); await device(page); await page.setViewportSize({ width: 390, height: 664 });       // an iPhone, inside Instagram
+  await page.goto('/plan/?src=ig'); await quickStart(page); await expect(page.locator('#mcGo')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#mailCard')).toBeVisible(); await expect(page.locator('#saveCard')).toBeHidden();   // one thing to do next, not two
   for (const id of ['#mcIn', '#mcGo']) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await page.fill('#mcIn', 'sam'); await page.click('#mcGo');
@@ -150,8 +150,8 @@ test('every message, question and answer reads in Welsh', async ({ page, context
 });
 
 test('switched off, there is no email box anywhere and the one ask is a free account', async ({ page }) => {
-  await device(page, false); await page.goto('/?src=ig'); await quickStart(page);
-  await expect(page.locator('#readyAsk #saveCard')).toBeVisible(); await expect(page.locator('#mailCard')).toBeHidden(); await expect(page.locator('#mailOpen')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 664 }); await device(page, false); await page.goto('/?src=ig'); await quickStart(page);
+  await expect(page.locator('#readyAsk #saveCard')).toBeVisible(); await expect(page.locator('#svGo')).toBeInViewport({ ratio: 1 }); await expect(page.locator('#mailCard')).toBeHidden(); await expect(page.locator('#mailOpen')).toBeHidden();
   await page.goto(`/?src=week&week=${PLAN}&mail=0123456789abcdef0123456789abcdef`); expect(page.url()).not.toContain('mail=');
 });
 
