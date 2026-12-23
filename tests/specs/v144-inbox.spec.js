@@ -122,6 +122,33 @@ test('opens in Welsh for someone who used the site in Welsh', async ({ page }) =
   expect(page.url()).not.toContain('lang');
 });
 
+test('every message, question and answer reads in Welsh', async ({ page, context }) => {
+  await device(page); const missed = []; await page.exposeFunction('__miss', (m) => { missed.push(m); });
+  await page.addInitScript(() => { localStorage.setItem('ll-lang-v1', 'cy'); window.__cyMiss = (kind, key, view) => window.__miss(`${view} | ${kind} | ${key}`); });
+  const says = (id, words) => expect(page.locator(id)).toHaveText(words), send = async (to = 'sam@example.com') => { await page.fill('#mcIn', to); await page.click('#mcGo'); };
+  await page.goto('/?src=ig'); await page.click('#startBar [data-qsday="0"]'); await page.click('#qsGo');
+  await says('#readyH', 'Mae’ch wythnos yn barod'); await says('#readySum', '3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 6 awr o ddarlithoedd.'); await expect(page.locator('#readyFirst')).toContainText('Yn gyntaf: ');
+  await page.click('#readySee'); await says('#readySee', 'Cuddio');
+  // everything that can go wrong
+  await send('sam'); await says('#mcMsg', 'Gwiriwch y cyfeiriad. Dylai edrych fel enw@example.com.');
+  for (const [how, words] of [['down', 'Aeth hynny ddim drwodd. Rhowch gynnig arall arni ymhen munud.'], ['full', /^Mae llawer o e-byst yn mynd allan ar hyn o bryd\./]]) { w.resend = how; await send(); await says('#mcMsg', words); }
+  w.resend = 'up'; await context.setOffline(true); await page.route('**/week-mail', (r) => r.abort('internetdisconnected'));
+  await send(); await says('#mcMsg', 'Rydych chi all-lein. Rhowch gynnig arall arni pan fydd gennych chi signal.'); await page.unroute('**/week-mail'); await context.setOffline(false);
+  for (let i = 0; i < 3; i++) { await send(); await says('#mcH', 'Wedi’i anfon. Edrychwch yn eich mewnflwch.'); await page.click('#mcAgain'); }
+  await send(); await says('#mcMsg', /^Rydyn ni eisoes wedi anfon rhai i’r cyfeiriad hwnnw heddiw\./);
+  await page.evaluate(() => LL.setup({ goal: 'muscle', gym: [], run: [] })); await send('ela@example.com'); await says('#mcMsg', 'Does dim i’w anfon eto. Dewiswch ddiwrnodau i hyfforddi yn gyntaf.'); await says('#readySum', 'Dewiswch ddiwrnodau i hyfforddi o dan “Dewiswch eich nod a’ch diwrnodau”.');
+  // the questions behind each link, in the words the email uses
+  await page.goto(linkIn('Agor fy wythnos')); await says('#mnH', 'Pa wythnos ydych chi ei heisiau?'); await page.click('#mnGo'); await says('#readyH', 'Dyma eich wythnos');
+  await says('#mnH', 'Eisiau’r wythnos i ddod bob dydd Sul?'); await says('#mnGo', 'Ydw, e-bostiwch fi ar ddydd Sul'); await page.click('#mnGo'); await says('#mnH', 'Mae e-byst dydd Sul ymlaen');
+  const { key } = (await w.rows())[0]; await w.ask({ do: 'sunday', key, plan: PLAN, lang: 'cy', items: ITEMS });
+  await page.goto(linkIn('Agor fy wythnos')); await says('#mnH', 'Defnyddio’r wythnos hon ar ddydd Sul hefyd?'); await page.click('#mnGo'); await says('#toastMsg', 'Wedi’i wneud. Mae’r wythnos hon yn eich e-byst dydd Sul nawr.');
+  await page.goto(`/?src=sunday&week=${PLAN.replace('1010100.0101000', '1000100.0010000')}&mail=${key}&ask=easy`); await says('#toastMsg', 'Wedi newid i’r wythnos haws.');
+  await page.goto(linkIn('Ei ddileu nawr')); await says('#mnH', 'Stopio e-byst gan LectureLift?'); await page.click('#mnGo'); await says('#mnH', 'Wedi’i wneud. Dim mwy o e-byst.');
+  await page.goto(linkIn('Ydw, e-bostiwch fi ar ddydd Sul')); await page.click('#mnGo'); await page.waitForTimeout(100); if (await page.locator('#mnH').textContent() !== 'Mae e-byst dydd Sul ymlaen') await page.click('#mnGo');
+  await says('#mnMsg', 'Mae’r ddolen honno wedi dod i ben. Gofynnwch am eich wythnos drwy e-bost eto i gael un newydd.');
+  expect(missed).toEqual([]);
+});
+
 test('switched off, there is no email box anywhere and the one ask is a free account', async ({ page }) => {
   await device(page, false); await page.goto('/?src=ig'); await quickStart(page);
   await expect(page.locator('#readyAsk #saveCard')).toBeVisible(); await expect(page.locator('#mailCard')).toBeHidden(); await expect(page.locator('#mailOpen')).toBeHidden();

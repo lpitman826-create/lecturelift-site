@@ -33,7 +33,9 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   await page.click('#qsGo');
   await expect(sb).toBeHidden();
   expect(marked(await savedWeek(page))).toEqual(['1:3', '1:4', '1:5', '3:3', '3:4', '3:5']);   // 9:00 to 12:00 on Tue and Thu
-  await expect(page.locator('#toastMsg')).toHaveText('Your plan is ready. Tap a Gym or Run slot to see the session.');
+  await expect(page.locator('#readyH')).toHaveText('Your week is sorted');                          // v144: the finished week, instead of a note over the grid
+  await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 6 hours of lectures.');
+  await expect(page.locator('#toast')).toBeHidden();
   await expect(page.locator('.chip[data-mode="week"]')).toHaveAttribute('aria-pressed', 'true');   // v130: the result shows the whole week
   await expect(page.locator('#plan li').first()).toBeVisible();                                       // sessions were placed
   await page.reload();
@@ -41,13 +43,26 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   expect(errors).toEqual([]);
 });
 
-test('@quick Both marks mornings and afternoons, and Undo brings back the example week', async ({ page }) => {
+test('@quick Both marks mornings and afternoons, and a week marked by hand can be brought back', async ({ page }) => {
   await page.goto('/#planner');
   await page.click('#startBar [data-qsday="4"]');             // Fri, Both is already picked
   await page.click('#qsGo');
-  expect(marked(await savedWeek(page))).toEqual(['4:3', '4:4', '4:5', '4:7', '4:8', '4:9']);         // 12:00 stays free
+  const FRI = ['4:3', '4:4', '4:5', '4:7', '4:8', '4:9'];
+  expect(marked(await savedWeek(page))).toEqual(FRI);         // 12:00 stays free
+  // v144: going round again changes nothing they made themselves, so there is nothing to undo
+  await page.click('#readyDays');
+  await page.click('#startBar [data-qsday="1"]'); await page.click('#startBar [data-qsday="4"]');
+  await page.click('#qsGo');
+  expect(marked(await savedWeek(page))).toEqual(FRI.map((k) => '1' + k.slice(1)));
+  await expect(page.locator('#toast')).toBeHidden();
+  // once they have marked a slot by hand, it is their own week, and Undo gives it back
+  await page.click('button.c[data-d="2"][data-s="2"]');       // Wed 8:00
+  const own = await savedWeek(page); expect(marked(own)).toContain('2:2');
+  await page.click('#readyDays'); await page.click('#qsGo');
+  await expect(page.locator('#toastMsg')).toHaveText('That replaced the week you had here.');
+  expect(marked(await savedWeek(page))).not.toContain('2:2');
   await page.click('#toastBtn');
-  expect((await savedWeek(page))[0]).toEqual(EXAMPLE_MON);
+  expect(await savedWeek(page)).toEqual(own);
 });
 
 test('@quick a guest keeps their week when they open the site again in a new tab', async ({ page, context }) => {
@@ -83,9 +98,10 @@ test('@quick after signing out, the next visit goes back to the example week', a
 
 test('@quick lecturelift.co.uk/plan opens the planner and keeps the source tag', async ({ page }) => {
   await page.goto('/plan/?src=ig');
-  await page.waitForURL(/\/\?src=ig#planner$/);
+  await page.waitForURL(/\/\?src=ig$/);                       // v144: the top of the page, where the headline and the two questions fit on one screen
+  await expect(page.locator('#qsGo')).toBeInViewport();
   await page.goto('/plan/');
-  await page.waitForURL(/\/\?src=plan#planner$/);
+  await page.waitForURL(/\/\?src=plan$/);
   await expect(page.locator('#startBar')).toBeVisible();
   await expect(page.locator('#startBar')).toBeInViewport();
 });
@@ -111,21 +127,22 @@ test('quick start and its messages read in Welsh', async ({ page }) => {
     window.__cyMiss = (kind, key, view) => { window.__misses.push(view + ' | ' + kind + ' | ' + key); };
   });
   await page.goto('/#planner');
-  await expect(page.locator('#startBar')).toContainText('Dyma wythnos enghreifftiol');
+  await expect(page.locator('#startBar')).toContainText('Enghraifft');
   await page.click('#qsGo');
   await expect(page.locator('#qsMsg')).toHaveText('Dewiswch o leiaf un diwrnod.');
   await page.click('#startBar [data-qsday="2"]');
   await page.click('#qsGo');
-  await expect(page.locator('#toastMsg')).toHaveText('Mae’ch cynllun yn barod. Tapiwch slot Campfa neu Redeg i weld y sesiwn.');
-  await expect(page.locator('#keepTip')).toContainText('Crëwch gyfrif am ddim');
+  await expect(page.locator('#readyH')).toHaveText('Mae’ch wythnos yn barod');
+  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 6 awr o ddarlithoedd.');
   expect(await page.evaluate(() => window.__misses)).toEqual([]);
 });
 
-test('@quick v120 quick start lands on the plan, not the grid', async ({ page }) => {
+test('@quick v120 quick start lands on the finished week, not the grid', async ({ page }) => {
   await page.goto('/#planner');
   await page.click('#startBar [data-qsday="0"]');
   await page.click('#qsGo');
-  const head = page.locator('#summary');
-  await expect(head).toBeInViewport();
+  await expect(page.locator('#readyH')).toBeInViewport();     // v144: the week in colour, and what comes first
+  await expect(page.locator('#readyWeek')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#readyFirst')).toBeInViewport();
   await expect(page.locator('#plan li').first()).toBeVisible();
 });

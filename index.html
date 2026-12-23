@@ -24,7 +24,7 @@ try{
       /* signed out last time: keep the coach's club data (lecturelift-club...); the one-visit login key was already removed above */
       var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0 && k.indexOf('lecturelift-club')!==0){ ks.push(k); } }
       ks.forEach(function(k){ localStorage.removeItem(k); });
-      localStorage.removeItem('ll-forget-v1');
+      localStorage.removeItem('ll-forget-v1'); localStorage.removeItem('ll-mail-v1');   /* v144: and the key from that person's emails, so nobody else's week goes into them */
     }
   }
 }catch(e){}
@@ -2401,7 +2401,8 @@ label:has(> #remMins){flex-wrap:wrap}
 .qs-when{display:grid; grid-template-columns:1.12fr 1.2fr .8fr; gap:.35rem}
 .qs-when .chip{justify-content:center; min-width:0; min-height:44px; padding:0 .3rem; text-align:center; border-radius:.7rem}
 html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
-html[data-ts="xl"] .startbar .dayrow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.startbar .dayrow,html[data-ts="xl"] .startbar .dayrow{display:grid; grid-auto-flow:row; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; width:100%}
+.startbar .dayrow .chip{justify-content:center; min-width:0; min-height:44px; padding:0; border-radius:.7rem}
 .startbar{margin:0 0 1.3rem; padding:0 0 1.1rem; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none}
 .startbar .qs-card{background:var(--bg); box-shadow:none}
 .startbar .qs-exs{margin:.1rem 0 .8rem}
@@ -2430,6 +2431,7 @@ html[data-ts="xl"] .startbar .dayrow{grid-template-columns:repeat(5,minmax(0,1fr
   .first .hero :is(.trust,.heroart){display:none}
   .first .hero h1{margin:0 0 .4rem; font-size:clamp(1.75rem,9.2vw,2.25rem); line-height:1.05; letter-spacing:-.04em}
   .first .hero h1 .hl{display:block}
+  .first:lang(cy) .hero h1{font-size:min(7.2vw,2.25rem)}   /* the Welsh question is longer: this keeps it on one line */
   .first .hero .lede{margin:0 0 .7rem; font-size:1.0313rem; line-height:1.36}
   .made:not(.signedin) .hero{padding-top:.75rem}
   .made:not(.signedin) .hero-l{display:none}
@@ -2918,7 +2920,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
           <p id="mcTxt">Get it by email, with a calendar file and a link that opens on any phone or laptop. No password.</p>
           <p class="mc-msg" id="mcMsg" role="status"></p>
           <div class="mc-row" id="mcRow"><label class="vh" for="mcIn">Your email</label><input class="txt" type="email" id="mcIn" placeholder="Your email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="254" aria-describedby="mcMsg" data-notr><button type="submit" class="btn" id="mcGo">Email it to me</button></div>
-          <p class="mc-sm" id="mcSm">We send one email and never share your address. <a href="#privacy">Privacy</a></p>
+          <p class="mc-sm" id="mcSm">We send one email and don’t add you to a list. <a href="#privacy">Privacy</a></p>
           <button type="button" class="linkbtn" id="mcAgain" hidden>Use a different address</button>
         </form>
         <div class="savecard pub" id="saveCard" hidden>
@@ -3217,7 +3219,8 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       <h2>The short version</h2>
       <ul>
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
-        <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
+        <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them<span class="mail-only">, unless you ask for your week by email</span>.</li>
+        <li class="mail-only">If you ask for your week by email, we use your email address to send it, then delete the address after 30 days. With Sunday emails on, we keep it, and a copy of your week, until you stop them.</li>
         <li>Your invite code, and the code of the friend who invited you if you came from an invite link, are kept on this device only. They are used to give out free months of Plus. Delete your data here to remove them.</li>
         <li>Your text size, language and light or dark choices are kept on this device only. Delete your data here to remove them.</li>
         <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
@@ -3232,7 +3235,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     </div>
 
     <h2>Who is responsible</h2>
-    <p>LectureLift is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>2 Heol y Feol, CF38 2EQ, United Kingdom</span>. <span class="localonly">For the early list, </span><span class="cloudonly">For your account and the early list, </span>Lewis James Pitman is the person responsible for your information (the “controller” under UK data protection law). You can contact him at <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
+    <p>LectureLift is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>2 Heol y Feol, CF38 2EQ, United Kingdom</span>. <span class="localonly">For the early list, </span><span class="cloudonly">For your account, our emails and the early list, </span>Lewis James Pitman is the person responsible for your information (the “controller” under UK data protection law). You can contact him at <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
 
     <h2>What is stored, and where</h2>
     <h3><span class="localonly">On your device only</span><span class="cloudonly">On your device</span></h3>
@@ -3245,13 +3248,21 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       <li>your body weight, if you choose to log it (kept on this device only);</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
       <li>small settings, such as whether you closed the “How it works” guide;</li>
+      <li class="mail-only">if you open your week from one of our emails, a private code from that email, so changes you make can go into your Sunday emails;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
     <p class="localonly">This information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings the next time it is opened, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
-    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings from this device, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
+    <p class="cloudonly">If you don’t have an account, this information is not sent to us or to anyone else<span class="mail-only">, unless you ask for your week by email (see below)</span>. It stays on the device and browser you used until you choose “Delete my data” below or clear your browser data. If you do have an account, it is also saved to your account (see below). Opening the coach or player view in Club mode lasts for one visit and ends when you close the tab. If you sign out, the site clears your plan and settings from this device, but keeps the squad, busy times, sessions, matches and message you typed into Club mode until you tap “Clear club data on this phone” in the coach view. If you use a shared or public device, sign out and delete your data when you finish.</p>
     <div class="tt-only" id="privTt">
       <h3>If you link your uni timetable</h3>
       <p>A web page isn’t allowed to read a calendar on another site. So each time your timetable is checked, your device sends the link to a small service we run with <strong>Supabase</strong>. It opens the link, takes out everything except the times (no titles, rooms or names), sends the times back to your device and keeps nothing. This happens once a day at most, when you open LectureLift, or when you tap “Check now”. To stop it, tap “Remove the link” above your week, sign out, or delete your data below.</p>
+    </div>
+    <div class="mail-only" id="privMail">
+      <h3>If you ask for your week by email</h3>
+      <p>You don’t need an account for this. We use your <strong>email address</strong> to send what you asked for: your week, a calendar file and a link that opens your week in any browser. We don’t keep a copy of that week. We keep your address for 30 days after the last email, so that nobody can fill an inbox with them, and then delete it.</p>
+      <p>If you also say yes to Sunday emails, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language and the last day you opened or changed your week. We use these only to send your week ahead every Sunday. If you don’t open your week for 8 weeks, the emails stop and we delete all of it.</p>
+      <p>We rely on your consent, which you give by asking for the emails. You can withdraw it at any time: every email has a link that stops them and deletes your address and the copy of your week from our database straight away. We don’t send adverts, and asking for your week doesn’t put you on any marketing list.</p>
+      <p>The link in an email has your week in it, so anyone you forward the email to can see your week and change or stop your Sunday emails. To prevent misuse, our service counts how many requests come from the same internet connection over 10 minutes. It doesn’t store that.</p>
     </div>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
@@ -3282,7 +3293,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <h2>Cookies and tracking</h2>
     <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
-    <p id="privCounts">We also count a few anonymous actions, such as building a first plan, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
+    <p id="privCounts">We also count a few anonymous actions, such as picking your lecture days, building a first plan, <span class="mail-only">asking for it by email, </span>sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
     <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It stores nothing on your device, so it can’t tell if you have been here before. It doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
     <p id="privHeycatch2">Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
@@ -3293,7 +3304,8 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <ul>
       <li class="cloudonly"><strong>Supabase</strong>, our database and login provider, if you create an account. It stores your account details and plan for us.</li>
       <li class="tt-only"><strong>Supabase</strong> also runs the service that opens your timetable link, if you add one, as described above.</li>
-      <li class="cloudonly"><strong>Resend</strong>, our email service, if you create an account or buy Plus. It delivers the emails we send you about your account and your plan, so it sees your email address and those emails.</li>
+      <li class="cloudonly"><strong>Resend</strong>, our email service, if you create an account<span class="mail-only">, ask for your week by email</span> or buy Plus. It delivers the emails we send you, so it sees your email address and those emails. It is based in the United States, has signed up to the UK-US data bridge, and deletes its copies after 30 days.</li>
+      <li class="mail-only"><strong>Supabase</strong> also keeps your email address if you ask for your week by email and, for Sunday emails, the copy of your week.</li>
       <li class="plusonly"><strong>Stripe</strong>, if you buy Plus. Stripe takes your payment and tells us whether it went through.</li>
       <li><strong>Instagram (Meta)</strong>, only if you follow our link to Instagram.</li>
       <li><strong>Google</strong>, for the early-list form, and only if you open it. If you tap “Add to Google Calendar”, the session details you choose are passed to Google Calendar.</li>
@@ -3311,7 +3323,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <p>If you are unhappy with how we handle your information, email <a href="mailto:hello@lecturelift.co.uk?subject=Data%20complaint">hello@lecturelift.co.uk</a> with “Data complaint” in the subject and tell us what happened. We will confirm we have it within 30 days, look into it without delay and tell you the outcome. You can also complain to the Information Commissioner’s Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a> or on 0303 123 1113.</p>
 
     <h2>Age</h2>
-    <p>LectureLift is made for university students and is intended for people aged 16 and over. Please don’t <span class="cloudonly">create an account or </span>use the early-list form if you are under 16.</p>
+    <p>LectureLift is made for university students and is intended for people aged 16 and over. Please don’t <span class="cloudonly">create an account<span class="mail-only">, ask for your week by email</span> or </span>use the early-list form if you are under 16.</p>
 
     <h2>Security</h2>
     <p>We keep what we receive to the minimum and treat it with care.<span class="cloudonly"> Connections to our database and login service are encrypted, and passwords are stored in scrambled form, so we never see them.</span> Information stored on your device is only as private as the device itself, so use a screen lock and sign out on shared devices.</p>
@@ -3324,6 +3336,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       <h2>Delete my data on this device</h2>
       <p class="localonly">This removes your timetable, plan, progress, saved weeks, profile and settings from this browser. It cannot be undone. It does not affect anything you sent through the early-list form.</p>
       <p class="cloudonly">This removes your timetable, plan, progress, saved weeks, profile and settings from this browser, and logs you out on this device. If you have an account, your account and the plan saved with it are not deleted, so if you log in again your plan comes back. To delete those too, log in and use “Delete my account” in Settings. It does not affect anything you sent through the early-list form.</p>
+      <p class="mail-only">It also doesn’t stop emails you asked for. To stop those, use the link at the bottom of any of them.</p>
       <div class="actions">
         <button type="button" class="btn ghost" id="delAsk">Delete my data</button>
         <button type="button" class="btn" id="delYes" hidden>Yes, delete everything</button>
@@ -3973,6 +3986,9 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
   <div class="inst">
     <p class="wndate">23 December 2026</p>
     <ul class="wnlist">
+      <li><strong>Your week in under a minute</strong><span>Tap the days you have lectures and watch your sessions fit around them. Your plan now comes back as one week in colour, with your first session underneath.</span></li>
+      <li><strong>Sessions that follow your lectures</strong><span>New plans put each session straight after a morning of lectures, before an afternoon, or in a long gap. For a plan you already have, choose “Around my lectures” as your preferred time.</span></li>
+      <li class="mail-only"><strong>Email yourself your week</strong><span>Get your plan, a calendar file and a link that opens it on any phone or laptop. You don’t need an account. Say yes to Sunday emails and your week ahead comes to you.</span></li>
       <li><strong>Link your timetable</strong><span>Paste the link to your uni timetable and your lectures go in. LectureLift checks it each day you open your plan, so when your timetable changes, your lectures change too.</span></li>
       <li><strong>Monthly, yearly and Club plans are back</strong><span>Each one has a simple cancel page, and we email you your plan in writing and a reminder before payments.</span></li>
     </ul>
@@ -4258,12 +4274,12 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <details>
       <summary>Do I need an account?</summary>
       <p class="localonly">No. The planner, programmes and tips work without signing up. You can also create a profile for your own space, saved on this device. Accounts that follow you between devices are coming later, and the early list gets them first.</p>
-      <p class="cloudonly">No. The planner and tips work without signing up. Plus features, like ready-made programmes, need an account. A free account is optional: it saves your plan and progress so you can log in on any phone or laptop and find your week there.</p>
+      <p class="cloudonly">No. The planner and tips work without signing up<span class="mail-only">, and you can email yourself your week</span>. Plus features, like ready-made programmes, need an account. A free account is optional: it saves your plan and progress so you can log in on any phone or laptop and find your week there.</p>
     </details>
     <details>
       <summary>Where is my week saved?</summary>
       <p class="localonly">Only in your own browser, on the device you’re using. Nothing is sent to us, so a different phone or browser starts fresh. Your plan stays there between visits until you clear it or clear your browser data. To move your plan to another device, make a backup code in Settings and paste it into the other one.</p>
-      <p class="cloudonly">Without an account, only in your own browser, on the device you’re using, and nothing is sent to us. It stays there between visits until you clear it or clear your browser data, and a different phone or browser starts fresh. With a free account, your plan is also saved to your account (stored with our database provider, Supabase), so it follows you when you log in on any device. You can also make a backup code in Settings.</p>
+      <p class="cloudonly">Without an account, only in your own browser, on the device you’re using, and nothing is sent to us<span class="mail-only"> unless you ask for your week by email</span>. It stays there between visits until you clear it or clear your browser data, and a different phone or browser starts fresh. With a free account, your plan is also saved to your account (stored with our database provider, Supabase), so it follows you when you log in on any device. You can also make a backup code in Settings.</p>
     </details>
     <details class="cloudonly">
       <summary>I forgot my password. What do I do?</summary>
@@ -4314,11 +4330,13 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       <summary>How do I move my plan to a new phone?</summary>
       <p class="localonly">Open <a href="#settings">Settings</a>, tap <strong>Make a backup code</strong>, and copy it. On the new device, paste it into the restore box on the same page. Your plan, saved weeks and progress come across. Accounts that do this automatically are coming later.</p>
       <p class="cloudonly">If you have an account, log in on the new phone and your plan, saved weeks and progress are there. If you don’t, open <a href="#settings">Settings</a>, tap <strong>Make a backup code</strong>, and copy it. On the new device, paste it into the restore box on the same page.</p>
+      <p class="mail-only">If you only need your week, tap <strong>Email my week</strong> under your plan, then open the link in the email on the new phone.</p>
     </details>
     <details>
       <summary>Can I delete my data?</summary>
       <p class="localonly">Yes, any time. Everything is stored on your own device, so the delete button on the <a href="#privacy">Privacy page</a> removes it, as does clearing your browser data. If you joined the early list or emailed me and want that removed, email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
       <p class="cloudonly">Yes, any time. Without an account, everything is stored on your own device, so the delete button on the <a href="#privacy">Privacy page</a> removes it, as does clearing your browser data. If you have an account, log in and use <strong>Delete my account</strong> in Settings to delete your login and the plan saved with it. If you joined the early list or emailed me and want that removed, email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
+      <p class="mail-only">If you asked for your week by email, the link at the bottom of any of those emails deletes your address.</p>
     </details>
     <details>
       <summary>Does LectureLift use cookies, ads or tracking?</summary>
@@ -6597,7 +6615,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       function away(){ note.hidden=true; }
       function press(b,then){ busy=true; el('mnGo').setAttribute('aria-busy','true'); el('mnMsg').textContent=''; post(b).then(then,function(why){ el('mnMsg').textContent=WHY[why]; }).then(function(){ busy=false; el('mnGo').removeAttribute('aria-busy'); }); }
       function askSunday(focus){
-        ask({focus:focus, h:'Want the week ahead every Sunday?', t:'One email on Sunday evening with your next week in it, so it’s easy to pick up again after a missed session. Stop any time with one tap.',
+        ask({focus:focus, h:'Want the week ahead every Sunday?', t:'One email on Sunday evening with your next week in it, so it’s easy to pick up again after a missed session. You can stop them any time.',
           go:['Yes, email me on Sundays',function(){
             var b=weekNow({do:'sunday',key:kept.key}); if(busy) return;
             if(!b.plan || !b.items.length){ el('mnMsg').textContent=WHY.plan; return; }
