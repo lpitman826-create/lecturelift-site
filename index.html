@@ -2048,7 +2048,7 @@ body:has(#toast:not([hidden])) .llt{bottom:calc(5.8rem + var(--bot))}   /* v109:
   :focus-visible{outline:3px solid Highlight; outline-offset:2px}
   button,.cta,a.cta,.chip,.plusbar a,.authlinks a,input,select,textarea{border:1px solid ButtonText!important; forced-color-adjust:auto}
   button.c{border:1px solid ButtonText!important}
-  .chip[aria-pressed=true],.chip.on,button.c.on,button.c[aria-pressed=true],header nav a[aria-current=page],.authlinks a[aria-current=page]{background:Highlight!important; color:HighlightText!important}
+  .chip[aria-pressed=true],.chip.on,button.c.on,button.c[aria-pressed=true],header nav a[aria-current=page],.authlinks a[aria-current=page]{forced-color-adjust:none; background:Highlight!important; color:HighlightText!important}
   header nav a[aria-current=page]{text-decoration:underline}
   .brand::before{background:CanvasText!important; box-shadow:none}
   header::before{background:Canvas!important; -webkit-backdrop-filter:none; backdrop-filter:none}
@@ -2401,6 +2401,7 @@ label:has(> #remMins){flex-wrap:wrap}
 .qs-when{display:grid; grid-template-columns:1.12fr 1.2fr .8fr; gap:.35rem}
 .qs-when .chip{justify-content:center; min-width:0; min-height:44px; padding:0 .3rem; text-align:center; border-radius:.7rem}
 html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
+html[data-ts="xl"] .startbar .dayrow{grid-template-columns:repeat(5,minmax(0,1fr))}
 .startbar{margin:0 0 1.3rem; padding:0 0 1.1rem; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none}
 .startbar .qs-card{background:var(--bg); box-shadow:none}
 .startbar .qs-exs{margin:.1rem 0 .8rem}
@@ -2486,6 +2487,11 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailcard .mc-sm{margin:.6rem 0 0; font-size:.875rem; color:var(--muted)}
 html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
 @media (max-width:21.5rem){.mc-row{grid-template-columns:1fr}}
+@media (forced-colors:active){
+  .qs-cells .dr-b:not(.dr-f),.qs-key span::before{forced-color-adjust:none}
+  .rd-next,.mailcard,.mailnote{border:1px solid CanvasText}
+}
+@media print{.ready,.startbar,.mailcard,.mailnote{display:none!important}}
 
 /* ---------- Continue with Google: Google's own colours and G, whatever the club colours are ---------- */
 .gsi,.gsi-no,.g-only{display:none}

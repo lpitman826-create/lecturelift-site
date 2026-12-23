@@ -1,10 +1,10 @@
 // v144: "Email my week". Someone with no account sends themselves the plan they just made, and can ask for the week ahead on Sundays.
 // Runs the real function (supabase/functions/week-mail) and the real database script (tools/supabase-v144.sql) in a pretend world: see week-mail.js.
+// The page's side of it is in v144-inbox.spec.js.
 const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('fs');
 const { join } = require('path');
 const { world, pack, SITE, FN } = require('./week-mail');
-const { watchErrors, noSidewaysScroll, mockAccounts, samsWeek } = require('./helpers');
 
 // Lectures Mon, Wed and Thu mornings, and where the planner puts the sessions.
 const PLAN = pack({ lectures: { 0: [9, 10, 11], 2: [9, 10, 11], 3: [9, 10, 11] } });
@@ -17,8 +17,9 @@ test.beforeAll(async () => { w = await world(); });
 test.beforeEach(async () => { await w.reset(); });
 test.afterAll(async () => { await w.close(); });
 
+test.skip(({ colorScheme }) => colorScheme === 'dark', 'no pages here, so once is enough');
+
 test.describe('the function', () => {
-  test.skip(({ colorScheme }) => colorScheme === 'dark', 'no pages here, so once is enough');
   const keyOf = async (to = 'sam@example.com') => (await w.rows(`select key from public.week_mail where email = '${to}'`))[0].key;
   // Sam, with Sunday emails on.
   const subscribe = async (to = 'sam@example.com', o = {}) => { await w.ask(week({ to })); const key = await keyOf(to); expect((await w.ask(week({ do: 'sunday', key, ...o }))).ok).toBe(true); w.mails.length = 0; return key; };

@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { nothingLeaves } = require('./helpers');
 const mod = () => import(pathToFileURL(path.join(__dirname, '../../tools/build-blog.mjs')).href);
 
 const ART = {
@@ -45,8 +46,10 @@ test('@quick blog index lists every article with date and read time; empty state
 test('@quick a generated blog page renders and loads nothing from Soro', async ({ page }) => {
   const m = await mod();
   const html = m.renderPost(ART, await m.cleanHtml(ART.content_html));
+  const sent = await nothingLeaves(page);
   await page.route('https://lecturelift.co.uk/**', r => r.fulfill({ contentType: 'text/html', body: html }));
   await page.goto('https://lecturelift.co.uk/blog/x/');
   await expect(page.locator('h1')).toHaveText('Fit the gym around lectures');
   await expect(page.locator('article h2').first()).toHaveText('Key takeaways');
+  expect(sent).toEqual([]);                                    // v144: a browser driven by a program isn't a visitor
 });
