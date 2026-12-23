@@ -63,13 +63,17 @@ test('visits to the pages are counted once, with no ids, and the source follows 
   await page.addInitScript(() => { window.LL_TRACK_TEST = true; });
   await page.route('**/rest/v1/rpc/track_event', (r) => { calls.push(JSON.parse(r.request().postData())); r.fulfill({ status: 204, body: '' }); });
   await page.goto('/captain/');
-  await page.waitForTimeout(200); await page.reload(); await page.waitForTimeout(200);
+  await page.keyboard.press('Shift');   // v145: a visit counts once someone does something
+  await page.waitForTimeout(200); await page.reload(); await page.keyboard.press('Shift'); await page.waitForTimeout(200);
   expect(calls).toEqual([{ p_event: 'visit', p_src: 'captain-page' }]);
   await page.click('text=Open club mode');
+  await page.waitForURL(/#club$/);
+  await page.keyboard.press('Shift');
   await expect.poll(() => calls.slice(1)).toEqual([{ p_event: 'visit', p_src: 'captain' }]);
   // a tagged link keeps its own tag
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('/club/?src=wa');
+  await page.keyboard.press('Shift');
   await expect.poll(() => calls.length).toBe(3);
   expect(await page.evaluate(() => sessionStorage.getItem('ll-src-v1'))).toBe('wa');
 });

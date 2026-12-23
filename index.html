@@ -51,7 +51,11 @@ try{
   /* once per device (plan_built): remembered locally so a returning visitor is not counted twice. quiet: only remember it (a plan opened from an email was counted where it was made) */
   window.LLTrackOnce=function(ev,quiet){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); if(d[ev]) return; d[ev]=1; localStorage.setItem(DK,JSON.stringify(d)); }catch(e){} if(!quiet) send(ev); };
   function v(){ try{ if(!sessionStorage.getItem('ll-visit-sent')){ sessionStorage.setItem('ll-visit-sent','1'); send('visit'); } }catch(e){} }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',v); else v();
+  /* v145: a visit counts only once a person touches, clicks, scrolls or types. Programs that just open a link (such as link checks) never do.
+     Real input only: the page scrolling itself does not count. */
+  var IN=['pointerdown','touchstart','wheel','keydown'];
+  function first(e){ if(!e.isTrusted) return; IN.forEach(function(t){ removeEventListener(t,first,true); }); v(); }
+  IN.forEach(function(t){ addEventListener(t,first,{capture:true,passive:true}); });
 })();
 </script>
 <script id="llCloudHead">
