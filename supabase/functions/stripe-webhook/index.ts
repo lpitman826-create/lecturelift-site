@@ -7,7 +7,7 @@ import { buttonWords, due, ended, periodEnd, planOf, remind, renewed, single, uk
 const SB = Deno.env.get("SUPABASE_URL")!, SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const STRIPE = Deno.env.get("STRIPE_SECRET_KEY")!, WH = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
 const RESEND = Deno.env.get("RESEND_API_KEY") || "";
-const ADDRESS = "CF38 2EQ, United Kingdom"; // shown in the emails; the same as business.address in index.html (tests/specs/v140-emails.spec.js compares them)
+const ADDRESS = "2 Heol y Feol, CF38 2EQ, United Kingdom"; // shown in the emails; the same as business.address in index.html (tests/specs/v140-emails.spec.js compares them)
 const ME = "hello@lecturelift.co.uk";
 const TERM_DAYS = 84; // term pass = 12 weeks
 // Once the LIVE secret key is in place, test-mode events (for example from the old test payment links) are ignored,

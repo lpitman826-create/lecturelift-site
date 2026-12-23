@@ -43,18 +43,18 @@ test('before paying, one box shows the price, how to cancel, reminders and the 1
   const errors = watchErrors(page);
   await sale(page, 'on'); await signedIn(page); await page.goto('/#checkout');
   const box = page.locator('#coSummary'), main = `${N.MAIN[1]} to ${N.MAIN[0]} days before`, early = `${N.EARLY[1]} to ${N.EARLY[0]} days before each yearly payment`;
-  const always = ['How to cancel', 'lecturelift.co.uk/cancel', N.HELLO, 'with no notice', `Cancel within ${N.REFUND_DAYS} days of starting and you get all of your money back`, `at least ${N.PRICE_NOTICE} days before`];
+  const always = ['How to cancel', 'lecturelift.co.uk/cancel', N.HELLO, 'with no notice', 'all of your money back', `at least ${N.PRICE_NOTICE} days before`];
   for (const [chip, plan, pence, facts] of [
     ['#coMonthly', 'monthly', 299, ['£2.99 today, then £2.99 every month until you cancel', '£2.99, for one month', main, 'about every six months']],
-    ['#coYearly', 'yearly', 1999, ['£19.99 today, then £19.99 every year until you cancel', 'about £1.67 a month', '£19.99, for one year', early, `again ${main}`, `the same ${N.REFUND_DAYS} days again each time it renews`]],
+    ['#coYearly', 'yearly', 1999, ['Free for 14 days, then £19.99 every year until you cancel', 'Nothing if you cancel during the 14 free days', 'about £1.67 a month', '£19.99, for one year', early, `again ${main}`, `the same ${N.REFUND_DAYS} days again each time it renews`]],
   ]) {
     await page.click(chip);
     for (const t of [...always, ...facts]) await expect(box).toContainText(t);
     // nothing in the box needs a tap to be read, and the box comes before the button
     expect(await box.evaluate((e) => [...e.children].every((x) => x.getClientRects().length > 0) && !!(e.compareDocumentPosition(document.getElementById('coPay')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     // the words on Stripe's own page say the same
-    const stripe = N.buttonWords(plan, pence);
-    for (const t of [facts[0].split(' until')[0], `${N.PRICE_NOTICE} days before`, 'lecturelift.co.uk/cancel', N.HELLO, main, ...(plan === 'yearly' ? [early] : [])]) expect(stripe).toContain(t);
+    const stripe = N.buttonWords(plan, pence, plan === 'yearly' ? 14 : 0);
+    for (const t of [plan === 'yearly' ? 'nothing for 14 days, then £19.99 every year' : facts[0].split(' until')[0], `${N.PRICE_NOTICE} days before`, 'lecturelift.co.uk/cancel', N.HELLO, main, ...(plan === 'yearly' ? [early] : [])]) expect(stripe).toContain(t);
     await expect(page.locator('#coAgreeSub')).toContainText('it renews, and I keep paying, until I cancel');
     await noSidewaysScroll(page);
   }

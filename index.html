@@ -69,10 +69,10 @@ try{
    plus.endsOn    'YYYY-MM-DD'. While plus.mode is 'preview', shows "Free Plus ends on <date>" to testers. Leave '' for no notice.
    GO LIVE = (1) swap the test links + portal for the LIVE ones, (2) set plus.mode to 'supabase', (3) clear endsOn. See payments/go-live-switch.md. */
 window.LL_CONFIG = window.LL_CONFIG || {
-  business: { address: 'CF38 2EQ, United Kingdom' },
+  business: { address: '2 Heol y Feol, CF38 2EQ, United Kingdom' },
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
   timetable: { link: true },
-  plus: { mode: 'supabase', subs: 'off', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
+  plus: { mode: 'supabase', subs: 'on', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
 };
@@ -3070,7 +3070,7 @@ label:has(> #remMins){flex-wrap:wrap}
     </div>
 
     <h2>Who is responsible</h2>
-    <p>LectureLift is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>CF38 2EQ, United Kingdom</span>. <span class="localonly">For the early list, </span><span class="cloudonly">For your account and the early list, </span>Lewis James Pitman is the person responsible for your information (the “controller” under UK data protection law). You can contact him at <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
+    <p>LectureLift is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>2 Heol y Feol, CF38 2EQ, United Kingdom</span>. <span class="localonly">For the early list, </span><span class="cloudonly">For your account and the early list, </span>Lewis James Pitman is the person responsible for your information (the “controller” under UK data protection law). You can contact him at <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>.</p>
 
     <h2>What is stored, and where</h2>
     <h3><span class="localonly">On your device only</span><span class="cloudonly">On your device</span></h3>
@@ -3176,12 +3176,12 @@ label:has(> #remMins){flex-wrap:wrap}
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Terms of use</h2>
-    <p class="lede">Last updated 22 December 2026. Please read these before using LectureLift.</p>
+    <p class="lede">Last updated 23 December 2026. Please read these before using LectureLift.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
     <h2>About LectureLift</h2>
-    <p>LectureLift is a planner that fits gym sessions and runs around a student’s lecture timetable. It is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>CF38 2EQ, United Kingdom</span>. By using the site you agree to these terms. If you don’t agree, please don’t use it.</p>
+    <p>LectureLift is a planner that fits gym sessions and runs around a student’s lecture timetable. It is run by Lewis James Pitman, a uni student based in Cardiff. Our address is <span class="bizaddr" data-notr>2 Heol y Feol, CF38 2EQ, United Kingdom</span>. By using the site you agree to these terms. If you don’t agree, please don’t use it.</p>
 
     <h2>Using the site</h2>
     <ul>
@@ -3199,11 +3199,11 @@ label:has(> #remMins){flex-wrap:wrap}
 
     <h2>Cancellation and refunds</h2>
     <p id="termsRefIntro">Plus payments are not open yet. This is how cancelling and refunds will work when they open.</p>
-    <p><strong>Plans that renew.</strong> Monthly Plus, yearly Plus and the Club plan carry on, and you carry on paying, until you cancel. You pay when you sign up, and then the same amount every month, or every year with yearly Plus. There is no free trial. The least you can pay is one payment, because you can stop at any time after that. Stripe emails you a receipt each time.</p>
+    <p><strong>Plans that renew.</strong> Monthly Plus, yearly Plus and the Club plan carry on, and you carry on paying, until you cancel. With monthly Plus and the Club plan you pay when you sign up, and then the same amount every month. Yearly Plus starts with a 14-day free trial: you pay nothing for 14 days, then £19.99 when the trial ends and every year after that. If you cancel during the trial you pay nothing. Otherwise the least you can pay is one payment, because you can stop at any time after that. Stripe emails you a receipt each time.</p>
     <p><strong>How to cancel.</strong> Go to <a href="#cancel">lecturelift.co.uk/cancel</a>, or open Settings and tap “Manage or cancel”. You can also email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>. You can do it at any time, and you don’t need to give notice or a reason. If you cancel before the day a payment is due, you won’t be charged again. We email you within 24 hours to confirm it. You keep Plus until the end of the time you have paid for, then your account goes back to the free version. Your plans and saved weeks stay.</p>
     <p class="subsonly"><strong>Reminders.</strong> We email you before a payment, so you have time to cancel. With monthly Plus and the Club plan, that is 7 to 10 days before a payment, about every six months. With yearly Plus, it is 25 to 30 days before each yearly payment, and again 7 to 10 days before it.</p>
     <p id="termsFounding" hidden><strong>Founding member price.</strong> Some early members subscribe at a lower founding member price. If you do, you keep that price for as long as your subscription continues without a break, and we will not raise it during that time. If you cancel and come back later, the price on offer at that time applies. We can close the founding offer to new members at any time.</p>
-    <p><strong>14 days to change your mind.</strong> You can cancel and get all of your money back within 14 days of starting a plan. With yearly Plus you get the same 14 days again each time it renews, and we email you that day to tell you. Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> and say you want your money back, from the email address on your account if you can. You don’t have to give a reason. Plus then stops, and we pay you back within 14 days to the card you paid with. We don’t take anything off, even if you have used it.</p>
+    <p><strong>14 days to change your mind.</strong> You can cancel and get all of your money back within 14 days of starting a plan. With yearly Plus you get the same 14 days again from your first payment after the free trial and each time it renews, and we email you that day to tell you. Email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a> and say you want your money back, from the email address on your account if you can. You don’t have to give a reason. Plus then stops, and we pay you back within 14 days to the card you paid with. We don’t take anything off, even if you have used it.</p>
     <p><strong>After the 14 days.</strong> We do not refund part-used months or years, but you can still cancel so you are not charged again. If something went wrong, such as a double charge or Plus not switching on after you paid, email us and we will put it right.</p>
     <p><strong>Price changes.</strong> If the price of your plan is going to change, we email you at least 30 days before you pay the new price, so you can cancel first.</p>
     <p><strong>Term pass.</strong> A term pass is one payment of £7.99 that gives you Plus for 12 weeks. It has no free trial, does not renew and there is nothing to cancel. When the 12 weeks end you go back to the free version, and your plans and saved weeks stay. You can ask for a full refund within 14 days of paying.</p>
@@ -3659,7 +3659,7 @@ label:has(> #remMins){flex-wrap:wrap}
           <dt>What you need</dt>
           <dd>A free LectureLift account, the internet, and an up-to-date browser on a phone, tablet or computer.</dd>
           <dt>Who you are buying from</dt>
-          <dd>Lewis James Pitman, trading as LectureLift. Address: <span class="bizaddr" data-notr>CF38 2EQ, United Kingdom</span></dd>
+          <dd>Lewis James Pitman, trading as LectureLift. Address: <span class="bizaddr" data-notr>2 Heol y Feol, CF38 2EQ, United Kingdom</span></dd>
           <dt>If something goes wrong</dt>
           <dd>Email us and we reply within 5 working days. By law, what you buy must be as described, fit for purpose, of satisfactory quality, and provided with reasonable care and skill (Consumer Rights Act 2015). If it isn’t, you can ask us to put it right. There is more in the <a href="#terms">Terms</a>.</dd>
         </dl>
@@ -3812,6 +3812,7 @@ label:has(> #remMins){flex-wrap:wrap}
     <p class="wndate">23 December 2026</p>
     <ul class="wnlist">
       <li><strong>Link your timetable</strong><span>Paste the link to your uni timetable and your lectures go in. LectureLift checks it each day you open your plan, so when your timetable changes, your lectures change too.</span></li>
+      <li><strong>Monthly, yearly and Club plans are back</strong><span>Each one has a simple cancel page, and we email you your plan in writing and a reminder before payments.</span></li>
     </ul>
     <p class="wndate">22 December 2026</p>
     <ul class="wnlist">
@@ -4124,7 +4125,7 @@ label:has(> #remMins){flex-wrap:wrap}
     </details>
     <details>
       <summary>Can I cancel Plus or get a refund?</summary>
-      <p class="subsonly">Yes, at any time. Go to <a href="#cancel">Cancel your plan</a>, and you keep Plus until the end of what you have paid for. You can also get all of your money back within 14 days of starting, and with yearly Plus within 14 days of each renewal. The details are in the <a href="#terms">Terms</a>.</p>
+      <p class="subsonly">Yes, at any time. Go to <a href="#cancel">Cancel your plan</a>, and you keep Plus until the end of what you have paid for. You can also get all of your money back within 14 days of starting, and with yearly Plus within 14 days of each renewal. Yearly Plus also starts with a 14-day free trial. The details are in the <a href="#terms">Terms</a>.</p>
       <p class="pausedonly">There is nothing to cancel. The term pass is one payment, and it ends by itself after 12 weeks. If you change your mind, you can ask for a full refund within 14 days of paying. The details are in the <a href="#terms">Terms</a>.</p>
     </details>
     <details>
@@ -4234,7 +4235,7 @@ label:has(> #remMins){flex-wrap:wrap}
       <fieldset class="prs">
         <legend class="vh">Price</legend>
         <label class="pr"><input type="radio" name="pitchPlan" value="term" checked><span><strong>Term pass, 12 weeks</strong><small>One payment, never renews</small></span><b>£7.99</b></label>
-        <label class="pr subsonly"><input type="radio" name="pitchPlan" value="yearly"><span><strong>Yearly</strong><small>Renews each year, about £1.67 a month</small></span><b id="pitchYr">£19.99</b></label>
+        <label class="pr subsonly"><input type="radio" name="pitchPlan" value="yearly"><span><strong>Yearly</strong><small>14 days free, then renews each year</small></span><b id="pitchYr">£19.99</b></label>
         <label class="pr subsonly"><input type="radio" name="pitchPlan" value="monthly"><span><strong>Monthly</strong><small>Renews each month</small></span><b id="pitchMo">£2.99</b></label>
       </fieldset>
       <a class="btn" href="#checkout" data-pitch>Get the term pass</a>
@@ -4778,7 +4779,7 @@ label:has(> #remMins){flex-wrap:wrap}
       <p class="price subsonly">£2.99 <small>per month</small></p>
       <p class="price pausedonly">£7.99 <small>for 12 weeks</small></p>
       <p class="price-alt pausedonly">One payment, about 67p a week. It ends by itself, so there’s nothing to cancel.</p>
-      <p class="price-alt subsonly">or <strong>£19.99 a year</strong>, about £1.67 a month</p>
+      <p class="price-alt subsonly">or <strong>£19.99 a year</strong>, about £1.67 a month, with a 14-day free trial</p>
       <p class="price-alt subsonly" id="prTerm"><span class="soon">Coming soon</span> a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel</p>
       <p class="price-alt subsonly" id="prTermLive" hidden>or a <strong>£7.99 term pass</strong>: one payment for 12 weeks, with no subscription to cancel. <a href="#checkout">Buy a term pass</a></p>
       <p class="price-alt" id="prGift" hidden>Or <a href="#" id="prGiftLink" target="_blank" rel="noopener">gift a term pass</a>: you get a link to send to a friend, and they get 12 weeks of Plus.</p>
@@ -8301,12 +8302,12 @@ label:has(> #remMins){flex-wrap:wrap}
   // v140: the facts UK law wants together, next to the pay button, for a plan that renews.
   // The days must match supabase/functions/stripe-webhook/notices.ts, which sends the emails (tests/specs/v140-subs.spec.js compares them).
   function renews(name,price,every,extra){
-    var yearly=every==='year';
-    return row(name, price+' today, then '+price+' every '+every+' until you cancel.'+(extra||''))
-      +row('Least you can pay', price+', for one '+every+'. You can stop after that.')
+    var yearly=every==='year';   // yearly Plus starts with a 14-day free trial (set on the Stripe payment link); monthly and Club do not
+    return row(name, (yearly?'Free for 14 days, then '+price+' every year until you cancel.':price+' today, then '+price+' every '+every+' until you cancel.')+(extra||''))
+      +row('Least you can pay', yearly?'Nothing if you cancel during the 14 free days. After that, '+price+', for one year.':price+', for one '+every+'. You can stop after that.')
       +row('How to cancel','Go to <a href="#cancel">lecturelift.co.uk/cancel</a> or email <a href="mailto:hello@lecturelift.co.uk">hello@lecturelift.co.uk</a>. You can do it at any time, with no notice.')
       +row('Reminders', yearly?'We email you 25 to 30 days before each yearly payment, and again 7 to 10 days before it.':'We email you 7 to 10 days before a payment, about every six months.')
-      +row('14 days to change your mind', 'Cancel within 14 days of starting and you get all of your money back.'+(yearly?' You get the same 14 days again each time it renews.':''))
+      +row('14 days to change your mind', (yearly?'Cancel during the 14 free days and you pay nothing. You then have 14 days from your first payment to get all of your money back, and the same 14 days again each time it renews.':'Cancel within 14 days of starting and you get all of your money back.'))
       +row('Price changes','We email you at least 30 days before, so you can cancel first.');
   }
   function draw(){
