@@ -119,8 +119,9 @@ test('each step from visit to plan is counted once', async ({ page }) => {
   const { calls, names } = await live(page, false);
   await page.goto('https://lecturelift.co.uk/plan/?src=ig'); await expect.poll(names).toEqual(['visit']);
   await days(page, [0, 2], 'am'); await expect.poll(names).toEqual(['visit', 'day_tapped']);
-  await page.click('#qsGo'); await expect.poll(names).toEqual(['visit', 'day_tapped', 'plan_built', 'save_prompt_shown']);
-  await page.click('#readyDays'); await days(page, [4]); await page.click('#qsGo'); await page.reload(); await expect(page.locator('#plan li').first()).toBeVisible(); await page.waitForTimeout(300);
+  await page.click('#qsGo'); await expect.poll(names).toEqual(['visit', 'day_tapped', 'plan_built']);
+  await page.click('#readyDays'); await days(page, [4]); await page.click('#qsGo');
+  await page.reload(); await expect(page.locator('#saveCard')).toBeVisible(); await page.waitForTimeout(300);          // back again: now the free account is offered as well
   expect(names().sort()).toEqual(['day_tapped', 'plan_built', 'save_prompt_shown', 'visit']); expect([...new Set(calls.map((c) => c.p_src))]).toEqual(['ig']);
 });
 test('a browser driven by a program is not a visitor', async ({ page }) => {
