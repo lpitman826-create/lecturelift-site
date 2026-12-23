@@ -7,6 +7,7 @@
     "test:quick": "playwright test --grep @quick"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.65.2"
   }
 }

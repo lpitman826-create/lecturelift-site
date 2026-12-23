@@ -48,8 +48,8 @@ try{
     try{ fetch(c.url+'/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({p_event:ev,p_src:src})}).catch(function(){}); }catch(e){}
   }
   window.LLTrack=function(ev){ send(ev); };
-  /* once per device (plan_built): remembered locally so a returning visitor is not counted twice */
-  window.LLTrackOnce=function(ev){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); if(d[ev]) return; d[ev]=1; localStorage.setItem(DK,JSON.stringify(d)); }catch(e){} send(ev); };
+  /* once per device (plan_built): remembered locally so a returning visitor is not counted twice. quiet: only remember it (a plan opened from an email was counted where it was made) */
+  window.LLTrackOnce=function(ev,quiet){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); if(d[ev]) return; d[ev]=1; localStorage.setItem(DK,JSON.stringify(d)); }catch(e){} if(!quiet) send(ev); };
   function v(){ try{ if(!sessionStorage.getItem('ll-visit-sent')){ sessionStorage.setItem('ll-visit-sent','1'); send('visit'); } }catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',v); else v();
 })();
@@ -61,7 +61,7 @@ try{
    accounts.google   The Client ID of our Google sign-in, ending in .apps.googleusercontent.com (safe to put here; its secret is NOT, that only goes in Supabase).
                   '' = no "Continue with Google" button. Turn Google on in Supabase > Authentication > Providers with the same Client ID first.
    timetable.link    true = people can paste a link to their uni timetable, and it is checked again each day. Only once the "timetable" function is live (supabase/functions/timetable).  false = files only.
-   planMail.on       true = people can email themselves their week, with no account (v144). Only once the "plan-mail" function is live (supabase/functions/plan-mail), tools/supabase-v144.sql has run and the ICO fee is paid.  false = no email box anywhere.
+   weekMail.on       true = people can email themselves their week, with no account (v144). Only once the "week-mail" function is live (supabase/functions/week-mail), tools/supabase-v144.sql has run and the ICO fee is paid.  false = no email box anywhere.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
    plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
@@ -74,7 +74,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
   business: { address: '2 Heol y Feol, CF38 2EQ, United Kingdom' },
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
   timetable: { link: true },
-  planMail: { on: false },
+  weekMail: { on: false },
   plus: { mode: 'supabase', subs: 'on', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
@@ -578,7 +578,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
   window.LLAccounts.configure(c);
   if (window.LLAccounts.enabled()) document.documentElement.classList.add('cloud');
   if (c.url && window.fetch && (window.LL_CONFIG.timetable || {}).link) document.documentElement.classList.add('tt-on');
-  if (c.url && window.fetch && (window.LL_CONFIG.planMail || {}).on) document.documentElement.classList.add('mail-on');
+  if (c.url && window.fetch && (window.LL_CONFIG.weekMail || {}).on) document.documentElement.classList.add('mail-on');
   if (window.LLPlus.live()){ document.documentElement.classList.add('plus-live'); if (window.LLPlus.isPlus()) document.documentElement.classList.add('plus-paid'); }
 })();
 
@@ -2609,8 +2609,9 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
   if(/^(ig|story|plan|ad|instagram)$/i.test(q.get('src')||sessionStorage.getItem('ll-src-v1')||'')) c.add('from-ad');
   if(q.has('week')||q.has('mail')){
     window.llMail={week:q.get('week')||'', key:q.get('mail')||'', ask:q.get('ask')||''};
-    ['week','mail','ask'].forEach(function(k){ q.delete(k); });
-    if(!member) c.add('calm'); else if(window.llMail.ask) h='#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
+    if(q.get('lang')==='cy' && !has('ll-lang-v1')) S.setItem('ll-lang-v1','cy');
+    ['week','mail','ask','lang'].forEach(function(k){ q.delete(k); });
+    if(!member) c.add('calm'); else if(window.llMail.ask) h=window.llMail.ask==='easy'?'#planner':'#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
     history.replaceState(null,'',u.pathname+u.search+h);
   } else if(c.contains('from-ad') && /^(#home|#planner)?$/.test(h) && !member && !has('ll-start-v1')){
     c.add('first','calm'); d.setAttribute('data-page','home');
@@ -6523,7 +6524,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         if(mine) showToast('That replaced the week you had here.',function(){ closeReady(); undo(); });   // they had marked one by hand first
       });
     })();
-    // ---------- v144: email my week (planMail in LL_CONFIG). No account: our "plan-mail" function sends the plan, a calendar file and a link that carries the week itself. ----------
+    // ---------- v144: email my week (weekMail in LL_CONFIG). No account: our "week-mail" function sends the plan, a calendar file and a link that carries the week itself. ----------
     var mailSync=function(){}, mailLink=function(){};
     (function(){
       var form=el('mailCard'), inp=el('mcIn'), note=el('mailNote'), openB=el('mailOpen'), MK='ll-mail-v1', busy=false, timer=null, kept=null;   // kept: the key in an email that was opened on this device
@@ -6544,7 +6545,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       };
       function post(b){
         var stop=new AbortController(), t=setTimeout(function(){ stop.abort(); },20000);
-        return fetch(window.LL_CONFIG.accounts.url+'/functions/v1/plan-mail',{method:'POST',body:JSON.stringify(b),signal:stop.signal}).then(function(r){ return r.json(); }).then(function(j){
+        return fetch(window.LL_CONFIG.accounts.url+'/functions/v1/week-mail',{method:'POST',body:JSON.stringify(b),signal:stop.signal}).then(function(r){ return r.json(); }).then(function(j){
           clearTimeout(t); if(!j || j.ok!==true) throw String(j&&j.error); return j;
         }).catch(function(e){ clearTimeout(t); throw navigator.onLine===false?'offline':(own(WHY,e)?e:'failed'); });
       }
@@ -6588,18 +6589,23 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         if(o.focus){ el('mnH').focus({preventScroll:true}); }
       }
       function away(){ note.hidden=true; }
-      function press(b,then){ return function(){ if(busy) return; busy=true; el('mnGo').setAttribute('aria-busy','true'); el('mnMsg').textContent=''; post(b).then(then,function(why){ el('mnMsg').textContent=WHY[why]; }).then(function(){ busy=false; el('mnGo').removeAttribute('aria-busy'); }); }; }
+      function press(b,then){ busy=true; el('mnGo').setAttribute('aria-busy','true'); el('mnMsg').textContent=''; post(b).then(then,function(why){ el('mnMsg').textContent=WHY[why]; }).then(function(){ busy=false; el('mnGo').removeAttribute('aria-busy'); }); }
       function askSunday(focus){
         ask({focus:focus, h:'Want the week ahead every Sunday?', t:'One email on Sunday evening with your next week in it, so it’s easy to pick up again after a missed session. Stop any time with one tap.',
-          go:['Yes, email me on Sundays',press({do:'sunday',key:kept.key},function(){ kept.sun=1; keep(); hit('sunday_on',true); ask({focus:true, h:'Sunday emails are on', t:'Your first one comes on Sunday evening. Every email has a link to stop them.'}); mailSync(true); })],
+          go:['Yes, email me on Sundays',function(){
+            var b=weekNow({do:'sunday',key:kept.key}); if(busy) return;
+            if(!b.plan || !b.items.length){ el('mnMsg').textContent=WHY.plan; return; }
+            press(b,function(){ kept.sun=1; kept.plan=b.plan; keep(); hit('sunday_on',true); ask({focus:true, h:'Sunday emails are on', t:'Your first one comes on Sunday evening. Every email has a link to stop them.'}); });
+          }],
           no:['No thanks',function(){ kept.no=1; keep(); away(); }]});
       }
       function askStop(key){
-        ask({focus:true, h:'Stop emails from LectureLift?', t:'We’ll delete your email address and the copy of your week we keep for these emails. The plan on this device stays.',
-          go:['Stop the emails',press({do:'stop',key:key},function(){ if(kept && kept.key===key){ kept=null; keep(); } ask({focus:true, h:'Done. No more emails.', t:'We’ve deleted your email address.'}); })],
+        ask({focus:true, h:'Stop emails from LectureLift?', t:'We’ll delete your email address, and the copy of your week we keep for Sunday emails. The plan on this device stays.',
+          go:['Stop the emails',function(){ if(!busy) press({do:'stop',key:key},function(){ if(kept && kept.key===key){ kept=null; keep(); } ask({focus:true, h:'Done. No more emails.', t:'We’ve deleted your email address.'}); }); }],
           no:['Keep them',away]});
       }
       function show(pack){
+        try{ LLTrackOnce('plan_built',true); }catch(eT){}
         if(window.LL.packPlan()!==pack){
           htmlC.add('made'); skips={g:{},r:{}}; saveSkips();
           if(!window.LL.unpackPlan(pack)){ htmlC.remove('made'); return; }
@@ -6612,14 +6618,28 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         var m=window.llMail, member=htmlC.contains('signedin')||!!localStorage.getItem('lecturelift-profile-v1'), key; if(!m) return; window.llMail=null; key=isKey(m.key)?m.key:'';
         if(key && m.ask==='stop'){ askStop(key); return; }
         if(key){ if(!kept || kept.key!==key) kept={key:key, on:isoDate(new Date())}; keep(); hit('mail_opened',true); }
-        function offer(){
+        // Tells the function they are still about. mine: the week on this device is the one they want, so Sunday emails follow it without asking.
+        function offer(mine){
           if(!key) return;
           if(m.ask==='sunday'){ askSunday(true); return; }
-          if(kept.no || member) return;
-          post({do:'look',key:key}).then(function(j){ if(j.sunday){ kept.sun=1; keep(); mailSync(true); } else if(!el('ready').hidden){ el('readyAsk').appendChild(note); askSunday(); } },function(){});
+          post({do:'look',key:key}).then(function(j){
+            var p=window.LL.packPlan(); if(!kept) return;
+            function here(){ if(!el('ready').hidden) el('readyAsk').appendChild(note); }
+            if(!j.sunday){ if(!kept.no && !member && !el('ready').hidden){ here(); askSunday(); } return; }
+            kept.sun=1; kept.plan=j.plan; keep(); if(!p || p===j.plan) return;
+            if(mine || member){ mailSync(true); return; }
+            kept.plan=p; keep(); here();        // so a different week isn't sent off, or lost, without a yes
+            ask({h:'Use this week on Sundays too?', t:'Your Sunday emails have a different week in them.',
+              go:['Yes, use this one',function(){ var b=weekNow({do:'sunday',key:key}); if(!busy) press(b,function(){ kept.plan=b.plan; keep(); away(); showToast('Done. Your Sunday emails now have this week.'); }); }],
+              no:['No, show me that one',function(){ away(); show(j.plan); kept.plan=j.plan; keep(); }]});
+          },function(){});
+        }
+        var mine=window.LL.packPlan();
+        if(m.ask==='easy' && m.week){            // they tapped "switch to an easier one", so that is what happens
+          show(m.week); if(mine && mine!==m.week) showToast('Switched to the easier week.',function(){ window.LL.unpackPlan(mine); });
+          offer(true); return;
         }
         if(member || !m.week){ offer(); return; }        // someone signed in has their own plan in their account
-        var mine=window.LL.packPlan();
         if(!mine || mine===m.week){ show(m.week); offer(); return; }
         ask({focus:true, h:'Which week do you want?', t:'There is already a different week on this device.', go:['Use the one from my email',function(){ away(); show(m.week); offer(); }], no:['Keep this one',function(){ away(); offer(); }]});
       };
@@ -6629,7 +6649,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         if(!kept || !kept.sun || !mine) return;
         var p=window.LL.packPlan(); if(!p || p===kept.plan) return;
         clearTimeout(timer);
-        timer=setTimeout(function(){ post(weekNow({do:'update',key:kept.key})).then(function(){ if(kept){ kept.plan=p; keep(); } },function(why){ if(why==='gone'){ kept=null; keep(); } }); },4000);
+        timer=setTimeout(function(){ if(!kept) return; var b=weekNow({do:'sunday',key:kept.key}); if(!b.plan || !b.items.length) return; post(b).then(function(){ if(kept){ kept.plan=b.plan; keep(); } },function(why){ if(why==='gone'){ kept=null; keep(); } }); },4000);
       };
       if(kept && kept.on && mondayIso(new Date())>weekOf(kept.on)) hit('mail_back',true);     // back again in a later week: what the emails are for
     })();
