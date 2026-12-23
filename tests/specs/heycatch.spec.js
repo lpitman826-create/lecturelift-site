@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { nothingLeaves } = require('./helpers');
 const root = path.join(__dirname, '..', '..');
 const KEY = 'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA';
 
@@ -29,6 +30,7 @@ test('@quick no HeyCatch request and no cookie outside the live site', async ({ 
 async function live(page, dnt, before) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   if (dnt) await page.addInitScript(() => { Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' }); });
+  await nothingLeaves(page);
   await page.route('https://lecturelift.co.uk/**', r => r.request().resourceType() === 'document'
     ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort());
   const hits = [];

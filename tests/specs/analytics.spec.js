@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { nothingLeaves } = require('./helpers');
 
 test('@quick analytics loader is limited to the live domain', async () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
@@ -24,6 +25,7 @@ test('@quick on lecturelift.co.uk the beacon loads with the token, when one is s
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const token = (html.match(/var CF_TOKEN='([0-9a-f]*)';/) || [])[1];
   const served = html.replace(/var CF_TOKEN='[0-9a-f]*';/, "var CF_TOKEN='" + (token || 'abc123') + "';");
+  const sent = await nothingLeaves(page);
   await page.route('https://lecturelift.co.uk/**', r => r.request().resourceType() === 'document'
     ? r.fulfill({ contentType: 'text/html', body: served }) : r.abort());
   let beacon = null;
@@ -32,4 +34,6 @@ test('@quick on lecturelift.co.uk the beacon loads with the token, when one is s
   await expect.poll(() => beacon).toContain('beacon.min.js');
   const attr = await page.locator('script[data-cf-beacon]').getAttribute('data-cf-beacon');
   expect(JSON.parse(attr).token).toBe(token || 'abc123');
+  await page.waitForTimeout(300);
+  expect(sent).toEqual([]);                                    // v144: a browser driven by a program isn't a visitor
 });

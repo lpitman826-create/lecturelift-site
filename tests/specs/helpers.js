@@ -20,6 +20,16 @@ async function noSidewaysScroll(page) {
   expect(wide, 'page scrolls sideways').toBe(false);
 }
 
+// For tests that open the live address: only pages served by the test, and nothing leaves this computer, so the real visit counts and
+// databases never hear from a test (v144). Call it before the test's own routes. Returns what the page tried to send to the database.
+// The site's service worker stays off too: it does its own fetching, past any route a test sets, and would bring in pages from the real site.
+async function nothingLeaves(page) {
+  const sent = [];
+  await page.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
+  await page.route((u) => u.hostname !== 'localhost', (r) => { if (/supabase\.co$/.test(new URL(r.request().url()).hostname)) sent.push(r.request().url()); return r.fulfill({ status: 200, body: '' }); });
+  return sent;
+}
+
 // A fake Supabase for account tests (nothing here ever touches the real one).
 // state.grants = false copies the live database before the v88 fix: signed-in people may not read or write user_data.
 // state.refresh = function(body) (may be async) returning {status, json} to control how token renewal answers.
@@ -153,4 +163,4 @@ async function samsWeek(page, context, opt = {}) {
   return state;
 }
 
-module.exports = { watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle };
+module.exports = { nothingLeaves, watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle };

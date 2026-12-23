@@ -322,6 +322,14 @@ add('(Club|Gym|Run|Rest|Recovery|Lecture|Other): (.+)', function(m,L){ var a=T(L
 /* a time that stays as it is, then the session: "{1/} Easy run, 30 min" */
 add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
 
+/* the finished week: "3 gym sessions and 2 runs, fitted around your 9 hours of lectures." */
+add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?(?:, fitted around your (\\d+) hours? of lectures| in your week)\\.', function(m){
+  if(!m[1]&&!m[2]) return null;
+  var g=m[1]?m[1]+' sesiwn gampfa':'', r=m[2]?runs(m[2]):'';
+  return (g&&r?g+' '+ac(m[2]).replace(/\d+$/,'')+r:g||r)+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+' o ddarlithoedd.':' yn eich wythnos.');
+});
+add('First up: (today|tomorrow|'+D3.slice(1,-1)+') '+TM, function(m){ return 'Yn gyntaf: '+({today:'heddiw',tomorrow:'yfory'}[m[1]]||DY[m[1]])+' '+m[2]; });
+
 /* the Clubs page */
 add('(\\d+) players?', function(m){ return plr(m[1]); });
 

@@ -2,18 +2,21 @@
 const { test, expect } = require('@playwright/test');
 const { watchErrors } = require('./helpers');
 
-test('@landing ad visitors see the ad headline and Plan my week free', async ({ page }) => {
+test('@landing ad visitors see the ad headline and the quick start straight away', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/?src=ig');
   await expect(page.locator('h1 .h-ad')).toBeVisible();
   await expect(page.locator('h1 .h-std')).toBeHidden();
   await expect(page.locator('h1')).toContainText('Lectures all day? Still train.');
-  const b = page.locator('.btnrow .b-ad');
-  await expect(b).toBeVisible();
-  await expect(page.locator('.btnrow .b-std')).toBeHidden();
+  await expect(page.locator('#startBar')).toBeVisible();          // v144: no button to find it first
+  await expect(page.locator('.hero .btnrow')).toBeHidden();
+  const b = page.locator('#qsGo');
+  await expect(b).toBeInViewport({ ratio: 1 });
   expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await b.click();
-  await expect(page.locator('#startBar')).toBeVisible();
+  // someone from the ad who already has a plan here gets the ad headline and its button instead
+  await page.click('#startBar [data-qsday="1"]'); await b.click(); await page.goto('/?src=ig');
+  await expect(page.locator('h1 .h-ad')).toBeVisible();
+  await expect(page.locator('.btnrow .b-ad')).toBeVisible(); await expect(page.locator('.btnrow .b-std')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -35,7 +38,7 @@ test('@landing quick start shows an example week above the two questions', async
 
 // v129: plan-to-Plus card (guest, live payments, no account)
 const CFG = { accounts: { mode: 'supabase', url: 'https://sb.test', anonKey: 'k' }, plus: { mode: 'supabase', links: { monthly: 'https://buy.test/m', yearly: 'https://buy.test/y', term: 'https://buy.test/t', club: 'https://buy.test/c' }, portal: 'https://portal.test/p' } };
-test('@landing Plus card appears after a first plan, offers term pass first, and asks for an account', async ({ page }) => {
+test('@landing Plus card appears when they come back to their plan, offers term pass first, and asks for an account', async ({ page }) => {
   await page.addInitScript((c) => { window.LL_CONFIG = c; }, CFG);
   await page.route('https://sb.test/**', (r) => r.fulfill({ json: [] }));
   await page.goto('/#planner');
@@ -43,8 +46,11 @@ test('@landing Plus card appears after a first plan, offers term pass first, and
   await page.click('#startBar [data-qsday="1"]');
   await page.click('#qsGo');
   const c = page.locator('#plusCard');
-  await expect(c).toBeVisible();
   await expect(page.locator('#saveCard')).toBeVisible();         // guest: save-plan card shown (v132)
+  await expect(c).toBeHidden();                                  // v144: one ask at a time
+  await page.reload();
+  await expect(c).toBeVisible();
+  await expect(page.locator('#saveCard')).toBeVisible();
   for (const id of ['#pcTerm', '#pcMonth']) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await page.click('#pcTerm');
   await expect(page).toHaveURL(/#checkout/);
@@ -56,6 +62,9 @@ test('@landing no Plus card in free preview mode', async ({ page }) => {
   await page.goto('/#planner');
   await page.click('#startBar [data-qsday="1"]');
   await page.click('#qsGo');
+  await expect(page.locator('#plusCard')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#plan li').first()).toBeVisible();
   await expect(page.locator('#plusCard')).toBeHidden();
 });
 
@@ -69,6 +78,7 @@ test('@landing quick start result shows the whole week on a phone and Plus card 
   await page.click('#qsGo');
   await expect(page.locator('.chip[data-mode="week"]')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.locator('#plan li').count()).toBeGreaterThan(1);
+  await page.reload();                                           // v144: Plus is offered from the second visit
   await expect(page.locator('#plusCard')).toBeVisible();
   const after = await page.evaluate(() => !!(document.getElementById('copyPlan').closest('.actions').compareDocumentPosition(document.getElementById('plusCard')) & Node.DOCUMENT_POSITION_FOLLOWING));
   expect(after).toBe(true);

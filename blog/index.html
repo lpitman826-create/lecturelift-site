@@ -69,11 +69,11 @@ h2.more{font-size:1.15rem;margin:1.8rem 0 .4rem}
 </main>
 <script>
 /* Count blog visits the same anonymous way as the planner (only an event name and a source tag; no cookies, no ids).
-   Live site only, and never with Do Not Track or Global Privacy Control. A visit here counts as src "blog-page".
+   Live site only, and never with Do Not Track or Global Privacy Control, or for a browser that a program is driving (v144). A visit here counts as src "blog-page".
    Someone whose visit starts on the blog carries src "blog" into the planner, so plans built after reading the blog count too. */
 (function(){try{
   if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
-  if(!(window.LL_TRACK_TEST||/(^|\.)lecturelift\.co\.uk$/.test(location.hostname))) return;
+  if(!(window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)))) return;
   if(!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1','blog');
   if(sessionStorage.getItem('ll-blog-visit-sent')) return;
   sessionStorage.setItem('ll-blog-visit-sent','1');

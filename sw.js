@@ -1,6 +1,6 @@
 /* LectureLift service worker: lets the app open offline.
    Bump CACHE when you upload a new index.html so people get the update. */
-var CACHE = 'lecturelift-v143';
+var CACHE = 'lecturelift-v144';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cy.js', './fonts/jakarta-latin.woff2', './fonts/jakarta-latin-ext.woff2'];
 
 self.addEventListener('install', function (e) {
@@ -41,8 +41,9 @@ self.addEventListener('fetch', function (e) {
     fetch(req).then(function (res) {
       clearTimeout(timer);
       if (res && res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        /* a page is kept under its plain address, so nothing after the ? is stored, such as the private key in a link from one of our emails (v144) */
+        var copy = res.clone(), at = req.mode === 'navigate' ? url.origin + url.pathname : req;
+        caches.open(CACHE).then(function (c) { c.put(at, copy); });
       }
       if (!done) { done = true; resolve(res); }
     }).catch(function () {
