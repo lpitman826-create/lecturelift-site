@@ -510,6 +510,11 @@ window.LL_CONFIG = window.LL_CONFIG || {
     p.then(end, end);
     return p;
   }
+  // v146: gifts come in different lengths (12 weeks, or a year), so say the day it ends instead of a length.
+  function giftToast(known){
+    var d = known && bonusOn() && !isPaid() ? new Date(ent.bonusUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    try{ if (window.LLToast) window.LLToast(d ? 'Your gift is added. You have Plus until ' + d + '.' : 'Your gift is added. Enjoy Plus!', '', null, 6000); }catch(e){}
+  }
   function ask(s){
     var c = LLAccounts.config();
     var H = { apikey: c.anonKey, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json' };
@@ -523,19 +528,20 @@ window.LL_CONFIG = window.LL_CONFIG || {
       if (res !== null && res !== 'unconfirmed'){ try{ localStorage.setItem(DK, s.userId); }catch(e){} if (res === 'ok') window.LLReferralWon = true; }
     }); });
     // v131: a gift link (?gift=CODE) kept on this device is claimed once the person is signed in with a confirmed email.
-    var GK = 'll-gift-code-v1', gc = ''; try{ gc = localStorage.getItem(GK) || ''; }catch(e){}
+    var GK = 'll-gift-code-v1', gc = '', won = false; try{ gc = localStorage.getItem(GK) || ''; }catch(e){}
     if (gc) pre = pre.then(function(){ return rpc('claim_gift_code', { p_code: gc }).then(function(res){
-      if (res === 'ok'){ try{ localStorage.removeItem(GK); }catch(e){} try{ if (window.LLToast) window.LLToast('Your gift is added: 12 weeks of Plus. Enjoy!'); }catch(eG){} }
+      if (res === 'ok'){ won = true; try{ localStorage.removeItem(GK); }catch(e){} }
       else if (res === 'bad_code' || res === 'used'){ try{ localStorage.removeItem(GK); }catch(e){} try{ if (window.LLToast) window.LLToast(res === 'used' ? 'That gift link has already been used.' : 'That gift code was not recognised.'); }catch(eG){} }
     }); });
     return pre.then(function(){ return Promise.all([
       fetch(c.url + '/rest/v1/entitlements?select=status,plan,current_period_end,bonus_until&user_id=eq.' + s.userId, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
       rpc('my_club_plus')
     ]); }).then(function(a){
-      var rows = a[0]; if (rows === null) return isPlus();   // could not reach the server: keep what we knew
+      var rows = a[0]; if (rows === null){ if (won) giftToast(false); return isPlus(); }   // could not reach the server: keep what we knew
       var r = rows[0];
       ent = r ? { uid: s.userId, status: r.status, plan: r.plan, periodEnd: r.current_period_end, bonusUntil: r.bonus_until, clubPlus: a[1] === true } : { uid: s.userId, status: 'none', clubPlus: a[1] === true };
       save(); document.dispatchEvent(new CustomEvent('ll-plus-changed', { detail: { plus: isPlus() } }));
+      if (won) giftToast(true);
       return isPlus();
     }).catch(function(){ return isPlus(); });
   }
@@ -1229,7 +1235,7 @@ header nav:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 86%,transp
 /* v140: what happens after signing in, and a gift that is waiting */
 .whybox{margin:0 0 1rem; padding:.8rem 1rem; border-radius:.9rem; border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background:color-mix(in srgb, var(--accent) 9%, var(--surface)); color:var(--ink); font-weight:600; line-height:1.45}
 .whybox[hidden]{display:none}
-.giftbar{margin:.2rem 0 1rem}
+.giftbar{margin:.9rem 0 1rem}
 .giftbar:not([hidden]) + .plusbar{display:none}
 .exbanner p{margin:0; font-size:.9375rem; color:var(--muted); flex:1 1 18rem}
 .exbanner strong{color:var(--ink)}
@@ -2129,6 +2135,7 @@ html[data-ts] .tabbar a{font-size:.72rem}
 @media (max-width:820px){
   :root:not(.signedin){scroll-padding-top:7.75rem}
   :root:not(.signedin) header{margin-bottom:3.1rem}
+  :root:not(.signedin) .giftbar{margin-top:4rem}   /* merges with the header's margin above, which holds the menu: leaves .9rem under it */
   :root:not(.signedin) header nav{position:absolute; z-index:-2; top:100%; left:0; right:0; padding-top:.1rem; padding-bottom:.25rem; background:var(--bg); border-bottom:1px solid var(--line); transition:transform .2s ease}
   :root:not(.signedin) header.tuck nav:not(:focus-within){transform:translateY(-101%)}
 }
@@ -2443,6 +2450,7 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 @media (max-width:820px){
   .calm[data-page="home"]:not(.signedin){scroll-padding-top:4.5rem}
   .calm[data-page="home"]:not(.signedin) header{margin-bottom:0}
+  .calm[data-page="home"]:not(.signedin) .giftbar{margin-top:.9rem}
   .calm[data-page="home"]:not(.signedin) header nav{display:none}
 }
 /* short phone screens (Instagram's own browser takes a slice of the height): a little less air, so the button still shows */
@@ -2611,13 +2619,13 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
 </style>
 <script>try{var z=localStorage.getItem('ll-textsize-v1');if(z==='l'||z==='xl'){document.documentElement.setAttribute('data-ts',z)}}catch(e){}</script>
 <script>
-/* v128: visitors from the Instagram ad, story or bio link see the ad's own headline and button ("from-ad").
+/* v128: visitors from the Instagram ad, story or bio link see the ad's own headline and button ("from-ad"). v146: so do people from a creator's link (?src=ig-name).
    v144: someone new from there gets one screen: that headline, an example week and two questions ("first"). The menu waits until they skip or look around ("calm").
    A link in one of our emails carries the week itself, so it opens in any browser. It leaves the address bar here, before anything else on the page can read it. */
 (function(){ try{
   var d=document.documentElement, c=d.classList, u=new URL(location.href), q=u.searchParams, h=u.hash, S=localStorage;
   var has=function(k){ return !!S.getItem(k); }, member=has('lecturelift-profile-v1')||has('ll-auth-v1');
-  if(/^(ig|story|plan|ad|instagram)$/i.test(q.get('src')||sessionStorage.getItem('ll-src-v1')||'')) c.add('from-ad');
+  if(/^(ig(-[\w-]+)?|story|plan|ad|instagram)$/i.test(q.get('src')||sessionStorage.getItem('ll-src-v1')||'')) c.add('from-ad');
   if(q.has('week')||q.has('mail')){
     window.llMail={week:q.get('week')||'', key:q.get('mail')||'', ask:q.get('ask')||''};
     if(q.get('lang')==='cy' && !has('ll-lang-v1')) S.setItem('ll-lang-v1','cy');
@@ -2671,7 +2679,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       </div>
     </div>
   </header>
-  <div class="exbanner giftbar cloudonly" id="giftBar" role="status" hidden><p><strong>You have a gift: 12 weeks of Plus.</strong> It’s added as soon as you make a free account or log in.</p><a class="btn" id="giftGo" href="#signup">Claim my gift</a></div>
+  <div class="exbanner giftbar cloudonly" id="giftBar" role="status" hidden><p><strong>You have a gift: free Plus.</strong> It’s added as soon as you make a free account or log in.</p><a class="btn" id="giftGo" href="#signup">Claim my gift</a></div>
   <div class="plusbar" id="plusBar"><span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span><span id="plusBarTxt">Plus is free to try right now.</span><a id="plusBarLink" href="#checkout">Get Plus</a><button type="button" class="pbx" id="plusBarX" aria-label="Hide this message">×</button></div>
 
 
@@ -9948,7 +9956,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     checkout: 'You picked Plus. Log in or make a free account, then you’ll go straight to payment.',
     squad: 'You’re joining a squad. Log in or make a free account, then you’ll go straight back to your invite.',
     team: 'Log in or make a free account, then you’ll go straight back to your squad page.',
-    gift: 'You have a gift: 12 weeks of Plus. Log in or make a free account, and it’s added straight away.',
+    gift: 'You have a gift: free Plus. Log in or make a free account, and it’s added straight away.',
     partner: 'A mate wants to train with you. Log in or make a free account, then you’ll go straight to their invite.'
   };
   function paintWhy(base){
@@ -10270,7 +10278,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     else if (plusNow && paidNow && inf.plan === 'term'){ say2('Plan', 'Plus term pass'); if (inf.periodEnd) say2('Ends', dateText(inf.periodEnd)); }
     else if (plusNow && paidNow && inf.plan === 'club'){ say2('Plan', 'Club plan (Plus for your squad)'); if (inf.periodEnd) say2('Renews', dateText(inf.periodEnd)); }
     else if (plusNow && paidNow){ say2('Plan', 'Plus, ' + (inf && inf.plan === 'yearly' ? 'yearly' : 'monthly')); if (inf && inf.periodEnd) say2('Renews', dateText(inf.periodEnd)); }
-    else if (plusNow && inf && inf.bonusUntil){ say2('Plan', 'Plus (free months from invites)'); say2('Free Plus until', dateText(inf.bonusUntil)); }
+    else if (plusNow && inf && inf.bonusUntil){ say2('Plan', 'Plus (from a gift or invites)'); say2('Free Plus until', dateText(inf.bonusUntil)); }
     else if (plusNow){ say2('Plan', 'Plus (through your club)'); }
     else if (inf && inf.status === 'past_due'){ say2('Plan', 'Plus, payment problem'); }
     else if (inf && inf.status === 'canceled'){ say2('Plan', 'Free (Plus has ended)'); }
