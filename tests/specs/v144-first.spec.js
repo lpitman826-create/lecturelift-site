@@ -124,6 +124,17 @@ test('each step from visit to plan is counted once', async ({ page }) => {
   await page.reload(); await expect(page.locator('#saveCard')).toBeVisible(); await page.waitForTimeout(300);          // back again: now the free account is offered as well
   expect(names().sort()).toEqual(['day_tapped', 'plan_built', 'save_prompt_shown', 'visit']); expect([...new Set(calls.map((c) => c.p_src))]).toEqual(['ig']);
 });
+// v146: everyone who posts about us has their own tag (?src=ig-name), so their visits and plans can be counted apart.
+test('a link tagged ig-name opens on the same first screen as our own, and is counted under that name', async ({ page }) => {
+  const { calls, names } = await live(page, false);
+  await page.goto('https://lecturelift.co.uk/plan/?src=ig-sam');
+  await expect(page.locator('h1 .h-ad')).toBeVisible(); await expect(page.locator('h1 .h-std')).toBeHidden(); await expect(page.locator('#qsGo')).toBeInViewport({ ratio: 1 });
+  await days(page, [0, 2], 'am'); await page.click('#qsGo');
+  await expect.poll(names).toEqual(['visit', 'day_tapped', 'plan_built']); expect([...new Set(calls.map((c) => c.p_src))]).toEqual(['ig-sam']);
+});
+test('a tag that only starts with the letters ig keeps the usual page', async ({ page }) => {
+  await page.goto('/?src=ignite'); await expect(page.locator('h1 .h-std')).toBeVisible(); await expect(page.locator('h1 .h-ad')).toBeHidden();
+});
 test('a browser driven by a program is not a visitor', async ({ page }) => {
   const { calls, sent } = await live(page, true);
   await page.goto('https://lecturelift.co.uk/plan/?src=ig'); await days(page, [0]); await page.click('#qsGo'); await expect(page.locator('#readyH')).toBeVisible();

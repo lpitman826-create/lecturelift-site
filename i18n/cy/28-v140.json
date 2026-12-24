@@ -1,5 +1,5 @@
 {
- "{1}You have a gift: 12 weeks of Plus.{/1} It’s added as soon as you make a free account or log in.": "{1}Mae gennych chi anrheg: 12 wythnos o Plus.{/1} Mae’n cael ei hychwanegu cyn gynted ag y byddwch chi’n creu cyfrif am ddim neu’n mewngofnodi.",
+ "{1}You have a gift: free Plus.{/1} It’s added as soon as you make a free account or log in.": "{1}Mae gennych chi anrheg: Plus am ddim.{/1} Mae’n cael ei hychwanegu cyn gynted ag y byddwch chi’n creu cyfrif am ddim neu’n mewngofnodi.",
  "Claim my gift": "Hawlio fy anrheg",
  "One payment for 12 weeks of Plus, with nothing to cancel.": "Un taliad am 12 wythnos o Plus, heb ddim byd i’w ganslo.",
  "Want ready-made sessions, calendar reminders, saved weeks and full progress charts? {1}See Plus{/1}.": "Eisiau sesiynau parod, nodiadau atgoffa yn y calendr, wythnosau wedi’u cadw a siartiau cynnydd llawn? {1}Gweler Plus{/1}.",
@@ -177,7 +177,7 @@
  "You picked Plus. Log in or make a free account, then you’ll go straight to payment.": "Rydych chi wedi dewis Plus. Mewngofnodwch neu crëwch gyfrif am ddim, yna byddwch chi’n mynd yn syth i dalu.",
  "You’re joining a squad. Log in or make a free account, then you’ll go straight back to your invite.": "Rydych chi’n ymuno â charfan. Mewngofnodwch neu crëwch gyfrif am ddim, yna byddwch chi’n mynd yn syth yn ôl i’ch gwahoddiad.",
  "A mate wants to train with you. Log in or make a free account, then you’ll go straight to their invite.": "Mae ffrind eisiau hyfforddi gyda chi. Mewngofnodwch neu crëwch gyfrif am ddim, yna byddwch chi’n mynd yn syth i’r gwahoddiad.",
- "You have a gift: 12 weeks of Plus. Log in or make a free account, and it’s added straight away.": "Mae gennych chi anrheg: 12 wythnos o Plus. Mewngofnodwch neu crëwch gyfrif am ddim, ac mae’n cael ei hychwanegu ar unwaith.",
+ "You have a gift: free Plus. Log in or make a free account, and it’s added straight away.": "Mae gennych chi anrheg: Plus am ddim. Mewngofnodwch neu crëwch gyfrif am ddim, ac mae’n cael ei hychwanegu ar unwaith.",
  "£7.99 {1}for 12 weeks{/1}": "£7.99 {1}am 12 wythnos{/1}",
  "One payment, about 67p a week. It ends by itself, so there’s nothing to cancel.": "Un taliad, tua 67c yr wythnos. Mae’n dod i ben ar ei ben ei hun, felly does dim byd i’w ganslo.",
  "Full lift charts and progress history, which you can download": "Siartiau codi pwysau llawn a hanes eich cynnydd, y gallwch ei lawrlwytho",

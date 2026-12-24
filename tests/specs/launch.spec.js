@@ -66,12 +66,12 @@ test('invite credits: free months give Plus, our code and the friend code are se
   const calls = await signedIn(page, cfg(), [{ status: 'none', plan: null, current_period_end: null, bonus_until: bonus }]);
   await page.addInitScript(() => { localStorage.setItem('ll-ref-code-v1', 'MINE22'); localStorage.setItem('ll-ref-from-v1', 'FRND33'); });
   await page.goto('/#app');
-  await expect(page.locator('#acctDl')).toContainText('free months from invites');
+  await expect(page.locator('#acctDl')).toContainText('from a gift or invites');
   expect(calls.some((c) => c.includes('rpc/register_my_code'))).toBe(true);
   expect(calls.filter((c) => c.includes('rpc/claim_referral')).length).toBe(1);
   expect(await page.evaluate(() => localStorage.getItem('ll-ref-done-v1'))).toBe('u1');
   await page.reload();
-  await expect(page.locator('#acctDl')).toContainText('free months from invites');
+  await expect(page.locator('#acctDl')).toContainText('from a gift or invites');
   expect(calls.filter((c) => c.includes('rpc/claim_referral')).length).toBe(1);
 });
 

@@ -146,7 +146,7 @@ test('a gift stays on screen until it is claimed', async ({ page, context }) => 
   await noSidewaysScroll(page);
   await page.click('#giftGo');
   await expect(page.locator('#cpSignup')).toBeVisible();
-  await expect(page.locator('#cpWhy')).toContainText('12 weeks of Plus');
+  await expect(page.locator('#cpWhy')).toContainText('You have a gift: free Plus.');
   await expect(page.locator('#giftBar')).toBeHidden();
   await signUp(page);
   await page.goto('about:blank'); await page.goto(emailLink(state));
