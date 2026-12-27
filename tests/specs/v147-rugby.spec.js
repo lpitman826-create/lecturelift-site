@@ -68,7 +68,7 @@ test('the week on the page is the week that opens in the planner, whatever they 
     expect([...x.grid].sort(), why).toEqual([...got.grid].sort());                       // the same picture, only its rows start after the match
     expect(x.grid[6].slice(0, 3), why).toBe(DAYS[x.m]);
     const wait = (d) => (x.m - d + 7) % 7;
-    expect(wait(legs[0]), why).toBeGreaterThanOrEqual(3); expect(wait(up[0]), why).toBeGreaterThanOrEqual(2); expect(wait(legs[0]), why).toBeGreaterThan(wait(up[0])); expect(wait(legs[0]), why).toBeLessThanOrEqual(5);
+    expect([5, 4], why).toContain(wait(legs[0])); expect([4, 3, 2], why).toContain(wait(up[0])); expect(wait(legs[0]), why).toBeGreaterThan(wait(up[0]));             // as "Why those days" says
     expect(x.go.map((g) => g.split(' ')[0]), why).toEqual([WORDS[wait(legs[0])], WORDS[wait(up[0])]]);
     [legs, up].forEach((w, k) => expect(/lift earlier in the day/.test(x.go[k]), why).toBe(!!(x.t >> w[0] & 1)));
     expect(legs[0], why).toBeLessThan(5); expect(up[0], why).toBeLessThan(5);             // the weekend stays free
