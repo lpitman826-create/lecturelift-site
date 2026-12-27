@@ -38,7 +38,7 @@ test('@quick opening the page is not a visit until someone does something', asyn
   const calls = [];
   await page.addInitScript(() => { window.LL_TRACK_TEST = true; });
   await page.route('**/rest/v1/rpc/track_event', r => { calls.push(JSON.parse(r.request().postData())); r.fulfill({ status: 204, body: '' }); });
-  for (const url of ['/?src=ig', '/blog/', '/captain/', '/club/']) {
+  for (const url of ['/?src=ig', '/blog/', '/captain/', '/club/', '/rugby-gym-programme/']) {
     await page.goto(url);
     await page.evaluate(() => { window.scrollTo(0, 500); window.dispatchEvent(new Event('pointerdown')); });   // a script, not a person
     await page.waitForTimeout(300);

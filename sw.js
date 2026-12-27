@@ -1,6 +1,6 @@
 /* LectureLift service worker: lets the app open offline.
    Bump CACHE when you upload a new index.html so people get the update. */
-var CACHE = 'lecturelift-v146';
+var CACHE = 'lecturelift-v147';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cy.js', './fonts/jakarta-latin.woff2', './fonts/jakarta-latin-ext.woff2'];
 
 self.addEventListener('install', function (e) {
@@ -20,11 +20,12 @@ self.addEventListener('activate', function (e) {
 function saved(req) {
   return caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit || req.mode !== 'navigate') { return hit || null; }
-    /* a page that was never opened with a signal: the app has the same things under #club, #captain and #cancel (v140) */
+    /* a page that was never opened with a signal: the app has the same things under #club, #captain and #cancel (v140), and the planner is the next best thing to the rugby page (v147) */
     var p = new URL(req.url).pathname;
     if (/^\/club\//.test(p)) { return Response.redirect('/#club'); }
     if (/^\/captain\//.test(p)) { return Response.redirect('/#captain'); }
     if (/^\/cancel\//.test(p)) { return Response.redirect('/#cancel'); }
+    if (/^\/rugby-gym-programme\//.test(p)) { return Response.redirect('/#planner'); }
     return caches.match('./index.html');
   });
 }
