@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..', '..');
 const KEY = 'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA';
 
 test('@quick HeyCatch snippet is on every page with a pinned stable version', async () => {
-  for (const f of ['index.html', 'blog/index.html', 'captain/index.html', 'club/index.html', '404.html']) {
+  for (const f of ['index.html', 'blog/index.html', 'captain/index.html', 'club/index.html', 'rugby-gym-programme/index.html', '404.html']) {
     const html = fs.readFileSync(path.join(root, f), 'utf8');
     expect(html, f).toContain(KEY);
     expect(html, f).toMatch(/esm\.sh\/@heycatch\/sdk@\d+\.\d+\.\d+'/);

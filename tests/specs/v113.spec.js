@@ -10,7 +10,7 @@ test('@quick home page has exactly one H1 in its HTML', async () => {
 });
 
 test('@quick every page has Organization JSON-LD that parses', async () => {
-  for (const f of ['index.html', 'captain/index.html', 'club/index.html', 'blog/index.html']) {
+  for (const f of ['index.html', 'captain/index.html', 'club/index.html', 'rugby-gym-programme/index.html', 'blog/index.html']) {
     const m = read(f).match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
     expect(m, f).toBeTruthy();
     const j = JSON.parse(m[1]);
@@ -19,7 +19,7 @@ test('@quick every page has Organization JSON-LD that parses', async () => {
 });
 
 test('@quick static pages link to each other and have 30-60 character titles', async () => {
-  for (const f of ['captain/index.html', 'club/index.html', 'blog/index.html']) {
+  for (const f of ['captain/index.html', 'club/index.html', 'rugby-gym-programme/index.html', 'blog/index.html']) {
     const html = read(f);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     expect(title.length, title).toBeGreaterThanOrEqual(30);

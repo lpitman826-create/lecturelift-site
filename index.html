@@ -2631,6 +2631,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     if(q.get('lang')==='cy' && !has('ll-lang-v1')) S.setItem('ll-lang-v1','cy');
     ['week','mail','ask','lang'].forEach(function(k){ q.delete(k); });
     if(!member) c.add('calm'); else if(window.llMail.ask) h=window.llMail.ask==='easy'?'#planner':'#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
+    else if(!window.llMail.key) h='#home';     /* v147: a week from one of our pages: the planner asks which week they want */
     history.replaceState(null,'',u.pathname+u.search+h);
   } else if(c.contains('from-ad') && /^(#home|#planner)?$/.test(h) && !member && !has('ll-start-v1')){
     c.add('first','calm'); d.setAttribute('data-page','home');
@@ -3995,6 +3996,10 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">27 December 2026</p>
+    <ul class="wnlist">
+      <li><strong>Heavy legs, well before the match</strong><span>With a match in your week, your sport sessions are now counted back from it. Heavy legs go on the day with the longest wait before you play, and upper body goes closer to it.</span></li>
+    </ul>
     <p class="wndate">23 December 2026</p>
     <ul class="wnlist">
       <li><strong>Your week in under a minute</strong><span>Tap the days you have lectures and watch your sessions fit around them. Your plan now comes back as one week in colour, with your first session underneath.</span></li>
@@ -5092,6 +5097,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         <h4 aria-level="2">Help</h4>
         <a href="#start">Starter plan quiz</a>
         <a href="#tips">Tips</a>
+        <a href="/rugby-gym-programme/">Rugby gym programme</a>
         <a href="#mate">With a mate</a>
         <a class="pub" href="#faq">FAQ</a>
         <a href="#cancel">Cancel a plan</a>
@@ -5144,7 +5150,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     function gP(){ return plusLocked()?'none':gymProg; }
     function rP(){ return plusLocked()?'none':runProg; }
     var WU='Warm up: 5 min easy cardio, then one light set of each move';
-    var WU_LOW='Warm up: 5 min easy cardio, 10 bodyweight squats, 10 hip hinges, then 2 light ramp-up sets of your first move';
+    var WU_LOW='Warm up: 5 min easy cardio, 10 bodyweight squats, 10 hip hinges, then 2 light ramp-up sets of your first lift';
     var WU_UP='Warm up: 5 min easy cardio, 10 arm circles each way, then 2 light ramp-up sets of your first move';
     var REST_LINE='Rest 2 to 3 minutes after the big lifts and 60 to 90 seconds after the other moves';
     var EFFORT_LINE='Effort: stop each set with 1 or 2 reps left in the tank';
@@ -5205,7 +5211,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
           {n:'Lower B', d:[WU,'Trap bar or conventional deadlift: 3 × 5 (strict form)','Bulgarian split squat: 3 × 8 each leg','Hip thrust: 3 × 10','Leg extension: 2 × 12','Seated calf raise: 3 × 12','Hanging knee raise: 3 × 8']}
         ]},
         rugby:{label:'Rugby pre-season strength', sessions:[
-          {n:'Lower body strength and power', d:[WU,'Trap bar deadlift: 4 × 5','Front squat or goblet squat: 3 × 6','Box jumps: 3 × 5 (step down; never jump down)','Hamstring curl: 3 × 8','Walking lunges: 3 × 8 each leg']},
+          {n:'Lower body strength and power', d:[WU,'Box jumps: 3 × 5 (step down; never jump down)','Trap bar deadlift: 4 × 5','Front squat or goblet squat: 3 × 6','Hamstring curl: 3 × 8','Walking lunges: 3 × 8 each leg']},
           {n:'Upper body strength', d:[WU,'Bench press: 4 × 5','Pull-ups or rows: 4 × 6','Overhead press: 3 × 6','Band pull-aparts: 3 × 15','Farmer carry: 3 × 30 metres']},
           {n:'Speed and agility', d:['Dynamic warm-up: 10 minutes','Sprints: 6 × 20 metres, walk back to recover','5-10-5 shuttle: 4 rounds, 90 seconds rest','Jump lunges: 3 × 5 each leg','Easy jog and stretch to finish']},
           {n:'Contact conditioning', d:[WU,'Sled push: 5 × 15 metres','Battle ropes: 5 × 20 seconds','Bear crawl: 3 × 15 metres','Burpees: 3 × 8','Pallof press: 3 × 10 each side']}
@@ -5496,12 +5502,21 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         var gd=[]; p.chosen.forEach(function(c){ if(!p.recovery[c[0]] && gd.indexOf(c[0])<0) gd.push(c[0]); });
         smartSel=smartMuscle(gd,gd.length);
       }
+      // v147: with a match in the week, sport sessions are dealt out from the match, not from Monday. The first one (heavy legs) goes on the day with the longest wait
+      // before the next match, and a recovery day doesn't use one up. With two matches no day has a long enough wait, so that week starts with the upper body.
+      var turn=null, games=lect.filter(function(r){ return r.indexOf(3)>-1; }).length;
+      if(goal==='sport' && !gSess && games){
+        var wait=function(d){ var k=0; while(lect[(d+k)%7].indexOf(3)<0) k++; return k; }, from=0;
+        if(games>1) gymNames.some(function(n,k){ if(/upper/i.test(n)){ from=k; return true; } return false; });
+        turn={};
+        p.chosen.filter(function(c){ return !p.recovery[c[0]]; }).sort(function(a,b){ return wait(b[0])-wait(a[0]) || a[1]-b[1]; }).forEach(function(c,k){ turn[c[0]+':'+c[1]]=from+k; });
+      }
       p.chosen.forEach(function(c,i){
         var nm, det=null;
         if(p.recovery[c[0]]){ nm='Mobility and recovery'; det=MOB; }
         else if(smartSel && smartSel[c[0]]){ nm=smartSel[c[0]]; det=enrich(nm,defDetail(nm,isRugby),false); }
         else if(gSess){ var gs=gSess[i%gSess.length]; nm=gs.n; det=enrich(gs.n,gs.d,progs.gym[gP()].quick); }
-        else { nm=gymNames[i%gymNames.length]; det=enrich(nm,defDetail(nm,isRugby),false); }
+        else { nm=gymNames[(turn?turn[c[0]+':'+c[1]]:i)%gymNames.length]; det=enrich(nm,defDetail(nm,isRugby),false); }
         items.push({d:c[0], s:c[1], run:false, key:c[0]+':'+c[1]+':g', txt:nm+', '+len+' min', detail:det});
       });
       p.runs.forEach(function(c,i){
@@ -6490,7 +6505,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       el('readyName').textContent=best.x.txt;
       var det=el('readyDet'); if(det.getAttribute('data-k')!==best.x.key+best.x.txt){ det.setAttribute('data-k',best.x.key+best.x.txt); det.innerHTML=(best.x.detail||[]).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join(''); }
     }
-    // from: 'quick' (the two questions), 'import' or 'mail'
+    // from: 'quick' (the two questions), 'import', 'mail' or 'page' (the button on one of our pages)
     function openReady(from,title){
       var box=el('ready'); if(!box || htmlC.contains('signedin')) return false;
       box.hidden=false; hideToast();
@@ -6639,16 +6654,16 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
           go:['Stop the emails',function(){ if(!busy) press({do:'stop',key:key},function(){ if(kept && kept.key===key){ kept=null; keep(); } ask({focus:true, h:'Done. No more emails.', t:'We’ve deleted your email address.'}); }); }],
           no:['Keep them',away]});
       }
-      function show(pack){
-        try{ LLTrackOnce('plan_built',true); }catch(eT){}
+      function show(pack,page){       // page: made on one of our pages (v147), so it counts as a plan built and gets the box to email it. One from an email was counted, and sent, already.
+        try{ LLTrackOnce('plan_built',!page); }catch(eT){}
         if(window.LL.packPlan()!==pack){
           htmlC.add('made'); skips={g:{},r:{}}; saveSkips();
           if(!window.LL.unpackPlan(pack)){ htmlC.remove('made'); return; }
         }
         try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
-        viewMode='week'; applyView(); openReady('mail','Here’s your week');
+        viewMode='week'; applyView(); openReady(page?'page':'mail','Here’s your week');
       }
-      // Opened from an email (the page's first script took the week and the key out of the address).
+      // Opened from an email, or from the button on one of our pages, which has a week but no key (the page's first script took both out of the address).
       mailLink=function(){
         var m=window.llMail, member=htmlC.contains('signedin')||!!localStorage.getItem('lecturelift-profile-v1'), key; if(!m) return; window.llMail=null; key=isKey(m.key)?m.key:'';
         if(key && m.ask==='stop'){ askStop(key); return; }
@@ -6674,9 +6689,9 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
           show(m.week); if(mine && mine!==m.week) showToast('Switched to the easier week.',function(){ window.LL.unpackPlan(mine); });
           offer(true); return;
         }
-        if(member || !m.week){ offer(); return; }        // someone signed in has their own plan in their account
-        if(!mine || mine===m.week){ show(m.week); offer(); return; }
-        ask({focus:true, h:'Which week do you want?', t:'There is already a different week on this device.', go:['Use the one from my email',function(){ away(); show(m.week); offer(); }], no:['Keep this one',function(){ away(); offer(); }]});
+        if(!m.week || (member && key)){ offer(); return; }        // someone signed in has their own plan in their account
+        if(!mine || mine===m.week){ show(m.week,!key); offer(); return; }
+        ask({focus:true, h:'Which week do you want?', t:'There is already a different week on this device.', go:[key?'Use the one from my email':'Use the new one',function(){ away(); show(m.week,!key); offer(); }], no:['Keep this one',function(){ away(); offer(); }]});
       };
       // With Sunday emails on, a change to the week goes to the next email too.
       mailSync=function(mine){
