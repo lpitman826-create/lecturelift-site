@@ -96,7 +96,7 @@ test('all of it has Welsh', async ({ page }) => {
   const none = async (where) => { await page.waitForTimeout(250); expect(await page.evaluate(() => [...new Set(window.__misses)]), where).toEqual([]); };
   await page.goto('/gym/'); await expect(page.locator('h1 .h-ad')).toHaveText('Prysur drwy’r dydd? Dal i hyfforddi.'); await none('the first screen');
   await days(page, [0, 1, 2], 'am'); await none('their week so far'); await page.click('#qsGo');
-  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 24 awr o waith.'); await none('the finished week');
+  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 24 awr o waith.'); await expect(page.locator('#mcIn')).toHaveAttribute('placeholder', 'Eich e-bost'); await none('the finished week');
   await page.click('[data-mode="week"]'); await expect(page.locator('#summary')).toContainText('24 awr o waith'); await expect(page.locator('button.c.l').first()).toHaveText('Gwaith');
   await page.locator('button.c.g').first().click(); await expect(page.locator('#sessBlock')).toHaveText('Marcio fel gwaith'); await none('a session');
   await page.goto('/'); await expect(page.locator('h1 .h-std')).toContainText('o gwmpas eich gwaith'); await none('the usual front page');
