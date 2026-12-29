@@ -82,8 +82,9 @@ add('(Mark done|Done): '+TM+' (.+)', function(m,L){ var a=T(L,m[3]); return a==n
 add('Move (.+) to another free time', function(m,L){ var a=T(L,m[1]); return a==null?null:'Symud '+a+' i amser rhydd arall'; });
 add('Nothing planned for '+D3+'\\. It is a free day\\.', function(m){ return 'Does dim byd wedi’i gynllunio ar gyfer dydd '+DW[m[1]]+'. Mae’n ddiwrnod rhydd.'; });
 add(D3+': no training planned \\((.+)\\)\\.', function(m,L){ return DY[m[1]]+': dim hyfforddiant wedi’i gynllunio ('+K(L,m[2])+').'; });
-add(D3+': no room for a gym session\\. Remove a lecture or commitment to make room\\.', function(m){ return DY[m[1]]+': does dim lle i sesiwn gampfa. Tynnwch ddarlith neu ymrwymiad i wneud lle.'; });
-add(D3+': no room for a run\\. Remove a lecture or commitment to make room\\.', function(m){ return DY[m[1]]+': does dim lle i redeg. Tynnwch ddarlith neu ymrwymiad i wneud lle.'; });
+function takeOut(w){ return 'Tynnwch '+(w==='a lecture or'?'ddarlith':'rai oriau gwaith')+' neu ymrwymiad i wneud lle.'; }
+add(D3+': no room for a gym session\\. Remove (a lecture or|some work hours or a) commitment to make room\\.', function(m){ return DY[m[1]]+': does dim lle i sesiwn gampfa. '+takeOut(m[2]); });
+add(D3+': no room for a run\\. Remove (a lecture or|some work hours or a) commitment to make room\\.', function(m){ return DY[m[1]]+': does dim lle i redeg. '+takeOut(m[2]); });
 add('Next session: '+D3+' '+TM+', (.+)\\.', function(m,L){ var a=T(L,m[3]); return a==null?null:'Sesiwn nesaf: '+DY[m[1]]+' '+m[2]+', '+a+'.'; });
 add('(Rest day today\\.|Done for today\\. Nice work\\.) Next up: '+DF+' '+TM+', (.+)\\.', function(m,L){
   var a=T(L,m[4]); if(a==null) return null;
@@ -96,7 +97,7 @@ add('((?:Gym|Run|Training|Match) at '+TM+'(?:, then (?:gym|a run|training|a matc
 });
 add('(\\d+) minutes(?:, (\\d+) moves?)?', function(m){ return mins(m[1])+(m[2]?', '+m[2]+' symudiad':''); });
 add('(\\d+) moves?', function(m){ return m[1]+' symudiad'; });
-add('(Lectures?|Free|Busy) until '+TM, function(m){ return ({Lecture:'Darlith',Lectures:'Darlithoedd',Free:'Yn rhydd',Busy:'Yn brysur'})[m[1]]+' tan '+m[2]; });
+add('(Lectures?|Work|Free|Busy) until '+TM, function(m){ return ({Lecture:'Darlith',Lectures:'Darlithoedd',Work:'Gwaith',Free:'Yn rhydd',Busy:'Yn brysur'})[m[1]]+' tan '+m[2]; });
 add('(\\d+) going so far', function(m){ return m[1]+' yn dod hyd yma'; });
 add('\\{(\\d+)\\}'+D3+' (\\d{1,2}) '+M3+'\\{/\\1\\}, '+TM, function(m){ return '{'+m[1]+'}'+DY[m[2]]+' '+m[3]+' '+MO[m[4]]+'{/'+m[1]+'}, '+m[5]; });
 add('Your first session is (today|'+DF.slice(1,-1)+') at '+TM+': (.+)\\.', function(m,L){
@@ -105,10 +106,10 @@ add('Your first session is (today|'+DF.slice(1,-1)+') at '+TM+': (.+)\\.', funct
 });
 
 /* ---------- summaries and counts ---------- */
-add('(This week|'+DF.slice(1,-1)+'): (\\d+) gym sessions?, (\\d+) runs?(?: \\(about (.+?) of training\\))?, (\\d+) hours? of lectures(?:, (\\d+) hours? of other commitments)?(?:, (\\d+) hours? of match time)?, and (\\d+) hours? of free time\\.', function(m,L){
+add('(This week|'+DF.slice(1,-1)+'): (\\d+) gym sessions?, (\\d+) runs?(?: \\(about (.+?) of training\\))?, (\\d+) hours? of (?:lectures|work)(?:, (\\d+) hours? of other commitments)?(?:, (\\d+) hours? of match time)?, and (\\d+) hours? of free time\\.', function(m,L){
   var t=(m[1]==='This week'?'Yr wythnos hon':DAY[m[1]])+': '+m[2]+' sesiwn gampfa, '+runs(m[3]);
   if(m[4]){ var d=fdur(m[4]); t+=' (tua '+(d==null?m[4]:d)+' o hyfforddi)'; }
-  t+=', '+hrs(m[5])+' o ddarlithoedd';
+  t+=', '+hrs(m[5])+(/ of work\b/.test(m[0])?' o waith':' o ddarlithoedd');
   if(m[6]) t+=', '+hrs(m[6])+' o ymrwymiadau eraill';
   if(m[7]) t+=', '+hrs(m[7])+' o amser gêm';
   return t+', '+ac(m[8])+' awr o amser rhydd.';
@@ -296,7 +297,7 @@ add('Your coach set this for the (morning|lunchtime|afternoon|evening)\\. Check 
   return 'Mae eich hyfforddwr wedi gosod y sesiwn hon '+({morning:'yn y bore',lunchtime:'amser cinio',afternoon:'yn y prynhawn',evening:'gyda’r nos'})[m[1]]+'. Gwiriwch yr union amser gyda’ch hyfforddwr.';
 });
 add('Nothing to add yet for (this|next) week\\.', function(m){ return 'Does dim i’w ychwanegu eto ar gyfer '+(m[1]==='this'?'yr wythnos hon':'yr wythnos nesaf')+'.'; });
-add('Calendar file ready \\((\\d+) events?\\)\\. Open it to add them\\. Lectures are not included\\.', function(m){ return 'Mae’r ffeil galendr yn barod ('+events(m[1])+'). Agorwch hi i’w hychwanegu. Dydy darlithoedd ddim wedi’u cynnwys.'; });
+add('Calendar file ready \\((\\d+) events?\\)\\. Open it to add them\\. (Lectures|Work hours) are not included\\.', function(m){ return 'Mae’r ffeil galendr yn barod ('+events(m[1])+'). Agorwch hi i’w hychwanegu. Dydy '+(m[2]==='Lectures'?'darlithoedd':'oriau gwaith')+' ddim wedi’u cynnwys.'; });
 add('(\\d+)\\. Sessions added \\((\\d+)\\)', function(m){ return m[1]+'. Sesiynau wedi’u hychwanegu ('+m[2]+')'; });
 add('(.+) \\((\\d+) hours?\\)', function(m,L){ var a=T(L,m[1]); return a==null?null:a+' ('+hrs(m[2])+')'; });
 add('(.+) training this week', function(m){ return m[1]==='Club'?'Hyfforddiant y clwb yr wythnos hon':'Hyfforddiant '+m[1]+' yr wythnos hon'; });
@@ -318,16 +319,16 @@ add('((?:'+D3.slice(1,-1)+') (?:morning|lunchtime|afternoon|evening) (?:gym|run)
 });
 
 /* a calendar event title in club mode: "Club: Gym - bring boots", "Gym: Upper body, 45 min" */
-add('(Club|Gym|Run|Rest|Recovery|Lecture|Other): (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:L.t(m[1])+': '+a; });
+add('(Club|Gym|Run|Rest|Recovery|Lecture|Work|Other): (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:L.t(m[1])+': '+a; });
 
 /* a time that stays as it is, then the session: "{1/} Easy run, 30 min" */
 add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
 
-/* the finished week: "3 gym sessions and 2 runs, fitted around your 9 hours of lectures." */
-add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?(?:, fitted around your (\\d+) hours? of lectures| in your week)\\.', function(m){
+/* the finished week: "3 gym sessions and 2 runs, fitted around your 9 hours of lectures." (or "of work") */
+add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?(?:, fitted around your (\\d+) hours? of (?:lectures|work)| in your week)\\.', function(m){
   if(!m[1]&&!m[2]) return null;
   var g=m[1]?m[1]+' sesiwn gampfa':'', r=m[2]?runs(m[2]):'';
-  return (g&&r?g+' '+ac(m[2]).replace(/\d+$/,'')+r:g||r)+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+' o ddarlithoedd.':' yn eich wythnos.');
+  return (g&&r?g+' '+ac(m[2]).replace(/\d+$/,'')+r:g||r)+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+(/ of work\./.test(m[0])?' o waith.':' o ddarlithoedd.'):' yn eich wythnos.');
 });
 add('First up: (today|tomorrow|'+D3.slice(1,-1)+') '+TM, function(m){ return 'Yn gyntaf: '+({today:'heddiw',tomorrow:'yfory'}[m[1]]||DY[m[1]])+' '+m[2]; });
 

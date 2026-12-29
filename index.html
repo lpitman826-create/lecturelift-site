@@ -440,6 +440,7 @@ window.LL_CONFIG = window.LL_CONFIG || {
       ['squad', 'gift', 'partner'].forEach(function(k){ var c = lget(CODES[k]); if (clean(k + ':' + c)) o[k] = c; });
       var r = lget(CODES.ref); if (/^[A-HJ-NP-Z2-9]{6}$/.test(r)) o.ref = r;
       if (plan) o.plan = plan;
+      if (llJob()) o.job = 1;      // v148: planned around work
       return Object.keys(o).length ? o : null;
     },
     // Put what came back on this device, without replacing anything already here.
@@ -2466,6 +2467,18 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 }
 @media (max-width:859px) and (max-height:575px){.first .l-ad{display:none} .first .hero h1{margin-bottom:.55rem}}
 
+/* v148: planning around a job. The hero waits until its words are in (the script at the end of the home page), so "Lectures" never flashes up first. */
+.for-work:not(.worded) .hero{visibility:hidden}
+.for-work :is(#impWrap,[data-import]){display:none!important}       /* bringing in a timetable is for lectures */
+html.for-work{--ic-lecture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V5.8h6V8M4 13h16'/%3E%3C/svg%3E"); --ic-other:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.4V12l3.2 2'/%3E%3C/svg%3E")}       /* the briefcase is for work here, so other commitments get a clock */
+.for-work #qsEx{--n:12; gap:.2rem}       /* seven days and twelve hours: lower rows, so it all still fits on one screen */
+.for-work #qsEx .qs-row{line-height:1.15}
+.for-work #qsEx .dr-b{height:.8rem; border-radius:.2rem}
+.for-work .qs-when{grid-template-columns:1.15fr .85fr 1.1fr}
+.for-work .startbar .dayrow{grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem}
+html.for-work[data-ts="xl"] .startbar .dayrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
+
 /* The finished week */
 .ready{margin:0 0 1.75rem; padding:0}
 .ready h2{margin:0 0 .35rem; font-size:clamp(1.85rem,7.6vw,2.35rem); line-height:1.08; letter-spacing:-.035em; font-weight:800}
@@ -2475,6 +2488,7 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 #readyWeek .qs-cells .dr-b{height:1.4rem}
 #readyWeek .qs-hours{font-size:.75rem; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
 #readyWeek .qs-hours .qs-cells span{min-width:0; white-space:nowrap}
+#readyWeek .qs-hours .qs-cells span:last-child{justify-self:end}       /* v148: an hour over the last box stays inside the card */
 .rd-next{display:flex; align-items:center; gap:.8rem; margin:.75rem 0 0; padding:.6rem .95rem; border-left:4px solid var(--accent); border-radius:.4rem 1rem 1rem .4rem; background:var(--surface)}
 .rd-next p{margin:0; line-height:1.35}
 .rd-next p :is(strong,span){display:block}
@@ -2621,15 +2635,30 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
 <script>
 /* v128: visitors from the Instagram ad, story or bio link see the ad's own headline and button ("from-ad"). v146: so do people from a creator's link (?src=ig-name).
    v144: someone new from there gets one screen: that headline, an example week and two questions ("first"). The menu waits until they skip or look around ("calm").
-   A link in one of our emails carries the week itself, so it opens in any browser. It leaves the address bar here, before anything else on the page can read it. */
+   A link in one of our emails carries the week itself, so it opens in any browser. It leaves the address bar here, before anything else on the page can read it.
+   v148: the poster for ordinary gyms is for people with a job, so someone new from it is asked about work, not lectures ("for-work"), and this device remembers it. Its code is
+   ?src=ig-gym. Its typed address, /gym/, adds ?for=work, and so do our emails to them. Anything they share goes to /gym/ too, tagged gym-share or gym-wa, so its preview is about a job as well.
+   ?src=ig-gym-uni is the way back for a student who scanned it.
+   llWork(a,b) gives the page's code the right words, and llPut puts words on the page. */
+window.llWork=function(uni,job){ return document.documentElement.classList.contains('for-work')?job:uni; };
+window.llPut=function(q,h){ Array.prototype.forEach.call(document.querySelectorAll(q),function(e){ e.innerHTML=h; }); };
+/* A plan in an account or a backup code says which its hours are (main.job). llJob is what this device has noted. llFor notes what a plan that has just arrived says,
+   and sets llAgain when the words on this page no longer fit, so the page loads once more when the sign-in is done. */
+window.llJob=function(){ try{ return localStorage.getItem('lecturelift-for-v1')==='work'; }catch(e){ return false; } };
+window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v1','work'); else localStorage.removeItem('lecturelift-for-v1'); }catch(e){ return; } window.llAgain=!!job!==!!llWork(0,1); };
 (function(){ try{
   var d=document.documentElement, c=d.classList, u=new URL(location.href), q=u.searchParams, h=u.hash, S=localStorage;
   var has=function(k){ return !!S.getItem(k); }, member=has('lecturelift-profile-v1')||has('ll-auth-v1');
-  if(/^(ig(-[\w-]+)?|story|plan|ad|instagram)$/i.test(q.get('src')||sessionStorage.getItem('ll-src-v1')||'')) c.add('from-ad');
+  var src=(q.get('src')||sessionStorage.getItem('ll-src-v1')||'').toLowerCase(), ad=/^((ig|gym)(-[\w-]+)?|story|plan|ad|instagram)$/.test(src), FOR='lecturelift-for-v1';
+  if(ad) c.add('from-ad');
+  if(src==='ig-gym-uni' || (!member && (q.has('mail') || !has('ll-start-v1')))){          /* until there is a plan here, the link they came by decides. An email brings its own plan */
+    if(q.get('for')==='work' || /^(ig-gym|gym(-[\w-]+)?)$/.test(src)) S.setItem(FOR,'work'); else if(ad) S.removeItem(FOR);
+  }
+  if(S.getItem(FOR)==='work') c.add('for-work');
   if(q.has('week')||q.has('mail')){
     window.llMail={week:q.get('week')||'', key:q.get('mail')||'', ask:q.get('ask')||''};
     if(q.get('lang')==='cy' && !has('ll-lang-v1')) S.setItem('ll-lang-v1','cy');
-    ['week','mail','ask','lang'].forEach(function(k){ q.delete(k); });
+    ['week','mail','ask','lang','for'].forEach(function(k){ q.delete(k); });
     if(!member) c.add('calm'); else if(window.llMail.ask) h=window.llMail.ask==='easy'?'#planner':'#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
     else if(!window.llMail.key) h='#home';     /* v147: a week from one of our pages: the planner asks which week they want */
     history.replaceState(null,'',u.pathname+u.search+h);
@@ -3009,6 +3038,49 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     </div>
   </section>
 
+<script>
+/* v148: the words for someone who plans around a job (html.for-work, set at the top of the page). Everyone else keeps the page as it is written above.
+   This runs before the Welsh goes in, so these words have Welsh of their own (i18n/cy/34-v148.json). Words that the planner writes itself use llWork(). */
+(function(){
+  var c=document.documentElement.classList, put=window.llPut; if(!c.contains('for-work')) return;
+  function chips(k,list,on){ return list.map(function(x){ return '<button type="button" class="chip" data-'+k+'="'+x[0]+'" aria-pressed="'+(x[0]===on)+'">'+x[1]+'</button>'; }).join(''); }
+  try{
+    // the first screen
+    put('.hero .h-ad','Busy all day? <span class="hl">Still train.</span>');
+    put('.hero .l-ad','Tap the days you work and watch your gym sessions and runs fit around them.');
+    put('.hero .eyebrow','Free gym planner &middot; Built in Cardiff');
+    put('.hero .h-std','Gym plans that fit <span class="hl">around your job</span>, not the other way round.');
+    put('.hero .l-std','Simple, affordable workout plans, built around your week, your budget, and your goals.');
+    put('.hero .lede.mem','Mark your work hours and your training fits around them.');
+    put('.dayrule .dr-track','<span class="dr-b dr-l" style="grid-column:1/8">Work</span><span class="dr-b dr-f" style="grid-column:8/9"></span><span class="dr-b dr-g" style="grid-column:9/10">Gym</span>');
+    put('.dayrule .dr-ticks','<span>10:00</span><span>13:00</span><span>16:00</span><span>19:00</span>');
+    put('.qs-key .k-l, #planner [data-mark="1"]','Work');
+    put('#startBar .qs-exs','Make it yours: pick the days you work and your plan appears straight away.');
+    put('#qsDaysL','Which days do you work?');
+    put('#startBar .dayrow',chips('qsday',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(d,i){ return [i,d]; })));
+    put('#qsWhenL','What are your usual hours?');
+    put('#startBar .qs-when',chips('qswhen',[['am','Early shift'],['both','9 to 5'],['pm','Late shift']],'both'));
+    put('#startBar .qs-imp','At uni? <a class="linkbtn" href="/?src=ig-gym-uni">Plan around your lectures</a>');
+    // the example week, 7:00 to 18:00: l work, g gym, r run, f free. It is what the planner makes of its own example for someone with a job.
+    put('#qsEx',[['Mon','ffllllllllfg'],['Tue','ffllllllllfr'],['Wed','ffllllllllfg'],['Thu','fffffrflllll'],['Fri','ffllllllgfff'],['Sat','ffffffffffff'],['Sun','ffffffffffff']].map(function(r){
+      return '<div class="qs-row"><span>'+r[0]+'</span><div class="qs-cells">'+r[1].replace(/./g,'<i class="dr-b dr-$&"></i>')+'</div></div>'; }).join(''));
+    document.getElementById('qsEx').setAttribute('aria-label','An example week: work in grey, gym sessions in blue, runs in orange, fitted around each other');
+    // the finished week and the full planner
+    put('#readyTimes','Set exact work hours');
+    put('#howto li:first-child','<strong>Mark your week.</strong> Pick Work, then tap the slots when you’re at work.');
+    put('#planner .stephead.first strong','Add your work hours');
+    put('#lecHint','Nothing marked yet. Tap the slots when you’re at work, and your sessions will fit around them.');
+    put('#planner .key span:first-child','<i class="kl"></i>Work');
+    put('#when option[value="fit"]','Around my work hours');
+    // further down
+    document.querySelector('.hero .trust').setAttribute('aria-label','Why people use it');
+    Array.prototype.forEach.call(document.querySelectorAll('.shot-en,.shot-cy'),function(i){
+      i.src=i.getAttribute('src').replace('shots-','shots-work-'); i.alt='LectureLift on a phone: today’s work and gym session, and the whole week with sessions fitted around work'; });
+    put('.fgrid [href="#tips"] .fd','Five short gym sessions for busy days, with no guesswork.');
+    put('#join .ctatext p','Add your work hours and LectureLift fits your gym sessions and runs around them. Free to use, with no account needed.');
+  } finally { c.add('worded'); }
+})();
+</script>
 </main>
 
 <main id="view-about" hidden>
@@ -5120,6 +5192,21 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     <p class="fsmall">© <span id="year">2026</span> LectureLift. Made by Lewis, a uni student in Cardiff, for students.</p>
     <p class="fslim mem"><a href="#privacy">Privacy policy</a> <a href="#terms">Terms of use</a> <a href="#safety">Health and safety</a> <a href="#cancel">Cancel a plan</a></p>
   </footer>
+<script>
+/* v148: the same for the words after the home page. The pages for reading (Tips, FAQ, About, Pricing) stay as they are. */
+(function(){
+  var put=window.llPut; if(!document.documentElement.classList.contains('for-work')) return;
+  put('#appSetupH','Add your work hours');
+  put('#appSetupH + .plan-sub','Mark when you’re busy, and your sessions move to fit around it.');
+  put('#appSetup .btn:not([data-import])','Add my work hours');
+  put('#view-plus .pitch-top .lede','Pick one of 21. Plus fits it around your work and squad training.');
+  put('#cmpH + .plan-sub','Planning around your work, squads, With a mate and your backup code are free for everyone.');
+  put('#quizResult .qnote','The planner has fitted these around your work. Add your work hours next and it will find the gaps. Your answers stay on this device.');
+  put('#quizToPlanner','Add my work hours');
+  put('.sitefoot .fbrand strong + p','Gym plans that fit around your job.');
+  document.querySelector('.sitefoot .fsmall').lastChild.nodeValue=' LectureLift. Made by Lewis, a uni student in Cardiff.';
+})();
+</script>
 </div>
 <nav class="tabbar" id="tabBar" aria-label="Main">
   <a href="#app" data-tabfor="app"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg><span>Today</span></a>
@@ -5143,7 +5230,10 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       [0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],
       [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
     ];
-    var goal='muscle', train=[1,0,1,0,1,0,0], when='mid', len=45, mark=1, runDays=[0,1,0,1,0,0,0], runLen=30, sport='general', viewMode=(window.matchMedia&&window.matchMedia('(max-width:560px)').matches)?'day':'week', showDay=(new Date().getDay()+6)%7;
+    // v148: the example for someone with a job, which is also the one on the first screen: 9 to 5, a late shift on Thursday and an early finish on Friday
+    var jobEx=[[9,17],[9,17],[9,17],[14,22],[9,15],[],[]].map(function(w){ return times.map(function(t,k){ return k+6>=w[0] && k+6<w[1]?1:0; }); }), otherEx=JSON.stringify(llWork(jobEx,lect));
+    lect=llWork(lect,jobEx);
+    var goal='muscle', train=[1,0,1,0,1,0,0], when=llWork('mid','fit'), len=45, mark=1, runDays=[0,1,0,1,0,0,0], runLen=30, sport='general', viewMode=(window.matchMedia&&window.matchMedia('(max-width:560px)').matches)?'day':'week', showDay=(new Date().getDay()+6)%7;
     var smart=true, done={};
     var gymProg='none', runProg='none';
     function plusLocked(){ return !!(window.LLPlus && window.LLPlus.live && window.LLPlus.live() && !window.LLPlus.isPlus()); }
@@ -5387,12 +5477,13 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     var target={am:9, mid:12, pm:16, eve:18};
     // v144: "Around my lectures" (fit) looks at each day by itself: into a gap of two hours or more between lectures, else two hours before lectures that start at 12:00 or later,
     // else straight after the last one. A day with no lectures gets late morning, with runs an hour earlier than the gym.
+    // v148: seven hours or more without a gap is a working day (or a placement), so it leaves an hour to get to the gym afterwards. The week alone decides, so it comes out the same on any device.
     function fitHour(di,run){
       var l=[], i, end; (lect[di]||[]).forEach(function(v,k){ if(v===1) l.push(k+6); });
       if(!l.length) return run?10:11;
       for(i=1;i<l.length;i++){ if(l[i]-l[i-1]>2) return l[i-1]+1; }
       if(l[0]>=12) return Math.max(9,l[0]-2);
-      end=l[l.length-1]+1;
+      end=l[l.length-1]+1; if(l.length>6 && end-l[0]===l.length) end++;
       return end>19?Math.max(7,l[0]-2):end;
     }
     // The hours of one day, best first.
@@ -5562,7 +5653,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         days.forEach(function(d,di){
           var b=cells[si*days.length+di], v=lect[di][si], isG=p.gym[di][si], isR=p.run[di][si];
           var cls=v===1?'l':(v===2?'o':(v===3?'mt':(isG?'g':(isR?'r':'f'))));
-          var txt=v===1?'Lecture':(v===2?'Other':(v===3?'Match':(isG?'Gym':(isR?'Run':'Free time'))));
+          var txt=v===1?llWork('Lecture','Work'):(v===2?'Other':(v===3?'Match':(isG?'Gym':(isR?'Run':'Free time'))));
           var tick=(isG&&done[di+':'+si+':g'])||(isR&&done[di+':'+si+':r']);
           b.className='c '+cls;
           b.textContent=(viewMode==='day'||v||isG||isR)?txt+(tick?' \u2713':''):'';
@@ -5586,10 +5677,10 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         out+='<li class="note">'+days[x.d]+': no training planned ('+x.why+').</li>';
       });
       missedG.forEach(function(di){
-        out+='<li class="note">'+days[di]+': no room for a gym session. Remove a lecture or commitment to make room.</li>';
+        out+='<li class="note">'+days[di]+': no room for a gym session. '+llWork('Remove a lecture or','Remove some work hours or a')+' commitment to make room.</li>';
       });
       missedR.forEach(function(di){
-        out+='<li class="note">'+days[di]+': no room for a run. Remove a lecture or commitment to make room.</li>';
+        out+='<li class="note">'+days[di]+': no room for a run. '+llWork('Remove a lecture or','Remove some work hours or a')+' commitment to make room.</li>';
       });
       plan.innerHTML=out;
       if(focusKey && plan.querySelector){
@@ -5611,7 +5702,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       document.getElementById('summary').textContent=
         ((viewMode==='day')?fullDays[showDay]+': ':'This week: ')+pl(g,'gym session')+', '+pl(rn,'run')+
         (mins?' (about '+tt+' of training)':'')+
-        ', '+pl(lecCount,'hour')+' of lectures'+
+        ', '+pl(lecCount,'hour')+' of '+llWork('lectures','work')+
         (otherCount?', '+pl(otherCount,'hour')+' of other commitments':'')+
         (matchCount?', '+pl(matchCount,'hour')+' of match time':'')+
         ', and '+pl(free,'hour')+' of free time.';
@@ -6064,7 +6155,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       if(!shareSess) return '';
       var t=shareSess.title+'\n';
       shareSess.lines.forEach(function(l){ t+='- '+l+'\n'; });
-      return t+'\nPlanned around my lectures with LectureLift, free: https://lecturelift.co.uk';
+      return t+'\n'+llWork('Planned around my lectures with LectureLift, free: https://lecturelift.co.uk','Planned around work with LectureLift, free: https://lecturelift.co.uk/gym/?src=gym-share');
     }
     function renderSess(all,p){
       var box=document.getElementById('sessInfo');
@@ -6077,7 +6168,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         document.getElementById('sessTitle').textContent=fullDays[it.d]+' '+times[it.s]+': '+it.txt;
         document.getElementById('sessList').innerHTML=detailHtml(it.detail||['Pick a programme on the Plus page for exercises and sets.']);
         document.getElementById('sessDone').textContent=done[it.key]?'Mark as not done':'Mark as done';
-        var sbk=document.getElementById('sessBlock'); if(sbk){ sbk.textContent=mark===1?'Mark as lecture':mark===3?'Mark as match':'Mark as other commitment'; }
+        var sbk=document.getElementById('sessBlock'); if(sbk){ sbk.textContent=mark===1?llWork('Mark as lecture','Mark as work'):mark===3?'Mark as match':'Mark as other commitment'; }
         if(!shareSess || shareSess.key!==it.key){ var sm=document.getElementById('sessShareMsg'), sbx=document.getElementById('sessShareBox'); if(sm){ sm.textContent=''; } if(sbx){ sbx.hidden=true; } }
         if(typeof tmShow==='function'){ tmShow(); }
         shareSess={key:it.key, title:fullDays[it.d]+' '+times[it.s]+': '+it.txt, lines:(it.detail||[]).slice(0,14)};
@@ -6226,6 +6317,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       if([20,30,45,60].indexOf(s.runLen)>-1) o.runLen=s.runLen;
       if(s.sport==='general'||(typeof s.sport==='string' && own(sportSets,s.sport))) o.sport=s.sport;
       if(typeof s.smart==='boolean') o.smart=s.smart;
+      if(s.job===1) o.job=1;      // v148: its hours are work, not lectures
       if(validWeek(s.mate,1)) o.mate=s.mate.map(function(r){return r.slice();});
       if(s.gymProg==='none' || (typeof s.gymProg==='string' && own(progs.gym,s.gymProg))) o.gymProg=s.gymProg;
       if(s.runProg==='none' || (typeof s.runProg==='string' && own(progs.run,s.runProg))) o.runProg=s.runProg;
@@ -6255,9 +6347,10 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     }
     function load(){
       try{
-        var raw=localStorage.getItem(KEY);
-        if(!raw) return;
-        applyState(JSON.parse(raw));
+        var raw=localStorage.getItem(KEY), s=raw && JSON.parse(raw);
+        if(!s) return;
+        if(JSON.stringify(s.lect)===otherEx){ delete s.lect; delete s.when; delete s.done; }   // v148: they saw the other front page before (lectures, or work): its example was never their week
+        applyState(s);
       }catch(e){}
     }
     function setPressed(sel,test){
@@ -6498,7 +6591,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       el('readyO').hidden=!used.o; el('readyM').hidden=!used.m;
       all.forEach(function(x){ if(x.run) r++; else g++; if(done[x.key]) return; var at=sessionTimes(x,now).start; if(!best || at<best.at) best={x:x,at:at}; });
       var what=[g?pl(g,'gym session'):'',r?pl(r,'run'):''].filter(Boolean).join(' and ');
-      el('readySum').textContent=!what?'Pick some days to train under Choose your goal and days.':what+(n?', fitted around your '+pl(n,'hour')+' of lectures.':' in your week.');
+      el('readySum').textContent=!what?'Pick some days to train under Choose your goal and days.':what+(n?', fitted around your '+pl(n,'hour')+' of '+llWork('lectures','work')+'.':' in your week.');
       el('readyNext').hidden=!best; if(!best){ el('readyDet').hidden=true; return; }
       var off=Math.round((new Date(best.at.getFullYear(),best.at.getMonth(),best.at.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
       el('readyFirst').textContent='First up: '+(off===0?'today':off===1?'tomorrow':days[best.x.d])+' '+times[best.x.s];
@@ -6536,29 +6629,31 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     (function(){
       var box=el('startBar'), go=el('qsGo'), msg=el('qsMsg'), ex=el('qsEx'); if(!box||!go||!ex) return;
       var dayBtns=box.querySelectorAll('[data-qsday]'), whenBtns=box.querySelectorAll('[data-qswhen]'), each=Array.prototype.forEach, map=Array.prototype.map;
-      var SLOTS={am:[3,4,5], pm:[7,8,9], both:[3,4,5,7,8,9]};   // 9:00 to 12:00 and 13:00 to 16:00; 12:00 stays free for lunch
+      var SLOTS=llWork({am:[3,4,5], pm:[7,8,9], both:[3,4,5,7,8,9]},                       // 9:00 to 12:00 and 13:00 to 16:00; 12:00 stays free for lunch
+                       {am:[0,1,2,3,4,5,6,7], both:[3,4,5,6,7,8,9,10], pm:[8,9,10,11,12,13,14,15]});   // v148, work: 6:00 to 14:00, 9:00 to 17:00 or 14:00 to 22:00
+      var FROM=llWork({am:3, pm:3, both:3}, {am:0, both:1, pm:4});                          // the first hour in the picture: for work it moves, so the whole shift shows
       var rows=map.call(ex.querySelectorAll('.qs-cells'),function(r){ return map.call(r.children,function(c){ return c; }); });
       var example=rows.map(function(r){ return r.map(function(c){ return c.className.slice(-1); }); }), exLabel=ex.getAttribute('aria-label');
       function press(b,on){ b.setAttribute('aria-pressed',on?'true':'false'); }
       function on(b){ return b.getAttribute('aria-pressed')==='true'; }
+      function hours(){ var w='both'; each.call(whenBtns,function(b){ if(on(b)) w=b.getAttribute('data-qswhen'); }); return w; }
       // The week their answers make: null until a day is picked.
       function answers(){
-        var m=emptyWeek(), w='both', any=false;
-        each.call(whenBtns,function(b){ if(on(b)) w=b.getAttribute('data-qswhen'); });
+        var m=emptyWeek(), w=hours(), any=false;
         each.call(dayBtns,function(b){ if(on(b)){ any=true; (SLOTS[w]||SLOTS.both).forEach(function(k){ m[+b.getAttribute('data-qsday')][k]=1; }); } });
         return any?m:null;
       }
       function paint(){
-        var m=answers(), look=example, was;
+        var m=answers(), look=example, from=FROM[hours()], was;
         if(m){
           was=[lect,when,done,skips]; lect=m; when='fit'; done={}; skips={g:{},r:{}};       // try it on, without touching the week that is in
-          try{ var p=place(); look=rows.map(function(r,d){ return r.map(function(c,i){ return tone(p,d,i+3); }); }); }
+          try{ var p=place(); look=rows.map(function(r,d){ return r.map(function(c,i){ return tone(p,d,i+from); }); }); }
           finally{ lect=was[0]; when=was[1]; done=was[2]; skips=was[3]; }
         }
         each.call(ex.querySelectorAll('.nu'),function(c){ c.classList.remove('nu'); }); void ex.offsetWidth;    // so a cell that changes twice pops twice
         rows.forEach(function(r,d){ r.forEach(function(c,i){ if(c.className.slice(-1)!==look[d][i]) c.className='dr-b nu dr-'+look[d][i]; }); });
         el('qsExH').textContent=m?'Your week':'Example week';
-        ex.setAttribute('aria-label',m?'Your week so far: lectures in grey, gym sessions in blue, runs in orange, fitted around each other':exLabel);
+        ex.setAttribute('aria-label',m?'Your week so far: '+llWork('lectures','work')+' in grey, gym sessions in blue, runs in orange, fitted around each other':exLabel);
       }
       each.call(dayBtns,function(b){ b.addEventListener('click',function(){ press(b,!on(b)); if(msg){ msg.hidden=true; } paint(); try{ LLTrackOnce('day_tapped'); }catch(eT){} }); });
       each.call(whenBtns,function(b){ b.addEventListener('click',function(){ each.call(whenBtns,function(o){ press(o,o===b); }); paint(); }); });
@@ -6601,7 +6696,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       }
       // The coming week, as it stands: the timetable on one line, and each session's day, hour, kind, name and length.
       function weekNow(b){
-        b.plan=window.LL.packPlan(); b.lang=document.documentElement.lang==='cy'?'cy':'en';
+        b.plan=window.LL.packPlan(); b.lang=document.documentElement.lang==='cy'?'cy':'en'; b.work=llWork(0,1);     // v148: work 1 = their emails say work, not lectures
         b.items=buildItems(place(true)).map(function(x){ return [x.d,x.s,x.run?1:0,x.txt.replace(/, \d+ min$/,''),x.run?runLen:len]; });
         return b;
       }
@@ -7494,7 +7589,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         }
         // an older backup has no list of swapped moves: leave this phone's alone. A newer one does, and it is the truth.
         if(obj.swaps && typeof obj.swaps==='object' && !Array.isArray(obj.swaps)){ exSwaps=cleanSwaps(obj.swaps); saveSwaps(); }
-        applyState(obj.main);
+        applyState(obj.main); llFor(obj.main.job===1);
         plus=cleanPlus(obj.plus);
         savePlus();
         // v140: ticks from an earlier week go into the history as that week, instead of showing up as this week's
@@ -7576,6 +7671,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       var wk=join(base?asMap(cleanPlus(base.plus).weeks,'id'):null,asMap(plus.weeks,'id'),asMap(cleanPlus(cloud.plus).weeks,'id'));
       var fv=Object.keys(join(base?asMap(strs(base.favs)):null,asMap(strs(mine.favs)),asMap(strs(cloud.favs)))).slice(0,200);
       if(cloud.swaps){ exSwaps=join(base?cleanSwaps(base.swaps):null,exSwaps,cleanSwaps(cloud.swaps)); }
+      if(prefer==='theirs') llFor(t.job===1); else if(prefer!=='keep' && t.job && !m.job && !(b && b.job)) llFor(1);
       applyState(plan); done={}; Object.keys(ticks).forEach(function(k){ if(ticks[k]===true) done[k]=true; });
       plus={weeks:Object.keys(wk).slice(0,12).map(function(k){ return JSON.parse(wk[k]); }), history:hist.slice(-52)};
       var inc=Object.create(null); if(cloud.log && typeof cloud.log==='object'){ Object.keys(cloud.log).slice(0,300).forEach(function(k){ var e=cleanEntry(cloud.log[k]); if(e) inc[k.slice(0,60)]=e; }); }
@@ -7605,11 +7701,12 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         }
         el('bkIn').value='';
         st.textContent='Restored. Your plan, saved weeks and progress are now on this device.';
+        if(window.llAgain) setTimeout(function(){ location.reload(); },1500);
       });
     }
 
     function snapshot(){
-      return {lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, gymProg:gymProg, runProg:runProg};
+      return {lect:lect, goal:goal, train:train, runDays:runDays, when:when, len:len, runLen:runLen, sport:sport, smart:smart, gymProg:gymProg, runProg:runProg, job:llJob()?1:0};
     }
 
     window.LL={
@@ -7858,7 +7955,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       return done?(appDay===today?'Done for today. Nice work.'+next:'All done. Nice work.'):(appDay===today?'Rest day today.'+next:'Rest day.');
     }
     function tlRow(cls,time,body){ var li=el2('li','tl-i '+cls); li.appendChild(el2('span','tl-t',time)); if(body){ li.appendChild(body); } return li; }
-    function busyLine(it){ return it.k==='match'?'Match':(it.k==='lec'?(it.n>1?'Lectures':'Lecture'):'Busy')+' until '+hm(it.b); }
+    function busyLine(it){ return it.k==='match'?'Match':(it.k==='lec'?llWork(it.n>1?'Lectures':'Lecture','Work'):'Busy')+' until '+hm(it.b); }
     function sessRow(it,clock){
       var x=it.x, run=!!(clock && clock.key===x.key), box=el2('div','tl-k'), h=el2('div','tl-h');
       h.appendChild(el2('strong','tl-n',x.name));
@@ -7917,7 +8014,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
 
       $('appHello').textContent=g+', '+p.name;
       $('appDate').textContent=dayOf(appDay).toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'});
-      $('appLine').textContent=begin?'Add your lectures and we’ll fill your week.':dayLine(items,wk,today);
+      $('appLine').textContent=begin?llWork('Add your lectures and we’ll fill your week.','Add your work hours and we’ll fill your week.'):dayLine(items,wk,today);
       $('appSetup').hidden=!begin;
 
       // the seven days
@@ -8117,7 +8214,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       function put(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
       function newCode(){ var c='', n=new Uint8Array(6); try{ crypto.getRandomValues(n); }catch(e){ for(var j=0;j<6;j++){ n[j]=Math.floor(Math.random()*256); } } for(var i=0;i<6;i++){ c+=AB.charAt(n[i]%AB.length); } return c; }
       function myCode(){ var c=get(CK,memC); if(!c || !OK.test(c)){ c=newCode(); if(!put(CK,c)){ memC=c; } } return c; }
-      function link(){ return 'https://lecturelift.co.uk/?ref='+myCode(); }
+      function link(){ return 'https://lecturelift.co.uk/'+llWork('?ref=','gym/?src=gym-share&ref=')+myCode(); }
       // arriving from someone's invite link
       try{
         var q=new URLSearchParams(location.search), r=(q.get('ref')||'').toUpperCase();
@@ -8130,7 +8227,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       var codeEl=$('refCode'), sh=$('refShare'), wa=$('refWa'), msg=$('refMsg'), box=$('refBox'), from=$('refFrom');
       if(!codeEl) return;
       codeEl.textContent=myCode();
-      var txt='I plan my gym sessions around my lectures with LectureLift. It’s free. Join with my link and we both get a free month of Plus:';
+      var txt='I plan my gym sessions around '+llWork('my lectures','work')+' with LectureLift. It’s free. Join with my link and we both get a free month of Plus:';
       if(wa){ wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+link()); }
       var f=get(FK,memF);
       if(from && f && OK.test(f)){ from.textContent='A friend invited you (code '+f+'). You both get a free month of Plus.'; from.hidden=false; }
@@ -8162,7 +8259,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       paintTheme();
       function say(t){ if(fm){ fm.textContent=''; setTimeout(function(){ fm.textContent=t; },30); } if(sb){ var o=sb.getAttribute('data-l')||sb.lastChild.textContent; sb.setAttribute('data-l',o); sb.lastChild.textContent=t; setTimeout(function(){ sb.lastChild.textContent=o; },2200); } if(sb && !sb.offsetParent && window.LLToast){ LLToast(t); } }
       if(sb){ sb.addEventListener('click',function(){
-        var data={title:'LectureLift',text:'Free gym and running plans that fit around your lectures.',url:'https://lecturelift.co.uk/'};
+        var data={title:'LectureLift',text:llWork('Free gym and running plans that fit around your lectures.','Free gym and running plans that fit around your job.'),url:'https://lecturelift.co.uk/'+llWork('','gym/?src=gym-share')};
         if(navigator.share){ navigator.share(data).catch(function(){}); return; }
         var done=function(){ say('Link copied'); };
         if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(data.url).then(done,function(){ say(data.url); }); } else { say(data.url); }
@@ -8220,7 +8317,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       if((h==='login'||h==='signup') && prof && !window.LLUpgrade){ location.replace('#app'); return; }
       var cur=(views.indexOf(h)>-1)?h:'home', navKey=cur;
       if(h==='signup'){ cur='login'; navKey='signup'; }
-      var TITLES={home:'LectureLift: gym plans that fit around your lectures', mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'Today', more:'More', settings:'Settings', progress:'Your progress', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', cancel:'Cancel your plan', 'plus-success':'Payment', 'gift-success':'Your gift', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
+      var TITLES={home:llWork('LectureLift: gym plans that fit around your lectures','LectureLift: gym plans that fit around your job'), mate:'Train with a mate', exercises:'Exercise library', tips:'Training tips', about:'About', faq:'FAQ', plus:'Plus', pricing:'Pricing', login:(h==='signup'?'Sign up':'Log in'), app:'Today', more:'More', settings:'Settings', progress:'Your progress', privacy:'Privacy policy', terms:'Terms of use', safety:'Health and safety', contact:'Contact', install:'Get the app', start:'Starter plan quiz', checkout:'Get Plus', cancel:'Cancel your plan', 'plus-success':'Payment', 'gift-success':'Your gift', club:'Club mode', whatsnew:'What\u2019s new', captain:'For captains and coaches'};
       document.title=(cur==='home')?(prof?'Your week \u00b7 LectureLift':TITLES.home):(TITLES[cur]+' \u00b7 LectureLift');
       document.documentElement.setAttribute('data-page',cur);
       var DESCS={captain:'Club mode for captains and coaches: find the training time most of the squad can make. Free to try, early version.', club:'Try club mode: a free, early tool for finding a training time around lectures and building one week for your squad.'};
@@ -9121,7 +9218,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
     return !ok;
   }
   function cwRows(who,off){ off=off||0;
-    var rows=[[],[],[],[],[],[],[]], LLo=window.LL, g=null, tms=null, names={1:'Lecture',2:'Other',3:'Match'};
+    var rows=[[],[],[],[],[],[],[]], LLo=window.LL, g=null, tms=null, names={1:llWork('Lecture','Work'),2:'Other',3:'Match'};
     if(LLo&&LLo.lectures){ var info=LLo.lectures(); g=info.grid; tms=info.times; }
     if(g){ for(var d=0;d<7;d++){ var s=0; while(s<g[d].length){ var v=g[d][s]; if(!v){ s++; continue; } var e=s; while(e+1<g[d].length&&g[d][e+1]===v) e++;
         rows[d].push({k:'c'+v, tag:names[v]||'Other', when:tms[s]+'-'+(tms[e+1]||'22:00'), at:s, txt:(names[v]||'Other')+' ('+(e-s+1)+(e-s?' hours':' hour')+')'}); s=e+1; } } }
@@ -9219,7 +9316,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       try{
         var blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lecturelift-week.ics'; document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
-        cm.textContent=''; setTimeout(function(){ cm.textContent='Calendar file ready ('+cnt+(cnt===1?' event':' events')+'). Open it to add them. Lectures are not included.'; },30);
+        cm.textContent=''; setTimeout(function(){ cm.textContent='Calendar file ready ('+cnt+(cnt===1?' event':' events')+'). Open it to add them. '+llWork('Lectures','Work hours')+' are not included.'; },30);
       }catch(e){ cm.textContent='We couldn\u2019t make the file in this browser. Please try again in Chrome or Safari.'; }
     });
   })();
@@ -10004,6 +10101,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
   }
   function finish(){
     syncMode = false; pendingCloud = null; window.LLUpgrade = false;
+    if (window.llAgain && Why.get().indexOf('checkout')){ next(); location.reload(); return; }      // v148: the plan is around work and this page says lectures, or the other way round
     if (unsynced) schedule();
     P.refresh();
     paintAcct(); panels();
@@ -10070,7 +10168,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
   function afterSignIn(){
     var s = A.session(); if (!s) return Promise.resolve();
     setProfileKey(s.name || (s.email ? s.email.split('@')[0] : 'Me'));
-    var bag = A.takeCarry(); if (bag){ Why.unpack(bag); madeBefore = bag.plan || ''; A.clearCarry(); }      // what was noted when the account was made
+    var bag = A.takeCarry(); if (bag){ Why.unpack(bag); madeBefore = bag.plan || ''; if (bag.job === 1) llFor(1); A.clearCarry(); }      // what was noted when the account was made
     return firstSync().catch(function(){ unsynced = true; })        // no signal: keep what is here, and look at the account copy before saving anything over it
       .then(function(){ if (!syncMode) finish(); });
   }
@@ -10202,7 +10300,8 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
   // on opening the site while logged in: bring this device up to date
   function startupSync(){
     if (!A.session() || !window.LL) return;
-    if (!getSync()) return firstSync().then(function(){ if (syncMode) askNow(); }).catch(function(){ unsynced = true; });
+    var again = function(){ if (window.llAgain) location.reload(); };      // v148, as in finish()
+    if (!getSync()) return firstSync().then(function(){ if (syncMode) askNow(); else again(); }).catch(function(){ unsynced = true; });
     A.pull().then(function(c){
       var LL = window.LL, local = LL.exportData(), lc = canon(local), st = getSync();
       var cloud = c && c.data && Object.keys(c.data).length ? c.data : null;
@@ -10212,7 +10311,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       if (st && st.c === lc){ return LL.importData(cloud, c.updatedAt) ? settle(cloud, c.updatedAt) : undefined; }   // this device has not changed: take the cloud copy
       if (st && LL.mergeData(cloud, baseOf(st), c.updatedAt, st.at)) return settle(cloud, c.updatedAt);               // v140: both changed, but not the same things: join them
       ask(cloud, c.updatedAt, baseOf(st), st && st.at); askNow();   // both changed the timetable or the settings: ask
-    }).catch(function(){});
+    }).then(again).catch(function(){});
   }
 
   // ---------- sign out ----------
@@ -10491,8 +10590,8 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
 <script>
 (function(){
   var $=function(i){ return document.getElementById(i); };
-  var MSG='I have been using LectureLift, a free planner that fits gym and running around your lectures. Have a look:';
-  var URL='https://lecturelift.co.uk/?src=wa';
+  var MSG='I have been using LectureLift, a free planner that fits gym and running around '+llWork('your lectures','work')+'. Have a look:';
+  var URL='https://lecturelift.co.uk/'+llWork('?src=wa','gym/?src=gym-wa');
   var wa='https://wa.me/?text='+encodeURIComponent(MSG+' '+URL);
   ['waApp','waFoot'].forEach(function(id){ var a=$(id); if(a){ a.setAttribute('href',wa); } });
 
@@ -10521,7 +10620,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
         cx+=w+12;
       });
     });
-    x.fillStyle='#fff'; x.font='800 34px '+F; x.fillText('Free student planner',90,H-92);
+    x.fillStyle='#fff'; x.font='800 34px '+F; x.fillText(llWork('Free student planner','Free gym planner'),90,H-92);
     x.font='500 34px '+F; x.textAlign='right'; x.fillText('lecturelift.co.uk',990,H-92); x.textAlign='left';
     return c;
   }
@@ -10542,7 +10641,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       x.fillStyle='#fff'; x.font='800 120px '+F; x.fillText(cd[0],px+36,py+190);
       x.fillStyle='#9db1ff'; x.font='700 34px '+F; x.fillText(cd[1],px+36,py+270);
     });
-    x.fillStyle='#fff'; x.font='800 34px '+F; x.fillText('Free student planner',90,H-92);
+    x.fillStyle='#fff'; x.font='800 34px '+F; x.fillText(llWork('Free student planner','Free gym planner'),90,H-92);
     x.font='500 34px '+F; x.textAlign='right'; x.fillText('lecturelift.co.uk',990,H-92); x.textAlign='left';
     return c;
   }
@@ -10693,7 +10792,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ say('Link copied'); },function(){ say(url); }); } else { say(url); }
     });
   }
-  shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/','Free gym and running plans that fit around your lectures.');
+  shareLink($('prShare'),$('prShareMsg'),'https://lecturelift.co.uk/'+llWork('','gym/?src=gym-share'),llWork('Free gym and running plans that fit around your lectures.','Free gym and running plans that fit around your job.'));
   shareLink($('capShare'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
   shareLink($('capShareTop'),$('capShareMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');
   shareLink($('homeTellCap'),$('homeTellCapMsg'),'https://lecturelift.co.uk/captain/','Club mode: find the training time most of the squad can make.');

@@ -1,5 +1,6 @@
 // Makes the pictures of the app from the real pages, with a made-up student's week:
-//   app-shots-en.webp and app-shots-cy.webp (the two phones on the home page) and og-image.jpg (the picture shown when someone shares a link).
+//   app-shots-en.webp and app-shots-cy.webp (the two phones on the home page) and og-image.jpg (the picture shown when someone shares a link),
+//   and the same for someone who plans around a job (v148): app-shots-work-en.webp, app-shots-work-cy.webp and og-image-gym.jpg.
 // Run it from the repo root when the look of Today or the planner changes: cd tests && npm ci && cd .. && node tools/app-pictures.mjs
 // (LL_CHROME can point at a Chrome that is already on the computer, as for the tests.)
 import { createServer } from 'node:http';
@@ -18,19 +19,20 @@ await new Promise((ok) => server.listen(0, ok));
 const SITE = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.LL_CHROME || undefined });
 
-// Hours from 6:00: 1 is a lecture, 2 is something else
+// Hours from 6:00: 1 is a lecture (or work), 2 is something else
 const day = (...at) => Array.from({ length: 16 }, (_, i) => at.reduce((v, [from, to, mark = 1]) => (i + 6 >= from && i + 6 < to ? mark : v), 0));
 const WEEK = [day([9, 11], [14, 16]), day([11, 13], [15, 17], [18, 20, 2]), day([9, 12], [14, 16]), day([10, 12], [13, 15], [18, 20, 2]), day([9, 11], [12, 13]), day([14, 16, 2]), day()];
+const SHIFTS = [day([6, 14]), day([6, 14]), day([9, 15]), day([14, 22]), day([14, 22]), day(), day()];
 
-async function screen(lang, hash) {
+async function screen(lang, hash, work) {
   const context = await browser.newContext({ viewport: { width: 390, height: 762 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());   // nothing here touches the real site or its database
   const page = await context.newPage();
   await samsWeek(page, context, { squad: false, lang });
   await page.clock.setSystemTime(new Date('2026-12-02T09:41:00'));
-  await page.addInitScript(() => localStorage.setItem('ll-start-v1', '1'));
+  await page.addInitScript((w) => { localStorage.setItem('ll-start-v1', '1'); if (w) localStorage.setItem('lecturelift-for-v1', 'work'); }, work);
   await page.goto(SITE + '/' + hash);
-  await page.evaluate((week) => { const o = window.LL.exportData(); o.main.lect = week; window.LL.importData(o); }, WEEK);
+  await page.evaluate(([week, when]) => { const o = window.LL.exportData(); o.main.lect = week; if (when) o.main.when = when; window.LL.importData(o); }, work ? [SHIFTS, 'fit'] : [WEEK]);
   if (hash === '#home') {
     await page.click('[data-mode="week"]');
     await page.evaluate(() => { const top = document.querySelector('.viewbar').getBoundingClientRect().top; window.scrollBy({ top: top - document.querySelector('header').offsetHeight - 14, behavior: 'instant' }); });
@@ -68,14 +70,14 @@ async function draw(html, width, height, scale, options) {
   return webp ? Buffer.from(webp, 'base64') : shot;
 }
 
-for (const lang of ['en', 'cy']) {
-  const phones = `<div class="phones">${phone(await screen(lang, '#app'), 8, 30)}${phone(await screen(lang, '#home'), 236, 0)}</div>`;
-  writeFileSync(`app-shots-${lang}.webp`, await draw(phones, 460, 480, 2, { omitBackground: true }));
+for (const work of [false, true]) for (const lang of ['en', 'cy']) {
+  const phones = `<div class="phones">${phone(await screen(lang, '#app', work), 8, 30)}${phone(await screen(lang, '#home', work), 236, 0)}</div>`;
+  writeFileSync(`app-shots-${work ? 'work-' : ''}${lang}.webp`, await draw(phones, 460, 480, 2, { omitBackground: true }));
   if (lang === 'en') {
-    writeFileSync('og-image.jpg', await draw(`<style>body{width:1200px;height:630px;position:relative;overflow:hidden;background:linear-gradient(135deg,#fff,#eaeffc);color:#1f2a50} .side{position:absolute;right:0;top:0;width:520px;height:630px;border-bottom-left-radius:120px;background:linear-gradient(150deg,#4a6cf0,#3350c9 55%,#6a4be0)}
+    writeFileSync(work ? 'og-image-gym.jpg' : 'og-image.jpg', await draw(`<style>body{width:1200px;height:630px;position:relative;overflow:hidden;background:linear-gradient(135deg,#fff,#eaeffc);color:#1f2a50} .side{position:absolute;right:0;top:0;width:520px;height:630px;border-bottom-left-radius:120px;background:linear-gradient(150deg,#4a6cf0,#3350c9 55%,#6a4be0)}
       .phones{position:absolute;left:706px;top:66px;transform:scale(1.06);transform-origin:0 0} .t{position:absolute;left:72px} .t img{width:58px;border-radius:14px;vertical-align:middle;margin-right:16px} h1{font-size:68px;line-height:1.08;letter-spacing:-.035em;font-weight:800}</style>
-      <div class="side"></div>${phones}<p class="t" style="top:66px;font-size:36px;font-weight:800;letter-spacing:-.02em"><img src="${SITE}/icon-192.png">LectureLift</p><h1 class="t" style="top:206px;width:600px">Gym plans that fit around your lectures</h1><p class="t" style="top:462px;font-size:27px;color:#56627f;width:560px;line-height:1.4">Add your timetable. Get your week of sessions. Free for students.</p>`, 1200, 630, 1, { type: 'jpeg', quality: 86 }));
+      <div class="side"></div>${phones}<p class="t" style="top:66px;font-size:36px;font-weight:800;letter-spacing:-.02em"><img src="${SITE}/icon-192.png">LectureLift</p><h1 class="t" style="top:${work ? 236 : 206}px;width:600px">Gym plans that fit around your ${work ? 'job' : 'lectures'}</h1><p class="t" style="top:${work ? 419 : 462}px;font-size:27px;color:#56627f;width:560px;line-height:1.4">${work ? 'Tap the days you work. Get your week of sessions. Free, no account needed.' : 'Add your timetable. Get your week of sessions. Free for students.'}</p>`, 1200, 630, 1, { type: 'jpeg', quality: 86 }));
   }
 }
 await browser.close(); server.close();
-console.log('Made app-shots-en.webp, app-shots-cy.webp and og-image.jpg');
+console.log('Made app-shots-en.webp, app-shots-cy.webp, app-shots-work-en.webp, app-shots-work-cy.webp, og-image.jpg and og-image-gym.jpg');

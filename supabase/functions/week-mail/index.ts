@@ -21,7 +21,7 @@ class Stop extends Error {}
 
 // ---------- a week, as the page sends it ----------
 type Item = { d: number; s: number; run: boolean; name: string; mins: number };   // d 0 = Monday, s 0 = 6:00
-export type Week = { plan: string; cy: boolean; items: Item[] };
+export type Week = { plan: string; cy: boolean; work: boolean; items: Item[] };   // work: someone with a job, so the words say work, not lectures (v148)
 type When = Item & { day: string };
 
 // Every session name a plan can have without Plus, with its Welsh. tests/specs/v144-mail.spec.js checks them against the planner.
@@ -45,7 +45,8 @@ export function readWeek(b: any): Week {
     if (!Array.isArray(x) || !whole(x[0], 0, 6) || !whole(x[1], 0, 15) || !whole(x[2], 0, 1) || !whole(x[4], 10, 120)) throw new Stop('plan');
     return { d: x[0], s: x[1], run: x[2] === 1, name: typeof x[3] === 'string' && Object.hasOwn(NAMES, x[3]) ? x[3] : x[2] ? 'Run' : 'Gym session', mins: x[4] };
   });
-  return { plan: b.plan, cy: b.lang === 'cy', items: items.sort((a: Item, z: Item) => a.d - z.d || a.s - z.s) };
+  const lang = typeof b.lang === 'string' ? b.lang : '';   // en or cy, and in the database also en-work or cy-work
+  return { plan: b.plan, cy: lang.startsWith('cy'), work: b.work === 1 || lang.endsWith('-work'), items: items.sort((a: Item, z: Item) => a.d - z.d || a.s - z.s) };
 }
 
 export function readAddress(v: unknown): string {
@@ -92,8 +93,8 @@ export function count(gym: number, run: number, cy: boolean): string {
 const countOf = (w: Week) => { const run = w.items.filter((x) => x.run).length; return count(w.items.length - run, run, w.cy); };
 
 // A link that carries the week. The page takes the week and the key out of the address as soon as it opens.
-const link = (src: string, o: { plan?: string; key?: string; ask?: string; cy?: boolean }) =>
-  `${SITE}/?src=${src}${o.plan ? `&week=${o.plan}` : ''}${o.key ? `&mail=${o.key}` : ''}${o.ask ? `&ask=${o.ask}` : ''}${o.cy ? '&lang=cy' : ''}`;
+const link = (src: string, o: { plan?: string; key?: string; ask?: string; cy?: boolean; work?: boolean }) =>
+  `${SITE}/?src=${src}${o.plan ? `&week=${o.plan}` : ''}${o.key ? `&mail=${o.key}` : ''}${o.ask ? `&ask=${o.ask}` : ''}${o.cy ? '&lang=cy' : ''}${o.work ? '&for=work' : ''}`;
 
 // ---------- one list of parts makes both versions of an email ----------
 // A string is a paragraph, and [words](address) in it is a link. h = heading, go/to = button, html/text = something drawn, small = the last lines.
@@ -133,7 +134,7 @@ function picture(w: Week): Part {
   const rows = box.slice(0, last).map((row, d) => `<tr><td width="38" style="width:38px;font-size:13px;line-height:20px;font-weight:700">${short(d, w.cy)}</td>`
     + hours.map((s) => `<td bgcolor="${FILL[row[s]]}" style="background:${FILL[row[s]]};border-radius:5px;height:20px;font-size:1px;line-height:20px">&nbsp;</td>`).join('') + '</tr>');
   const used = (v: string) => box.some((row) => row.includes(v));
-  const key = ([['1', 'Lecture', 'Darlith'], ['g', 'Gym', 'Campfa'], ['r', 'Run', 'Rhedeg'], ['2', 'Other', 'Arall'], ['3', 'Match', 'Gêm']] as const)
+  const key = ([['1', w.work ? 'Work' : 'Lecture', w.work ? 'Gwaith' : 'Darlith'], ['g', 'Gym', 'Campfa'], ['r', 'Run', 'Rhedeg'], ['2', 'Other', 'Arall'], ['3', 'Match', 'Gêm']] as const)
     .filter(([v]) => used(v)).map(([v, en, cy]) => `<span style="color:${FILL[v]}">&#9632;</span>&nbsp;${w.cy ? cy : en}`).join('&nbsp;&nbsp; ');
   return {
     text: '',
@@ -160,20 +161,20 @@ const privacy = (cy: boolean) => `[${cy ? 'Preifatrwydd' : 'Privacy'}](${SITE}/#
 
 // Straight away, when someone asks for their week.
 export function firstMail(w: Week, key: string, now: number, sundays = false): Mail {
-  const { cy, plan } = w, list = upNext(w, now), what = countOf(w), off = gap(ukNow(now).day, list[0].day), file = fileName(cy);
+  const { cy, plan, work } = w, list = upNext(w, now), what = countOf(w), off = gap(ukNow(now).day, list[0].day), file = fileName(cy);
   const when = off === 0 ? (cy ? 'heddiw' : 'today') : off === 1 ? (cy ? 'yfory' : 'tomorrow') : short(list[0].d, cy);
   return mail(cy ? `Eich wythnos: ${what}` : `Your week: ${what}`, `${cy ? 'Yn gyntaf' : 'First up'}: ${when} ${time(list[0].s)}, ${nameOf(list[0], cy)}`, cy, [
-    cy ? 'Dyma’r wythnos wnaethoch chi ar LectureLift, gyda’ch sesiynau wedi’u ffitio o gwmpas eich darlithoedd.' : 'Here’s the week you made on LectureLift, with your sessions fitted around your lectures.',
+    cy ? `Dyma’r wythnos wnaethoch chi ar LectureLift, gyda’ch sesiynau wedi’u ffitio o gwmpas eich ${work ? 'gwaith' : 'darlithoedd'}.` : `Here’s the week you made on LectureLift, with your sessions fitted around your ${work ? 'work' : 'lectures'}.`,
     picture(w),
-    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('week', { plan, key, cy }) },
+    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('week', { plan, key, cy, work }) },
     cy ? 'Cadwch yr e-bost hwn. Mae’r botwm yn agor eich wythnos ar unrhyw ffôn neu liniadur, heb gyfrinair.' : 'Keep this email. The button opens your week on any phone or laptop, with no password.',
     { h: cy ? 'Eich 7 diwrnod nesaf' : 'Your next 7 days' },
     sessions(list, cy),
     cy ? `I’w rhoi yn eich calendr, agorwch y ffeil ${file} sydd gyda’r e-bost hwn.` : `To put them in your calendar, open the file ${file} that came with this email.`,
     ...(sundays ? [] : [
       { h: cy ? 'Eisiau’r wythnos i ddod bob dydd Sul?' : 'Want the week ahead every Sunday?' },
-      cy ? `Un e-bost ar nos Sul, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn. [Ydw, e-bostiwch fi ar ddydd Sul](${link('week', { plan, key, ask: 'sunday', cy })})`
-        : `One email on Sunday evening, so it’s easy to pick up again after a missed session. [Yes, email me on Sundays](${link('week', { plan, key, ask: 'sunday' })})`,
+      cy ? `Un e-bost ar nos Sul, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn. [Ydw, e-bostiwch fi ar ddydd Sul](${link('week', { plan, key, ask: 'sunday', cy, work })})`
+        : `One email on Sunday evening, so it’s easy to pick up again after a missed session. [Yes, email me on Sundays](${link('week', { plan, key, ask: 'sunday', work })})`,
     ] as Part[]),
     { small: sundays
       ? (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. Mae’r e-bost dydd Sul yn dal i ddod. [Stopio pob e-bost](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
@@ -195,12 +196,12 @@ export function easier(w: Week): { plan: string; gym: number; run: number } | nu
 
 // Sunday evening, only for people who said yes. last = they have not opened their week for so long that the emails are about to stop.
 export function sundayMail(w: Week, key: string, sunday: string, last = false): Mail {
-  const { cy, plan } = w, monday = plus(sunday, 1), end = plus(sunday, 7), less = easier(w), what = countOf(w), easy = less && link('sunday', { plan: less.plan, key, ask: 'easy', cy });
+  const { cy, plan, work } = w, monday = plus(sunday, 1), end = plus(sunday, 7), less = easier(w), what = countOf(w), easy = less && link('sunday', { plan: less.plan, key, ask: 'easy', cy, work });
   return mail(cy ? `Eich wythnos i ddod: ${what}` : `Your week ahead: ${what}`, cy ? 'Dechreuwch o’r newydd gyda hon.' : 'Start fresh with this one.', cy, [
     cy ? `Dydd Llun ${date(monday, cy)} i ddydd Sul ${date(end, cy)}.` : `Monday ${date(monday, cy)} to Sunday ${date(end, cy)}.`,
     ...(last ? [cy ? 'Dydych chi ddim wedi agor eich wythnos ers sbel, felly dyma’r e-bost dydd Sul olaf. Eisiau eu cadw? Agorwch eich wythnos.' : 'You haven’t opened your week for a while, so this is the last Sunday email. Want to keep them? Just open your week.'] : []),
     picture(w),
-    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('sunday', { plan, key, cy }) },
+    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('sunday', { plan, key, cy, work }) },
     { h: cy ? 'Eich sesiynau' : 'Your sessions' },
     sessions(weekFrom(w, monday), cy),
     { h: cy ? 'Wedi colli rhai yr wythnos diwethaf?' : 'Missed some last week?' },
@@ -300,7 +301,7 @@ async function answer(b: any, from: string): Promise<Record<string, unknown>> {
   if (b?.do !== 'look' && b?.do !== 'sunday') throw new Stop('failed');
   if (!key) throw new Stop('gone');
   const w = b.do === 'sunday' ? readWeek(b) : null;   // Sundays on, or a change to the week they carry
-  const row = await db(w ? { do: 'sunday', key, day, plan: w.plan, lang: w.cy ? 'cy' : 'en', items: w.items.map((x) => [x.d, x.s, +x.run, x.name, x.mins]) } : { do: 'look', key, day });
+  const row = await db(w ? { do: 'sunday', key, day, plan: w.plan, lang: (w.cy ? 'cy' : 'en') + (w.work ? '-work' : ''), items: w.items.map((x) => [x.d, x.s, +x.run, x.name, x.mins]) } : { do: 'look', key, day });
   if (!row) throw new Stop('gone');
   return { ok: true, ...row };   // sunday: are they on? With "look" also plan, the week they carry, so another device can catch up.
 }
