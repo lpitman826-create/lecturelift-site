@@ -118,11 +118,11 @@ test.describe('the page', () => {
     await page.route(/functions\/v1\/(push|week-mail)$/, (r) => { asked.push(JSON.parse(r.request().postData())); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, key: Buffer.alloc(65, 4).toString('base64url') }) }); });
     return asked;
   }
-  const plan = async (page) => { await page.goto('/#planner'); await page.click('[data-qsday="0"]'); await page.click('#qsGo'); await expect(page.locator('#ready')).toBeVisible(); };
+  const plan = async (page, remind = true) => { await page.goto('/#planner'); await page.click('[data-qsday="0"]'); if (!remind && await page.locator('#qsPush').isVisible()) await page.uncheck('#qsPush'); await page.click('#qsGo'); await expect(page.locator('#ready')).toBeVisible(); };
 
   test('the tips box starts empty and is only sent when ticked', async ({ page }) => {
     const errors = watchErrors(page), asked = await phone(page);
-    await plan(page);
+    await plan(page, false);
     await expect(page.locator('#mcTips')).not.toBeChecked();
     await page.fill('#mcIn', 'sam@example.com'); await page.click('#mcGo');
     await expect.poll(() => asked.length).toBe(1);
@@ -136,9 +136,24 @@ test.describe('the page', () => {
     expect(errors).toEqual([]);
   });
 
+  test('reminders come on with "Make my plan" unless the box is unticked', async ({ page }) => {
+    const errors = watchErrors(page), asked = await phone(page);
+    await page.goto('/#planner');
+    await expect(page.locator('#qsPush')).toBeChecked();
+    await noSidewaysScroll(page);
+    await plan(page);
+    await expect.poll(() => asked.some((a) => a.do === 'save')).toBe(true);
+    await page.waitForTimeout(2500);   // the plan redraws meanwhile, and must not switch them off again
+    expect(asked.some((a) => a.do === 'off')).toBe(false);
+    await expect(page.locator('#toast')).toContainText('Reminders are on');
+    await page.click('#pushOpen');
+    await expect(page.locator('#puGo')).toHaveText('Turn off reminders');
+    expect(errors).toEqual([]);
+  });
+
   test('reminders go on with one tap, follow the plan, and come off again', async ({ page }) => {
     const errors = watchErrors(page), asked = await phone(page);
-    await plan(page);
+    await plan(page, false);
     await page.click('#readyPush');
     await page.click('#puGo');
     await expect(page.locator('#puGo')).toHaveText('Turn off reminders');
@@ -154,7 +169,7 @@ test.describe('the page', () => {
 
   test('blocked notifications are said plainly', async ({ page }) => {
     await phone(page, { permission: 'denied' });
-    await plan(page);
+    await plan(page, false);
     await page.click('#pushOpen'); await page.click('#puGo');
     await expect(page.locator('#puMsg')).toContainText('are blocked');
   });

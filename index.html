@@ -2515,6 +2515,8 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailnote .mc-msg{margin:.6rem 0 0; font-weight:700}
 .mailcard .linkbtn{padding-left:0}
 .chip[hidden]{display:none!important}
+.qs-push{margin:.6rem 0 0; font-size:.9375rem}
+.qs-push[hidden]{display:none!important}
 .mailcard .mc-tips{margin:.65rem 0 0; font-size:.9375rem}
 .tips-on .mailcard label.mc-tips{display:flex}
 .mailcard label.mc-tips[hidden]{display:none!important}
@@ -2779,6 +2781,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           </div>
           <p class="qs-msg" id="qsMsg" role="status" hidden></p>
           <button type="button" class="btn go" id="qsGo">Make my plan</button>
+          <label class="per chk qs-push" id="qsPushL" for="qsPush" hidden><input type="checkbox" id="qsPush" checked><span>Remind me an hour before each session. Your phone will ask you to allow it.</span></label>
           <p class="qs-free">Free. No account needed.</p>
           <p class="qs-imp">Got your timetable in a calendar? <button type="button" class="linkbtn" data-import>Import it instead</button></p>
           <p class="qs-skip"><button type="button" class="linkbtn" id="sbX">Skip to the full planner</button></p>
@@ -6892,13 +6895,27 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       }
       openB.addEventListener('click',function(){ show(card.hidden); });
       readyB.addEventListener('click',function(){ show(true); el('puH').focus({preventScroll:true}); });
+      // On by default: the box above "Make my plan" starts ticked, so that one tap also turns reminders on. The phone still asks, as it must.
+      var qsL=el('qsPushL'), qsBox=el('qsPush'), qsGo=el('qsGo');
+      if(able && !kept && qsL && qsBox && qsGo && Notification.permission!=='denied'){
+        qsL.hidden=false;
+        qsGo.addEventListener('click',function(){      // after the button's own listener, so the plan is already built
+          if(busy || kept || !qsBox.checked || qsL.hidden || el('ready').hidden) return;
+          busy=true;
+          turnOn().then(function(){ showToast('Reminders are on. Your phone tells you an hour before each session.'); },function(why){
+            if(why!=='blocked' && why!=='plan'){ show(true); say(own(WHY,why)?WHY[why]:WHY.failed); }     // they said no: leave it there
+          }).then(function(){ busy=false; qsL.hidden=true; paint(); });
+        });
+      }
       // Called whenever the plan is drawn. mine: it is their own week, not the example.
       pushSync=function(mine){
         openB.hidden=readyB.hidden=!mine; if(!mine) card.hidden=true;
         if(!able) return;
         clearTimeout(timer);
         timer=setTimeout(function(){
+          if(busy) return;
           current().then(function(sub){
+            if(busy) return;
             try{ kept=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
             // "Delete my data" or signing out forgot reminders were on, so the phone stops too
             if(!kept){ if(sub) return off(); return; }
