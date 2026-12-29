@@ -160,7 +160,7 @@ ${list.map((x) => `<tr><td style="padding:9px 0 9px 12px;border-left:4px solid $
 const privacy = (cy: boolean) => `[${cy ? 'Preifatrwydd' : 'Privacy'}](${SITE}/#privacy)`;
 
 // Straight away, when someone asks for their week.
-export function firstMail(w: Week, key: string, now: number, sundays = false): Mail {
+export function firstMail(w: Week, key: string, now: number, sundays = false, wantsTips = false): Mail {
   const { cy, plan, work } = w, list = upNext(w, now), what = countOf(w), off = gap(ukNow(now).day, list[0].day), file = fileName(cy);
   const when = off === 0 ? (cy ? 'heddiw' : 'today') : off === 1 ? (cy ? 'yfory' : 'tomorrow') : short(list[0].d, cy);
   return mail(cy ? `Eich wythnos: ${what}` : `Your week: ${what}`, `${cy ? 'Yn gyntaf' : 'First up'}: ${when} ${time(list[0].s)}, ${nameOf(list[0], cy)}`, cy, [
@@ -176,11 +176,13 @@ export function firstMail(w: Week, key: string, now: number, sundays = false): M
       cy ? `Un e-bost ar nos Sul, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn. [Ydw, e-bostiwch fi ar ddydd Sul](${link('week', { plan, key, ask: 'sunday', cy, work })})`
         : `One email on Sunday evening, so it’s easy to pick up again after a missed session. [Yes, email me on Sundays](${link('week', { plan, key, ask: 'sunday', work })})`,
     ] as Part[]),
+    ...(wantsTips ? [cy ? `Fe wnaethoch chi dicio “awgrymiadau a chynigion” hefyd. Agorwch eich wythnos o’r e-bost hwn i gadarnhau. Os nad chi oedd hynny, anwybyddwch hyn: heb gadarnhad, fyddwn ni ddim yn eu hanfon. [Stopio pob e-bost](${link('week', { key, ask: 'stop', cy })}).`
+      : `You also ticked “tips and offers”. Open your week from this email to confirm. If that wasn’t you, ignore this: without that, we won’t send them. [Stop all emails](${link('week', { key, ask: 'stop' })}).`] : []),
     { small: sundays
       ? (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. Mae’r e-bost dydd Sul yn dal i ddod. [Stopio pob e-bost](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
         : `You got this because someone typed this address into LectureLift and asked for their week. Your Sunday email carries on as before. [Stop all emails](${link('week', { key, ask: 'stop' })}). ${privacy(cy)}.`)
-      : (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. Fyddwn ni ddim yn anfon un arall oni bai eich bod chi’n gofyn, a byddwn ni’n dileu eich cyfeiriad ar ôl 30 diwrnod. [Ei ddileu nawr](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
-        : `You got this because someone typed this address into LectureLift and asked for their week. We won’t send another unless you ask, and we delete your address after 30 days. [Delete it now](${link('week', { key, ask: 'stop' })}). ${privacy(cy)}.`) },
+      : (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. ${wantsTips ? 'Ar wahân i’r awgrymiadau rydych chi’n eu cadarnhau, fyddwn' : 'Fyddwn'} ni ddim yn anfon un arall oni bai eich bod chi’n gofyn, a byddwn ni’n dileu cyfeiriad eich wythnos ar ôl 30 diwrnod. [Ei ddileu nawr](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
+        : `You got this because someone typed this address into LectureLift and asked for their week. ${wantsTips ? 'Apart from any tips you confirm, we' : 'We'} won’t send another unless you ask, and we delete your week’s address after 30 days. [Delete it now](${link('week', { key, ask: 'stop' })}). ${privacy(cy)}.`) },
   ]);
 }
 
@@ -252,6 +254,15 @@ async function db(a: Record<string, unknown>): Promise<any> {
   return r.json();
 }
 
+// The "tips and offers" list (v149, tips_do in tools/supabase-v149.sql). It never gets in the way of the week itself.
+async function tips(a: Record<string, unknown>): Promise<void> {
+  try {
+    const r = await fetch(`${SB}/rest/v1/rpc/tips_do`, { method: 'POST', headers: { apikey: SK, Authorization: `Bearer ${SK}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ a }) });
+    if (!r.ok) console.error('week-mail: tips', r.status);
+  } catch { console.error('week-mail: tips'); }
+}
+const stop = async (key: string) => { await tips({ do: 'stop', key }); await db({ do: 'stop', key }); };   // tips first: it needs to know whose key it is
+
 // The Sunday run. The database starts it at 5pm and 6pm UTC, and the second time picks up whatever did not go the first time.
 async function sundays(now: number): Promise<{ sent: number; failed: number }> {
   const { day } = ukNow(now); let sent = 0, failed = 0;
@@ -292,17 +303,19 @@ async function answer(b: any, from: string): Promise<Record<string, unknown>> {
     const row = await db({ do: 'send', email: to, day });
     if (row.error) throw new Stop(row.error);
     try {
-      await send(`week:${crypto.randomUUID()}`, to, firstMail(w, row.key, now, row.sunday), { attachments: [{ filename: fileName(w.cy), content: base64(calendar(w, now)) }] });
+      await send(`week:${crypto.randomUUID()}`, to, firstMail(w, row.key, now, row.sunday, b.tips === true), { attachments: [{ filename: fileName(w.cy), content: base64(calendar(w, now)) }] });
     } catch (err) { await db({ do: 'undo', key: row.key, day, fresh: row.fresh }); throw err; }
+    if (b.tips === true) await tips({ do: 'ask', email: to });
     return { ok: true };   // never the key: only the person who can read that inbox gets it
   }
   if (from && tooMany(from, 200)) throw new Stop('busy');
-  if (b?.do === 'stop') { if (key) await db({ do: 'stop', key }); return { ok: true }; }
+  if (b?.do === 'stop') { if (key) await stop(key); return { ok: true }; }
   if (b?.do !== 'look' && b?.do !== 'sunday') throw new Stop('failed');
   if (!key) throw new Stop('gone');
   const w = b.do === 'sunday' ? readWeek(b) : null;   // Sundays on, or a change to the week they carry
   const row = await db(w ? { do: 'sunday', key, day, plan: w.plan, lang: (w.cy ? 'cy' : 'en') + (w.work ? '-work' : ''), items: w.items.map((x) => [x.d, x.s, +x.run, x.name, x.mins]) } : { do: 'look', key, day });
   if (!row) throw new Stop('gone');
+  await tips({ do: 'ok', key });   // they have the key, so the inbox is theirs
   return { ok: true, ...row };   // sunday: are they on? With "look" also plan, the week they carry, so another device can catch up.
 }
 
@@ -311,7 +324,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // The stop button that some mail apps show next to our name. The app itself POSTs here. A person who opens the link lands on the site, which asks first.
   if (KEY.test(k)) {
     if (req.method !== 'POST') return new Response(null, { status: 302, headers: { location: link('sunday', { key: k, ask: 'stop' }) } });
-    try { await db({ do: 'stop', key: k }); return new Response(null, { status: 200 }); } catch { return new Response(null, { status: 500 }); }
+    try { await stop(k); return new Response(null, { status: 200 }); } catch { return new Response(null, { status: 500 }); }
   }
   // The Sunday run. The database makes a ticket and sends it here, and each ticket works once, so nobody else can start it.
   const ticket = req.headers.get('x-ll-ticket');

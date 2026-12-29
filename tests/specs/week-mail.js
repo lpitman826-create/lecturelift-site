@@ -10,6 +10,7 @@ const real = { fetch: globalThis.fetch, now: Date.now, error: console.error };
 
 // What Supabase already has before the script runs.
 const BEFORE = `
+  create schema auth; create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb, email_confirmed_at timestamptz);
   create role anon; create role authenticated; create role service_role bypassrls;
   create table public.event_counts (day date not null default current_date, event text not null, src text not null default '', n integer not null default 0, primary key (day, event, src));
   create table public.launch_settings (key text primary key, value text not null);
@@ -23,13 +24,20 @@ async function world(start = '2026-12-23T10:20:00Z') {
   const pg = await PGlite.create(), sql = readFileSync(join(__dirname, '../../tools/supabase-v144.sql'), 'utf8');
   await pg.exec(BEFORE);
   await pg.exec(sql); await pg.exec(sql);   // it says it is safe to run twice
+  const more = readFileSync(join(__dirname, '../../tools/supabase-v149.sql'), 'utf8');   // the tips list and phone reminders
+  await pg.exec(more); await pg.exec(more);
   let handler;
   globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (f) => { handler = f; } };
   const file = require.resolve('../../supabase/functions/week-mail/index.ts'); delete require.cache[file];
   const fn = require(file);
-  const w = { fn, mails: [], log: [], resend: 'up', now: Date.parse(start) };
+  const w = { fn, mails: [], log: [], resend: 'up', now: Date.parse(start), push: 201, pushed: [] };
+  // the reminders function, in the same pretend world
+  let pushHandler;
+  globalThis.Deno.serve = (f) => { pushHandler = f; };
+  const other = require.resolve('../../supabase/functions/push/index.ts'); delete require.cache[other];
+  w.pushFn = require(other);
   // An empty table and a clean inbox for the next test, at a time of its own.
-  w.reset = async (at = start) => { w.now = Date.parse(at); w.mails.length = w.log.length = 0; w.resend = 'up'; await pg.exec('truncate public.week_mail, public.week_mail_days, public.job_tickets, public.launch_settings, net.sent'); };
+  w.reset = async (at = start) => { w.now = Date.parse(at); w.mails.length = w.log.length = w.pushed.length = 0; w.resend = 'up'; w.push = 201; await pg.exec('truncate public.tips_list, public.push_subs, auth.users, public.week_mail, public.week_mail_days, public.job_tickets, public.launch_settings, net.sent'); };
   const say = (b, status = 200) => new Response(JSON.stringify(b), { status });
   const seen = {};
   const pretend = async (url, init = {}) => {
@@ -39,6 +47,13 @@ async function world(start = '2026-12-23T10:20:00Z') {
       const { rows } = await pg.query('set role service_role').then(() => pg.query('select public.week_mail_do($1::jsonb) as r', [JSON.stringify(JSON.parse(init.body).a)])).finally(() => pg.query('reset role'));
       return say(rows[0].r);
     }
+    const other = /^https:\/\/db\.test\/rest\/v1\/rpc\/(tips_do|push_do)$/.exec(u.href);
+    if (other) {
+      if (init.headers.Authorization !== 'Bearer service') return say({}, 401);
+      const { rows } = await pg.query('set role service_role').then(() => pg.query(`select public.${other[1]}($1::jsonb) as r`, [JSON.stringify(JSON.parse(init.body).a)])).finally(() => pg.query('reset role'));
+      return say(rows[0].r);
+    }
+    if (w.push && /^https:\/\/(fcm\.googleapis\.com|web\.push\.apple\.com)\//.test(u.href)) { w.pushed.push({ url: u.href, ...init }); return new Response(null, { status: w.push }); }
     if (u.href === 'https://api.resend.com/emails') {
       const id = init.headers['Idempotency-Key'], x = JSON.parse(init.body);
       if (w.resend === 'slow') { w.resend = 'up'; return say({ name: 'rate_limit_exceeded' }, 429); }
@@ -57,6 +72,15 @@ async function world(start = '2026-12-23T10:20:00Z') {
     try { return await job(); } finally { if (!--busy) { globalThis.fetch = real.fetch; Date.now = real.now; console.error = real.error; } }
   };
   w.run = (request) => inside(() => handler(request));
+  w.pushRun = (request) => inside(() => pushHandler(request));
+  // What the database does on the hour. Returns the function's answer, or null if no phone is waiting.
+  w.hour = async () => {
+    const [{ id }] = await w.rows('select public.run_push() as id'); if (id == null) return null;
+    const [post] = await w.rows('select * from net.sent order by id desc limit 1');
+    const r = await w.pushRun(new Request(post.url.replace(/^https:\/\/[^/]+/, 'https://db.test'), { method: 'POST', headers: post.headers, body: '{}' }));
+    return r.ok ? r.json() : r.text();
+  };
+  w.sql = (q) => inside(async () => (await pg.query(q)).rows);
   w.ask = async (body, { origin = SITE, from = '', method = 'POST' } = {}) => {
     const r = await w.run(new Request(FN, { method, headers: { ...(origin ? { origin } : {}), 'x-forwarded-for': from }, body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined }));
     const text = await r.text();

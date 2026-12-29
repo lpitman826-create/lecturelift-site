@@ -1,6 +1,6 @@
 /* LectureLift service worker: lets the app open offline.
    Bump CACHE when you upload a new index.html so people get the update. */
-var CACHE = 'lecturelift-v148';
+var CACHE = 'lecturelift-v149';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cy.js', './fonts/jakarta-latin.woff2', './fonts/jakarta-latin-ext.woff2'];
 
 self.addEventListener('install', function (e) {
@@ -13,6 +13,20 @@ self.addEventListener('activate', function (e) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
+});
+
+/* v149: session reminders. The "push" function sends {title, body, url}; a tap opens the planner. */
+self.addEventListener('push', function (e) {
+  var m = {};
+  try { m = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'LectureLift', { body: m.body || '', icon: './icon-192.png', tag: 'll-session', renotify: true, data: { url: m.url || '/#planner' } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var to = new URL((e.notification.data || {}).url || '/#planner', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (open) {
+    return open.length ? open[0].focus() : self.clients.openWindow(to);
+  }));
 });
 
 /* Network first (so updates show up), cache as the fallback. Same-origin GETs only.
