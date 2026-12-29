@@ -229,7 +229,7 @@ test.describe('the function', () => {
         expect([role, q, said]).toEqual([role, q, expect.stringMatching(/^permission denied/)]);
       }
     }
-    expect(await w.rows('select name, at from cron.jobs order by name')).toEqual([{ name: 'lecturelift-sunday-emails', at: '0 17,18 * * 0' }, { name: 'lecturelift-tidy-week-mail', at: '30 3 * * *' }]);
+    expect(await w.rows("select name, at from cron.jobs where name like '%sunday%' or name like '%week-mail' order by name")).toEqual([{ name: 'lecturelift-sunday-emails', at: '0 17,18 * * 0' }, { name: 'lecturelift-tidy-week-mail', at: '30 3 * * *' }]);
     const events = html.match(/var EV=\[([^\]]+)\]/)[1].split(',').map((x) => x.replace(/'/g, ''));   // every step the page can count is one the database takes
     await w.rows('set role anon'); for (const e of [...events, 'made_up']) await w.rows(`select public.track_event('${e}', 'ig')`); await w.rows('reset role');
     expect((await w.rows('select event from public.event_counts order by event')).map((r) => r.event)).toEqual([...events].sort());

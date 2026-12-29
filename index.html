@@ -24,7 +24,7 @@ try{
       /* signed out last time: keep the coach's club data (lecturelift-club...); the one-visit login key was already removed above */
       var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lecturelift-')===0 && k.indexOf('lecturelift-club')!==0){ ks.push(k); } }
       ks.forEach(function(k){ localStorage.removeItem(k); });
-      localStorage.removeItem('ll-forget-v1'); localStorage.removeItem('ll-mail-v1');   /* v144: and the key from that person's emails, so nobody else's week goes into them */
+      localStorage.removeItem('ll-forget-v1'); localStorage.removeItem('ll-mail-v1'); localStorage.removeItem('ll-push-v1');   /* v144: and the key from that person's emails, so nobody else's week goes into them */
     }
   }
 }catch(e){}
@@ -79,6 +79,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
   accounts: { mode: 'supabase', url: 'https://iyztarsybpxyaqwicyni.supabase.co', anonKey: 'sb_publishable_pJUM7YkcC2IKWuxA0CxEBA_AGtXN2fN', google: '' },
   timetable: { link: true },
   weekMail: { on: true },
+  tips: { on: true },
+  push: { on: true },
   plus: { mode: 'supabase', subs: 'on', endsOn: '', links: { monthly: 'https://buy.stripe.com/8x228kbNd7B277V7PB0ZW02', yearly: 'https://buy.stripe.com/4gMfZa04v9Ja2RF1rd0ZW05', term: 'https://buy.stripe.com/9B63co3gH9JafEr4Dp0ZW04', club: 'https://buy.stripe.com/14AbIU7wX7B263Rfi30ZW03', gift: 'https://buy.stripe.com/14A28k8B108Adwj1rd0ZW06' }, portal: 'https://billing.stripe.com/p/login/6oUdR204vg7ygIvc5R0ZW00',
     /* Founding member price for early customers. Off until BOTH Stripe links below are filled in. 'until' is optional (YYYY-MM-DD). The price text must match the Stripe price. */
     founding: { monthly: '', yearly: '', until: '', links: { monthly: '', yearly: '' } } }
@@ -285,9 +287,9 @@ window.LL_CONFIG = window.LL_CONFIG || {
 
     // Returns {status:'signed_in'} or {status:'confirm_email'} (when the project requires email confirmation).
     // extra (v140) is what LLWhy.pack() gives: it comes back with the first sign-in and is then removed.
-    signUp: function(email, password, name, extra){
+    signUp: function(email, password, name, extra, tips){
       if (configured()) markAsked();
-      var data = { display_name: String(name || '').trim().slice(0, 30) }; if (extra) data.ll = extra;
+      var data = { display_name: String(name || '').trim().slice(0, 30) }; if (extra) data.ll = extra; if (tips) data.tips = '1';
       return needConfig() || api('/auth/v1/signup', { method: 'POST', body: { email: String(email).trim(), password: password, data: data } })
         .then(function(b){
           if (b && b.access_token){ writeSession(fromAuth(b)); return { status: 'signed_in' }; }
@@ -590,6 +592,8 @@ window.LL_CONFIG = window.LL_CONFIG || {
   if (window.LLAccounts.enabled()) document.documentElement.classList.add('cloud');
   if (c.url && window.fetch && (window.LL_CONFIG.timetable || {}).link) document.documentElement.classList.add('tt-on');
   if (c.url && window.fetch && (window.LL_CONFIG.weekMail || {}).on) document.documentElement.classList.add('mail-on');
+  if (c.url && window.fetch && (window.LL_CONFIG.tips || {}).on) document.documentElement.classList.add('tips-on');
+  if (c.url && window.fetch && (window.LL_CONFIG.push || {}).on) document.documentElement.classList.add('push-on');
   if (window.LLPlus.live()){ document.documentElement.classList.add('plus-live'); if (window.LLPlus.isPlus()) document.documentElement.classList.add('plus-paid'); }
 })();
 
@@ -2400,8 +2404,8 @@ label:has(> #remMins){flex-wrap:wrap}
 @media (max-width:34rem){ .impbtn{width:100%} }
 
 /* ---------- v144: the first minute. A quick start that shows the answer as you tap, the finished week in colour, and the emailed week ---------- */
-.l-ad,.mail-only{display:none}
-.mail-on .mail-only{display:revert}
+.l-ad,.mail-only,.tips-only,.push-only{display:none}
+.mail-on .mail-only,.tips-on .tips-only,.push-on .push-only{display:revert}
 .signedin #mailOpen,:is(.ready,.startbar,.mailcard,.mailnote,.mail-only)[hidden],:is(.ready,.startbar,.mailcard,.mailnote) [hidden]{display:none!important}
 .qs-card{padding:.8rem .9rem .9rem; border:1px solid var(--line); border-radius:1.1rem; background:var(--surface); box-shadow:0 14px 30px -22px rgba(30,50,120,.45)}
 .qs-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.15rem .8rem; margin:0 0 .5rem; font-size:.9375rem}
@@ -2510,6 +2514,12 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailcard .mc-msg{margin:0 0 .6rem; font-weight:700}
 .mailnote .mc-msg{margin:.6rem 0 0; font-weight:700}
 .mailcard .linkbtn{padding-left:0}
+.chip[hidden]{display:none!important}
+.qs-push{margin:.6rem 0 0; font-size:.9375rem}
+.qs-push[hidden]{display:none!important}
+.mailcard .mc-tips{margin:.65rem 0 0; font-size:.9375rem}
+.tips-on .mailcard label.mc-tips{display:flex}
+.mailcard label.mc-tips[hidden]{display:none!important}
 .mc-msg:empty{display:none}
 .mailcard .mc-sm{margin:.6rem 0 0; font-size:.875rem; color:var(--muted)}
 html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
@@ -2746,7 +2756,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <div class="rd-next" id="readyNext"><p><strong id="readyFirst"></strong><span id="readyName"></span></p><button type="button" class="linkbtn" id="readySee" aria-expanded="false" aria-controls="readyDet">See it</button></div>
         <ul class="rd-det" id="readyDet" hidden></ul>
         <div id="readyAsk"></div>
-        <p class="rd-more"><button type="button" class="linkbtn" id="readyDays">Change my days</button><button type="button" class="linkbtn" id="readyTimes">Set exact lecture times</button></p>
+        <p class="rd-more"><button type="button" class="linkbtn" id="readyDays">Change my days</button><button type="button" class="linkbtn" id="readyTimes">Set exact lecture times</button><button type="button" class="linkbtn" id="readyPush" hidden>Remind me on my phone</button></p>
       </section>
       <div class="week" id="planner">
         <div class="startbar pub" id="startBar" hidden>
@@ -2771,6 +2781,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           </div>
           <p class="qs-msg" id="qsMsg" role="status" hidden></p>
           <button type="button" class="btn go" id="qsGo">Make my plan</button>
+          <label class="per chk qs-push" id="qsPushL" for="qsPush" hidden><input type="checkbox" id="qsPush" checked><span>Remind me an hour before each session. Your phone will ask you to allow it.</span></label>
           <p class="qs-free">Free. No account needed.</p>
           <p class="qs-imp">Got your timetable in a calendar? <button type="button" class="linkbtn" data-import>Import it instead</button></p>
           <p class="qs-skip"><button type="button" class="linkbtn" id="sbX">Skip to the full planner</button></p>
@@ -2951,6 +2962,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           <button type="button" class="chip" id="copyPlan">Copy my plan</button>
           <button type="button" class="chip" id="printPlan">Print my plan</button>
           <button type="button" class="chip mail-only pub" id="mailOpen" aria-expanded="false" aria-controls="mailCard">Email my week</button>
+          <button type="button" class="chip" id="pushOpen" aria-expanded="false" aria-controls="pushCard" hidden>Session reminders</button>
           <button type="button" class="chip" id="newweek">Start a new week</button>
           <span class="status" id="copyStatus" role="status"></span>
         </div>
@@ -2961,9 +2973,17 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           <p id="mcTxt">Get it by email, with a calendar file and a link that opens on any phone or laptop. No password.</p>
           <p class="mc-msg" id="mcMsg" role="status"></p>
           <div class="mc-row" id="mcRow"><label class="vh" for="mcIn">Your email</label><input class="txt" type="email" id="mcIn" placeholder="Your email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="254" aria-describedby="mcMsg"><button type="submit" class="btn" id="mcGo">Email it to me</button></div>
-          <p class="mc-sm" id="mcSm">We send one email and don’t add you to a list. <a href="#privacy">Privacy</a></p>
+          <label class="per chk mc-tips tips-only" id="mcTipsL" for="mcTips"><input type="checkbox" id="mcTips"><span>Send me tips and offers too. You can stop them any time.</span></label>
+          <p class="mc-sm" id="mcSm">We send one email, and only add you to a list if you tick a box. <a href="#privacy">Privacy</a></p>
           <button type="button" class="linkbtn" id="mcAgain" hidden>Use a different address</button>
         </form>
+        <section class="mailcard" id="pushCard" aria-labelledby="puH" hidden>
+          <h3 id="puH" tabindex="-1">Session reminders</h3>
+          <p id="puTxt">A notification on your phone an hour before each session. No account needed.</p>
+          <p class="mc-msg" id="puMsg" role="status"></p>
+          <div class="actions"><button type="button" class="btn" id="puGo">Turn on reminders</button><a class="linkbtn" id="puHow" href="#install" hidden>How to add it</a></div>
+          <p class="mc-sm"><a href="#privacy">Privacy</a></p>
+        </section>
         <div class="savecard pub" id="saveCard" hidden>
           <p class="pc-h"><strong>Save your plan</strong></p>
           <p class="sv-x">Your plan is only on this device right now. A free account keeps it safe and brings it to your phone, laptop and any other device. It takes under a minute.</p>
@@ -3305,6 +3325,8 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <li class="localonly">Your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them.</li>
         <li class="cloudonly">Without an account, your timetable, plan, progress and first name are saved <strong>on your own device</strong>. We never receive them<span class="mail-only">, unless you ask for your week by email</span>.</li>
         <li class="mail-only">If you ask for your week by email, we use your email address to send it, then delete the address after 30 days. With Sunday emails on, we keep it, and a copy of your week, until you stop them.</li>
+        <li class="tips-only">If you tick the box for tips and offers, we keep your email address to send them until you ask us to stop.</li>
+        <li class="push-only">If you turn on session reminders, we keep your week and the address your phone gives us for notifications, until you turn them off.</li>
         <li>Your invite code, and the code of the friend who invited you if you came from an invite link, are kept on this device only. They are used to give out free months of Plus. Delete your data here to remove them.</li>
         <li>Your text size, language and light or dark choices are kept on this device only. Delete your data here to remove them.</li>
         <li class="cloudonly">If you tick “Remember my email on this device” when you log in, your email address (never your password) is kept on this device only. Untick it and log in again, or delete your data here, to remove it.</li>
@@ -3341,16 +3363,24 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       <h3>If you link your uni timetable</h3>
       <p>A web page isn’t allowed to read a calendar on another site. So each time your timetable is checked, your device sends the link to a small service we run with <strong>Supabase</strong>. It opens the link, takes out everything except the times (no titles, rooms or names), sends the times back to your device and keeps nothing. This happens once a day at most, when you open LectureLift, or when you tap “Check now”. To stop it, tap “Remove the link” above your week, sign out, or delete your data below.</p>
     </div>
+    <div class="tips-only" id="privTips">
+      <h3>If you ask for tips and offers</h3>
+      <p>This only happens if you tick the box, which starts empty. We keep your <strong>email address</strong> with our database provider, Supabase, and use Resend to send you LectureLift training tips and offers. We rely on your consent. Nothing is sent until you have confirmed your account or opened your week from our email, and if you don’t within 30 days we delete the address. Every one of these emails has a link to stop them, or email us and we will. We don’t sell or share your address.</p>
+    </div>
+    <div class="push-only" id="privPush">
+      <h3>If you turn on session reminders</h3>
+      <p>Your phone or browser gives us an address for sending it notifications. We keep that with your sessions, your language and whether your week is around work, in our database with <strong>Supabase</strong>, without your name or email address. The notification is scrambled so only your device can read it, and it is delivered by your browser maker’s service (such as Apple or Google). We delete all of it when you turn reminders off, when your phone says it has gone, or after 8 weeks without opening LectureLift.</p>
+    </div>
     <div class="mail-only" id="privMail">
       <h3>If you ask for your week by email</h3>
       <p>You don’t need an account for this. We use your <strong>email address</strong> to send what you asked for: your week, a calendar file and a link that opens your week in any browser. We don’t keep a copy of that week. We keep your address for 30 days after the last email, so that nobody can fill an inbox with them, and then delete it.</p>
       <p>If you also say yes to Sunday emails, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language and the last day you opened or changed your week. We use these only to send your week ahead every Sunday. If you don’t open your week for 8 weeks, the emails stop and we delete all of it.</p>
-      <p>We rely on your consent, which you give by asking for the emails. You can withdraw it at any time: every email has a link that stops them and deletes your address and the copy of your week from our database straight away. We don’t send adverts, and asking for your week doesn’t put you on any marketing list.</p>
+      <p>We rely on your consent, which you give by asking for the emails. You can withdraw it at any time: every email has a link that stops them and deletes your address and the copy of your week from our database straight away. Asking for your week doesn’t put you on any marketing list.</p>
       <p>The link in an email has your week in it, so anyone you forward the email to can see your week and change or stop your Sunday emails. To prevent misuse, our service counts how many requests come from the same internet connection over 10 minutes. It doesn’t store that.</p>
     </div>
     <div class="cloudonly" id="privCloud">
       <h3>If you create an account</h3>
-      <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list.</p>
+      <p>An account lets your plan follow you to other devices. If you create one, we store your <strong>email address</strong>, your <strong>first name</strong> and the same plan, progress and settings data described above, so that it is there when you log in on another device. We use this only to run your account: to log you in, keep your plan, and send the emails you ask for, such as confirming your email address or resetting your password. Creating an account does not put you on any marketing list<span class="tips-only">, unless you tick the box for tips and offers</span>.</p>
       <p class="g-only">If you choose “Continue with Google”, Google tells us your name, your email address and the address of your profile picture. We use your first name and your email address, as above. The picture’s address is stored with your login, but we don’t show or use it. We never see your Google password, and we can’t see anything else in your Google account. Google knows that you signed in to LectureLift, and handles that under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
       <p>This is stored with our database and login provider, <strong>Supabase</strong>, which stores it on servers in Ireland (the EU). Your password is handled by Supabase’s login service and is stored in scrambled form, so we never see it. A small login token is kept in your browser so you stay logged in. It is strictly necessary for the account to work, and it is not used for tracking.</p>
       <p class="plusonly">If you buy Plus, the payment is handled by Stripe on Stripe’s own page. We never see or store your card details. We keep a record of whether your Plus plan is active, whether it is monthly, yearly, a term pass or a club plan, and when it renews or ends, so we know to switch Plus on for you.</p>
@@ -4958,6 +4988,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <input type="password" id="cpSuPass" class="txt" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="cpSuHint">
         <p class="pwhint" id="cpSuHint">Use at least 8 characters.</p>
         <label class="per chk" for="cpSuTerms"><input type="checkbox" id="cpSuTerms"><span>I agree to the <a href="#terms">Terms</a> and have read the <a href="#privacy">Privacy policy</a>.</span></label>
+        <label class="per chk tips-only" for="cpSuTips"><input type="checkbox" id="cpSuTips"><span>Send me tips and offers by email (optional).</span></label>
         <p class="plan-note" id="cpSuMsg" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="btn" id="cpSuGo">Create account</button><button type="button" class="btn ghost" id="cpSuResend" hidden>Send the email again</button></div>
       </form>
@@ -6286,7 +6317,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },8000);   // v130: wait until the plan-ready toast has gone, so two toasts never overlap
         }
       }catch(eN){}
-      try{ paintPlusCard(); paintSaveCard(); mailSync(!!own); }catch(eP){}
+      try{ paintPlusCard(); paintSaveCard(); mailSync(!!own); pushSync(!!own); }catch(eP){}
       writeWeek();
     }
     function writeWeek(){
@@ -6670,7 +6701,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       });
     })();
     // ---------- v144: email my week (weekMail in LL_CONFIG). No account: our "week-mail" function sends the plan, a calendar file and a link that carries the week itself. ----------
-    var mailSync=function(){}, mailLink=function(){};
+    var mailSync=function(){}, mailLink=function(){}, pushSync=function(){};
     (function(){
       var form=el('mailCard'), inp=el('mcIn'), note=el('mailNote'), openB=el('mailOpen'), MK='ll-mail-v1', busy=false, timer=null, kept=null;   // kept: the key in an email that was opened on this device
       if(!form||!inp||!note||!openB) return;
@@ -6707,18 +6738,18 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         el('mcH').textContent=to?'Sent. Check your inbox.':'Keep your week';
         el('mcTo').textContent=to; el('mcTo').hidden=!to;
         el('mcTxt').textContent=to?'If it isn’t there in a few minutes, look in your junk folder.':'Get it by email, with a calendar file and a link that opens on any phone or laptop. No password.';
-        el('mcRow').hidden=el('mcSm').hidden=!!to; el('mcAgain').hidden=!to;
+        el('mcRow').hidden=el('mcSm').hidden=el('mcTipsL').hidden=!!to; el('mcAgain').hidden=!to;
       }
       form.addEventListener('submit',function(e){
         e.preventDefault(); if(busy) return;
         var to=inp.value.trim(), go=el('mcGo');
         if(!/^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:.]{2,}$/.test(to)){ say(WHY.email,true); inp.focus(); return; }
-        var b=weekNow({do:'send',to:to}); if(!b.plan || !b.items.length){ say(WHY.plan); return; }
+        var b=weekNow({do:'send',to:to,tips:el('mcTips').checked}); if(!b.plan || !b.items.length){ say(WHY.plan); return; }
         busy=true; say(''); go.setAttribute('aria-busy','true'); go.textContent='Sending…';
         post(b).then(function(){ hit('mail_sent'); look(to); el('mcH').focus({preventScroll:true}); },function(why){ say(WHY[why],why==='email'); }).then(function(){ busy=false; go.removeAttribute('aria-busy'); go.textContent='Email it to me'; });
       });
       inp.addEventListener('input',function(){ if(inp.hasAttribute('aria-invalid')) say(''); });
-      el('mcAgain').addEventListener('click',function(){ look(''); say(''); inp.value=''; inp.focus(); });
+      el('mcAgain').addEventListener('click',function(){ look(''); say(''); inp.value=''; el('mcTips').checked=false; inp.focus(); });
       openB.addEventListener('click',function(){
         var here=form.previousElementSibling===el('copyBox'), on=!here||form.hidden;
         if(!here) el('copyBox').after(form);
@@ -6797,6 +6828,103 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         timer=setTimeout(function(){ if(!kept) return; var b=weekNow({do:'sunday',key:kept.key}); if(!b.plan || !b.items.length) return; post(b).then(function(){ if(kept){ kept.plan=b.plan; keep(); } },function(why){ if(why==='gone'){ kept=null; keep(); } }); },4000);
       };
       if(kept && kept.on && mondayIso(new Date())>weekOf(kept.on)) hit('mail_back',true);     // back again in a later week: what the emails are for
+    })();
+    // ---------- v149: session reminders on the phone (push in LL_CONFIG). Our "push" function sends one an hour before each session. No account. ----------
+    (function(){
+      var card=el('pushCard'), openB=el('pushOpen'), readyB=el('readyPush'), go=el('puGo'), KEY='ll-push-v1';
+      if(!card||!openB||!readyB||!go||!htmlC.contains('push-on')) return;
+      var able='serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      var ios=/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+      if(!able && !ios) return;      // a browser that can't, such as the one inside Instagram on Android: offer nothing
+      var kept=null, busy=false, timer=null;
+      try{ kept=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+      function keep(){ try{ if(kept) localStorage.setItem(KEY,JSON.stringify(kept)); else localStorage.removeItem(KEY); }catch(e){} }
+      var WHY={
+        blocked:'Notifications from LectureLift are blocked. Allow them in your phone or browser settings, then try again.',
+        plan:'There is nothing to remind you about yet. Pick some days to train first.',
+        offline:'You’re offline. Try again when you have signal.',
+        failed:'That didn’t work. Try again in a minute.'
+      };
+      function post(b){
+        var stop=new AbortController(), t=setTimeout(function(){ stop.abort(); },20000);
+        return fetch(window.LL_CONFIG.accounts.url+'/functions/v1/push',{method:'POST',body:JSON.stringify(b),signal:stop.signal}).then(function(r){ return r.json(); }).then(function(j){
+          clearTimeout(t); if(!j || j.ok!==true) throw 'failed'; return j;
+        }).catch(function(){ clearTimeout(t); throw navigator.onLine===false?'offline':'failed'; });
+      }
+      // The week as it stands. The last number: the session starts as a lecture (or work) ends.
+      function items(){ return buildItems(place(true)).map(function(x){ return [x.d,x.s,x.run?1:0,x.txt.replace(/, \d+ min$/,''),x.run?runLen:len,(x.s>0&&lect[x.d][x.s-1]===1)?1:0]; }); }
+      function week(){ return { items:items(), lang:document.documentElement.lang==='cy'?'cy':'en', work:llWork(0,1) }; }
+      function save(sub,w){ return post({do:'save',sub:sub.toJSON?sub.toJSON():sub,items:w.items,lang:w.lang,work:w.work}).then(function(){ kept={sig:JSON.stringify(w), day:isoDate(new Date())}; keep(); }); }
+      function worker(){      // the service worker, or a failure after a while: never a button that spins for ever
+        return Promise.race([navigator.serviceWorker.ready, new Promise(function(_,no){ setTimeout(function(){ no('failed'); },8000); })]);
+      }
+      function current(){ return navigator.serviceWorker.getRegistration().then(function(r){ return r && r.pushManager ? r.pushManager.getSubscription() : null; }); }
+      function off(){
+        kept=null; keep();
+        return current().then(function(sub){ if(!sub) return; var at=sub.endpoint; return sub.unsubscribe().then(function(){ return post({do:'off',endpoint:at}); }); });
+      }
+      function paint(){
+        var on=!!kept;
+        el('puTxt').textContent = !able ? 'On iPhone and iPad, add LectureLift to your Home Screen first, then open it from there and turn reminders on. It starts fresh there, so log in or make your week again.'
+          : on ? 'Reminders are on. Your phone tells you an hour before each session, and they follow your plan when you change it.'
+          : 'A notification on your phone an hour before each session. No account needed.';
+        go.hidden=!able; el('puHow').hidden=able;
+        go.textContent=on?'Turn off reminders':'Turn on reminders';
+      }
+      function say(t){ el('puMsg').textContent=t||''; }
+      function turnOn(){
+        var w=week(); if(!w.items.length) return Promise.reject('plan');
+        // asked straight from the tap, as phones require
+        return Promise.resolve(Notification.requestPermission()).then(function(p){
+          if(p!=='granted') throw 'blocked';
+          return Promise.all([worker(), post({do:'key'})]);
+        }).then(function(a){
+          var reg=a[0], raw=atob(a[1].key.replace(/-/g,'+').replace(/_/g,'/')), key=new Uint8Array(raw.length), i;
+          for(i=0;i<raw.length;i++) key[i]=raw.charCodeAt(i);
+          return reg.pushManager.getSubscription().then(function(old){ return old?old.unsubscribe():null; }).then(function(){ return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key}); });
+        }).then(function(sub){ return save(sub,w); });
+      }
+      go.addEventListener('click',function(){
+        if(busy) return; busy=true; say(''); go.setAttribute('aria-busy','true');
+        var was=!!kept;
+        (was?off():turnOn()).then(function(){ say(was?'Reminders are off.':''); },function(why){ say(was?'':(own(WHY,why)?WHY[why]:WHY.failed)); }).then(function(){ busy=false; go.removeAttribute('aria-busy'); paint(); });
+      });
+      function show(on){
+        card.hidden=!on; openB.setAttribute('aria-expanded',on?'true':'false');
+        if(on){ say(''); paint(); card.scrollIntoView({block:'nearest'}); }
+      }
+      openB.addEventListener('click',function(){ show(card.hidden); });
+      readyB.addEventListener('click',function(){ show(true); el('puH').focus({preventScroll:true}); });
+      // On by default: the box above "Make my plan" starts ticked, so that one tap also turns reminders on. The phone still asks, as it must.
+      var qsL=el('qsPushL'), qsBox=el('qsPush'), qsGo=el('qsGo');
+      if(able && !kept && qsL && qsBox && qsGo && Notification.permission!=='denied'){
+        qsL.hidden=false;
+        qsGo.addEventListener('click',function(){      // after the button's own listener, so the plan is already built
+          if(busy || kept || !qsBox.checked || qsL.hidden || el('ready').hidden) return;
+          busy=true;
+          turnOn().then(function(){ showToast('Reminders are on. Your phone tells you an hour before each session.'); },function(why){
+            if(why!=='blocked' && why!=='plan'){ show(true); say(own(WHY,why)?WHY[why]:WHY.failed); }     // they said no: leave it there
+          }).then(function(){ busy=false; qsL.hidden=true; paint(); });
+        });
+      }
+      // Called whenever the plan is drawn. mine: it is their own week, not the example.
+      pushSync=function(mine){
+        openB.hidden=readyB.hidden=!mine; if(!mine) card.hidden=true;
+        if(!able) return;
+        clearTimeout(timer);
+        timer=setTimeout(function(){
+          if(busy) return;
+          current().then(function(sub){
+            if(busy) return;
+            try{ kept=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+            // "Delete my data" or signing out forgot reminders were on, so the phone stops too
+            if(!kept){ if(sub) return off(); return; }
+            if(!sub || Notification.permission!=='granted'){ kept=null; keep(); if(!card.hidden) paint(); return; }
+            if(!mine) return;
+            var w=week(); if(JSON.stringify(w)!==kept.sig || kept.day!==isoDate(new Date())) return save(sub,w);
+          }).catch(function(){});
+        },1500);
+      };
     })();
     // ---- Import my timetable (v141). From a calendar file, which is read in the browser only, or from a link that is checked again each day. ----
     (function(){
@@ -10235,7 +10363,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     if (pw.length < 8){ say('cpSuMsg', 'Please use a password with at least 8 characters.'); bad('cpSuPass', 'cpSuMsg'); return; }
     if (!$('cpSuTerms').checked){ say('cpSuMsg', 'Please tick the box to agree to the Terms and Privacy policy.'); return; }
     say('cpSuMsg', ''); busy('cpSuGo', true);
-    A.signUp(em, pw, nm, Why.pack(window.LL && window.LL.packPlan ? window.LL.packPlan() : '')).then(function(r){
+    A.signUp(em, pw, nm, Why.pack(window.LL && window.LL.packPlan ? window.LL.packPlan() : ''), !!($('cpSuTips') && $('cpSuTips').checked)).then(function(r){
       if (r.status === 'signed_in') return afterSignIn();
       $('cpSuPass').value = '';
       say('cpSuMsg', 'Almost there. We sent a link to ' + em + '. Open it to confirm your email and you will be logged in. Nothing after a few minutes? Check your spam folder. If you already have an account with this email, log in instead, or use “Forgot your password?”.', true);
