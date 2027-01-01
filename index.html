@@ -2526,9 +2526,9 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .bk [hidden],.rd-wk [hidden],.bk[hidden]{display:none!important}
 .rd-wk h3{margin:0 0 .35rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
 .back #readyWeek .now>span{color:var(--accent); font-weight:800}
-.back #readyWeek .ok{position:relative}       /* a tick on what is done */
-.back #readyWeek .ok::after{content:""; position:absolute; left:50%; top:50%; width:.3rem; height:.58rem; border:solid var(--accent-ink); border-width:0 .15rem .15rem 0; transform:translate(-50%,-62%) rotate(45deg)}
-.back #readyWeek .dr-r.ok::after{border-color:#1c2340}
+.back #readyWeek .did{position:relative}       /* a tick on what is done */
+.back #readyWeek .did::after{content:""; position:absolute; left:50%; top:50%; width:.3rem; height:.58rem; border:solid var(--accent-ink); border-width:0 .15rem .15rem 0; transform:translate(-50%,-62%) rotate(45deg)}
+.back #readyWeek .dr-r.did::after{border-color:#1c2340}
 @media (min-width:860px){
   .back:not(.signedin) .hero{grid-template-columns:minmax(0,1fr)}
   .back .ready.two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2.5rem; align-items:start}
@@ -2560,6 +2560,7 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailcard h3,.mailnote h2,.ready .savecard .pc-h{margin:0 0 .2rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
 .mailcard p,.mailnote p,.ready .savecard p{margin:0 0 .65rem; font-size:.9688rem; line-height:1.4}
 .mailcard .mc-to{margin-bottom:.2rem; font-weight:700; overflow-wrap:anywhere}
+html:not(.calm) #view-home:has(> .mailnote:not([hidden])){display:flow-root}      /* v150: keeps the note clear of the menu above it */
 .mailnote .actions{display:flex; flex-wrap:wrap; gap:.6rem; margin:.2rem 0 0}
 .mc-row{display:grid; gap:.5rem}
 .mc-row .txt{max-width:none; min-height:3rem; margin:0; background:var(--surface); border-color:color-mix(in srgb, var(--ink) 32%, var(--line))}
@@ -2588,7 +2589,7 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 @media (forced-colors:active){
   .qs-cells .dr-b:not(.dr-f),.qs-key span::before{forced-color-adjust:none}
   .rd-next,.mailcard,.mailnote{border:1px solid CanvasText}
-  .back #readyWeek .ok::after{border-color:CanvasText}
+  .back #readyWeek .did::after{border-color:CanvasText}
 }
 @media print{.ready,.startbar,.mailcard,.mailnote{display:none!important}}
 
@@ -6437,6 +6438,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     function save(){
       var own=sample && JSON.stringify(lect)!==JSON.stringify(sample) && lect.some(function(r){ return r.some(function(v){ return v>0; }); });   // v140: an empty week isn't a timetable yet
       try{ if(window.LLTrackOnce && own) LLTrackOnce('plan_built'); }catch(eT){}
+      try{ if(own) localStorage.setItem('ll-start-v1','1'); }catch(eQ){}       // v150: a week filled in by hand is theirs as well, so it opens on today's session the very next time
       /* v110: once per device, offer a free account right after the first real plan (cloud sites only, never if already signed in) */
       try{
         if(own && !madeNow() && !(htmlC.contains('back') && mailOn() && !mailAsked()) && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
@@ -6750,7 +6752,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       h+='</div></div>';
       for(d=0;d<last;d++){
         h+='<div class="qs-row'+(d===ti?' now':'')+'" data-d="'+d+'"><span>'+days[d]+'</span><div class="qs-cells">';
-        for(k=lo;k<=hi;k++){ t=tone(p,d,k); h+='<i class="dr-b dr-'+t+(done[d+':'+k+':'+t]?' ok':'')+'"></i>'; }
+        for(k=lo;k<=hi;k++){ t=tone(p,d,k); h+='<i class="dr-b dr-'+t+(done[d+':'+k+':'+t]?' did':'')+'"></i>'; }
         h+='</div></div>';
       }
       var wk=el('readyWeek'); wk.style.setProperty('--n',hi-lo+1); if(wk.getAttribute('data-h')!==h){ wk.innerHTML=h; wk.setAttribute('data-h',h); }
@@ -7007,7 +7009,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         function go(){ press({do:'look',key:kept.key},function(j){
           kept.sun=j.sunday?1:0; kept.plan=window.LL.packPlan()||j.plan; keep();
           ask({focus:true, h:'Sunday emails are on', t:'The next one comes on Sunday evening. Every email has a link to stop them.'});
-        },function(why){ if(why!=='gone') return; kept=null; keep(); el('mnGo').hidden=true; el('readyAsk').appendChild(form); form.hidden=false; }); }       // too late for that link, so the box is there to ask again
+        },function(why){ if(why!=='gone') return; kept=null; keep(); el('mnGo').hidden=true; note.after(form); form.hidden=false; }); }       // too late for that link, so the box is there to ask again
         ask({focus:true, h:'Keep the Sunday emails coming?', t:'One email on Sunday evening with the week ahead.', go:['Yes, keep them coming',function(){ if(!busy) go(); }]}); go();
       }
       function askStop(key){
@@ -8575,7 +8577,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     var ncGo=$('ncGo'), ncMsg=$('ncMsg');       // v150: the switch for the visit counts
     function ncPaint(said){ var off=LLNoCount(); ncGo.textContent=off?'Count my visits again':'Don’t count my visits'; ncMsg.textContent=said||(off?'Your visits aren’t counted in this browser.':''); ncMsg.hidden=!ncMsg.textContent; }
     if(ncGo && ncMsg && window.LLNoCount){ ncPaint(); ncGo.addEventListener('click',function(){ var was=LLNoCount(), now=LLNoCount(!was); ncPaint(now===was?'Your browser didn’t let us save that.':'Done. That starts the next time you open LectureLift.'); });
-      var ncJump=$('ncJump'); if(ncJump) ncJump.addEventListener('click',function(e){ e.preventDefault(); ncGo.scrollIntoView({block:'center'}); ncGo.focus({preventScroll:true}); }); }
+      var ncJump=$('ncJump'); if(ncJump) ncJump.addEventListener('click',function(e){ e.preventDefault(); ncGo.scrollIntoView({block:'center',behavior:'instant'}); ncGo.focus({preventScroll:true}); }); }
     var nameForm=$('nameForm');
     if(nameForm){ nameForm.addEventListener('submit',function(e){
       e.preventDefault();
