@@ -6988,7 +6988,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       function keepOn(){
         function go(){ press({do:'look',key:kept.key},function(j){
           kept.sun=j.sunday?1:0; kept.plan=window.LL.packPlan()||j.plan; keep();
-          ask({focus:true, h:'Sunday emails are on', t:'The next one comes on '+nextSunday()+'. Every email has a link to stop them.'});
+          ask({focus:true, h:'Sunday emails are on', t:'The next one comes on Sunday evening. Every email has a link to stop them.'});
         },function(why){ if(why!=='gone') return; kept=null; keep(); el('mnGo').hidden=true; el('readyAsk').appendChild(form); form.hidden=false; }); }       // too late for that link, so the box is there to ask again
         ask({focus:true, h:'Keep the Sunday emails coming?', t:'One email on Sunday evening with the week ahead.', go:['Yes, keep them coming',function(){ if(!busy) go(); }]}); go();
       }

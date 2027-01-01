@@ -31,8 +31,8 @@ test.describe('the function', () => {
     const m = w.mails[0], key = await keyOf();
     expect([m.from, m.to, m.reply_to, m.subject]).toEqual(['LectureLift <hello@lecturelift.co.uk>', 'sam@example.com', 'hello@lecturelift.co.uk', 'Your week: 3 gym sessions and 2 runs']);
     expect(m.text).toContain('- Wed 23 December, 12:00: Lower body, 45 min\n- Thu 24 December, 12:00: Intervals, 30 min\n- Fri 25 December, 11:00: Full body, 45 min\n- Mon 28 December, 12:00: Upper body, 45 min\n- Tue 29 December, 10:00: Easy run, 30 min');
-    expect(m.text).toContain(`${SITE}/?src=week&week=${PLAN}&mail=${key}\n`);
-    expect(m.html).toContain(`href="${SITE}/?src=week&amp;week=${PLAN}&amp;mail=${key}&amp;ask=sunday"`);
+    expect(m.text).toContain(`${SITE}/?src=week&week=${PLAN}&mail=${key}&on=2026-12-23\n`);
+    expect(m.html).toContain(`href="${SITE}/?src=week&amp;week=${PLAN}&amp;mail=${key}&amp;ask=sunday&amp;on=2026-12-23"`);
     expect(m.html).toContain('First up: today 12:00, Lower body');
     expect((m.html.match(/bgcolor="#3d5ce0"/g) || []).length).toBe(3);
     expect((m.html.match(/bgcolor="#f08a3c"/g) || []).length).toBe(2);
@@ -140,7 +140,7 @@ test.describe('the function', () => {
     expect(m.subject).toBe('Your week ahead: 1 gym session and 1 run');
     expect(m.text).toContain('Monday 28 December to Sunday 3 January.');
     expect(m.text).toContain('- Tue 29 December, 11:00: Full body, 60 min\n- Wed 30 December, 10:00: Easy run, 20 min');
-    expect(m.text).toContain(`${SITE}/?src=sunday&week=${other}&mail=${key}\n`);
+    expect(m.text).toContain(`${SITE}/?src=sunday&week=${other}&mail=${key}&on=2026-12-23\n`);
     expect(m.text).not.toContain('easier');                                           // nothing left to take away from two sessions
     expect(m.attachments).toBeUndefined();
     expect(m.headers).toEqual({ 'List-Unsubscribe': `<${FN}?k=${key}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
@@ -153,7 +153,7 @@ test.describe('the function', () => {
   test('an easier week keeps the first and last gym days and one run', async () => {
     const key = await subscribe(); w.now = Date.parse('2026-12-27T17:00:10Z'); await w.sunday();
     const less = PLAN.replace('1010100.0101000', '1000100.0100000');
-    expect(w.mails[0].text).toContain(`Switch to an easier one: ${SITE}/?src=sunday&week=${less}&mail=${key}&ask=easy with 2 gym sessions and 1 run.`);
+    expect(w.mails[0].text).toContain(`Switch to an easier one: ${SITE}/?src=sunday&week=${less}&mail=${key}&ask=easy&on=2026-12-23 with 2 gym sessions and 1 run.`);
     const { easier } = w.fn, of = (items, plan = PLAN) => easier({ plan, cy: false, items: items.map(([d, s, r]) => ({ d, s, run: !!r, name: 'Run', mins: 30 })) });
     expect(of([[0, 6, 0], [4, 6, 0]])).toBeNull();
     expect(of([[0, 6, 0], [4, 6, 0], [1, 6, 1], [4, 9, 1]])).toMatchObject({ gym: 2, run: 1 });
@@ -239,7 +239,7 @@ test.describe('the function', () => {
     await w.ask(week({ lang: 'cy' })); const m = w.mails[0], key = await keyOf();
     expect(m.subject).toBe('Eich wythnos: 3 sesiwn gampfa a 2 rediad');
     expect(m.html).toContain('<html lang="cy">'); expect(m.html).toContain('Yn gyntaf: heddiw 12:00, Rhan isaf y corff');
-    expect(m.text).toContain('- Mer 23 Rhagfyr, 12:00: Rhan isaf y corff, 45 munud'); expect(m.text).toContain(`&mail=${key}&lang=cy\n`);
+    expect(m.text).toContain('- Mer 23 Rhagfyr, 12:00: Rhan isaf y corff, 45 munud'); expect(m.text).toContain(`&mail=${key}&on=2026-12-23&lang=cy\n`);
     expect(m.attachments[0].filename).toBe('fy-wythnos.ics');
     expect(Buffer.from(m.attachments[0].content, 'base64').toString()).toContain('SUMMARY:LectureLift: Cylched'.slice(0, 21));
     await w.ask(week({ do: 'sunday', key, lang: 'cy' })); w.now = Date.parse('2026-12-27T17:00:10Z'); await w.sunday();

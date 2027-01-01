@@ -1,14 +1,16 @@
 // LectureLift "email me my week" (v144): sends someone the week they just planned, with no account and no password.
 //
 // - The email has their week, a calendar file with the next 7 days, and a link that carries the plan itself, so it opens anywhere.
-// - Only if they then say yes on the site: one email on Sunday evenings with the week ahead.
+// - Only if they say yes, on the site (v150: "Email me every Sunday") or from that email: one email on Sunday evenings with the week ahead.
+// - Anyone can type an address into the site. So the second Sunday email to somebody who has never opened their week from one asks "Keep these
+//   coming?", and they pause until somebody does. Nor can the site change the week in the Sunday emails of somebody who has: that takes the link in the email.
 // - What we keep (table week_mail): the address and, for Sunday emails, a copy of the week. It goes when they stop, 30 days after the last
-//   email if Sundays are off, or after 8 weeks without opening their week. If you change that, change the Privacy policy to match.
+//   email if Sundays are off or nobody ever opened one, or after 8 weeks without opening their week. If you change that, change the Privacy policy to match.
 // - Anyone can type any address in, so no words from the page go into an email (session names have to be on the lists below), and
 //   the database allows 3 emails a day to one address and 70 a day in all: Resend's free plan sends 100, and sign-ups need some of those.
 // - Nothing about a person is written to the log.
 //
-// To put it live: 1) run tools/supabase-v144.sql, 2) in Supabase > Edge Functions deploy a new function called "week-mail" with this file and
+// To put it live: 1) run tools/supabase-v144.sql, then v149 and v150, 2) in Supabase > Edge Functions deploy a new function called "week-mail" with this file and
 // "Verify JWT" off (the site's key is not a JWT, and mail apps have no key at all), 3) set weekMail.on to true in LL_CONFIG.
 // It uses the same RESEND_API_KEY secret as the plan emails. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
@@ -78,6 +80,7 @@ const weekFrom = (w: Week, monday: string): When[] => w.items.map((x) => ({ ...x
 const EN_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], CY_DAYS = ['Llun', 'Mawrth', 'Mercher', 'Iau', 'Gwener', 'Sadwrn', 'Sul'];
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const CY_MONTHS = ['Ionawr', 'Chwefror', 'Mawrth', 'Ebrill', 'Mai', 'Mehefin', 'Gorffennaf', 'Awst', 'Medi', 'Hydref', 'Tachwedd', 'Rhagfyr'];
+const sundayAfter = (day: string) => plus(day, 6 - weekday(day) || 7);   // never today: an email asked for on a Sunday has the coming week in it already
 const short = (d: number, cy: boolean) => cy ? ['Llun', 'Maw', 'Mer', 'Iau', 'Gwe', 'Sad', 'Sul'][d] : EN_DAYS[d].slice(0, 3);
 const date = (day: string, cy: boolean) => `${noon(day).getUTCDate()} ${(cy ? CY_MONTHS : EN_MONTHS)[noon(day).getUTCMonth()]}`;
 const time = (s: number) => `${s + 6}:00`;
@@ -93,8 +96,13 @@ export function count(gym: number, run: number, cy: boolean): string {
 const countOf = (w: Week) => { const run = w.items.filter((x) => x.run).length; return count(w.items.length - run, run, w.cy); };
 
 // A link that carries the week. The page takes the week and the key out of the address as soon as it opens.
-const link = (src: string, o: { plan?: string; key?: string; ask?: string; cy?: boolean; work?: boolean }) =>
-  `${SITE}/?src=${src}${o.plan ? `&week=${o.plan}` : ''}${o.key ? `&mail=${o.key}` : ''}${o.ask ? `&ask=${o.ask}` : ''}${o.cy ? '&lang=cy' : ''}${o.work ? '&for=work' : ''}`;
+// on (v150): the day they made it, so that a phone that has never seen this plan can still tell that they came back. It stays on that phone.
+const link = (src: string, o: { plan?: string; key?: string; ask?: string; on?: string; cy?: boolean; work?: boolean }) =>
+  `${SITE}/?src=${src}${o.plan ? `&week=${o.plan}` : ''}${o.key ? `&mail=${o.key}` : ''}${o.ask ? `&ask=${o.ask}` : ''}${o.on ? `&on=${o.on}` : ''}${o.cy ? '&lang=cy' : ''}${o.work ? '&for=work' : ''}`;
+// Who asked, for an address that nobody has shown is theirs, with an easy way out if it isn't.
+const typed = (src: string, key: string, cy: boolean) => cy
+  ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos bob dydd Sul. Nid chi oedd hynny? [Stopiwch yr e-byst hyn](${link(src, { key, ask: 'stop', cy })}) a byddwn ni’n dileu’r cyfeiriad. ${privacy(cy)}.`
+  : `You got this because someone typed this address into LectureLift and asked for their week every Sunday. Wasn’t that you? [Stop these emails](${link(src, { key, ask: 'stop' })}) and we’ll delete the address. ${privacy(cy)}.`;
 
 // ---------- one list of parts makes both versions of an email ----------
 // A string is a paragraph, and [words](address) in it is a link. h = heading, go/to = button, html/text = something drawn, small = the last lines.
@@ -159,26 +167,38 @@ ${list.map((x) => `<tr><td style="padding:9px 0 9px 12px;border-left:4px solid $
 // ---------- the emails ----------
 const privacy = (cy: boolean) => `[${cy ? 'Preifatrwydd' : 'Privacy'}](${SITE}/#privacy)`;
 
-// Straight away, when someone asks for their week.
-export function firstMail(w: Week, key: string, now: number, sundays = false, wantsTips = false): Mail {
-  const { cy, plan, work } = w, list = upNext(w, now), what = countOf(w), off = gap(ukNow(now).day, list[0].day), file = fileName(cy);
+// Straight away, when someone asks for their week. Their Sunday emails are off; on (they stay as they are); new, asked for just now; or other, which is on,
+// asked for again now, and with a different week in them that only a link in that inbox may change.
+export function firstMail(w: Week, key: string, now: number, sundays: 'off' | 'on' | 'new' | 'other' = 'off', wantsTips = false): Mail {
+  const { cy, plan, work } = w, list = upNext(w, now), what = countOf(w), on = ukNow(now).day, off = gap(on, list[0].day), file = fileName(cy);
   const when = off === 0 ? (cy ? 'heddiw' : 'today') : off === 1 ? (cy ? 'yfory' : 'tomorrow') : short(list[0].d, cy);
   return mail(cy ? `Eich wythnos: ${what}` : `Your week: ${what}`, `${cy ? 'Yn gyntaf' : 'First up'}: ${when} ${time(list[0].s)}, ${nameOf(list[0], cy)}`, cy, [
     cy ? `Dyma’r wythnos wnaethoch chi ar LectureLift, gyda’ch sesiynau wedi’u ffitio o gwmpas eich ${work ? 'gwaith' : 'darlithoedd'}.` : `Here’s the week you made on LectureLift, with your sessions fitted around your ${work ? 'work' : 'lectures'}.`,
     picture(w),
-    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('week', { plan, key, cy, work }) },
+    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('week', { plan, key, on, cy, work }) },
     cy ? 'Cadwch yr e-bost hwn. Mae’r botwm yn agor eich wythnos ar unrhyw ffôn neu liniadur, heb gyfrinair.' : 'Keep this email. The button opens your week on any phone or laptop, with no password.',
     { h: cy ? 'Eich 7 diwrnod nesaf' : 'Your next 7 days' },
     sessions(list, cy),
     cy ? `I’w rhoi yn eich calendr, agorwch y ffeil ${file} sydd gyda’r e-bost hwn.` : `To put them in your calendar, open the file ${file} that came with this email.`,
-    ...(sundays ? [] : [
-      { h: cy ? 'Eisiau’r wythnos i ddod bob dydd Sul?' : 'Want the week ahead every Sunday?' },
-      cy ? `Un e-bost ar nos Sul, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn. [Ydw, e-bostiwch fi ar ddydd Sul](${link('week', { plan, key, ask: 'sunday', cy, work })})`
-        : `One email on Sunday evening, so it’s easy to pick up again after a missed session. [Yes, email me on Sundays](${link('week', { plan, key, ask: 'sunday', work })})`,
-    ] as Part[]),
+    ...({
+      on: [],
+      off: [
+        { h: cy ? 'Eisiau’r wythnos i ddod bob dydd Sul?' : 'Want the week ahead every Sunday?' },
+        cy ? `Un e-bost ar nos Sul, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn. [Ydw, e-bostiwch fi ar ddydd Sul](${link('week', { plan, key, ask: 'sunday', on, cy, work })})`
+          : `One email on Sunday evening, so it’s easy to pick up again after a missed session. [Yes, email me on Sundays](${link('week', { plan, key, ask: 'sunday', on, work })})`,
+      ],
+      new: [
+        { h: cy ? `Daw’r un nesaf ddydd Sul ${date(sundayAfter(on), cy)}` : `The next one comes on Sunday ${date(sundayAfter(on), cy)}` },
+        cy ? 'Un e-bost bob nos Sul gyda’r wythnos i ddod, fel ei bod hi’n hawdd ailgydio ar ôl colli sesiwn.' : 'One email every Sunday evening with the week ahead, so it’s easy to pick up again after a missed session.',
+      ],
+      other: [
+        { h: cy ? 'Mae wythnos wahanol yn eich e-byst dydd Sul' : 'Your Sunday emails have a different week in them' },
+        cy ? `Eisiau hon o hyn ymlaen? [Defnyddio’r wythnos hon yn ei lle](${link('week', { plan, key, ask: 'sunday', on, cy, work })})` : `Want this one from now on? [Use this week instead](${link('week', { plan, key, ask: 'sunday', on, work })})`,
+      ],
+    } as Record<string, Part[]>)[sundays],
     ...(wantsTips ? [cy ? `Fe wnaethoch chi dicio “awgrymiadau a chynigion” hefyd. Agorwch eich wythnos o’r e-bost hwn i gadarnhau. Os nad chi oedd hynny, anwybyddwch hyn: heb gadarnhad, fyddwn ni ddim yn eu hanfon. [Stopio pob e-bost](${link('week', { key, ask: 'stop', cy })}).`
       : `You also ticked “tips and offers”. Open your week from this email to confirm. If that wasn’t you, ignore this: without that, we won’t send them. [Stop all emails](${link('week', { key, ask: 'stop' })}).`] : []),
-    { small: sundays
+    { small: sundays === 'new' ? typed('week', key, cy) : sundays !== 'off'
       ? (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. Mae’r e-bost dydd Sul yn dal i ddod. [Stopio pob e-bost](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
         : `You got this because someone typed this address into LectureLift and asked for their week. Your Sunday email carries on as before. [Stop all emails](${link('week', { key, ask: 'stop' })}). ${privacy(cy)}.`)
       : (cy ? `Cawsoch yr e-bost hwn am i rywun deipio’r cyfeiriad hwn yn LectureLift a gofyn am ei wythnos. ${wantsTips ? 'Ar wahân i’r awgrymiadau rydych chi’n eu cadarnhau, fyddwn' : 'Fyddwn'} ni ddim yn anfon un arall oni bai eich bod chi’n gofyn, a byddwn ni’n dileu cyfeiriad eich wythnos ar ôl 30 diwrnod. [Ei ddileu nawr](${link('week', { key, ask: 'stop', cy })}). ${privacy(cy)}.`
@@ -196,20 +216,24 @@ export function easier(w: Week): { plan: string; gym: number; run: number } | nu
   return { plan: p.join('.'), gym: gym.length, run: run.length };
 }
 
-// Sunday evening, only for people who said yes. last = they have not opened their week for so long that the emails are about to stop.
-export function sundayMail(w: Week, key: string, sunday: string, last = false): Mail {
-  const { cy, plan, work } = w, monday = plus(sunday, 1), end = plus(sunday, 7), less = easier(w), what = countOf(w), easy = less && link('sunday', { plan: less.plan, key, ask: 'easy', cy, work });
-  return mail(cy ? `Eich wythnos i ddod: ${what}` : `Your week ahead: ${what}`, cy ? 'Dechreuwch o’r newydd gyda hon.' : 'Start fresh with this one.', cy, [
+// Sunday evening, only for people who said yes. on = the day they made that week. last = they have not opened it for so long that the emails are about to stop.
+// unseen = nobody has opened it from that inbox yet. With last as well, this is the second Sunday email, and there is no third without a tap.
+export function sundayMail(w: Week, key: string, sunday: string, { on = '', last = false, unseen = false } = {}): Mail {
+  const { cy, plan, work } = w, monday = plus(sunday, 1), end = plus(sunday, 7), less = easier(w), what = countOf(w), easy = less && link('sunday', { plan: less.plan, key, ask: 'easy', on, cy, work });
+  const keep = last && unseen, head = cy ? `Eich wythnos i ddod: ${what}` : `Your week ahead: ${what}`;
+  return mail(keep ? `${cy ? 'Eisiau dal i gael y rhain?' : 'Keep these coming?'} ${head}` : head, keep ? (cy ? 'Dyma’r un olaf, oni bai eich bod chi’n gofyn am ragor.' : 'This is the last one, unless you ask for more.') : cy ? 'Dechreuwch o’r newydd gyda hon.' : 'Start fresh with this one.', cy, [
+    ...(keep ? [cy ? 'Dydyn ni ddim yn gwybod a yw’r e-byst dydd Sul hyn o ddefnydd i chi, felly dyma’r un olaf, oni bai eich bod chi’n gofyn am ragor neu’n agor eich wythnos.' : 'We can’t tell whether these Sunday emails are any use to you, so this is the last one, unless you ask for more or open your week.',
+      { go: cy ? 'Ydw, daliwch i’w hanfon' : 'Yes, keep them coming', to: link('sunday', { plan, key, ask: 'keep', on, cy, work }) }] as Part[] : []),
     cy ? `Dydd Llun ${date(monday, cy)} i ddydd Sul ${date(end, cy)}.` : `Monday ${date(monday, cy)} to Sunday ${date(end, cy)}.`,
-    ...(last ? [cy ? 'Dydych chi ddim wedi agor eich wythnos ers sbel, felly dyma’r e-bost dydd Sul olaf. Eisiau eu cadw? Agorwch eich wythnos.' : 'You haven’t opened your week for a while, so this is the last Sunday email. Want to keep them? Just open your week.'] : []),
+    ...(last && !unseen ? [cy ? 'Dydych chi ddim wedi agor eich wythnos ers sbel, felly dyma’r e-bost dydd Sul olaf. Eisiau eu cadw? Agorwch eich wythnos.' : 'You haven’t opened your week for a while, so this is the last Sunday email. Want to keep them? Just open your week.'] : []),
     picture(w),
-    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('sunday', { plan, key, cy, work }) },
+    { go: cy ? 'Agor fy wythnos' : 'Open my week', to: link('sunday', { plan, key, on, cy, work }) },
     { h: cy ? 'Eich sesiynau' : 'Your sessions' },
     sessions(weekFrom(w, monday), cy),
     { h: cy ? 'Wedi colli rhai yr wythnos diwethaf?' : 'Missed some last week?' },
     cy ? 'Peidiwch â cheisio dal i fyny. Dechreuwch o’r newydd gyda hon.' : 'Don’t try to catch up. Start fresh with this one.',
     ...(less ? [cy ? `Gormod yr wythnos hon? [Newidiwch i un haws](${easy}) gyda ${count(less.gym, less.run, cy)}.` : `Too much this week? [Switch to an easier one](${easy}) with ${count(less.gym, less.run, cy)}.`] : []),
-    { small: cy ? `Fe wnaethoch chi ofyn am yr e-bost hwn bob dydd Sul. [Stopio’r e-byst hyn](${link('sunday', { key, ask: 'stop', cy })}). ${privacy(cy)}.` : `You asked for this email every Sunday. [Stop these emails](${link('sunday', { key, ask: 'stop' })}). ${privacy(cy)}.` },
+    { small: unseen ? typed('sunday', key, cy) : cy ? `Fe wnaethoch chi ofyn am yr e-bost hwn bob dydd Sul. [Stopio’r e-byst hyn](${link('sunday', { key, ask: 'stop', cy })}). ${privacy(cy)}.` : `You asked for this email every Sunday. [Stop these emails](${link('sunday', { key, ask: 'stop' })}). ${privacy(cy)}.` },
   ]);
 }
 
@@ -247,7 +271,7 @@ async function send(id: string, to: string, m: Mail, extra: Record<string, unkno
   }
 }
 
-// Everything in the database goes through one function there (week_mail_do in tools/supabase-v144.sql), so counting and saving happen in one step.
+// Everything in the database goes through one function there (week_mail_do in tools/supabase-v150.sql), so counting and saving happen in one step.
 async function db(a: Record<string, unknown>): Promise<any> {
   const r = await fetch(`${SB}/rest/v1/rpc/week_mail_do`, { method: 'POST', headers: { apikey: SK, Authorization: `Bearer ${SK}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ a }) });
   if (!r.ok) { console.error('week-mail: database', r.status); throw new Stop('failed'); }
@@ -261,6 +285,9 @@ async function tips(a: Record<string, unknown>): Promise<void> {
     if (!r.ok) console.error('week-mail: tips', r.status);
   } catch { console.error('week-mail: tips'); }
 }
+const saved = (w: Week) => ({ plan: w.plan, lang: (w.cy ? 'cy' : 'en') + (w.work ? '-work' : ''), items: w.items.map((x) => [x.d, x.s, +x.run, x.name, x.mins]) });   // how the database keeps a week
+// The stop button that some mail apps show next to our name, on anything that comes every Sunday.
+const stopButton = (key: string) => ({ headers: { 'List-Unsubscribe': `<${SB}/functions/v1/week-mail?k=${key}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
 const stop = async (key: string) => { await tips({ do: 'stop', key }); await db({ do: 'stop', key }); };   // tips first: it needs to know whose key it is
 
 // The Sunday run. The database starts it at 5pm and 6pm UTC, and the second time picks up whatever did not go the first time.
@@ -269,10 +296,9 @@ async function sundays(now: number): Promise<{ sent: number; failed: number }> {
   if (weekday(day) !== 6) return { sent, failed };
   const due = await db({ do: 'due', day });
   for (const p of due.list) {
-    const stop = `${SB}/functions/v1/week-mail?k=${p.key}`;
     try {
-      const w = readWeek(p);
-      await send(`sunday:${p.key}:${day}`, p.email, sundayMail(w, p.key, day, gap(p.seen_on, day) >= LAST_WEEK), { headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
+      const w = readWeek(p), unseen = !p.seen_on, last = unseen ? p.sundays > 0 : gap(p.seen_on, day) >= LAST_WEEK;
+      await send(`sunday:${p.key}:${day}`, p.email, sundayMail(w, p.key, day, { on: p.sent_on, last, unseen }), stopButton(p.key));
       await db({ do: 'sent', key: p.key, day }); sent++;
     } catch { failed++; }
   }
@@ -300,11 +326,14 @@ async function answer(b: any, from: string): Promise<Record<string, unknown>> {
   if (b?.do === 'send') {
     const to = readAddress(b.to), w = readWeek(b);
     if (from && tooMany('send ' + from, 20)) throw new Stop('busy');
-    const row = await db({ do: 'send', email: to, day });
+    const row = await db({ do: 'send', email: to, day, plan: w.plan });
     if (row.error) throw new Stop(row.error);
+    const asks = b.sunday === true, yes = asks && !row.opened;   // v150: "Email me every Sunday"
     try {
-      await send(`week:${crypto.randomUUID()}`, to, firstMail(w, row.key, now, row.sunday, b.tips === true), { attachments: [{ filename: fileName(w.cy), content: base64(calendar(w, now)) }] });
+      await send(`week:${crypto.randomUUID()}`, to, firstMail(w, row.key, now, yes ? 'new' : !row.sunday ? 'off' : asks && row.other ? 'other' : 'on', b.tips === true),
+        { attachments: [{ filename: fileName(w.cy), content: base64(calendar(w, now)) }], ...(yes ? stopButton(row.key) : {}) });
     } catch (err) { await db({ do: 'undo', key: row.key, day, fresh: row.fresh }); throw err; }
+    if (yes && !(await db({ do: 'yes', key: row.key, day, ...saved(w) }))) throw new Stop('failed');
     if (b.tips === true) await tips({ do: 'ask', email: to });
     return { ok: true };   // never the key: only the person who can read that inbox gets it
   }
@@ -313,7 +342,7 @@ async function answer(b: any, from: string): Promise<Record<string, unknown>> {
   if (b?.do !== 'look' && b?.do !== 'sunday') throw new Stop('failed');
   if (!key) throw new Stop('gone');
   const w = b.do === 'sunday' ? readWeek(b) : null;   // Sundays on, or a change to the week they carry
-  const row = await db(w ? { do: 'sunday', key, day, plan: w.plan, lang: (w.cy ? 'cy' : 'en') + (w.work ? '-work' : ''), items: w.items.map((x) => [x.d, x.s, +x.run, x.name, x.mins]) } : { do: 'look', key, day });
+  const row = await db(w ? { do: 'sunday', key, day, ...saved(w) } : { do: 'look', key, day });
   if (!row) throw new Stop('gone');
   await tips({ do: 'ok', key });   // they have the key, so the inbox is theirs
   return { ok: true, ...row };   // sunday: are they on? With "look" also plan, the week they carry, so another device can catch up.
@@ -321,7 +350,7 @@ async function answer(b: any, from: string): Promise<Record<string, unknown>> {
 
 Deno.serve(async (req: Request): Promise<Response> => {
   const k = new URL(req.url).searchParams.get('k') || '';
-  // The stop button that some mail apps show next to our name. The app itself POSTs here. A person who opens the link lands on the site, which asks first.
+  // That stop button. The app itself POSTs here. A person who opens the link lands on the site, which asks first.
   if (KEY.test(k)) {
     if (req.method !== 'POST') return new Response(null, { status: 302, headers: { location: link('sunday', { key: k, ask: 'stop' }) } });
     try { await stop(k); return new Response(null, { status: 200 }); } catch { return new Response(null, { status: 500 }); }
