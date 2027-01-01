@@ -36,7 +36,7 @@ async function quickStart(page, days = [0, 2, 3], when = 'am') {
   await page.click(`#startBar [data-qswhen="${when}"]`); await page.click('#qsGo');
   await expect(page.locator('#readyH')).toHaveText('Your week is sorted');
 }
-async function emailIt(page, to = 'sam@example.com') { await page.fill('#mcIn', to); await page.click('#mcGo'); await expect(page.locator('#mcH')).toHaveText('Sent. Check your inbox.'); }
+async function emailIt(page, to = 'sam@example.com') { await page.fill('#mcIn', to); await page.click('#mcOne'); await expect(page.locator('#mcH')).toHaveText('Sent. Check your inbox.'); }
 
 test('someone from Instagram emails themselves their week, opens it in another browser and asks for Sundays', async ({ page, browser }, info) => {
   const errors = watchErrors(page); await device(page); await page.setViewportSize({ width: 390, height: 664 });       // an iPhone, inside Instagram
@@ -54,7 +54,7 @@ test('someone from Instagram emails themselves their week, opens it in another b
   // their own browser, where nothing is saved yet
   const laptop = await another(browser, info), errors2 = watchErrors(laptop);
   await laptop.goto(linkIn('Open my week'));
-  await expect(laptop.locator('#readyH')).toHaveText('Here’s your week');
+  await expect(laptop.locator('#readyH')).toHaveText('Lower body today');                                            // v150: a Wednesday, so it opens on Wednesday's session
   expect(await planOn(laptop)).toBe(plan); expect(new URL(laptop.url()).search).toBe('?src=week');                    // the key has left the address bar
   await expect(laptop.locator('#mnH')).toHaveText('Want the week ahead every Sunday?');
   await laptop.click('#mnGo'); await expect(laptop.locator('#mnH')).toHaveText('Sunday emails are on');
@@ -84,7 +84,7 @@ test('the Sunday email: an older week on this device, an easier week, and stoppi
   await page.goto(linkIn('Switch to an easier one'));
   const easy = PLAN.replace('1010100.0101000', '1000100.0010000');
   await expect(page.locator('#toastMsg')).toHaveText('Switched to the easier week.'); expect(await planOn(page)).toBe(easy); (await saved(page)).toBe(easy);
-  await page.goto(linkIn('Open my week')); await page.click('#mnGo'); await expect(page.locator('#readyH')).toHaveText('Here’s your week');   // two different weeks: they pick the one from the email
+  await page.goto(linkIn('Open my week')); await page.click('#mnGo'); await expect(page.locator('#readyH')).toHaveText('Rest day');   // two different weeks: they pick the one from the email, on a Sunday
   expect(await planOn(page)).toBe(newer);
 
   await page.goto(linkIn('Stop these emails')); await expect(page.locator('#mnH')).toHaveText('Stop emails from LectureLift?');
@@ -98,7 +98,7 @@ test('says what went wrong, and lets them try again', async ({ page }) => {
   await device(page);
   await page.goto('/?src=ig'); await quickStart(page);
   for (const [how, words] of [['down', 'That didn’t send. Try again in a minute.'], ['full', 'Lots of emails are going out just now. Try again tomorrow, or make a free account to keep your week.'], ['refuses', 'Check the address. It should look like name@example.com.']]) {
-    w.resend = how; await page.fill('#mcIn', 'sam@example.com'); await page.click('#mcGo'); await expect(page.locator('#mcMsg')).toHaveText(words); await expect(page.locator('#mcGo')).toHaveText('Email it to me');
+    w.resend = how; await page.fill('#mcIn', 'sam@example.com'); await page.click('#mcGo'); await expect(page.locator('#mcMsg')).toHaveText(words); await expect(page.locator('#mcGo')).toHaveText('Email me every Sunday');
   }
   w.resend = 'up';
   for (let i = 0; i < 3; i++) { await emailIt(page); await page.click('#mcAgain'); await expect(page.locator('#mcIn')).toBeFocused(); }
@@ -125,7 +125,7 @@ test('opens in Welsh for someone who used the site in Welsh', async ({ page }) =
 test('every message, question and answer reads in Welsh', async ({ page, context }) => {
   await device(page); const missed = []; await page.exposeFunction('__miss', (m) => { missed.push(m); });
   await page.addInitScript(() => { localStorage.setItem('ll-lang-v1', 'cy'); window.__cyMiss = (kind, key, view) => window.__miss(`${view} | ${kind} | ${key}`); });
-  const says = (id, words) => expect(page.locator(id)).toHaveText(words), send = async (to = 'sam@example.com') => { await page.fill('#mcIn', to); await page.click('#mcGo'); };
+  const says = (id, words) => expect(page.locator(id)).toHaveText(words), send = async (to = 'sam@example.com', b = '#mcOne') => { await page.fill('#mcIn', to); await page.click(b); };
   await page.goto('/?src=ig'); await page.click('#startBar [data-qsday="0"]'); await page.click('#qsGo');
   await says('#readyH', 'Mae’ch wythnos yn barod'); await says('#readySum', '3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 6 awr o ddarlithoedd.'); await expect(page.locator('#readyFirst')).toContainText('Yn gyntaf: ');
   await page.click('#readySee'); await says('#readySee', 'Cuddio');
@@ -138,8 +138,9 @@ test('every message, question and answer reads in Welsh', async ({ page, context
   await send(); await says('#mcMsg', /^Rydyn ni eisoes wedi anfon rhai i’r cyfeiriad hwnnw heddiw\./);
   await page.evaluate(() => LL.setup({ goal: 'muscle', gym: [], run: [] })); await send('ela@example.com'); await says('#mcMsg', 'Does dim i’w anfon eto. Dewiswch ddiwrnodau i hyfforddi yn gyntaf.'); await says('#readySum', 'Dewiswch ddiwrnodau i hyfforddi o dan “Dewiswch eich nod a’ch diwrnodau”.');
   // the questions behind each link, in the words the email uses
-  await page.goto(linkIn('Agor fy wythnos')); await says('#mnH', 'Pa wythnos ydych chi ei heisiau?'); await page.click('#mnGo'); await says('#readyH', 'Dyma eich wythnos');
-  await says('#mnH', 'Eisiau’r wythnos i ddod bob dydd Sul?'); await says('#mnGo', 'Ydw, e-bostiwch fi ar ddydd Sul'); await page.click('#mnGo'); await says('#mnH', 'Mae e-byst dydd Sul ymlaen');
+  await page.goto(linkIn('Agor fy wythnos')); await says('#mnH', 'Pa wythnos ydych chi ei heisiau?'); await page.click('#mnGo'); await says('#readyH', /^(Diwrnod gorffwys|.+ heddiw)$/);
+  await expect(page.locator('#mailNote')).toBeHidden();                                                               // v150: they said "just this once" here, so opening it doesn't ask again. The email's own button does.
+  await page.goto(linkIn('Ydw, e-bostiwch fi ar ddydd Sul')); await says('#mnH', 'Eisiau’r wythnos i ddod bob dydd Sul?'); await says('#mnGo', 'Ydw, e-bostiwch fi ar ddydd Sul'); await page.click('#mnGo'); await says('#mnH', 'Mae e-byst dydd Sul ymlaen');
   const { key } = (await w.rows())[0]; await w.ask({ do: 'sunday', key, plan: PLAN, lang: 'cy', items: ITEMS });
   await page.goto(linkIn('Agor fy wythnos')); await says('#mnH', 'Defnyddio’r wythnos hon ar ddydd Sul hefyd?'); await page.click('#mnGo'); await says('#toastMsg', 'Wedi’i wneud. Mae’r wythnos hon yn eich e-byst dydd Sul nawr.');
   await page.goto(`/?src=sunday&week=${PLAN.replace('1010100.0101000', '1000100.0010000')}&mail=${key}&ask=easy`); await says('#toastMsg', 'Wedi newid i’r wythnos haws.');

@@ -13,10 +13,14 @@ test('@landing ad visitors see the ad headline and the quick start straight away
   const b = page.locator('#qsGo');
   await expect(b).toBeInViewport({ ratio: 1 });
   expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  // someone from the ad who already has a plan here gets the ad headline and its button instead
-  await page.click('#startBar [data-qsday="1"]'); await b.click(); await page.goto('/?src=ig');
+  // someone from the ad who closed the questions gets the ad headline and its button instead
+  await page.click('#sbX'); await page.goto('/?src=ig');
   await expect(page.locator('h1 .h-ad')).toBeVisible();
   await expect(page.locator('.btnrow .b-ad')).toBeVisible(); await expect(page.locator('.btnrow .b-std')).toBeHidden();
+  // v150: and someone who already has a plan here gets their own week, not the advert again
+  await page.evaluate(() => localStorage.clear()); await page.goto('/?src=ig'); await page.reload();
+  await page.click('#startBar [data-qsday="1"]'); await b.click(); await page.goto('/?src=ig');
+  await expect(page.locator('#backWeekH')).toBeVisible(); await expect(page.locator('h1 .h-ad')).toBeHidden(); await expect(page.locator('#startBar')).toBeHidden();
   expect(errors).toEqual([]);
 });
 

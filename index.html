@@ -34,15 +34,18 @@ try{
    Live site only, and never when the browser says Do Not Track / Global Privacy Control.
    v144: never for a browser that a program is driving (our own tests did 4 in 10 of the "visits" until then). New steps: day_tapped, then mail_... and sunday_on for the emailed week.
    v150: who comes back. back_7days: their plan opened again on a later day, within a week of making it (once per device). back_weekly: opened in a later week than that (once a week per device).
-   For that, the list of what was already counted here also has the day the plan was made. That stays on the device: only the name of the count is sent. */
+   For that, the list of what was already counted here also has the day the plan was made. That stays on the device: only the name of the count is sent.
+   The ICO lets a site count like this without asking first if it says so and has a simple off switch, whatever the browser can do. Ours is on the Privacy page
+   (ll-nocount-v1, which every page checks, and which "Delete my data" keeps). Turned off, nothing is counted and nothing is kept for counting. */
 (function(){
-  var EV=['visit','day_tapped','plan_built','plan_shared','invite_sent','upgrade_clicked','save_prompt_shown','save_prompt_clicked','mail_sent','mail_opened','mail_back','sunday_on','back_7days','back_weekly'], SK='ll-src-v1', DK='ll-evt-once-v1';
-  function ok(){ try{ if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)); }
+  var EV=['visit','day_tapped','plan_built','plan_shared','invite_sent','upgrade_clicked','save_prompt_shown','save_prompt_clicked','mail_sent','mail_opened','mail_back','sunday_on','back_7days','back_weekly'], SK='ll-src-v1', DK='ll-evt-once-v1', VK='ll-visit-sent', NK='ll-nocount-v1';
+  function off(){ try{ return !!localStorage.getItem(NK); }catch(e){ return false; } }
+  function ok(){ try{ if(off()||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)); }
   function clean(v){ v=String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24); return v; }
   var src='';
   try{
     var q=new URLSearchParams(location.search), s=clean(q.get('src')); if(!s&&q.has('ref')) s='invite';
-    if(s) sessionStorage.setItem(SK,s); src=sessionStorage.getItem(SK)||'';
+    if(s && !off()) sessionStorage.setItem(SK,s); src=sessionStorage.getItem(SK)||'';
   }catch(e){}
   function send(ev){
     if(EV.indexOf(ev)<0||!ok()) return;
@@ -51,7 +54,7 @@ try{
   }
   window.LLTrack=function(ev){ send(ev); };
   function read(){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); return d&&typeof d==='object'?d:{}; }catch(e){ return {}; } }
-  function note(k,val){ var d=read(); d[k]=val; localStorage.setItem(DK,JSON.stringify(d)); }
+  function note(k,val){ if(off()) return; var d=read(); d[k]=val; localStorage.setItem(DK,JSON.stringify(d)); }
   function iso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   /* once per device (plan_built): remembered locally so a returning visitor is not counted twice. quiet: only remember it (a plan opened from an email was counted where it was made, on the day the link says) */
   window.LLTrackOnce=function(ev,quiet,day){ try{ if(read()[ev]) return; note(ev,/^\d{4}-\d\d-\d\d$/.test(day||'')?day:iso(new Date())); }catch(e){} if(!quiet) send(ev); };
@@ -62,7 +65,12 @@ try{
     if(days<=7){ if(!d.back_7days){ note('back_7days',1); send('back_7days'); } return; }
     now.setDate(now.getDate()-(now.getDay()+6)%7); if(d.back_weekly!==iso(now)){ note('back_weekly',iso(now)); send('back_weekly'); }
   }catch(e){} }); };
-  function v(){ try{ if(!sessionStorage.getItem('ll-visit-sent')){ sessionStorage.setItem('ll-visit-sent','1'); send('visit'); } }catch(e){} }
+  function v(){ try{ if(!off() && !sessionStorage.getItem(VK)){ sessionStorage.setItem(VK,'1'); send('visit'); } }catch(e){} }
+  /* the switch: with true or false it changes it, and either way it says whether the counting is off in this browser */
+  window.LLNoCount=function(set){ try{
+    if(set===true){ localStorage.setItem(NK,'1'); localStorage.removeItem(DK); sessionStorage.removeItem(SK); sessionStorage.removeItem(VK); }
+    if(set===false) localStorage.removeItem(NK);
+  }catch(e){} return off(); };
   /* v145: a visit counts only once a person touches, clicks, scrolls or types. Programs that just open a link (such as link checks) never do.
      Real input only: the page scrolling itself does not count. */
   var IN=['pointerdown','touchstart','wheel','keydown'];
@@ -80,7 +88,7 @@ try{
    accounts.google   The Client ID of our Google sign-in, ending in .apps.googleusercontent.com (safe to put here; its secret is NOT, that only goes in Supabase).
                   '' = no "Continue with Google" button. Turn Google on in Supabase > Authentication > Providers with the same Client ID first.
    timetable.link    true = people can paste a link to their uni timetable, and it is checked again each day. Only once the "timetable" function is live (supabase/functions/timetable).  false = files only.
-   weekMail.on       true = people can email themselves their week, with no account (v144). Only once the "week-mail" function is live (supabase/functions/week-mail), tools/supabase-v144.sql has run and the ICO fee is paid.  false = no email box anywhere.
+   weekMail.on       true = people can email themselves their week, with no account (v144). Only once the "week-mail" function is live (supabase/functions/week-mail), tools/supabase-v144.sql, v149 and v150 have run and the ICO fee is paid.  false = no email box anywhere.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
    plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
@@ -3387,7 +3395,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Privacy policy</h2>
-    <p class="lede">Last updated 23 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 1 January 2027. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -3406,7 +3414,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
         <li class="tt-only">If you paste a link to your uni timetable, it is kept on this device only. A small service of ours opens it to read when your lectures are. It doesn’t keep the link or the calendar.</li>
-        <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are, and we never sell your information.</li>
+        <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are (you can <a href="#privacy" id="ncJump">turn that off</a>), and we never sell your information.</li>
         <li class="localonly">You can delete everything stored on this device at any time, using the button below.</li>
         <li class="cloudonly">You can delete what is stored on this device, or your whole account, at any time.</li>
       </ul>
@@ -3421,11 +3429,12 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <ul>
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
       <li class="tt-only">the link to your uni timetable, if you add one (kept on this device only);</li>
-      <li>sessions you have ticked off, your progress history and any weeks you save;</li>
+      <li>sessions you have ticked off, moved or skipped, your progress history and any weeks you save;</li>
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your body weight, if you choose to log it (kept on this device only);</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
-      <li>small settings, such as whether you closed the “How it works” guide;</li>
+      <li>small settings, such as whether you closed the “How it works” guide<span class="mail-only"> or what you answered about Sunday emails</span>;</li>
+      <li>the day you made your plan, for the anonymous counts described under “Cookies and tracking”;</li>
       <li class="mail-only">if you open your week from one of our emails, a private code from that email, so changes you make can go into your Sunday emails;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
@@ -3446,7 +3455,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <div class="mail-only" id="privMail">
       <h3>If you ask for your week by email</h3>
       <p>You don’t need an account for this. We use your <strong>email address</strong> to send what you asked for: your week, a calendar file and a link that opens your week in any browser. We don’t keep a copy of that week. We keep your address for 30 days after the last email, so that nobody can fill an inbox with them, and then delete it.</p>
-      <p>If you also say yes to Sunday emails, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language and the last day you opened or changed your week. We use these only to send your week ahead every Sunday. If you don’t open your week for 8 weeks, the emails stop and we delete all of it.</p>
+      <p>If you ask for it every Sunday, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language, the day you asked, the last day you opened or changed your week, and how many Sunday emails we have sent. We use these only to send your week ahead every Sunday. If you never open your week from one of our emails, they stop after the second Sunday, and we delete all of it 30 days later. If you do, and then don’t open it for 8 weeks, they stop and we delete all of it then.</p>
       <p>We rely on your consent, which you give by asking for the emails. You can withdraw it at any time: every email has a link that stops them and deletes your address and the copy of your week from our database straight away. Asking for your week doesn’t put you on any marketing list.</p>
       <p>The link in an email has your week in it, so anyone you forward the email to can see your week and change or stop your Sunday emails. To prevent misuse, our service counts how many requests come from the same internet connection over 10 minutes. It doesn’t store that.</p>
     </div>
@@ -3477,11 +3486,14 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <p>We rely on your consent for this, and you can withdraw it at any time. We keep early-list details until you ask us to delete them or until the project ends, and we will review and delete what we no longer need. Google handles the form under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Cookies and tracking</h2>
-    <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
+    <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage to remember your plan and settings on your device, which is what makes the planner work, and for the anonymous counts below.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
-    <p id="privCounts">We also count a few anonymous actions, such as picking your lecture days, building a first plan, <span class="mail-only">asking for it by email, </span>sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
+    <p id="privCounts">We also count a few anonymous actions, such as picking your lecture days, building a first plan, <span class="mail-only">asking for it by email, </span>coming back to it on a later day, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on. To know that you have come back, your browser remembers the day you made your plan and which of these it has counted. We don’t receive that day.</p>
     <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It stores nothing on your device, so it can’t tell if you have been here before. It doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
     <p id="privHeycatch2">Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+    <p id="privNoCount">These counts only help us make LectureLift better. If you’d rather not be in any of them, turn them off here. It works for this browser, and it stays off even if you delete your data below.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="ncGo" aria-describedby="privNoCount">Don’t count my visits</button></div>
+    <p class="plan-note" id="ncMsg" role="status" hidden></p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelift/" target="_blank" rel="noopener noreferrer">@LectureLift</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -4170,6 +4182,11 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">1 January 2027</p>
+    <ul class="wnlist">
+      <li><strong>Straight to today’s session</strong><span>Open LectureLift again and your session for today is at the top, or your next one on a rest day. Can’t make it? Move it to another free hour this week in two taps.</span></li>
+      <li class="mail-only"><strong>Your week every Sunday</strong><span>Make a plan and ask for it by email every Sunday evening, or just this once. You don’t need an account, and one tap stops the emails.</span></li>
+    </ul>
     <p class="wndate">27 December 2026</p>
     <ul class="wnlist">
       <li><strong>Heavy legs, well before the match</strong><span>With a match in your week, your sport sessions are now counted back from it. Heavy legs go on the day with the longest wait before you play, and upper body goes closer to it.</span></li>
@@ -4530,8 +4547,8 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     </details>
     <details>
       <summary>Does LectureLift use cookies, ads or tracking?</summary>
-      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
-      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details, and a button that turns the counting off.</p>
+      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details, and a button that turns the counting off.</p>
     </details>
     <details>
       <summary>Can I import my uni timetable?</summary>
@@ -6751,7 +6768,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     // v150: today's session, or, on a rest day and once today's is done, the next one. Everything here comes from the week itself, so it is right however they got here.
     var backX=null, backY=null, cantKey='', seeKey='';      // the session on the card, the next one when there is none today, and which of them has its "When instead?" or its moves open
     function nameOf(x){ return x.txt.replace(/, \d+ min$/,''); }
-    function dayText(off,d){ return off===1?'tomorrow':(off>6?'next ':'')+fullDays[d]; }
+    function dayText(off,d){ return off===1?'tomorrow':off>6?'a week today':fullDays[d]; }
     function paintBack(all){
       var ti=(new Date().getDay()+6)%7, today=all.filter(function(x){ return x.d===ti; }), left=today.filter(function(x){ return !done[x.key]; }),
           n=all.filter(function(x){ return done[x.key]; }).length, x=left[0]||null, y=x, off=0, ul=el('backList'), see=el('backSee'), det, k;
@@ -6905,7 +6922,8 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       function isKey(k){ return /^[0-9a-f]{32}$/.test(String(k)); }
       function keep(){ try{ if(kept) localStorage.setItem(MK,JSON.stringify(kept)); else localStorage.removeItem(MK); }catch(e){} }
       function hit(ev,once){ try{ (once?LLTrackOnce:LLTrack)(ev); }catch(e){} }
-      mailAsked=function(){ try{ return !!kept || !!localStorage.getItem(AK); }catch(e){ return true; } };
+      function said(){ try{ return localStorage.getItem(AK)||''; }catch(e){ return 'no'; } }
+      mailAsked=function(){ return !!kept || !!said(); };
       sundaysOn=function(){ return !!(kept && kept.sun); };
       // The Sunday after today, as "Sunday 3 January". An email asked for on a Sunday has the coming week in it already, so the next one is a week later.
       function nextSunday(){ var d=new Date(); d.setDate(d.getDate()+((7-d.getDay())%7||7)); return 'Sunday '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]; }
@@ -7021,7 +7039,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           post({do:'look',key:key}).then(function(j){
             var p=window.LL.packPlan(); if(!kept) return;
             function here(){ if(!el('ready').hidden) el('readyAsk').appendChild(note); }
-            if(!j.sunday){ if(!kept.no && !member && !el('ready').hidden){ here(); askSunday(); } return; }
+            if(!j.sunday){ if(!kept.no && !said() && !member && !el('ready').hidden){ here(); askSunday(); } return; }
             kept.sun=1; kept.plan=j.plan; keep(); if(!p || p===j.plan) return;
             if(mine || member){ mailSync(true); return; }
             kept.plan=p; keep(); here();        // so a different week isn't sent off, or lost, without a yes
@@ -8549,11 +8567,15 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       }catch(e){}
       mem=null; memA=null; memB=null; memP=null;
       if(signedIn){ try{ AC.signOut(); }catch(e){} }     // the login is stored on this device too, so it goes as well
-      try{ var k2=[]; for(var j=0;j<localStorage.length;j++){ var kk=localStorage.key(j); if(kk && kk.indexOf('ll-')===0){ k2.push(kk); } } k2.forEach(function(kk){ localStorage.removeItem(kk); }); }catch(e){}   // every ll- item: saved email, text size, last page, light or dark choice, welcome flag, chosen day and so on
+      try{ var k2=[]; for(var j=0;j<localStorage.length;j++){ var kk=localStorage.key(j); if(kk && kk.indexOf('ll-')===0 && kk!=='ll-nocount-v1'){ k2.push(kk); } } k2.forEach(function(kk){ localStorage.removeItem(kk); }); }catch(e){}   // every ll- item but a "don't count me": saved email, text size, last page, light or dark choice, welcome flag, chosen day and so on
       delStep(false);
       if(dMsg){ dMsg.textContent=signedIn?'Done. Everything LectureLift stored on this device has been deleted and you have been logged out. Your account and its saved plan are still there. To delete those too, log in and use “Delete my account” in Settings. The page will reload in a moment.':'Done. Everything LectureLift stored on this device has been deleted. The page will reload in a moment.'; dMsg.hidden=false; }
       setTimeout(function(){ location.hash='#home'; location.reload(); },signedIn?2600:1400);
     }); }
+    var ncGo=$('ncGo'), ncMsg=$('ncMsg');       // v150: the switch for the visit counts
+    function ncPaint(said){ var off=LLNoCount(); ncGo.textContent=off?'Count my visits again':'Don’t count my visits'; ncMsg.textContent=said||(off?'Your visits aren’t counted in this browser.':''); ncMsg.hidden=!ncMsg.textContent; }
+    if(ncGo && ncMsg && window.LLNoCount){ ncPaint(); ncGo.addEventListener('click',function(){ var was=LLNoCount(), now=LLNoCount(!was); ncPaint(now===was?'Your browser didn’t let us save that.':'Done. That starts the next time you open LectureLift.'); });
+      var ncJump=$('ncJump'); if(ncJump) ncJump.addEventListener('click',function(e){ e.preventDefault(); ncGo.scrollIntoView({block:'center'}); ncGo.focus({preventScroll:true}); }); }
     var nameForm=$('nameForm');
     if(nameForm){ nameForm.addEventListener('submit',function(e){
       e.preventDefault();
@@ -10773,7 +10795,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
   if ($('acctDelGo')) $('acctDelGo').addEventListener('click', function(){
     busy('acctDelGo', true); say('acctDelMsg', '');
     A.deleteAccount().then(function(){
-      try{ Object.keys(localStorage).forEach(function(k){ if (k.indexOf('lecturelift-') === 0 || k.indexOf('ll-') === 0) localStorage.removeItem(k); }); }catch(e){}
+      try{ Object.keys(localStorage).forEach(function(k){ if ((k.indexOf('lecturelift-') === 0 || k.indexOf('ll-') === 0) && k !== 'll-nocount-v1') localStorage.removeItem(k); }); }catch(e){}
       location.hash = '#home'; location.reload();
     }).catch(function(err){ say('acctDelMsg', err.message); busy('acctDelGo', false); });
   });
@@ -11684,7 +11706,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
 })();
 /* Cloudflare Web Analytics: cookie-free visit counts (see the Privacy page). Paste the token from Cloudflare into CF_TOKEN.
    Only runs on lecturelift.co.uk, so local tests and previews are never counted. */
-(function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+(function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)||LLNoCount()) return;
   var s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
   s.setAttribute('data-cf-beacon', JSON.stringify({token:CF_TOKEN, spa:true})); document.body.appendChild(s); })();
 </script>
@@ -11699,7 +11721,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
     [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
   }catch(e){}
-  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
+  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl||!!localStorage.getItem('ll-nocount-v1'); }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
     m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });

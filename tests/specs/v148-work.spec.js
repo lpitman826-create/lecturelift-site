@@ -211,10 +211,10 @@ test('the emailed week says work, and opens as work on another device', async ({
   const linkIn = (words) => w.mails[w.mails.length - 1].html.match(new RegExp(`href="${SITE}([^"]+)"[^>]*>${words}<`))[1].replace(/&amp;/g, '&');
   try {
     await device(page); await page.goto('/gym/'); await days(page, [0, 1, 2, 3, 4]); await page.click('#qsGo');
-    await page.fill('#mcIn', 'sam@example.com'); await page.click('#mcGo'); await expect(page.locator('#mcH')).toHaveText('Sent. Check your inbox.');
+    await page.fill('#mcIn', 'sam@example.com'); await page.click('#mcOne'); await expect(page.locator('#mcH')).toHaveText('Sent. Check your inbox.');
     const m = w.mails[0]; expect(m.text).toContain('with your sessions fitted around your work.'); expect(m.html).toContain('&nbsp;Work'); expect(m.text + m.html.replace(/LectureLift/g, '')).not.toMatch(/\blectures?\b/i);
     const laptop = await device(await (await browser.newContext({ baseURL, serviceWorkers: 'block' })).newPage());
-    await laptop.goto(linkIn('Yes, email me on Sundays')); await expect(laptop.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 40 hours of work.'); expect(new URL(laptop.url()).search).toBe('?src=week');
+    await laptop.goto(linkIn('Yes, email me on Sundays')); await expect(laptop.locator('#readyDays')).toHaveText('My work hours changed'); expect(new URL(laptop.url()).search).toBe('?src=week');
     await laptop.click('#mnGo'); await expect(laptop.locator('#mnH')).toHaveText('Sunday emails are on'); await laptop.context().close();
     w.now = Date.parse('2026-12-27T17:00:00Z'); expect(await w.sunday()).toMatchObject({ sent: 1, failed: 0 });
     const s = w.mails[w.mails.length - 1]; expect(s.subject).toMatch(/^Your week ahead/); expect(s.html).toContain('&nbsp;Work'); expect(linkIn('Open my week')).toContain('&for=work'); expect(linkIn('Switch to an easier one')).toContain('&for=work');

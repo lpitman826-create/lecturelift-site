@@ -85,7 +85,7 @@ const SCRIPTS = `<script>
    Live site only, and never with Do Not Track or Global Privacy Control, or for a browser that a program is driving (v144). A visit here counts as src "blog-page".
    Someone whose visit starts on the blog carries src "blog" into the planner, so plans built after reading the blog count too. */
 (function(){try{
-  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||localStorage.getItem('ll-nocount-v1')) return;
   if(!(window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\\.)lecturelift\\.co\\.uk$/.test(location.hostname)))) return;
   if(!sessionStorage.getItem('ll-src-v1')) sessionStorage.setItem('ll-src-v1','blog');
   if(sessionStorage.getItem('ll-blog-visit-sent')) return;
@@ -104,7 +104,7 @@ const SCRIPTS = `<script>
     document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
     [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
   }catch(e){}
-  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
+  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl||!!localStorage.getItem('ll-nocount-v1'); }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
     m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });

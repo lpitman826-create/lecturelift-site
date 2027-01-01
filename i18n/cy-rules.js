@@ -330,6 +330,18 @@ add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?(?:, fitted around your
   var g=m[1]?m[1]+' sesiwn gampfa':'', r=m[2]?runs(m[2]):'';
   return (g&&r?g+' '+ac(m[2]).replace(/\d+$/,'')+r:g||r)+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+(/ of work\./.test(m[0])?' o waith.':' o ddarlithoedd.'):' yn eich wythnos.');
 });
+/* ---------- v150: coming back to your week, and the Sunday email ---------- */
+function toDay(w){ return w==='tomorrow'?'yfory':w==='a week today'?'wythnos i heddiw':lc1(DAY[w]); }
+var ON='(tomorrow|a week today|'+DF.slice(1,-1)+')';
+add('(.+) today', function(m,L){ var a=T(L,m[1]); return a==null?null:a+' heddiw'; });
+add('Next: '+ON+' '+TM, function(m){ return 'Nesaf: '+toDay(m[1])+' '+m[2]; });
+add('Then at '+TM+': (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'Yna am '+m[1]+': '+a; });
+add('(Tomorrow|'+D3.slice(1,-1)+') '+TM, function(m){ return (m[1]==='Tomorrow'?'Yfory':DY[m[1]])+' '+m[2]; });
+add('(.+) moved to '+ON+' at '+TM+'\\.', function(m,L){ var a=T(L,m[1]); return a==null?null:a+' wedi’i symud i '+toDay(m[2]).replace(/^d/,'dd')+' am '+m[3]+'.'; });
+add('(.+) skipped this week\\.', function(m,L){ var a=T(L,m[1]); return a==null?null:a+' wedi’i hepgor yr wythnos hon.'; });
+add('This week is in your inbox now, and the next one comes on Sunday (\\d{1,2}) '+MF+'\\. (.+)', function(m,L){ var a=T(L,m[3]); return a==null?null:'Mae’r wythnos hon yn eich mewnflwch nawr, a daw’r un nesaf ddydd Sul '+m[1]+' '+MON[m[2]]+'. '+a; });
+add('Last updated (\\d{1,2}) '+MF+' (\\d{4})\\. (.+)', function(m,L){ var a=T(L,m[4]); return a==null?null:'Diweddarwyd ddiwethaf: '+m[1]+' '+MON[m[2]]+' '+m[3]+'. '+a; });
+
 add('First up: (today|tomorrow|'+D3.slice(1,-1)+') '+TM, function(m){ return 'Yn gyntaf: '+({today:'heddiw',tomorrow:'yfory'}[m[1]]||DY[m[1]])+' '+m[2]; });
 
 /* the Clubs page */
