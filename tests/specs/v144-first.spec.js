@@ -80,8 +80,9 @@ test('the finished week: what it says, what comes first, and one thing to do nex
   await page.click('button.c[data-d="0"][data-s="7"]');
   await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 11 hours of lectures.'); await expect(page.locator('#readyFirst')).toHaveText('First up: today 15:00');
   expect((await picture(page, '#readyWeek'))[0]).toBe('lllfllgf');
-  // when they come back it is the ordinary planner with their week, and Plus is offered from now on
-  await page.goto('/?src=ig'); await expect(page.locator('#ready')).toBeHidden(); await expect(page.locator('#startBar')).toBeHidden(); await expect(page.locator('#plusCard')).toBeVisible();
+  // v150: when they come back it opens on today's session, and Plus is offered from now on
+  await page.goto('/?src=ig'); await expect(page.locator('#readyH')).toHaveText('Upper body today'); await expect(page.locator('#backWhen')).toHaveText('15:00, 45 min');
+  await expect(page.locator('#startBar')).toBeHidden(); await expect(page.locator('#plusCard')).toBeVisible();
   expect((await sessions(page))[0]).toBe('Mon 15:00 gym');
   expect(errors).toEqual([]);
 });

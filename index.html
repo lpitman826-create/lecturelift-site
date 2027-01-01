@@ -32,15 +32,20 @@ try{
 <script id="llTrack">
 /* v95 anonymous event counts. Sends only an event name and a ?src= tag to a count-only table (tools/supabase-events.sql). No cookies, no ids.
    Live site only, and never when the browser says Do Not Track / Global Privacy Control.
-   v144: never for a browser that a program is driving (our own tests did 4 in 10 of the "visits" until then). New steps: day_tapped, then mail_... and sunday_on for the emailed week. */
+   v144: never for a browser that a program is driving (our own tests did 4 in 10 of the "visits" until then). New steps: day_tapped, then mail_... and sunday_on for the emailed week.
+   v150: who comes back. back_7days: their plan opened again on a later day, within a week of making it (once per device). back_weekly: opened in a later week than that (once a week per device).
+   For that, the list of what was already counted here also has the day the plan was made. That stays on the device: only the name of the count is sent.
+   The ICO lets a site count like this without asking first if it says so and has a simple off switch, whatever the browser can do. Ours is on the Privacy page
+   (ll-nocount-v1, which every page checks, and which "Delete my data" keeps). Turned off, nothing is counted and nothing is kept for counting. */
 (function(){
-  var EV=['visit','day_tapped','plan_built','plan_shared','invite_sent','upgrade_clicked','save_prompt_shown','save_prompt_clicked','mail_sent','mail_opened','mail_back','sunday_on'], SK='ll-src-v1', DK='ll-evt-once-v1';
-  function ok(){ try{ if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)); }
+  var EV=['visit','day_tapped','plan_built','plan_shared','invite_sent','upgrade_clicked','save_prompt_shown','save_prompt_clicked','mail_sent','mail_opened','mail_back','sunday_on','back_7days','back_weekly'], SK='ll-src-v1', DK='ll-evt-once-v1', VK='ll-visit-sent', NK='ll-nocount-v1';
+  function off(){ try{ return !!localStorage.getItem(NK); }catch(e){ return false; } }
+  function ok(){ try{ if(off()||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return false; }catch(e){} return window.LL_TRACK_TEST||(!navigator.webdriver&&/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)); }
   function clean(v){ v=String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24); return v; }
   var src='';
   try{
     var q=new URLSearchParams(location.search), s=clean(q.get('src')); if(!s&&q.has('ref')) s='invite';
-    if(s) sessionStorage.setItem(SK,s); src=sessionStorage.getItem(SK)||'';
+    if(s && !off()) sessionStorage.setItem(SK,s); src=sessionStorage.getItem(SK)||'';
   }catch(e){}
   function send(ev){
     if(EV.indexOf(ev)<0||!ok()) return;
@@ -48,14 +53,32 @@ try{
     try{ fetch(c.url+'/rest/v1/rpc/track_event',{method:'POST',keepalive:true,headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({p_event:ev,p_src:src})}).catch(function(){}); }catch(e){}
   }
   window.LLTrack=function(ev){ send(ev); };
-  /* once per device (plan_built): remembered locally so a returning visitor is not counted twice. quiet: only remember it (a plan opened from an email was counted where it was made) */
-  window.LLTrackOnce=function(ev,quiet){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); if(d[ev]) return; d[ev]=1; localStorage.setItem(DK,JSON.stringify(d)); }catch(e){} if(!quiet) send(ev); };
-  function v(){ try{ if(!sessionStorage.getItem('ll-visit-sent')){ sessionStorage.setItem('ll-visit-sent','1'); send('visit'); } }catch(e){} }
+  function read(){ try{ var d=JSON.parse(localStorage.getItem(DK)||'{}'); return d&&typeof d==='object'?d:{}; }catch(e){ return {}; } }
+  function note(k,val){ if(off()) return; var d=read(); d[k]=val; localStorage.setItem(DK,JSON.stringify(d)); }
+  function iso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  /* once per device (plan_built): remembered locally so a returning visitor is not counted twice. quiet: only remember it (a plan opened from an email was counted where it was made, on the day the link says) */
+  window.LLTrackOnce=function(ev,quiet,day){ try{ if(read()[ev]) return; note(ev,/^\d{4}-\d\d-\d\d$/.test(day||'')?day:iso(new Date())); }catch(e){} if(!quiet) send(ev); };
+  /* their own plan is on the page: count it as coming back, if the plan is from an earlier day. A plan from before v150 has no day here, so it is taken as older than a week */
+  window.LLBack=function(){ touched(function(){ try{
+    var d=read(), made=String(d.plan_built||''), now=new Date(), q=made.split('-'), days=q.length===3?Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(+q[0],q[1]-1,+q[2]))/864e5):made?99:0;
+    if(days<1) return;
+    if(days<=7){ if(!d.back_7days){ note('back_7days',1); send('back_7days'); } return; }
+    now.setDate(now.getDate()-(now.getDay()+6)%7); if(d.back_weekly!==iso(now)){ note('back_weekly',iso(now)); send('back_weekly'); }
+  }catch(e){} }); };
+  function v(){ try{ if(!off() && !sessionStorage.getItem(VK)){ sessionStorage.setItem(VK,'1'); send('visit'); } }catch(e){} }
+  /* the switch: with true or false it changes it, and either way it says whether the counting is off in this browser */
+  window.LLNoCount=function(set){ try{
+    if(set===true){ localStorage.setItem(NK,'1'); localStorage.removeItem(DK); sessionStorage.removeItem(SK); sessionStorage.removeItem(VK); }
+    if(set===false) localStorage.removeItem(NK);
+  }catch(e){} return off(); };
   /* v145: a visit counts only once a person touches, clicks, scrolls or types. Programs that just open a link (such as link checks) never do.
      Real input only: the page scrolling itself does not count. */
   var IN=['pointerdown','touchstart','wheel','keydown'];
-  function first(e){ if(!e.isTrusted) return; IN.forEach(function(t){ removeEventListener(t,first,true); }); v(); }
-  IN.forEach(function(t){ addEventListener(t,first,{capture:true,passive:true}); });
+  function touched(fn){
+    function first(e){ if(!e.isTrusted) return; IN.forEach(function(t){ removeEventListener(t,first,true); }); fn(); }
+    IN.forEach(function(t){ addEventListener(t,first,{capture:true,passive:true}); });
+  }
+  touched(v);
 })();
 </script>
 <script id="llCloudHead">
@@ -65,7 +88,7 @@ try{
    accounts.google   The Client ID of our Google sign-in, ending in .apps.googleusercontent.com (safe to put here; its secret is NOT, that only goes in Supabase).
                   '' = no "Continue with Google" button. Turn Google on in Supabase > Authentication > Providers with the same Client ID first.
    timetable.link    true = people can paste a link to their uni timetable, and it is checked again each day. Only once the "timetable" function is live (supabase/functions/timetable).  false = files only.
-   weekMail.on       true = people can email themselves their week, with no account (v144). Only once the "week-mail" function is live (supabase/functions/week-mail), tools/supabase-v144.sql has run and the ICO fee is paid.  false = no email box anywhere.
+   weekMail.on       true = people can email themselves their week, with no account (v144). Only once the "week-mail" function is live (supabase/functions/week-mail), tools/supabase-v144.sql, v149 and v150 have run and the ICO fee is paid.  false = no email box anywhere.
    plus.mode      'preview' = Plus is a free preview (today).  'supabase' = Plus unlocks only after a Stripe payment.
    plus.links     Stripe Payment Links: monthly, yearly, term (£7.99 pass), club (£30 a month) and gift (£7.99). Leave one as '' to take it off sale.   plus.portal = Stripe customer portal login link (lets people cancel).
    plus.subs      The plans that renew: monthly and yearly Plus, and the Club plan (v140).
@@ -2430,7 +2453,7 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 @media (prefers-reduced-motion:no-preference){
   .qs-cells .dr-b.nu{animation:qsnu .34s cubic-bezier(.2,.8,.3,1.25)}
   @keyframes qsnu{from{transform:scale(.45); opacity:.2}}
-  .made #readyWeek :is(.dr-g,.dr-r){animation:drin .55s .25s cubic-bezier(.2,.7,.2,1) both}
+  .made:not(.back) #readyWeek :is(.dr-g,.dr-r){animation:drin .55s .25s cubic-bezier(.2,.7,.2,1) both}
 }
 
 /* Someone new from an ad or a post: headline, example week, two questions and the button on one screen */
@@ -2441,7 +2464,7 @@ html[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .first .startbar :is(.qs-card,.chip:not([aria-pressed="true"])){background:var(--surface)}
 .first .startbar .qs-card{box-shadow:0 14px 30px -22px rgba(30,50,120,.45)}
 .calm[data-page="home"]:not(.signedin) :is(#plusBar,#alSignup){display:none!important}
-.made :is(#howto,#keepTip,#todayCard,#plusCard,.plusline,.hero .btnrow,.hero .dayrule){display:none!important}
+.made :is(#howto,#keepTip,#todayCard,.hero .btnrow,.hero .dayrule),.made:not(.back) :is(#plusCard,.plusline){display:none!important}
 @media (max-width:859px){
   .first .hero{gap:0; padding:.6rem 0 1.6rem}
   .first .hero :is(.trust,.heroart){display:none}
@@ -2483,6 +2506,37 @@ html.for-work{--ic-lecture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 html.for-work[data-ts="xl"] .startbar .dayrow{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 
+/* v150: back again. Anyone whose own week is saved here opens on today's session, with the week and the planner underneath, in place of the front page's headline */
+.wait .hero{visibility:hidden}
+.back:not(.signedin) .hero-l{display:none}
+.back:not(.signedin) .hero{padding-top:.75rem}
+.bk{margin:.35rem 0 1.15rem; padding:.95rem 1.05rem 1.05rem; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:1.1rem; background:var(--surface)}
+.bk.run{border-left-color:#f08a3c}
+.bk-w{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.1rem .8rem; margin:0; font-size:1.0625rem; line-height:1.35}
+.bk-w span{font-size:.9375rem; font-weight:600; color:var(--muted)}
+.bk-n{margin:.1rem 0 0; line-height:1.35}
+.bk-l{display:grid; gap:.42rem; margin:.5rem 0 0; padding:0 0 0 1.15rem; font-size:.9688rem; line-height:1.38}
+.bk-a{margin:.7rem 0 0; font-size:.9375rem; color:var(--muted)}
+.bk-b{display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.1rem; margin:.9rem 0 0}
+.bk.nx .bk-b{margin:.1rem 0 -.5rem}
+.bk.nx .linkbtn{padding-left:0}
+.bk-m{margin:.75rem 0 0; padding:.75rem 0 0; border-top:1px solid var(--line)}
+.bk-m p{margin:0 0 .5rem; font-weight:700}
+.bk-m .chip{min-height:44px}
+.bk [hidden],.rd-wk [hidden],.bk[hidden]{display:none!important}
+.rd-wk h3{margin:0 0 .35rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
+.back #readyWeek .now>span{color:var(--accent); font-weight:800}
+.back #readyWeek .did{position:relative}       /* a tick on what is done */
+.back #readyWeek .did::after{content:""; position:absolute; left:50%; top:50%; width:.3rem; height:.58rem; border:solid var(--accent-ink); border-width:0 .15rem .15rem 0; transform:translate(-50%,-62%) rotate(45deg)}
+.back #readyWeek .dr-r.did::after{border-color:#1c2340}
+@media (min-width:860px){
+  .back:not(.signedin) .hero{grid-template-columns:minmax(0,1fr)}
+  .back .ready.two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2.5rem; align-items:start}
+  .back .ready.two>:is(h2,.rd-sum){grid-column:1/-1}
+  .back:not(.signedin) .hero{padding-top:1.75rem}
+  .back.first #planner{max-width:34rem}
+}
+
 /* The finished week */
 .ready{margin:0 0 1.75rem; padding:0}
 .ready h2{margin:0 0 .35rem; font-size:clamp(1.85rem,7.6vw,2.35rem); line-height:1.08; letter-spacing:-.035em; font-weight:800}
@@ -2506,10 +2560,12 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailcard h3,.mailnote h2,.ready .savecard .pc-h{margin:0 0 .2rem; font-size:1.1875rem; line-height:1.25; letter-spacing:-.015em}
 .mailcard p,.mailnote p,.ready .savecard p{margin:0 0 .65rem; font-size:.9688rem; line-height:1.4}
 .mailcard .mc-to{margin-bottom:.2rem; font-weight:700; overflow-wrap:anywhere}
+html:not(.calm) #view-home:has(> .mailnote:not([hidden])){display:flow-root}      /* v150: keeps the note clear of the menu above it */
 .mailnote .actions{display:flex; flex-wrap:wrap; gap:.6rem; margin:.2rem 0 0}
-.mc-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem}
+.mc-row{display:grid; gap:.5rem}
 .mc-row .txt{max-width:none; min-height:3rem; margin:0; background:var(--surface); border-color:color-mix(in srgb, var(--ink) 32%, var(--line))}
-.mc-row .btn{min-height:3rem; padding:0 1.05rem; box-shadow:none}
+.mc-row .btn{display:flex; align-items:center; justify-content:center; min-height:3rem; padding:.3rem 1.05rem; text-align:center; box-shadow:none}
+.mc-row .btn.alt{background:var(--surface)}
 .mailcard [aria-busy="true"],.mailnote [aria-busy="true"]{opacity:.6}
 .mailcard .mc-msg{margin:0 0 .6rem; font-weight:700}
 .mailnote .mc-msg{margin:.6rem 0 0; font-weight:700}
@@ -2522,11 +2578,18 @@ html.for-work[data-ts="xl"] .qs-when{grid-template-columns:1fr}
 .mailcard label.mc-tips[hidden]{display:none!important}
 .mc-msg:empty{display:none}
 .mailcard .mc-sm{margin:.6rem 0 0; font-size:.875rem; color:var(--muted)}
-html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
-@media (max-width:21.5rem){.mc-row{grid-template-columns:1fr}}
+/* short phone screens (Instagram's own browser): the finished week and the first of the two buttons, without scrolling */
+@media (max-width:859px) and (max-height:700px){
+  .made:not(.back) .ready h2{margin-bottom:.2rem; font-size:1.7rem}
+  .made:not(.back) .rd-sum{margin-bottom:.5rem}
+  .made:not(.back) #readyWeek .qs-cells .dr-b{height:1.15rem}
+  .made:not(.back) .rd-next{margin-top:.55rem; padding-block:.4rem}
+  .made:not(.back) #readyAsk > *{margin-top:.55rem; padding-top:.75rem}
+}
 @media (forced-colors:active){
   .qs-cells .dr-b:not(.dr-f),.qs-key span::before{forced-color-adjust:none}
   .rd-next,.mailcard,.mailnote{border:1px solid CanvasText}
+  .back #readyWeek .did::after{border-color:CanvasText}
 }
 @media print{.ready,.startbar,.mailcard,.mailnote{display:none!important}}
 
@@ -2649,6 +2712,7 @@ html[data-ts="xl"] .mc-row{grid-template-columns:1fr}
    v148: the poster for ordinary gyms is for people with a job, so someone new from it is asked about work, not lectures ("for-work"), and this device remembers it. Its code is
    ?src=ig-gym. Its typed address, /gym/, adds ?for=work, and so do our emails to them. Anything they share goes to /gym/ too, tagged gym-share or gym-wa, so its preview is about a job as well.
    ?src=ig-gym-uni is the way back for a student who scanned it.
+   v150: someone whose own plan is saved here comes back to today's session, whichever link they used ("back"). Until it is on the page, the space for it stays empty ("wait").
    llWork(a,b) gives the page's code the right words, and llPut puts words on the page. */
 window.llWork=function(uni,job){ return document.documentElement.classList.contains('for-work')?job:uni; };
 window.llPut=function(q,h){ Array.prototype.forEach.call(document.querySelectorAll(q),function(e){ e.innerHTML=h; }); };
@@ -2666,16 +2730,22 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
   }
   if(S.getItem(FOR)==='work') c.add('for-work');
   if(q.has('week')||q.has('mail')){
-    window.llMail={week:q.get('week')||'', key:q.get('mail')||'', ask:q.get('ask')||''};
+    window.llMail={week:q.get('week')||'', key:q.get('mail')||'', ask:q.get('ask')||'', on:q.get('on')||''};       /* on: the day that plan was made (v150) */
     if(q.get('lang')==='cy' && !has('ll-lang-v1')) S.setItem('ll-lang-v1','cy');
-    ['week','mail','ask','lang','for'].forEach(function(k){ q.delete(k); });
-    if(!member) c.add('calm'); else if(window.llMail.ask) h=window.llMail.ask==='easy'?'#planner':'#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
+    ['week','mail','ask','on','lang','for'].forEach(function(k){ q.delete(k); });
+    if(!member) c.add('calm','wait'); else if(window.llMail.ask) h=window.llMail.ask==='easy'?'#planner':'#home';     /* "stop" and "Sunday" questions are on the home page, for members too */
     else if(!window.llMail.key) h='#home';     /* v147: a week from one of our pages: the planner asks which week they want */
     history.replaceState(null,'',u.pathname+u.search+h);
   } else if(c.contains('from-ad') && /^(#home|#planner)?$/.test(h) && !member && !has('ll-start-v1')){
     c.add('first','calm'); d.setAttribute('data-page','home');
     if(h) history.replaceState(null,'',u.pathname+u.search);            /* /plan links jump to the planner, which would skip the headline */
   }
+  if(!member && has('ll-start-v1') && has('lecturelift-week-v3') && !has('ll-forget-v1')){       /* the page's own script takes this off again if the week here is only the example */
+    c.add('back','wait');
+    if(/^#(home|planner)$/.test(h)) history.replaceState(null,'',u.pathname+u.search);            /* so a reminder, or the advert, doesn't jump past today's session either */
+    if(/^(#home|#planner)?$/.test(h) && 'scrollRestoration' in history) history.scrollRestoration='manual';
+  }
+  addEventListener('load',function(){ c.remove('wait'); setTimeout(function(){ try{ history.scrollRestoration='auto'; }catch(e){} },0); });
 }catch(e){} })();
 </script>
 <script>try{if(localStorage.getItem('ll-lang-v1')==='cy'){var r=document.documentElement,s=document.createElement('script');r.lang='cy';r.classList.add('cy-wait');s.src='cy.js?v=113';s.setAttribute('data-cy','');s.onerror=function(){r.classList.remove('cy-wait')};document.head.appendChild(s)}}catch(e){}</script>
@@ -2749,6 +2819,16 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       <section class="ready pub" id="ready" aria-labelledby="readyH" hidden>
         <h2 id="readyH" tabindex="-1">Your week is sorted</h2>
         <p class="rd-sum" id="readySum"></p>
+        <div class="bk" id="backBox" hidden>
+          <p class="bk-w"><strong id="backWhen"></strong><span id="backCount"></span></p>
+          <p class="bk-n" id="backName" hidden></p>
+          <ul class="bk-l" id="backList"></ul>
+          <p class="bk-a" id="backThen" hidden></p>
+          <div class="bk-b"><button type="button" class="btn" id="backDone">Mark done</button><button type="button" class="linkbtn" id="backCant" aria-expanded="false" aria-controls="backMove">Can’t make it today</button><button type="button" class="linkbtn" id="backSee" aria-expanded="false" aria-controls="backList" hidden>See it</button></div>
+          <div class="bk-m" id="backMove" role="group" aria-labelledby="backMoveQ" hidden><p id="backMoveQ"></p><div class="chips" id="backDays"></div></div>
+        </div>
+        <div class="rd-wk">
+        <h3 id="backWeekH" hidden>Your week</h3>
         <div class="qs-card">
           <div class="qs-key"><span class="k-l">Lecture</span><span class="k-g">Gym</span><span class="k-r">Run</span><span class="k-o" id="readyO" hidden>Other</span><span class="k-m" id="readyM" hidden>Match</span></div>
           <div class="qs-ex" id="readyWeek" role="img" aria-label="Your week in colour. The same plan is written out further down, under Your plan."></div>
@@ -2757,6 +2837,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <ul class="rd-det" id="readyDet" hidden></ul>
         <div id="readyAsk"></div>
         <p class="rd-more"><button type="button" class="linkbtn" id="readyDays">Change my days</button><button type="button" class="linkbtn" id="readyTimes">Set exact lecture times</button><button type="button" class="linkbtn" id="readyPush" hidden>Remind me on my phone</button></p>
+        </div>
       </section>
       <div class="week" id="planner">
         <div class="startbar pub" id="startBar" hidden>
@@ -2968,13 +3049,13 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         </div>
         <textarea class="box" id="copyBox" rows="6" readonly hidden aria-label="Plan text to copy"></textarea>
         <form class="mailcard pub" id="mailCard" aria-labelledby="mcH" novalidate hidden>
-          <h3 id="mcH" tabindex="-1">Keep your week</h3>
+          <h3 id="mcH" tabindex="-1">Get your week every Sunday</h3>
           <p class="mc-to" id="mcTo" data-notr hidden></p>
-          <p id="mcTxt">Get it by email, with a calendar file and a link that opens on any phone or laptop. No password.</p>
+          <p id="mcTxt">One email on Sunday evening with the week ahead, so it’s easy to pick up again after a missed session. No password.</p>
           <p class="mc-msg" id="mcMsg" role="status"></p>
-          <div class="mc-row" id="mcRow"><label class="vh" for="mcIn">Your email</label><input class="txt" type="email" id="mcIn" placeholder="Your email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="254" aria-describedby="mcMsg"><button type="submit" class="btn" id="mcGo">Email it to me</button></div>
+          <div class="mc-row" id="mcRow"><label class="vh" for="mcIn">Your email</label><input class="txt" type="email" id="mcIn" placeholder="Your email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="254" aria-describedby="mcMsg"><button type="button" class="btn" id="mcGo">Email me every Sunday</button><button type="button" class="btn alt" id="mcOne">Just this once</button></div>
           <label class="per chk mc-tips tips-only" id="mcTipsL" for="mcTips"><input type="checkbox" id="mcTips"><span>Send me tips and offers too. You can stop them any time.</span></label>
-          <p class="mc-sm" id="mcSm">We send one email, and only add you to a list if you tick a box. <a href="#privacy">Privacy</a></p>
+          <p class="mc-sm" id="mcSm">Your first one comes now. Stop them any time in one tap. <a href="#privacy">Privacy</a></p>
           <button type="button" class="linkbtn" id="mcAgain" hidden>Use a different address</button>
         </form>
         <section class="mailcard" id="pushCard" aria-labelledby="puH" hidden>
@@ -3315,7 +3396,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
   <div class="about-top">
     <p class="eyebrow">Legal</p>
     <h2 class="about-h1">Privacy policy</h2>
-    <p class="lede">Last updated 23 December 2026. This explains what LectureLift does with your information, in plain English.</p>
+    <p class="lede">Last updated 1 January 2027. This explains what LectureLift does with your information, in plain English.</p>
     <p class="legalcy" lang="cy" data-notr>Cyfieithiad yw’r fersiwn Gymraeg hon. Os oes gwahaniaeth rhwng y fersiwn Gymraeg a’r fersiwn Saesneg, y fersiwn Saesneg sy’n berthnasol.</p>
   </div>
   <div class="legal">
@@ -3334,7 +3415,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         <li class="localonly">We only receive information you choose to send, such as when you join the early list.</li>
         <li class="cloudonly">We only receive information you choose to send, such as when you create an account or join the early list.</li>
         <li class="tt-only">If you paste a link to your uni timetable, it is kept on this device only. A small service of ours opens it to read when your lectures are. It doesn’t keep the link or the calendar.</li>
-        <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are, and we never sell your information.</li>
+        <li>We don’t use advertising or cookies, we count visits and taps without knowing who you are (you can <a href="#privacy" id="ncJump">turn that off</a>), and we never sell your information.</li>
         <li class="localonly">You can delete everything stored on this device at any time, using the button below.</li>
         <li class="cloudonly">You can delete what is stored on this device, or your whole account, at any time.</li>
       </ul>
@@ -3349,11 +3430,12 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <ul>
       <li>your lecture timetable and training choices (goal, days, session length, programmes);</li>
       <li class="tt-only">the link to your uni timetable, if you add one (kept on this device only);</li>
-      <li>sessions you have ticked off, your progress history and any weeks you save;</li>
+      <li>sessions you have ticked off, moved or skipped, your progress history and any weeks you save;</li>
       <li>weights you log for exercises, your best weight for each, and the moves you save to “My moves”;</li>
       <li>your body weight, if you choose to log it (kept on this device only);</li>
       <li>your first name, if you create a profile<span class="cloudonly"> or account</span>, plus your colour choice and milestones;</li>
-      <li>small settings, such as whether you closed the “How it works” guide;</li>
+      <li>small settings, such as whether you closed the “How it works” guide<span class="mail-only"> or what you answered about Sunday emails</span>;</li>
+      <li>the day you made your plan, for the anonymous counts described under “Cookies and tracking”;</li>
       <li class="mail-only">if you open your week from one of our emails, a private code from that email, so changes you make can go into your Sunday emails;</li>
       <li>if you use Club mode, the club name and player names you type in, when your players are busy, and the sessions, fixtures, message and ticks you enter there.</li>
     </ul>
@@ -3374,7 +3456,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <div class="mail-only" id="privMail">
       <h3>If you ask for your week by email</h3>
       <p>You don’t need an account for this. We use your <strong>email address</strong> to send what you asked for: your week, a calendar file and a link that opens your week in any browser. We don’t keep a copy of that week. We keep your address for 30 days after the last email, so that nobody can fill an inbox with them, and then delete it.</p>
-      <p>If you also say yes to Sunday emails, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language and the last day you opened or changed your week. We use these only to send your week ahead every Sunday. If you don’t open your week for 8 weeks, the emails stop and we delete all of it.</p>
+      <p>If you ask for it every Sunday, we keep your address, a copy of your week (when you’re busy, your goal and training choices, and your sessions), your language, the day you asked, the last day you opened or changed your week, and how many Sunday emails we have sent. We use these only to send your week ahead every Sunday. If you never open your week from one of our emails, they stop after the second Sunday, and we delete all of it 30 days later. If you do, and then don’t open it for 8 weeks, they stop and we delete all of it then.</p>
       <p>We rely on your consent, which you give by asking for the emails. You can withdraw it at any time: every email has a link that stops them and deletes your address and the copy of your week from our database straight away. Asking for your week doesn’t put you on any marketing list.</p>
       <p>The link in an email has your week in it, so anyone you forward the email to can see your week and change or stop your Sunday emails. To prevent misuse, our service counts how many requests come from the same internet connection over 10 minutes. It doesn’t store that.</p>
     </div>
@@ -3405,11 +3487,14 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <p>We rely on your consent for this, and you can withdraw it at any time. We keep early-list details until you ask us to delete them or until the project ends, and we will review and delete what we no longer need. Google handles the form under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
 
     <h2>Cookies and tracking</h2>
-    <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage only to remember your plan and settings on your device, which is what makes the planner work.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
+    <p>LectureLift does not set cookies and does not use advertising tools. It uses your browser’s local storage to remember your plan and settings on your device, which is what makes the planner work, and for the anonymous counts below.<span class="cloudonly"> If you log in, it also keeps a login token there so you stay logged in. This is strictly necessary for your account to work, and it is not used for tracking.</span> The site is hosted on GitHub Pages (GitHub, Inc.), which may handle basic technical information such as your IP address when you visit, under its own privacy policy.</p>
     <p id="privStats">To see how many people visit, we use <strong>Cloudflare Web Analytics</strong>. It counts page visits, the page you came from, your rough location and your type of device, without cookies and without storing anything on your device. It doesn’t identify you, build a profile of you or follow you across other sites. We use this because we have a legitimate interest in knowing whether the site is useful, and we only ever see totals. Cloudflare, Inc. handles this under its own <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
-    <p id="privCounts">We also count a few anonymous actions, such as picking your lecture days, building a first plan, <span class="mail-only">asking for it by email, </span>sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on.</p>
+    <p id="privCounts">We also count a few anonymous actions, such as picking your lecture days, building a first plan, <span class="mail-only">asking for it by email, </span>coming back to it on a later day, sharing, sending an invite or tapping to upgrade, plus the link tag (like ?src=instagram) a visit came from. Each count is only an event name, a source tag and the date. It has no name, email, device or account details, and it isn’t sent if your browser has Do Not Track or Global Privacy Control on. To know that you have come back, your browser remembers the day you made your plan and which of these it has counted. We don’t receive that day.</p>
     <p id="privHeycatch">To understand how people use the site, we also use <strong>HeyCatch</strong>, an analytics service. It records page views and taps, the page you came from, your rough location and your type of device. It stores nothing on your device, so it can’t tell if you have been here before. It doesn’t see your name or email or connect to your account. The text of what you tap is not recorded.</p>
     <p id="privHeycatch2">Your IP address reaches HeyCatch with each request, as with any site you visit. It only runs on lecturelift.co.uk, and not at all if your browser has Do Not Track or Global Privacy Control on. We use this because we have a legitimate interest in knowing whether the site is useful. HeyCatch handles this under its own <a href="https://heycatch.ai" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+    <p id="privNoCount">These counts only help us make LectureLift better. If you’d rather not be in any of them, turn them off here. It works for this browser, and it stays off even if you delete your data below.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="ncGo" aria-describedby="privNoCount">Don’t count my visits</button></div>
+    <p class="plan-note" id="ncMsg" role="status" hidden></p>
 
     <h2>Social media</h2>
     <p>LectureLift has an Instagram account, <a href="https://www.instagram.com/lecturelift/" target="_blank" rel="noopener noreferrer">@LectureLift</a>. If you follow the link, Instagram (Meta) collects information under its own privacy policy. We don’t add tracking from Instagram to this site.</p>
@@ -4098,6 +4183,11 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     <p class="lede">A short list of what we have added lately. LectureLift is built by one student, and it gets better a little every week.</p>
   </div>
   <div class="inst">
+    <p class="wndate">1 January 2027</p>
+    <ul class="wnlist">
+      <li><strong>Straight to today’s session</strong><span>Open LectureLift again and your session for today is at the top, or your next one on a rest day. Can’t make it? Move it to another free hour this week in two taps.</span></li>
+      <li class="mail-only"><strong>Your week every Sunday</strong><span>Make a plan and ask for it by email every Sunday evening, or just this once. You don’t need an account, and one tap stops the emails.</span></li>
+    </ul>
     <p class="wndate">27 December 2026</p>
     <ul class="wnlist">
       <li><strong>Heavy legs, well before the match</strong><span>With a match in your week, your sport sessions are now counted back from it. Heavy legs go on the day with the longest wait before you play, and upper body goes closer to it.</span></li>
@@ -4458,8 +4548,8 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     </details>
     <details>
       <summary>Does LectureLift use cookies, ads or tracking?</summary>
-      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details.</p>
-      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details.</p>
+      <p class="localonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage only to remember your plan and settings on your device. The <a href="#privacy">Privacy page</a> has the full details, and a button that turns the counting off.</p>
+      <p class="cloudonly">No. The site doesn’t set cookies or use advertising tools. It counts visits and taps with Cloudflare Web Analytics and HeyCatch, which don’t use cookies or know who you are. It uses your browser’s local storage to remember your plan and settings on your device, plus a login token if you log in so that you stay logged in. The <a href="#privacy">Privacy page</a> has the full details, and a button that turns the counting off.</p>
     </details>
     <details>
       <summary>Can I import my uni timetable?</summary>
@@ -5545,6 +5635,11 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     var skips={g:{},r:{}};
     try{ var sk0=JSON.parse(localStorage.getItem('ll-skips-v1')||'null'); if(sk0 && sk0.g && sk0.r){ skips=sk0; } }catch(eSk){}
     function saveSkips(){ try{ localStorage.setItem('ll-skips-v1',JSON.stringify(skips)); }catch(eSk2){} }
+    // v150: "Can't make it today". What is different in this week only: {wk:'2026-12-28', off:{'4:g':1}, on:{'5:g':5}} is Friday's gym session off, and one on Saturday at 11:00.
+    // off also holds sessions the person put in a slot themselves, as 'day:hour'. The coming weeks (ahead) and everything we email or remind about stay as they are.
+    var ONK='lecturelift-once-v1', once=null;
+    function loadOnce(){ once=null; try{ var o=JSON.parse(localStorage.getItem(ONK)||'null'); if(o && okDay(o.wk) && o.off && o.on) once=o; }catch(e){} }
+    function saveOnce(o){ once=o||null; try{ if(once) localStorage.setItem(ONK,JSON.stringify(once)); else localStorage.removeItem(ONK); }catch(e){} }
     function place(ahead){
       var blank=function(){return lect.map(function(d){return d.map(function(){return 0;});});};
       var gym=blank(), run=blank(), chosen=[], runs=[], missed=[], missedRuns=[], rested=[], recovery={};
@@ -5557,11 +5652,12 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           else if(hasMatch[next]){ why='day before a match'; }
           if(hasMatch[prev] && !hasMatch[di]){ recovery[di]=true; }
         }
-        var wantGym=!!train[di], wantRun=!!runDays[di];
+        var o=ahead?null:once, onG=!!o && own(o.on,di+':g'), onR=!!o && own(o.on,di+':r');
+        var wantGym=onG || (!!train[di] && !(o && o.off[di+':g'])), wantRun=onR || (!!runDays[di] && !(o && o.off[di+':r']));
         // A gym session the person put in a slot themselves (mark 4) always stays where they put it, and so does anything already done.
         var pins=[], own4=false, didRun=[];
         row.forEach(function(v,k){
-          if(v===4){ own4=true; pins.push(k); }
+          if(v===4){ own4=true; if(!(o && o.off[di+':'+k])) pins.push(k); }
           else if(v===0 && !ahead && done[di+':'+k+':g']){ wantGym=false; pins.push(k); }
           else if(v===0 && !ahead && done[di+':'+k+':r']){ wantRun=false; didRun.push(k); }
         });
@@ -5578,17 +5674,49 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           if(smart && gymStreak>=2){
             rested.push({d:di, why:'rest day after two gym days in a row'});
           } else {
-            order(di).some(function(k){ if(row[k]===0 && !skips.g[di+':'+k]){s=k; return true;} return false; });
+            (onG?[o.on[di+':g']]:[]).concat(order(di)).some(function(k){ if(row[k]===0 && (!skips.g[di+':'+k] || onG)){s=k; return true;} return false; });
             if(s>-1){ gym[di][s]=1; chosen.push([di,s]); gymPlaced=true; } else { missed.push(di); }
           }
         }
         gymStreak=gymPlaced?gymStreak+1:0;
         if(wantRun){
-          order(di,true).some(function(k){ if(row[k]===0 && !gym[di][k] && !skips.r[di+':'+k]){r=k; return true;} return false; });
+          (onR?[o.on[di+':r']]:[]).concat(order(di,true)).some(function(k){ if(row[k]===0 && !gym[di][k] && (!skips.r[di+':'+k] || onR)){r=k; return true;} return false; });
           if(r>-1){ run[di][r]=1; runs.push([di,r]); } else { missedRuns.push(di); }
         }
       });
       return {gym:gym, run:run, chosen:chosen, runs:runs, missed:missed, missedRuns:missedRuns, rested:rested, recovery:recovery};
+    }
+
+    // Session x on another day this week (to, at hour slot), or not this week at all (no to). null if that would cost any other session its place.
+    // With one session gone, the rest-day rules can find room for one that was resting, or another that day can slip into its hour: those are held where they were, so only x changes.
+    function onceWith(x,to,slot){
+      var was=once, t=x.run?'r':'g', o={wk:mondayIso(new Date()), off:{}, on:{}}, want, now, extra, n=0;
+      function keys(){ var p=place(); return p.chosen.map(function(c){ return c.join(':')+':g'; }).concat(p.runs.map(function(c){ return c.join(':')+':r'; })); }
+      want=keys().filter(function(k){ return k!==x.key; }); if(to!==undefined) want.push(to+':'+slot+':'+t);
+      if(was){ Object.keys(was.off).forEach(function(k){ o.off[k]=1; }); Object.keys(was.on).forEach(function(k){ o.on[k]=was.on[k]; }); }
+      if(lect[x.d][x.s]===4) o.off[x.d+':'+x.s]=1; else { o.off[x.d+':'+t]=1; delete o.on[x.d+':'+t]; }
+      if(to!==undefined){ o.on[to+':'+t]=slot; delete o.off[to+':'+t]; }
+      try{
+        once=o;
+        do{
+          now=keys(); extra=now.filter(function(k){ return want.indexOf(k)<0; });
+          extra.forEach(function(k){
+            var q=k.split(':'), id=q[0]+':'+q[2], own1=want.filter(function(w){ var v=w.split(':'); return v[0]===q[0] && v[2]===q[2]; })[0];
+            if(own1) o.on[id]=+own1.split(':')[1]; else { o.off[id]=1; delete o.on[id]; }
+          });
+        } while(extra.length && ++n<8);
+      } finally{ once=was; }
+      return now.sort().join()===want.sort().join()?o:null;
+    }
+    // Up to three later days this week with a free hour for session x. Not a day that has one of its kind already, and not the easy day after a match.
+    function otherDays(x){
+      var p=place(), had=x.run?p.run:p.gym, out=[], d, k, o;
+      for(d=x.d+1; d<7 && out.length<3; d++){
+        if(had[d].some(Boolean) || p.recovery[d]) continue;
+        k=order(d,x.run).filter(function(i){ return lect[d][i]===0 && !p.gym[d][i] && !p.run[d][i]; })[0];
+        o=k===undefined?null:onceWith(x,d,k); if(o) out.push({d:d, s:k, o:o});
+      }
+      return out;
     }
 
     /* Default plan for "build muscle": pick the session for each gym day from how many days you train, so two days in a row never hit the same muscles. */
@@ -6295,7 +6423,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       var c=document.getElementById('saveCard'); if(!c) return;
       var built=!!(sample && JSON.stringify(lect)!==JSON.stringify(sample)), signed=false;
       try{ signed=!!(window.LLAccounts && LLAccounts.session && LLAccounts.session()) || !!localStorage.getItem('ll-auth-v1'); }catch(e){}
-      var show=built && !signed && document.documentElement.classList.contains('cloud') && !(madeNow() && mailOn());   // v144: straight after a first plan there is one ask, and that is the email when it is on
+      var show=built && !signed && document.documentElement.classList.contains('cloud') && !(madeNow() && mailOn() && !sundaysOn());   // v144: straight after a first plan there is one ask, and that is the email when it is on
       var was=c.hidden; c.hidden=!show;
       if(show && was){ try{ if(window.LLTrackOnce) LLTrackOnce('save_prompt_shown'); }catch(e){} }
     }
@@ -6310,9 +6438,10 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     function save(){
       var own=sample && JSON.stringify(lect)!==JSON.stringify(sample) && lect.some(function(r){ return r.some(function(v){ return v>0; }); });   // v140: an empty week isn't a timetable yet
       try{ if(window.LLTrackOnce && own) LLTrackOnce('plan_built'); }catch(eT){}
+      try{ if(own) localStorage.setItem('ll-start-v1','1'); }catch(eQ){}       // v150: a week filled in by hand is theirs as well, so it opens on today's session the very next time
       /* v110: once per device, offer a free account right after the first real plan (cloud sites only, never if already signed in) */
       try{
-        if(own && !madeNow() && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
+        if(own && !madeNow() && !(htmlC.contains('back') && mailOn() && !mailAsked()) && document.documentElement.classList.contains('cloud') && !localStorage.getItem('ll-auth-v1') && !localStorage.getItem('ll-signup-nudge-v1')){
           localStorage.setItem('ll-signup-nudge-v1','1');
           setTimeout(function(){ if(window.LLToast && !localStorage.getItem('ll-auth-v1')){ window.LLToast('Plan saved on this device. Make a free account so you never lose it.','Save my plan',function(){ location.hash='#signup'; },12000); } },8000);   // v130: wait until the plan-ready toast has gone, so two toasts never overlap
         }
@@ -6377,6 +6506,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       if(o.done) done=o.done;
     }
     function load(){
+      loadOnce();
       try{
         var raw=localStorage.getItem(KEY), s=raw && JSON.parse(raw);
         if(!s) return;
@@ -6585,10 +6715,10 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     // v140: put another timetable in. Ticks for real sessions stay; ticks made while trying the example week go. Returns the Undo, which puts both back.
     // v144: w is a new preferred time, if the swap brings one.
     function swapWeek(next,w){
-      var prev=lect.map(function(r){return r.slice();}), ticks=JSON.parse(JSON.stringify(done)), wh=when;
+      var prev=lect.map(function(r){return r.slice();}), ticks=JSON.parse(JSON.stringify(done)), wh=when, wk=once;
       if(JSON.stringify(lect)===sampleLect) done={};
-      lect=next; if(w){ when=w; syncUI(); }
-      return function(){ lect=prev; done=ticks; when=wh; syncUI(); render(); };
+      lect=next; saveOnce(null); if(w){ when=w; syncUI(); }
+      return function(){ lect=prev; done=ticks; when=wh; saveOnce(wk); syncUI(); render(); };
     }
     document.getElementById('clr').addEventListener('click',function(){
       var undo=swapWeek(emptyWeek());
@@ -6602,24 +6732,32 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     });
     // ---------- v144: the finished week. One picture of it, what comes first, and one next step. The full planner stays underneath. ----------
     var htmlC=document.documentElement.classList, cameBack=false, quickWeek='';   // cameBack: they already had their own week when this page opened. quickWeek: what the quick start last made
-    function madeNow(){ return htmlC.contains('made'); }
+    var mode='';      // v150: what the top of the page shows. 'made': the week they have just made. 'back': today's session, for someone who has come back to theirs
+    function madeNow(){ return htmlC.contains('made') && mode!=='back'; }
+    function setMode(m){
+      var b=m==='back', box=el('ready'); mode=m; box.hidden=!m; htmlC.toggle('made',!!m); box.classList.toggle('two',b);
+      el('backBox').hidden=el('backWeekH').hidden=!b; if(b) el('readyNext').hidden=el('readyDet').hidden=true; else el('readySum').hidden=false;
+    }
     function mailOn(){ return htmlC.contains('mail-on'); }
+    // v150. mailAsked: this device has had its answer about the emails, either way, so nobody who comes back is asked again. sundaysOn: they get the Sunday email, and opened one of ours here.
+    var mailAsked=function(){ return true; }, sundaysOn=function(){ return false; };
     function tone(p,d,k){ var v=lect[d][k]; return v===1?'l':v===2?'o':v===3?'m':p.gym[d][k]?'g':p.run[d][k]?'r':'f'; }
     function paintReady(p,all){
       var box=el('ready'); if(!box || box.hidden) return;
       if(JSON.stringify(lect)===sampleLect){ closeReady(); return; }
-      var lo=3, hi=10, last=5, used={}, n=0, h, d, k, t, now=new Date(), best=null, g=0, r=0;     // 9:00 to 16:00, Monday to Friday, and wider only when the week is
+      var lo=3, hi=10, last=5, used={}, n=0, h, d, k, t, now=new Date(), best=null, g=0, r=0, ti=(now.getDay()+6)%7;     // 9:00 to 16:00, Monday to Friday, and wider only when the week is
       for(d=0;d<7;d++){ for(k=0;k<times.length;k++){ t=tone(p,d,k); if(t==='f') continue; used[t]=1; if(t==='l') n++; if(k<lo) lo=k; if(k>hi) hi=k; if(d>=last) last=d+1; } }
       h='<div class="qs-row qs-hours"><span></span><div class="qs-cells">';
       for(k=lo;k<=hi;k++) h+='<span>'+(k%3===0?times[k]:'')+'</span>';
       h+='</div></div>';
       for(d=0;d<last;d++){
-        h+='<div class="qs-row" data-d="'+d+'"><span>'+days[d]+'</span><div class="qs-cells">';
-        for(k=lo;k<=hi;k++) h+='<i class="dr-b dr-'+tone(p,d,k)+'"></i>';
+        h+='<div class="qs-row'+(d===ti?' now':'')+'" data-d="'+d+'"><span>'+days[d]+'</span><div class="qs-cells">';
+        for(k=lo;k<=hi;k++){ t=tone(p,d,k); h+='<i class="dr-b dr-'+t+(done[d+':'+k+':'+t]?' did':'')+'"></i>'; }
         h+='</div></div>';
       }
       var wk=el('readyWeek'); wk.style.setProperty('--n',hi-lo+1); if(wk.getAttribute('data-h')!==h){ wk.innerHTML=h; wk.setAttribute('data-h',h); }
       el('readyO').hidden=!used.o; el('readyM').hidden=!used.m;
+      if(mode==='back'){ paintBack(all); return; }
       all.forEach(function(x){ if(x.run) r++; else g++; if(done[x.key]) return; var at=sessionTimes(x,now).start; if(!best || at<best.at) best={x:x,at:at}; });
       var what=[g?pl(g,'gym session'):'',r?pl(r,'run'):''].filter(Boolean).join(' and ');
       el('readySum').textContent=!what?'Pick some days to train under Choose your goal and days.':what+(n?', fitted around your '+pl(n,'hour')+' of '+llWork('lectures','work')+'.':' in your week.');
@@ -6629,30 +6767,95 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       el('readyName').textContent=best.x.txt;
       var det=el('readyDet'); if(det.getAttribute('data-k')!==best.x.key+best.x.txt){ det.setAttribute('data-k',best.x.key+best.x.txt); det.innerHTML=(best.x.detail||[]).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join(''); }
     }
+    // v150: today's session, or, on a rest day and once today's is done, the next one. Everything here comes from the week itself, so it is right however they got here.
+    var backX=null, backY=null, cantKey='', seeKey='';      // the session on the card, the next one when there is none today, and which of them has its "When instead?" or its moves open
+    function nameOf(x){ return x.txt.replace(/, \d+ min$/,''); }
+    function dayText(off,d){ return off===1?'tomorrow':off>6?'a week today':fullDays[d]; }
+    function paintBack(all){
+      var ti=(new Date().getDay()+6)%7, today=all.filter(function(x){ return x.d===ti; }), left=today.filter(function(x){ return !done[x.key]; }),
+          n=all.filter(function(x){ return done[x.key]; }).length, x=left[0]||null, y=x, off=0, ul=el('backList'), see=el('backSee'), det, k;
+      if(!y){ y=all.filter(function(z){ return z.d>ti && !done[z.key]; })[0]; off=y?y.d-ti:0; }
+      if(!y){ y=buildItems(place(true))[0]; off=y?y.d+7-ti:0; }        // nothing left this week
+      backX=x; backY=y; if(!x) cantKey='';
+      el('readyH').textContent=x?nameOf(x)+' today':!y?'Your week':(all.length && n===all.length)?'Week complete':today.length?'Done for today':lect[ti].indexOf(3)>-1?'Match day':'Rest day';
+      el('backCount').textContent=all.length?n+' of '+all.length+' done this week':'';
+      el('readySum').textContent=!y?'Pick some days to train under Choose your goal and days.':x||!n?'':el('backCount').textContent; el('readySum').hidden=!el('readySum').textContent;
+      el('backBox').hidden=!y; if(!y) return;
+      el('backBox').classList.toggle('run',!!y.run); el('backBox').classList.toggle('nx',!x);
+      el('backWhen').textContent=x?times[x.s]+', '+(x.run?runLen:len)+' min':'Next: '+dayText(off,y.d)+' '+times[y.s];
+      el('backCount').hidden=!x;        // with no session today it goes under the heading
+      el('backName').textContent=x?'':y.txt; el('backName').hidden=!!x;
+      // the warm-up and the moves, with any they have swapped. How to rest and when to add weight is with the session in the planner.
+      det=(y.detail||[]).filter(function(l){ return l!==REST_LINE && l!==EFFORT_LINE && WEEK_LINES.indexOf(l)<0; }).map(function(l){
+        var m=/^([^:]+):\s*(.+)$/.exec(l); return m && m[2].indexOf('\u00d7')>-1 && exSwaps[m[1].trim()]?exSwaps[m[1].trim()]+': '+m[2]:l; });
+      k=det.join('|'); if(ul.getAttribute('data-k')!==k){ ul.setAttribute('data-k',k); ul.innerHTML=det.map(function(l){ return '<li>'+esc(l)+'</li>'; }).join(''); }
+      ul.hidden=!x && seeKey!==y.key; see.hidden=!!x || !det.length; see.textContent=ul.hidden?'See it':'Hide it'; see.setAttribute('aria-expanded',ul.hidden?'false':'true');
+      el('backDone').hidden=el('backCant').hidden=!x;
+      el('backThen').textContent=left[1]?'Then at '+times[left[1].s]+': '+left[1].txt:''; el('backThen').hidden=!left[1];
+      // "Can't make it today"
+      var open=!!x && cantKey===x.key, to=open?otherDays(x):[];
+      el('backCant').setAttribute('aria-expanded',open?'true':'false'); el('backMove').hidden=!open;
+      if(open){
+        el('backMoveQ').textContent=to.length?'When instead?':'There’s no other free day left this week.';
+        el('backDays').innerHTML=to.map(function(o,i){ return '<button type="button" class="chip" data-to="'+i+'">'+(o.d===ti+1?'Tomorrow':days[o.d])+' '+times[o.s]+'</button>'; }).join('')+'<button type="button" class="chip" data-to="no">Skip it this week</button>';
+      }
+    }
+    // Someone has come back to their own week. false, and the page stays as it was, if there is no week of theirs here or no session in it.
+    function openBack(){
+      if(htmlC.contains('signedin') || JSON.stringify(lect)===sampleLect || !(buildItems(place()).length || buildItems(place(true)).length)) return false;
+      htmlC.add('back'); htmlC.remove('first','calm'); setMode('back'); cantKey=seeKey='';
+      el('readyDays').hidden=false; el('readyDays').textContent=llWork('My lectures changed','My work hours changed'); el('readyTimes').textContent='Full planner';
+      var m=el('mailCard'), at=el('readyAsk'); if(mailOn() && !mailAsked()){ at.appendChild(m); m.hidden=false; } else if(at.contains(m)) m.hidden=true;
+      render(); return true;
+    }
+    // After something they did on the card: say what the page says now, from the top of it.
+    function backTop(){
+      if(el('readyH').getBoundingClientRect().top<60) window.scrollTo({top:0,left:0,behavior:'instant'});
+      el('readyH').focus({preventScroll:true});
+    }
+    function toGrid(){ var h=el('planner').querySelector('.stephead.first'); if(h) h.scrollIntoView({block:'start'}); }
+    var quickFill=function(){ return false; };
+    (function(){
+      if(!el('backBox')) return;
+      el('backDone').addEventListener('click',function(){
+        var x=backX; if(!x) return;
+        done[x.key]=true; render(); backTop();
+        if(el('readyH').textContent!=='Week complete') showToast('Done: '+times[x.s]+' '+x.txt,function(){ delete done[x.key]; render(); });      // a finished week has a message of its own
+      });
+      el('backCant').addEventListener('click',function(){ cantKey=backX && cantKey!==backX.key?backX.key:''; render(); });
+      el('backSee').addEventListener('click',function(){ seeKey=backY && seeKey!==backY.key?backY.key:''; render(); });
+      el('backDays').addEventListener('click',function(e){
+        var b=e.target.closest('[data-to]'), x=backX, was=once, i, o, to; if(!b || !x) return;
+        i=b.getAttribute('data-to'); to=i==='no'?null:otherDays(x)[+i]; o=to?to.o:onceWith(x); if(!o || (i!=='no' && !to)) return;
+        saveOnce(o); cantKey=''; render(); backTop();
+        showToast(nameOf(x)+(to?' moved to '+dayText(to.d-x.d,to.d)+' at '+times[to.s]+'.':' skipped this week.'),function(){ saveOnce(was); render(); });
+      });
+    })();
     // from: 'quick' (the two questions), 'import', 'mail' or 'page' (the button on one of our pages)
     function openReady(from,title){
       var box=el('ready'); if(!box || htmlC.contains('signedin')) return false;
-      box.hidden=false; hideToast();
-      htmlC.remove('first'); htmlC.add('made');
+      setMode('made'); hideToast(); htmlC.remove('first');
       el('readyH').textContent=title||'Your week is sorted';
-      el('readyDays').hidden=from!=='quick';
+      el('readyDays').hidden=from!=='quick'; el('readyDays').textContent='Change my days'; el('readyTimes').textContent=llWork('Set exact lecture times','Set exact work hours');
       el('readyDet').hidden=true; el('readySee').setAttribute('aria-expanded','false'); el('readySee').textContent='See it';
-      if(from!=='mail'){ var ask=el(mailOn()?'mailCard':'saveCard'); if(ask){ el('readyAsk').appendChild(ask); if(mailOn()) ask.hidden=false; } }
+      if(from!=='mail'){ var ml=mailOn() && !sundaysOn(), ask=el(ml?'mailCard':'saveCard'); if(ask){ el('readyAsk').appendChild(ask); if(ml) ask.hidden=false; } }
       render();
       if(matchMedia('(max-width:859px)').matches) window.scrollTo({top:0,left:0,behavior:'instant'}); else box.scrollIntoView({block:'start',behavior:'instant'});
       el('readyH').focus({preventScroll:true});
       return true;
     }
-    function closeReady(){ var box=el('ready'); if(box) box.hidden=true; htmlC.remove('made'); }
+    function closeReady(){ if(el('ready')) setMode(''); }
     (function(){
       var see=el('readySee'), wk=el('readyWeek'); if(!see||!wk) return;
       see.addEventListener('click',function(){ var d=el('readyDet'); d.hidden=!d.hidden; see.setAttribute('aria-expanded',d.hidden?'false':'true'); see.textContent=d.hidden?'See it':'Hide it'; });
-      el('readyTimes').addEventListener('click',function(){ var h=el('planner').querySelector('.stephead.first'); if(h) h.scrollIntoView({block:'start'}); });
+      el('readyTimes').addEventListener('click',toGrid);
       el('readyDays').addEventListener('click',function(){
-        closeReady(); el('startBar').hidden=false; if(htmlC.contains('calm')) htmlC.add('first');
+        var b=mode==='back'; if(b && !quickFill()){ toGrid(); return; }        // v150: a week with hours they set one by one would lose them in the quick start
+        closeReady(); el('startBar').hidden=false; if(b || htmlC.contains('calm')) htmlC.add('first');
         if(htmlC.contains('first')) window.scrollTo({top:0,left:0,behavior:'instant'}); else el('startBar').scrollIntoView({block:'start',behavior:'instant'});
-        var b=el('startBar').querySelector('[data-qsday]'); if(b) b.focus({preventScroll:true});
+        b=el('startBar').querySelector('[data-qsday]'); if(b) b.focus({preventScroll:true});
       });
+      el('sbX').addEventListener('click',function(){ if(htmlC.contains('back') && openBack()) setTimeout(toGrid,0); });      // they only wanted to look: their week is still theirs
     })();
 
     // v111: quick start for new visitors. Pick lecture days and mornings/afternoons, and one tap builds the week.
@@ -6677,19 +6880,30 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       function paint(){
         var m=answers(), look=example, from=FROM[hours()], was;
         if(m){
-          was=[lect,when,done,skips]; lect=m; when='fit'; done={}; skips={g:{},r:{}};       // try it on, without touching the week that is in
+          was=[lect,when,done,skips,once]; lect=m; when='fit'; done={}; skips={g:{},r:{}}; once=null;       // try it on, without touching the week that is in
           try{ var p=place(); look=rows.map(function(r,d){ return r.map(function(c,i){ return tone(p,d,i+from); }); }); }
-          finally{ lect=was[0]; when=was[1]; done=was[2]; skips=was[3]; }
+          finally{ lect=was[0]; when=was[1]; done=was[2]; skips=was[3]; once=was[4]; }
         }
         each.call(ex.querySelectorAll('.nu'),function(c){ c.classList.remove('nu'); }); void ex.offsetWidth;    // so a cell that changes twice pops twice
         rows.forEach(function(r,d){ r.forEach(function(c,i){ if(c.className.slice(-1)!==look[d][i]) c.className='dr-b nu dr-'+look[d][i]; }); });
         el('qsExH').textContent=m?'Your week':'Example week';
         ex.setAttribute('aria-label',m?'Your week so far: '+llWork('lectures','work')+' in grey, gym sessions in blue, runs in orange, fitted around each other':exLabel);
       }
+      // v150: "My lectures changed" opens the questions with the answers they have now. false when this week can't be said with them, because its hours were set one by one.
+      quickFill=function(){
+        var got='', any=false;
+        ['am','both','pm'].forEach(function(w){
+          var full=times.map(function(t,k){ return SLOTS[w].indexOf(k)>-1?1:0; }).join('');
+          if(!got && lect.every(function(r,d){ var h=r.join(''); return !+h || (h===full && !!box.querySelector('[data-qsday="'+d+'"]')); })) got=w;
+        });
+        if(got) each.call(dayBtns,function(b){ var d=lect[+b.getAttribute('data-qsday')].indexOf(1)>-1; if(d) any=true; press(b,d); });
+        if(!any) return false;
+        each.call(whenBtns,function(b){ press(b,b.getAttribute('data-qswhen')===got); }); if(msg) msg.hidden=true; paint(); return true;
+      };
       each.call(dayBtns,function(b){ b.addEventListener('click',function(){ press(b,!on(b)); if(msg){ msg.hidden=true; } paint(); try{ LLTrackOnce('day_tapped'); }catch(eT){} }); });
       each.call(whenBtns,function(b){ b.addEventListener('click',function(){ each.call(whenBtns,function(o){ press(o,o===b); }); paint(); }); });
       go.addEventListener('click',function(){
-        var m=answers(), was=JSON.stringify(lect), mine=was!==sampleLect && was!==quickWeek && was!==JSON.stringify(emptyWeek());
+        var m=answers(), was=JSON.stringify(lect), mine=was!==sampleLect && was!==quickWeek && was!==JSON.stringify(emptyWeek()) && was!==JSON.stringify(m);
         if(!m){ if(msg){ msg.textContent='Pick at least one day.'; msg.hidden=false; } return; }
         htmlC.add('made');   // before anything is saved, so the sign-up note stays quiet
         var undo=swapWeek(m,'fit'); quickWeek=JSON.stringify(m);
@@ -6697,19 +6911,24 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         box.hidden=true;
         viewMode='week'; applyView();   // v130: show the whole week they just built, not one day
         openReady('quick');
-        if(mine) showToast('That replaced the week you had here.',function(){ closeReady(); undo(); });   // they had marked one by hand first
+        if(mine) showToast('That replaced the week you had here.',function(){ closeReady(); undo(); if(cameBack) openBack(); });   // they had marked one by hand first, or came back to one
       });
     })();
     // ---------- v144: email my week (weekMail in LL_CONFIG). No account: our "week-mail" function sends the plan, a calendar file and a link that carries the week itself. ----------
     var mailSync=function(){}, mailLink=function(){}, pushSync=function(){};
     (function(){
-      var form=el('mailCard'), inp=el('mcIn'), note=el('mailNote'), openB=el('mailOpen'), MK='ll-mail-v1', busy=false, timer=null, kept=null;   // kept: the key in an email that was opened on this device
+      var form=el('mailCard'), inp=el('mcIn'), note=el('mailNote'), openB=el('mailOpen'), MK='ll-mail-v1', AK='lecturelift-asked-v1', busy=false, timer=null, kept=null;   // kept: the key in an email that was opened on this device
       if(!form||!inp||!note||!openB) return;
       try{ kept=JSON.parse(localStorage.getItem(MK)||'null'); }catch(e){}
       if(!kept || !isKey(kept.key)) kept=null;
       function isKey(k){ return /^[0-9a-f]{32}$/.test(String(k)); }
       function keep(){ try{ if(kept) localStorage.setItem(MK,JSON.stringify(kept)); else localStorage.removeItem(MK); }catch(e){} }
       function hit(ev,once){ try{ (once?LLTrackOnce:LLTrack)(ev); }catch(e){} }
+      function said(){ try{ return localStorage.getItem(AK)||''; }catch(e){ return 'no'; } }
+      mailAsked=function(){ return !!kept || !!said(); };
+      sundaysOn=function(){ return !!(kept && kept.sun); };
+      // The Sunday after today, as "Sunday 3 January". An email asked for on a Sunday has the coming week in it already, so the next one is a week later.
+      function nextSunday(){ var d=new Date(); d.setDate(d.getDate()+((7-d.getDay())%7||7)); return 'Sunday '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]; }
       var WHY={
         email:'Check the address. It should look like name@example.com.',
         plan:'There is nothing to send yet. Pick some days to train first.',
@@ -6734,20 +6953,30 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
 
       // ---------- the box ----------
       function say(t,bad){ el('mcMsg').textContent=t||''; if(bad) inp.setAttribute('aria-invalid','true'); else inp.removeAttribute('aria-invalid'); }
-      function look(to){       // to: the address it went to, or '' for the empty box
-        el('mcH').textContent=to?'Sent. Check your inbox.':'Keep your week';
+      function look(to,sun){       // to: the address it went to, or '' for the empty box. sun: they asked for every Sunday
+        el('mcH').textContent=!to?'Get your week every Sunday':sun?'You’re set for Sundays':'Sent. Check your inbox.';
         el('mcTo').textContent=to; el('mcTo').hidden=!to;
-        el('mcTxt').textContent=to?'If it isn’t there in a few minutes, look in your junk folder.':'Get it by email, with a calendar file and a link that opens on any phone or laptop. No password.';
+        el('mcTxt').textContent=!to?'One email on Sunday evening with the week ahead, so it’s easy to pick up again after a missed session. No password.'
+          :(sun?'This week is in your inbox now, and the next one comes on '+nextSunday()+'. ':'')+'If it isn’t there in a few minutes, look in your junk folder.';
         el('mcRow').hidden=el('mcSm').hidden=el('mcTipsL').hidden=!!to; el('mcAgain').hidden=!to;
       }
-      form.addEventListener('submit',function(e){
-        e.preventDefault(); if(busy) return;
-        var to=inp.value.trim(), go=el('mcGo');
-        if(!/^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:.]{2,}$/.test(to)){ say(WHY.email,true); inp.focus(); return; }
+      function address(){ var to=inp.value.trim(); if(/^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:.]{2,}$/.test(to)) return to; say(WHY.email,true); inp.focus(); return ''; }
+      // v150: two buttons, so the tap itself is the answer: every Sunday, or this once.
+      function email(sun,btn){
+        var to=!busy && address(); if(!to) return;
         var b=weekNow({do:'send',to:to,tips:el('mcTips').checked}); if(!b.plan || !b.items.length){ say(WHY.plan); return; }
-        busy=true; say(''); go.setAttribute('aria-busy','true'); go.textContent='Sending…';
-        post(b).then(function(){ hit('mail_sent'); look(to); el('mcH').focus({preventScroll:true}); },function(why){ say(WHY[why],why==='email'); }).then(function(){ busy=false; go.removeAttribute('aria-busy'); go.textContent='Email it to me'; });
-      });
+        if(sun) b.sunday=true;
+        busy=true; say(''); btn.setAttribute('aria-busy','true'); btn.textContent='Sending…';
+        post(b).then(function(){
+          hit('mail_sent'); if(sun) hit('sunday_on',true);
+          try{ localStorage.setItem(AK,sun?'sunday':'once'); }catch(e){}
+          look(to,sun); el('mcH').focus({preventScroll:true});
+        },function(why){ say(WHY[why],why==='email'); }).then(function(){ busy=false; btn.removeAttribute('aria-busy'); btn.textContent=sun?'Email me every Sunday':'Just this once'; });   // the English words: in Welsh the button's own words are already translated
+      }
+      el('mcGo').addEventListener('click',function(){ email(true,this); });
+      el('mcOne').addEventListener('click',function(){ email(false,this); });
+      // The keyboard's own Go or Return key can't answer for them: it only moves on to the buttons.
+      form.addEventListener('submit',function(e){ e.preventDefault(); if(!busy && address()){ say('Every Sunday, or just this once?'); el('mcGo').focus(); } });
       inp.addEventListener('input',function(){ if(inp.hasAttribute('aria-invalid')) say(''); });
       el('mcAgain').addEventListener('click',function(){ look(''); say(''); inp.value=''; el('mcTips').checked=false; inp.focus(); });
       openB.addEventListener('click',function(){
@@ -6765,7 +6994,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         if(o.focus){ el('mnH').focus({preventScroll:true}); }
       }
       function away(){ note.hidden=true; }
-      function press(b,then){ busy=true; el('mnGo').setAttribute('aria-busy','true'); el('mnMsg').textContent=''; post(b).then(then,function(why){ el('mnMsg').textContent=WHY[why]; }).then(function(){ busy=false; el('mnGo').removeAttribute('aria-busy'); }); }
+      function press(b,then,not){ busy=true; el('mnGo').setAttribute('aria-busy','true'); el('mnMsg').textContent=''; post(b).then(then,function(why){ el('mnMsg').textContent=WHY[why]; if(not) not(why); }).then(function(){ busy=false; el('mnGo').removeAttribute('aria-busy'); }); }
       function askSunday(focus){
         ask({focus:focus, h:'Want the week ahead every Sunday?', t:'One email on Sunday evening with your next week in it, so it’s easy to pick up again after a missed session. You can stop them any time.',
           go:['Yes, email me on Sundays',function(){
@@ -6775,33 +7004,44 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           }],
           no:['No thanks',function(){ kept.no=1; keep(); away(); }]});
       }
+      // v150: "Keep these coming?" in the second Sunday email, for someone who hasn't opened one. Their tap there was the yes, so this only has to pass it on.
+      function keepOn(){
+        function go(){ press({do:'look',key:kept.key},function(j){
+          kept.sun=j.sunday?1:0; kept.plan=window.LL.packPlan()||j.plan; keep();
+          ask({focus:true, h:'Sunday emails are on', t:'The next one comes on Sunday evening. Every email has a link to stop them.'});
+        },function(why){ if(why!=='gone') return; kept=null; keep(); el('mnGo').hidden=true; note.after(form); form.hidden=false; }); }       // too late for that link, so the box is there to ask again
+        ask({focus:true, h:'Keep the Sunday emails coming?', t:'One email on Sunday evening with the week ahead.', go:['Yes, keep them coming',function(){ if(!busy) go(); }]}); go();
+      }
       function askStop(key){
         ask({focus:true, h:'Stop emails from LectureLift?', t:'We’ll delete your email address, and the copy of your week we keep for Sunday emails. The plan on this device stays.',
-          go:['Stop the emails',function(){ if(!busy) press({do:'stop',key:key},function(){ if(kept && kept.key===key){ kept=null; keep(); } ask({focus:true, h:'Done. No more emails.', t:'We’ve deleted your email address.'}); }); }],
+          go:['Stop the emails',function(){ if(!busy) press({do:'stop',key:key},function(){ if(kept && kept.key===key){ kept=null; keep(); } try{ localStorage.setItem(AK,'no'); }catch(e){} ask({focus:true, h:'Done. No more emails.', t:'We’ve deleted your email address.'}); }); }],
           no:['Keep them',away]});
       }
       function show(pack,page){       // page: made on one of our pages (v147), so it counts as a plan built and gets the box to email it. One from an email was counted, and sent, already.
-        try{ LLTrackOnce('plan_built',!page); }catch(eT){}
+        try{ LLTrackOnce('plan_built',!page,on); }catch(eT){}
         if(window.LL.packPlan()!==pack){
           htmlC.add('made'); skips={g:{},r:{}}; saveSkips();
-          if(!window.LL.unpackPlan(pack)){ htmlC.remove('made'); return; }
+          if(!window.LL.unpackPlan(pack)){ htmlC.toggle('made',!!mode); return; }
         }
         try{ localStorage.setItem('ll-start-v1','1'); }catch(eQ){ window.__llSb=1; }
+        if(!page && openBack()) return;       // v150: from an email they are coming back to it
         viewMode='week'; applyView(); openReady(page?'page':'mail','Here’s your week');
       }
       // Opened from an email, or from the button on one of our pages, which has a week but no key (the page's first script took both out of the address).
+      var on='';
       mailLink=function(){
-        var m=window.llMail, member=htmlC.contains('signedin')||!!localStorage.getItem('lecturelift-profile-v1'), key; if(!m) return; window.llMail=null; key=isKey(m.key)?m.key:'';
+        var m=window.llMail, member=htmlC.contains('signedin')||!!localStorage.getItem('lecturelift-profile-v1'), key; if(!m) return; window.llMail=null; key=isKey(m.key)?m.key:''; on=m.on;
         if(key && m.ask==='stop'){ askStop(key); return; }
-        if(key){ if(!kept || kept.key!==key) kept={key:key, on:isoDate(new Date())}; keep(); hit('mail_opened',true); }
+        if(key){ if(!kept || kept.key!==key) kept={key:key, on:isoDate(new Date())}; keep(); hit('mail_opened',true); if(el('readyAsk').contains(form)) form.hidden=true; }
         // Tells the function they are still about. mine: the week on this device is the one they want, so Sunday emails follow it without asking.
         function offer(mine){
           if(!key) return;
           if(m.ask==='sunday'){ askSunday(true); return; }
+          if(m.ask==='keep'){ keepOn(); return; }
           post({do:'look',key:key}).then(function(j){
             var p=window.LL.packPlan(); if(!kept) return;
             function here(){ if(!el('ready').hidden) el('readyAsk').appendChild(note); }
-            if(!j.sunday){ if(!kept.no && !member && !el('ready').hidden){ here(); askSunday(); } return; }
+            if(!j.sunday){ if(!kept.no && !said() && !member && !el('ready').hidden){ here(); askSunday(); } return; }
             kept.sun=1; kept.plan=j.plan; keep(); if(!p || p===j.plan) return;
             if(mine || member){ mailSync(true); return; }
             kept.plan=p; keep(); here();        // so a different week isn't sent off, or lost, without a yes
@@ -6815,7 +7055,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           show(m.week); if(mine && mine!==m.week) showToast('Switched to the easier week.',function(){ window.LL.unpackPlan(mine); });
           offer(true); return;
         }
-        if(!m.week || (member && key)){ offer(); return; }        // someone signed in has their own plan in their account
+        if(!m.week || (member && key) || (mine && m.ask==='keep')){ offer(); return; }        // someone signed in has their own plan in their account
         if(!mine || mine===m.week){ show(m.week,!key); offer(); return; }
         ask({focus:true, h:'Which week do you want?', t:'There is already a different week on this device.', go:[key?'Use the one from my email':'Use the new one',function(){ away(); show(m.week,!key); offer(); }], no:['Keep this one',function(){ away(); offer(); }]});
       };
@@ -7353,7 +7593,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           plus.weeks.splice(idx,1);
           savePlus(); renderWeeks();
         } else {
-          applyState(plus.weeks[idx].state);   // the ticks stay: what you have done this week is still done
+          applyState(plus.weeks[idx].state); saveOnce(null);   // the ticks stay: what you have done this week is still done
           st.textContent='Loaded "'+plus.weeks[idx].name+'". Open the planner to see it.';
           syncUI(); applyView(); progInfo();
           if(gymSel){ gymSel.value=gymProg; } if(runSel){ runSel.value=runProg; }
@@ -7522,6 +7762,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     function rollWeek(){
       var cur=mondayIso(new Date()), prev=null;
       try{ prev=localStorage.getItem(WSK); }catch(e){}
+      if(once && once.wk!==(okDay(prev)?prev:cur)) saveOnce(null);       // v150: a change for one week counts for that week, and then it's over
       if(okDay(prev) && prev<cur){
         settleTicks();
         var c=currentStats(), had=Object.keys(done).length>0;
@@ -7531,6 +7772,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           done={}; writeWeek();
           rollMsg=c.planned?('Last week: '+c.done+' of '+c.planned+' sessions done. Fresh week started.'):'New week. Your ticks are cleared.';
         }
+        saveOnce(null);
       }
       try{ localStorage.setItem(WSK,cur); }catch(e2){}
     }
@@ -7559,6 +7801,8 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       if(showDay===was) showDay=(new Date().getDay()+6)%7;
       loadPlus(); load();   // another tab may have saved something newer than this one holds
       rollWeek(); syncUI(); applyView();
+      try{ if(!window.LL.isSample()) LLBack(); }catch(eL){}
+      if(mode && openBack()){ cameBack=true; paintPlusCard(); if(!el('view-home').hidden) window.scrollTo({top:0,left:0,behavior:'instant'}); }      // v150: a page left open opens the new day on its session too
       if(rollMsg){ showToast(rollMsg); rollMsg=''; }
       try{ document.dispatchEvent(new Event('ll-newday')); }catch(e){}
     }
@@ -7717,7 +7961,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         }
         // an older backup has no list of swapped moves: leave this phone's alone. A newer one does, and it is the truth.
         if(obj.swaps && typeof obj.swaps==='object' && !Array.isArray(obj.swaps)){ exSwaps=cleanSwaps(obj.swaps); saveSwaps(); }
-        applyState(obj.main); llFor(obj.main.job===1);
+        applyState(obj.main); saveOnce(null); llFor(obj.main.job===1);
         plus=cleanPlus(obj.plus);
         savePlus();
         // v140: ticks from an earlier week go into the history as that week, instead of showing up as this week's
@@ -7800,7 +8044,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       var fv=Object.keys(join(base?asMap(strs(base.favs)):null,asMap(strs(mine.favs)),asMap(strs(cloud.favs)))).slice(0,200);
       if(cloud.swaps){ exSwaps=join(base?cleanSwaps(base.swaps):null,exSwaps,cleanSwaps(cloud.swaps)); }
       if(prefer==='theirs') llFor(t.job===1); else if(prefer!=='keep' && t.job && !m.job && !(b && b.job)) llFor(1);
-      applyState(plan); done={}; Object.keys(ticks).forEach(function(k){ if(ticks[k]===true) done[k]=true; });
+      applyState(plan); if(plan.lect||plan.train||plan.runDays) saveOnce(null); done={}; Object.keys(ticks).forEach(function(k){ if(ticks[k]===true) done[k]=true; });
       plus={weeks:Object.keys(wk).slice(0,12).map(function(k){ return JSON.parse(wk[k]); }), history:hist.slice(-52)};
       var inc=Object.create(null); if(cloud.log && typeof cloud.log==='object'){ Object.keys(cloud.log).slice(0,300).forEach(function(k){ var e=cleanEntry(cloud.log[k]); if(e) inc[k.slice(0,60)]=e; }); }
       wlog=mergeLogs(wlog,inc);
@@ -7810,10 +8054,10 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     }
     // How much of another copy's week was done, counted with that copy's own plan.
     function statsOf(s){
-      var keep=cleanState(snapshot()), ticks=done, pals=mate, c;
-      applyState(s); if(!s.done) done={};
+      var keep=cleanState(snapshot()), ticks=done, pals=mate, wk=once, c;
+      applyState(s); if(!s.done) done={}; once=null;
       c=currentStats();
-      applyState(keep); done=ticks; mate=pals;
+      applyState(keep); done=ticks; mate=pals; once=wk;
       return c;
     }
     var bkRestore=el('bkRestore');
@@ -7862,7 +8106,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       },
       lectures:function(){ return {grid:lect.map(function(r){ return r.map(function(v){ return v===4?0:v; }); }), times:times.slice()}; },
       movedCount:function(){ return Object.keys(skips.g).length+Object.keys(skips.r).length; },
-      resetMoves:function(){ skips={g:{},r:{}}; saveSkips(); render(); save(); },
+      resetMoves:function(){ skips={g:{},r:{}}; saveSkips(); saveOnce(null); render(); save(); },
       summary:function(){
         var cnt=function(a){ return a.filter(function(v){return v;}).length; };
         var lec=0; lect.forEach(function(r){ r.forEach(function(v){ if(v&&v<4){ lec++; } }); });
@@ -7895,14 +8139,14 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
         var p=String(t||'').split('.'), n=times.length; if(p.length!==10 || p[0]!=='1' || p[1].length!==n*7) return false;
         var bits=function(x){ return x.split('').map(Number); }, s=cleanState({lect:days.map(function(d,i){ return bits(p[1].slice(i*n,i*n+n)); }), goal:p[2], train:bits(p[3]), runDays:bits(p[4]), when:p[5], len:+p[6], runLen:+p[7], sport:p[8], smart:p[9]==='1'});
         if(!s.lect) return false;
-        applyState(s); done={}; syncUI(); render(); return true;
+        applyState(s); done={}; saveOnce(null); syncUI(); render(); return true;
       },
-      blank:function(){ lect=emptyWeek(); done={}; skips={g:{},r:{}}; saveSkips(); render(); },
+      blank:function(){ lect=emptyWeek(); done={}; skips={g:{},r:{}}; saveSkips(); saveOnce(null); render(); },
       setup:function(o){
         var t=[0,0,0,0,0,0,0], r=[0,0,0,0,0,0,0];
         (o.gym||[]).forEach(function(d){ t[d]=1; });
         (o.run||[]).forEach(function(d){ r[d]=1; });
-        skips={g:{},r:{}}; saveSkips();
+        skips={g:{},r:{}}; saveSkips(); saveOnce(null);
         goal=o.goal; train=t; runDays=r; sport=o.sport||'general';
         gymProg=(o.gymProg && progs.gym[o.gymProg])?o.gymProg:'none';
         runProg=(o.runProg && progs.run[o.runProg])?o.runProg:'none';
@@ -7955,7 +8199,11 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     if(rollMsg){ showToast(rollMsg); rollMsg=''; }
     // v111: someone who already has their own week doesn't need the quick start (the start card script further down checks ll-start-v1)
     try{ if(JSON.stringify(lect)!==JSON.stringify(sample)){ localStorage.setItem('ll-start-v1','1'); cameBack=true; paintPlusCard(); } }catch(eQ){}
+    // v150: and it opens on today's session ("back" is set in the page's first script, for anyone without an account)
+    try{ if(!cameBack || !htmlC.contains('back') || !openBack()) htmlC.remove('back'); }catch(eB){ htmlC.remove('back'); }
     try{ mailLink(); }catch(eM){}
+    htmlC.remove('wait');
+    try{ if(!window.LL.isSample()) LLBack(); }catch(eL){}
   })();
 </script>
 <script>
@@ -8321,11 +8569,15 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       }catch(e){}
       mem=null; memA=null; memB=null; memP=null;
       if(signedIn){ try{ AC.signOut(); }catch(e){} }     // the login is stored on this device too, so it goes as well
-      try{ var k2=[]; for(var j=0;j<localStorage.length;j++){ var kk=localStorage.key(j); if(kk && kk.indexOf('ll-')===0){ k2.push(kk); } } k2.forEach(function(kk){ localStorage.removeItem(kk); }); }catch(e){}   // every ll- item: saved email, text size, last page, light or dark choice, welcome flag, chosen day and so on
+      try{ var k2=[]; for(var j=0;j<localStorage.length;j++){ var kk=localStorage.key(j); if(kk && kk.indexOf('ll-')===0 && kk!=='ll-nocount-v1'){ k2.push(kk); } } k2.forEach(function(kk){ localStorage.removeItem(kk); }); }catch(e){}   // every ll- item but a "don't count me": saved email, text size, last page, light or dark choice, welcome flag, chosen day and so on
       delStep(false);
       if(dMsg){ dMsg.textContent=signedIn?'Done. Everything LectureLift stored on this device has been deleted and you have been logged out. Your account and its saved plan are still there. To delete those too, log in and use “Delete my account” in Settings. The page will reload in a moment.':'Done. Everything LectureLift stored on this device has been deleted. The page will reload in a moment.'; dMsg.hidden=false; }
       setTimeout(function(){ location.hash='#home'; location.reload(); },signedIn?2600:1400);
     }); }
+    var ncGo=$('ncGo'), ncMsg=$('ncMsg');       // v150: the switch for the visit counts
+    function ncPaint(said){ var off=LLNoCount(); ncGo.textContent=off?'Count my visits again':'Don’t count my visits'; ncMsg.textContent=said||(off?'Your visits aren’t counted in this browser.':''); ncMsg.hidden=!ncMsg.textContent; }
+    if(ncGo && ncMsg && window.LLNoCount){ ncPaint(); ncGo.addEventListener('click',function(){ var was=LLNoCount(), now=LLNoCount(!was); ncPaint(now===was?'Your browser didn’t let us save that.':'Done. That starts the next time you open LectureLift.'); });
+      var ncJump=$('ncJump'); if(ncJump) ncJump.addEventListener('click',function(e){ e.preventDefault(); ncGo.scrollIntoView({block:'center',behavior:'instant'}); ncGo.focus({preventScroll:true}); }); }
     var nameForm=$('nameForm');
     if(nameForm){ nameForm.addEventListener('submit',function(e){
       e.preventDefault();
@@ -10545,7 +10797,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
   if ($('acctDelGo')) $('acctDelGo').addEventListener('click', function(){
     busy('acctDelGo', true); say('acctDelMsg', '');
     A.deleteAccount().then(function(){
-      try{ Object.keys(localStorage).forEach(function(k){ if (k.indexOf('lecturelift-') === 0 || k.indexOf('ll-') === 0) localStorage.removeItem(k); }); }catch(e){}
+      try{ Object.keys(localStorage).forEach(function(k){ if ((k.indexOf('lecturelift-') === 0 || k.indexOf('ll-') === 0) && k !== 'll-nocount-v1') localStorage.removeItem(k); }); }catch(e){}
       location.hash = '#home'; location.reload();
     }).catch(function(err){ say('acctDelMsg', err.message); busy('acctDelGo', false); });
   });
@@ -11456,7 +11708,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
 })();
 /* Cloudflare Web Analytics: cookie-free visit counts (see the Privacy page). Paste the token from Cloudflare into CF_TOKEN.
    Only runs on lecturelift.co.uk, so local tests and previews are never counted. */
-(function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)) return;
+(function(){ var CF_TOKEN='c5f5cc43ec2646579b823254faf6982c'; if(!CF_TOKEN||!/(^|\.)lecturelift\.co\.uk$/.test(location.hostname)||LLNoCount()) return;
   var s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
   s.setAttribute('data-cf-beacon', JSON.stringify({token:CF_TOKEN, spa:true})); document.body.appendChild(s); })();
 </script>
@@ -11471,7 +11723,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
     document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(/^ph_phc_[A-Za-z0-9]+_posthog$/.test(n)) ['','; domain='+location.hostname,'; domain=.lecturelift.co.uk'].forEach(function(d){ document.cookie=n+'=; path=/; max-age=0'+d; }); });
     [localStorage,sessionStorage].forEach(function(s){ Object.keys(s).forEach(function(k){ if(/^(ph_phc_|heycatch_)/.test(k)) s.removeItem(k); }); });
   }catch(e){}
-  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl; }catch(e){}
+  var dnt=false; try{ dnt=navigator.doNotTrack==='1'||!!navigator.globalPrivacyControl||!!localStorage.getItem('ll-nocount-v1'); }catch(e){}
   if(dnt) return;
   import('https://esm.sh/@heycatch/sdk@0.8.6').then(function(m){
     m.analytics.init({ projectKey:'hck_pk_JTs7RG_3DwIdFZ4IgTpXZjFcLg5xxzkA', site:'landing', requestBatching:false, maskAllText:true, disablePersistence:true, install:{ framework:'web', agent:'claude-code' } });
