@@ -6963,7 +6963,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
       function address(){ var to=inp.value.trim(); if(/^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:.]{2,}$/.test(to)) return to; say(WHY.email,true); inp.focus(); return ''; }
       // v150: two buttons, so the tap itself is the answer: every Sunday, or this once.
       function email(sun,btn){
-        var to=!busy && address(), was=btn.textContent; if(!to) return;
+        var to=!busy && address(); if(!to) return;
         var b=weekNow({do:'send',to:to,tips:el('mcTips').checked}); if(!b.plan || !b.items.length){ say(WHY.plan); return; }
         if(sun) b.sunday=true;
         busy=true; say(''); btn.setAttribute('aria-busy','true'); btn.textContent='Sending…';
@@ -6971,7 +6971,7 @@ window.llFor=function(job){ try{ if(job) localStorage.setItem('lecturelift-for-v
           hit('mail_sent'); if(sun) hit('sunday_on',true);
           try{ localStorage.setItem(AK,sun?'sunday':'once'); }catch(e){}
           look(to,sun); el('mcH').focus({preventScroll:true});
-        },function(why){ say(WHY[why],why==='email'); }).then(function(){ busy=false; btn.removeAttribute('aria-busy'); btn.textContent=was; });
+        },function(why){ say(WHY[why],why==='email'); }).then(function(){ busy=false; btn.removeAttribute('aria-busy'); btn.textContent=sun?'Email me every Sunday':'Just this once'; });   // the English words: in Welsh the button's own words are already translated
       }
       el('mcGo').addEventListener('click',function(){ email(true,this); });
       el('mcOne').addEventListener('click',function(){ email(false,this); });
