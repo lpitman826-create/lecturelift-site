@@ -26,8 +26,10 @@ async function world(start = '2026-12-23T10:20:00Z') {
   await pg.exec(sql); await pg.exec(sql);   // it says it is safe to run twice
   const more = readFileSync(join(__dirname, '../../tools/supabase-v149.sql'), 'utf8');   // the tips list and phone reminders
   await pg.exec(more); await pg.exec(more);
-  const last = readFileSync(join(__dirname, '../../tools/supabase-v150.sql'), 'utf8');   // Sundays straight from the box on the site, and the pause
-  await pg.exec(last); await pg.exec(last);
+  for (const v of ['v150', 'v151']) {       // v150: Sundays straight from the box on the site, and the pause. v151: the Sunday before lectures start again
+    const next = readFileSync(join(__dirname, `../../tools/supabase-${v}.sql`), 'utf8');
+    await pg.exec(next); await pg.exec(next);
+  }
   let handler;
   globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (f) => { handler = f; } };
   const file = require.resolve('../../supabase/functions/week-mail/index.ts'); delete require.cache[file];

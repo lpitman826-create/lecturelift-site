@@ -2,7 +2,7 @@
 // real database script run together, in the pretend world from week-mail.js. The function on its own is in v150-mail.spec.js.
 const { test, expect } = require('@playwright/test');
 const { world, pack, SITE, FN } = require('./week-mail');
-const { watchErrors, noSidewaysScroll } = require('./helpers');
+const { watchErrors, noSidewaysScroll, noDates } = require('./helpers');
 
 const PLAN = pack({ lectures: { 0: [9, 10, 11], 2: [9, 10, 11], 3: [9, 10, 11] } });
 const ITEMS = [[0, 6, 0, 'Upper body', 45], [1, 4, 1, 'Easy run', 30], [2, 6, 0, 'Lower body', 45], [3, 6, 1, 'Intervals', 30], [4, 5, 0, 'Full body', 45]];
@@ -19,7 +19,7 @@ async function device(page) {
     const r = await w.run(new Request(FN, { method: req.method(), headers: { origin: SITE }, body: req.postData() }));
     return route.fulfill({ status: r.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: await r.text() });
   });
-  await page.clock.install({ time: new Date(w.now) }); return page;
+  await noDates(page); await page.clock.install({ time: new Date(w.now) }); return page;
 }
 const later = async (page, t) => { w.now = typeof t === 'string' ? Date.parse(t) : t; if (page) await page.clock.setSystemTime(new Date(w.now)); };
 const linkIn = (words, mail = w.mails[w.mails.length - 1]) => mail.html.match(new RegExp(`href="${SITE}([^"]+)"[^>]*>${words}<`))[1].replace(/&amp;/g, '&');

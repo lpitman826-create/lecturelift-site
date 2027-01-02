@@ -2,7 +2,7 @@
 // then one finished week with one thing to do next. Sessions follow each person's lectures, and each step is counted for real visitors only.
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('@playwright/test');
-const { watchErrors, noSidewaysScroll, nothingLeaves, withProfile } = require('./helpers');
+const { watchErrors, noSidewaysScroll, nothingLeaves, withProfile, noDates } = require('./helpers');
 const { pack } = require('./week-mail');
 
 const MON = new Date('2027-01-18T08:00:00');                                             // a Monday morning in term time
@@ -13,6 +13,7 @@ const sessions = (page) => page.evaluate(() => LL.week().map((x) => `${LL.days[x
 
 for (const lang of ['en', 'cy']) test(`the headline, both questions and the button fit on one screen (${lang})`, async ({ page }) => {
   const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });       // where things settle, not halfway through the page sliding in
   await page.addInitScript((l) => { if (l === 'cy') localStorage.setItem('ll-lang-v1', 'cy'); }, lang);
   await page.goto('/plan/?src=ig'); await expect(page.locator('#qsGo')).toBeVisible();
   for (const [width, height] of PHONES) {
@@ -39,7 +40,7 @@ test('the example week turns into theirs as they tap', async ({ page }) => {
   await page.click('#qsGo'); expect(await picture(page, '#readyWeek')).toEqual(theirs);                              // and what they saw is what they get
   await page.click('#readyDays'); await days(page, [0, 2, 3]);
   await expect(page.locator('#qsExH')).toHaveText('Example week'); expect(await picture(page, '#qsEx')).toEqual(example);
-  await page.click('#qsGo'); await expect(page.locator('#qsMsg')).toHaveText('Pick at least one day.');
+  await page.click('#qsGo'); await expect(page.locator('#qsMsg')).toHaveText('Pick at least one day, or tap “Not sure”.');
   expect(errors).toEqual([]);
 });
 
@@ -63,10 +64,10 @@ test('sessions go around each person’s own lectures', async ({ page }) => {
 });
 
 test('the finished week: what it says, what comes first, and one thing to do next', async ({ page }) => {
-  const errors = watchErrors(page); await page.clock.setFixedTime(MON);
+  const errors = watchErrors(page); await noDates(page); await page.clock.setFixedTime(MON);
   await page.goto('/?src=ig'); await days(page, [0, 2, 3], 'am'); await page.click('#qsGo');
   await expect(page.locator('#readyH')).toHaveText('Your week is sorted'); await expect(page.locator('#readyH')).toBeFocused();
-  await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 9 hours of lectures.');
+  await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your lectures on Mon, Wed and Thu.');
   await expect(page.locator('#readyFirst')).toHaveText('First up: today 12:00');
   for (const id of ['#readyH', '#readyWeek', '#readyFirst']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#readyDet')).toBeHidden(); await page.click('#readySee'); await expect(page.locator('#readyDet li').first()).toBeVisible(); await expect(page.locator('#readySee')).toHaveText('Hide it');

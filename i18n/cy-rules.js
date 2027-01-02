@@ -106,13 +106,14 @@ add('Your first session is (today|'+DF.slice(1,-1)+') at '+TM+': (.+)\\.', funct
 });
 
 /* ---------- summaries and counts ---------- */
-add('(This week|'+DF.slice(1,-1)+'): (\\d+) gym sessions?, (\\d+) runs?(?: \\(about (.+?) of training\\))?, (\\d+) hours? of (?:lectures|work)(?:, (\\d+) hours? of other commitments)?(?:, (\\d+) hours? of match time)?, and (\\d+) hours? of free time\\.', function(m,L){
+add('(This week|'+DF.slice(1,-1)+'): (\\d+) gym sessions?, (\\d+) runs?(?: \\(about (.+?) of training\\))?, (?:(\\d+) hours? of (?:lectures|work)|(no )?(lectures|work)(?: on (\\d) days?)?)(?:, (\\d+) hours? of other commitments)?(?:, (\\d+) hours? of match time)?, and (about )?(\\d+) hours? of free time\\.', function(m,L){
   var t=(m[1]==='This week'?'Yr wythnos hon':DAY[m[1]])+': '+m[2]+' sesiwn gampfa, '+runs(m[3]);
   if(m[4]){ var d=fdur(m[4]); t+=' (tua '+(d==null?m[4]:d)+' o hyfforddi)'; }
-  t+=', '+hrs(m[5])+(/ of work\b/.test(m[0])?' o waith':' o ddarlithoedd');
-  if(m[6]) t+=', '+hrs(m[6])+' o ymrwymiadau eraill';
-  if(m[7]) t+=', '+hrs(m[7])+' o amser gêm';
-  return t+', '+ac(m[8])+' awr o amser rhydd.';
+  t+=', '+(m[5]?hrs(m[5])+(/ of work\b/.test(m[0])?' o waith':' o ddarlithoedd')
+    :m[6]?(m[7]==='work'?'dim gwaith':'dim darlithoedd'):(m[7]==='work'?'gwaith':'darlithoedd')+(m[8]?' ar '+days(m[8]):''));      // v151: their days, when the hours would be our guess
+  if(m[9]) t+=', '+hrs(m[9])+' o ymrwymiadau eraill';
+  if(m[10]) t+=', '+hrs(m[10])+' o amser gêm';
+  return t+', '+(m[11]?'a thua '+m[12]:ac(m[12]))+' awr o amser rhydd.';
 });
 add('You and your mate are both free for (\\d+) hours? this week\\.', function(m){ return 'Rydych chi a’ch ffrind yn rhydd ar yr un pryd am '+hrs(m[1])+' yr wythnos hon.'; });
 add('About (?:(\\d+)h)? ?(?:(\\d+) min)? of training in total\\.', function(m){ return 'Tua '+dur(m[1],m[2])+' o hyfforddi i gyd.'; });
@@ -206,9 +207,6 @@ add('A friend invited you \\(code ([A-Z0-9]+)\\)\\. You both get a free month of
 add('(Hi|Good morning|Good afternoon|Good evening), ([^.!?]{1,40})', function(m){ return ({'Hi':'Helo','Good morning':'Bore da','Good afternoon':'Prynhawn da','Good evening':'Noswaith dda'})[m[1]]+', '+m[2]; });
 add('Welcome back, (.+)\\. Picking up where you left off\\.', function(m){ return 'Croeso’n ôl, '+m[1]+'. Rydyn ni’n parhau o’r man lle gadawoch chi.'; });
 add('Tip: (.+)', function(m,L){ var a=T(L,m[1]); return a==null?null:'Awgrym: '+a; });
-add('Almost there\\. We sent a link to (\\S+)\\. Open it to confirm your email and you will be logged in\\. Nothing after a few minutes\\? Check your spam folder\\. If you already have an account with this email, log in instead, or use “Forgot your password\\?”\\.', function(m){
-  return 'Bron yno. Rydyn ni wedi anfon dolen i '+m[1]+'. Agorwch hi i gadarnhau eich e-bost a byddwch chi wedi mewngofnodi. Dim byd ar ôl ychydig funudau? Edrychwch yn eich ffolder sbam. Os oes gennych chi gyfrif gyda’r e-bost hwn yn barod, mewngofnodwch yn lle hynny, neu defnyddiwch “Wedi anghofio eich cyfrinair?”.';
-});
 add('LectureLift: (.+)', function(m,L){ var a=T(L,m[1]); return a==null?null:'LectureLift: '+a; });
 
 /* ---------- club mode ---------- */
@@ -325,11 +323,21 @@ add('(Club|Gym|Run|Rest|Recovery|Lecture|Work|Other): (.+)', function(m,L){ var 
 add('\\{(\\d+)/\\} (.+)', function(m,L){ var a=T(L,m[2]); return a==null?null:'{'+m[1]+'/} '+a; });
 
 /* the finished week: "3 gym sessions and 2 runs, fitted around your 9 hours of lectures." (or "of work") */
+function gymRun(g,r){ var a=g?g+' sesiwn gampfa':'', b=r?runs(r):''; return a&&b?a+' '+ac(r).replace(/\d+$/,'')+b:a||b; }
 add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?(?:, fitted around your (\\d+) hours? of (?:lectures|work)| in your week)\\.', function(m){
   if(!m[1]&&!m[2]) return null;
-  var g=m[1]?m[1]+' sesiwn gampfa':'', r=m[2]?runs(m[2]):'';
-  return (g&&r?g+' '+ac(m[2]).replace(/\d+$/,'')+r:g||r)+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+(/ of work\./.test(m[0])?' o waith.':' o ddarlithoedd.'):' yn eich wythnos.');
+  return gymRun(m[1],m[2])+(m[3]?', wedi’u ffitio o gwmpas eich '+hrs(m[3])+(/ of work\./.test(m[0])?' o waith.':' o ddarlithoedd.'):' yn eich wythnos.');
 });
+/* v151: "..., fitted around your lectures on Mon, Tue and Thu." (or "your work on"), and "..., fitted around a typical week of lectures." */
+add('(?:(\\d+) gym sessions?)?(?: and )?(?:(\\d+) runs?)?, fitted around (?:your (lectures|work) on ((?:'+D3.slice(1,-1)+')(?:(?:, | and )(?:'+D3.slice(1,-1)+'))*)|a typical week of lectures)\\.', function(m){
+  if(!m[1]&&!m[2]) return null;
+  var d=m[4]?m[4].split(/, | and /).map(function(x){ return DW[x]; }):[], z=d.pop();
+  return gymRun(m[1],m[2])+', wedi’u ffitio o gwmpas '+(!z?'wythnos arferol o ddarlithoedd':'eich '+(m[3]==='work'?'gwaith':'darlithoedd')+' ar ddydd '+(d.length?d.join(', ')+(z==='Iau'?' ac ':' a '):'')+z)+'.';
+});
+/* ---------- v151: the week that comes just before lectures start again ---------- */
+add('Email it to me on Sunday (\\d{1,2}) '+MF, function(m){ return 'E-bostiwch hi ddydd Sul '+m[1]+' '+MON[m[2]]; });
+add('You’re set for Sunday (\\d{1,2}) '+MF, function(m){ return 'Mae popeth yn barod ar gyfer dydd Sul '+m[1]+' '+MON[m[2]]; });
+add('Send it again in (\\d+)s', function(m){ return 'Anfon eto ymhen '+m[1]+' eiliad'; });
 /* ---------- v150: coming back to your week, and the Sunday email ---------- */
 function toDay(w){ return w==='tomorrow'?'yfory':w==='a week today'?'wythnos i heddiw':lc1(DAY[w]); }
 var ON='(tomorrow|a week today|'+DF.slice(1,-1)+')';

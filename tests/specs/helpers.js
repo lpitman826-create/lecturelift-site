@@ -112,6 +112,13 @@ async function signOut(page) {
 // the site's own settings, with the plans that renew on sale, off sale or on sale until a day
 const onSale = (page, v) => page.addInitScript((subs) => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { x.plus.subs = subs; c = x; } }); }, v);
 
+// v151: after a plan the box asks when lectures start again, while a Monday in weekMail.starts is still to come. Without one it asks about every Sunday, as it does for most of the year.
+// These tests are about that box, so they don't depend on the day they run.
+const noDates = (page) => page.addInitScript(() => { let c; Object.defineProperty(window, 'LL_CONFIG', { configurable: true, get: () => c, set: (x) => { if (x.weekMail) x.weekMail.starts = []; c = x; } }); });
+
+// What they see once "Create account" has gone through (v151)
+const checkEmail = async (page, to = 'sam@example.com') => { await expect(page.locator('#cpSent')).toBeVisible(); await expect(page.locator('#cpSent strong:visible')).toHaveText(to); await expect(page.locator('#cpSignup')).toBeHidden(); };
+
 // "Continue with Google", switched on for a test, with a stand-in for Google's own page: it notes what we asked for and sends the person straight back.
 // person: what Google says about them, or null for someone who taps Cancel. Returns the list of questions asked.
 async function withGoogle(page, context, person = {}) {
@@ -163,4 +170,4 @@ async function samsWeek(page, context, opt = {}) {
   return state;
 }
 
-module.exports = { nothingLeaves, watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle };
+module.exports = { nothingLeaves, watchErrors, withProfile, noSidewaysScroll, mockAccounts, pageHidden, emailLink, signOut, onSale, samsWeek, withGoogle, noDates, checkEmail };

@@ -1,13 +1,13 @@
 // v140: the site remembers why someone came: to pay, to join a squad, to claim a gift or to train with a mate.
 // It still knows after the email is confirmed, even when that link opens in another browser.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, mockAccounts, emailLink, noSidewaysScroll } = require('./helpers');
+const { watchErrors, mockAccounts, emailLink, noSidewaysScroll, checkEmail } = require('./helpers');
 
 const EMAIL = 'sam@example.com';
 async function signUp(page) {
   await page.fill('#cpSuName', 'Sam'); await page.fill('#cpSuEmail', EMAIL); await page.fill('#cpSuPass', 'long-enough'); await page.check('#cpSuTerms');
   await page.click('#cpSuGo');
-  await expect(page.locator('#cpSuMsg')).toContainText('Almost there');
+  await checkEmail(page);
 }
 const inView = (page, sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; });
 const squadRpc = (state) => (name, body) => {
@@ -165,11 +165,11 @@ test('an email link that has run out offers a new one', async ({ page, context }
   await page.click('#cpLiResend');
   await expect(page.locator('#cpLiMsg')).toContainText('Type your email above');
   await page.fill('#cpLiEmail', EMAIL); await page.click('#cpLiResend');
-  await expect(page.locator('#cpLiMsg')).toContainText('we have sent a new link');
+  await expect(page.locator('#cpLiMsg')).toContainText('we’ve sent a new link');
   expect(state.resent).toEqual([{ type: 'signup', email: EMAIL }]);
-  // and straight after signing up
-  await page.goto('/#signup'); await signUp(page);
-  await page.click('#cpSuResend');
+  // and after signing up, once a minute has gone by (v151)
+  await page.clock.install(); await page.goto('/#signup'); await page.reload(); await signUp(page);
+  await expect(page.locator('#cpSeAgain')).toBeDisabled(); await page.clock.fastForward(60500); await page.click('#cpSeAgain');
   await expect.poll(() => state.resent.length).toBe(2);
 });
 

@@ -23,7 +23,7 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   const sb = page.locator('#startBar');
   await expect(sb).toBeVisible();
   await page.click('#qsGo');                                   // nothing picked yet
-  await expect(page.locator('#qsMsg')).toHaveText('Pick at least one day.');
+  await expect(page.locator('#qsMsg')).toHaveText('Pick at least one day, or tap “Not sure”.');
   await page.click('#startBar [data-qsday="1"]');             // Tue
   await page.click('#startBar [data-qsday="3"]');             // Thu
   await expect(page.locator('#qsMsg')).toBeHidden();
@@ -34,7 +34,7 @@ test('@quick quick start builds a week from lecture days and mornings or afterno
   await expect(sb).toBeHidden();
   expect(marked(await savedWeek(page))).toEqual(['1:3', '1:4', '1:5', '3:3', '3:4', '3:5']);   // 9:00 to 12:00 on Tue and Thu
   await expect(page.locator('#readyH')).toHaveText('Your week is sorted');                          // v144: the finished week, instead of a note over the grid
-  await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 6 hours of lectures.');
+  await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your lectures on Tue and Thu.');
   await expect(page.locator('#toast')).toBeHidden();
   await expect(page.locator('.chip[data-mode="week"]')).toHaveAttribute('aria-pressed', 'true');   // v130: the result shows the whole week
   await expect(page.locator('#plan li').first()).toBeVisible();                                       // sessions were placed
@@ -133,11 +133,11 @@ test('quick start and its messages read in Welsh', async ({ page }) => {
   await page.goto('/#planner');
   await expect(page.locator('#startBar')).toContainText('Enghraifft');
   await page.click('#qsGo');
-  await expect(page.locator('#qsMsg')).toHaveText('Dewiswch o leiaf un diwrnod.');
+  await expect(page.locator('#qsMsg')).toHaveText('Dewiswch o leiaf un diwrnod, neu tapiwch “Ansicr”.');
   await page.click('#startBar [data-qsday="2"]');
   await page.click('#qsGo');
   await expect(page.locator('#readyH')).toHaveText('Mae’ch wythnos yn barod');
-  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 6 awr o ddarlithoedd.');
+  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich darlithoedd ar ddydd Mercher.');
   expect(await page.evaluate(() => window.__misses)).toEqual([]);
 });
 
