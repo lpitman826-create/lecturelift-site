@@ -127,7 +127,7 @@ test('every message, question and answer reads in Welsh', async ({ page, context
   await page.addInitScript(() => { localStorage.setItem('ll-lang-v1', 'cy'); window.__cyMiss = (kind, key, view) => window.__miss(`${view} | ${kind} | ${key}`); });
   const says = (id, words) => expect(page.locator(id)).toHaveText(words), send = async (to = 'sam@example.com', b = '#mcOne') => { await page.fill('#mcIn', to); await page.click(b); };
   await page.goto('/?src=ig'); await page.click('#startBar [data-qsday="0"]'); await page.click('#qsGo');
-  await says('#readyH', 'Mae’ch wythnos yn barod'); await says('#readySum', '3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 6 awr o ddarlithoedd.'); await expect(page.locator('#readyFirst')).toContainText('Yn gyntaf: ');
+  await says('#readyH', 'Mae’ch wythnos yn barod'); await says('#readySum', '3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich darlithoedd ar ddydd Llun.'); await expect(page.locator('#readyFirst')).toContainText('Yn gyntaf: ');
   await page.click('#readySee'); await says('#readySee', 'Cuddio');
   // everything that can go wrong
   await send('sam'); await says('#mcMsg', 'Gwiriwch y cyfeiriad. Dylai edrych fel enw@example.com.');

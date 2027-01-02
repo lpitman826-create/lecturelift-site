@@ -100,7 +100,7 @@ test('the button opens that week in the planner, ready to keep, and it counts as
   const plan = (await href(page)).split('week=')[1];
   await page.locator('[data-go]').first().click();
   await expect(page.locator('#readyH')).toHaveText('Here’s your week');
-  await expect(page.locator('#readySum')).toHaveText('2 gym sessions, fitted around your 12 hours of lectures.');
+  await expect(page.locator('#readySum')).toHaveText('2 gym sessions, fitted around your lectures on Mon, Tue, Thu and Fri.');
   expect(await page.evaluate(() => LL.packPlan())).toBe(plan); expect(new URL(page.url()).search).toBe('');   // the week has left the address bar
   await expect(page.locator('#mailCard')).toBeVisible();                                                      // someone new can email it to themselves
   await expect.poll(() => calls.slice(1)).toContainEqual({ p_event: 'plan_built', p_src: 'rugby' });

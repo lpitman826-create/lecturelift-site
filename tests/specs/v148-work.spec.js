@@ -2,7 +2,7 @@
 // The same planner sits underneath, and students, members and anyone with a plan already keep the page they know.
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('@playwright/test');
-const { watchErrors, noSidewaysScroll, nothingLeaves, withProfile, samsWeek, mockAccounts, emailLink } = require('./helpers');
+const { watchErrors, noSidewaysScroll, nothingLeaves, withProfile, samsWeek, mockAccounts, emailLink, checkEmail } = require('./helpers');
 const { world, pack, SITE, FN } = require('./week-mail');
 
 const MON = new Date('2027-01-18T05:30:00');                                             // a Monday, before the early shift
@@ -50,14 +50,14 @@ test('early, 9 to 5 or late: the plan goes around the shift, with an hour to get
     await expect(page.locator('#qsExH')).toHaveText(first); await expect(page.locator('#qsEx')).toHaveAttribute('aria-label', 'Your week so far: work in grey, gym sessions in blue, runs in orange, fitted around each other');
     const run = row.replace('g', 'r'); expect(await picture(page, '#qsEx')).toEqual([row, run, row, run, row, 'f'.repeat(12), 'f'.repeat(12)]);
     await page.click('#qsGo');
-    await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 40 hours of work.'); await expect(page.locator('#readyFirst')).toHaveText('First up: ' + up);
+    await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your work on Mon, Tue, Wed, Thu and Fri.'); await expect(page.locator('#readyFirst')).toHaveText('First up: ' + up);
     expect(await page.evaluate(() => LL.week().map((x) => x.time))).toEqual(Array(5).fill(at));
     // the last hour in the picture stays inside its card
     const out = await page.evaluate(() => document.querySelector('#readyWeek .qs-hours .qs-cells').lastChild.getBoundingClientRect().right - document.querySelector('#readyWeek').getBoundingClientRect().right); expect(out).toBeLessThanOrEqual(1);
     await noSidewaysScroll(page); await page.click('#readyDays'); await days(page, [0, 1, 2, 3, 4]);
   }
   // weekends count as well
-  await days(page, [5, 6], 'both'); await page.click('#qsGo'); await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your 16 hours of work.'); expect(await picture(page, '#readyWeek')).toHaveLength(7);
+  await days(page, [5, 6], 'both'); await page.click('#qsGo'); await expect(page.locator('#readySum')).toHaveText('3 gym sessions and 2 runs, fitted around your work on Sat and Sun.'); expect(await picture(page, '#readyWeek')).toHaveLength(7);
 });
 
 test('a long unbroken day leaves an hour, for anyone; shorter days do not change', async ({ page }) => {
@@ -80,7 +80,7 @@ test('from the first screen to the finished week and the full planner, nothing s
   await expect(page.locator('.sitefoot')).not.toContainText(/lectures|for students/); expect(await page.title()).toBe('LectureLift: gym plans that fit around your job');
   await days(page, [0, 1, 2]); await page.click('#qsGo'); expect(await reads(page, 'view-home')).toEqual([]);
   await expect(page.locator('#readyTimes')).toHaveText('Set exact work hours'); await expect(page.locator('#impWrap')).toBeHidden();
-  await expect(page.locator('#summary')).toContainText(/hours of work/); await expect(page.locator('button.c.l').first()).toHaveText('Work');
+  await expect(page.locator('#summary')).toContainText('work on 3 days'); await expect(page.locator('button.c.l').first()).toHaveText('Work');
   await expect(page.locator('#when option[value="fit"]')).toHaveText('Around my work hours');
   // no room left on Monday
   await page.evaluate((w) => LL.unpackPlan(w), pack({ lectures: { 0: span(6, 22) } })); await page.click('[data-mode="week"]');
@@ -96,8 +96,8 @@ test('all of it has Welsh', async ({ page }) => {
   const none = async (where) => { await page.waitForTimeout(250); expect(await page.evaluate(() => [...new Set(window.__misses)]), where).toEqual([]); };
   await page.goto('/gym/'); await expect(page.locator('h1 .h-ad')).toHaveText('Prysur drwy’r dydd? Dal i hyfforddi.'); await none('the first screen');
   await days(page, [0, 1, 2], 'am'); await none('their week so far'); await page.click('#qsGo');
-  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich 24 awr o waith.'); await expect(page.locator('#mcIn')).toHaveAttribute('placeholder', 'Eich e-bost'); await none('the finished week');
-  await page.click('[data-mode="week"]'); await expect(page.locator('#summary')).toContainText('24 awr o waith'); await expect(page.locator('button.c.l').first()).toHaveText('Gwaith');
+  await expect(page.locator('#readySum')).toHaveText('3 sesiwn gampfa a 2 rediad, wedi’u ffitio o gwmpas eich gwaith ar ddydd Llun, Mawrth a Mercher.'); await expect(page.locator('#mcIn')).toHaveAttribute('placeholder', 'Eich e-bost'); await none('the finished week');
+  await page.click('[data-mode="week"]'); await expect(page.locator('#summary')).toContainText('gwaith ar 3 diwrnod'); await expect(page.locator('button.c.l').first()).toHaveText('Gwaith');
   await page.locator('button.c.g').first().click(); await expect(page.locator('#sessBlock')).toHaveText('Marcio fel gwaith'); await none('a session');
   await page.goto('/'); await expect(page.locator('h1 .h-std')).toContainText('o gwmpas eich gwaith'); await none('the usual front page');
   for (const v of ['plus', 'start', 'pricing']) { await page.goto('/#' + v); await expect(page.locator('#view-' + v)).toBeVisible(); await none(v); }
@@ -125,7 +125,7 @@ test('scans, typed addresses and students who switch are counted apart', async (
   await second.goto('https://lecturelift.co.uk/gym/'); await expect(second.locator('#qsDaysL')).toHaveText('Which days do you work?'); await expect(second.locator('#qsGo')).toBeInViewport({ ratio: 1 });
   await second.click('text=Plan around your lectures');
   await expect(second.locator('#qsDaysL')).toHaveText('Which days do you have lectures?'); await expect(second.locator('h1 .h-ad')).toHaveText('Lectures all day? Still train.');
-  await days(second, [0], 'am'); await second.click('#qsGo'); await expect(second.locator('#readySum')).toContainText('3 hours of lectures');
+  await days(second, [0], 'am'); await second.click('#qsGo'); await expect(second.locator('#readySum')).toContainText('your lectures on Mon.');
   await expect.poll(typed).toEqual(['gym: visit', 'ig-gym-uni: day_tapped', 'ig-gym-uni: plan_built']);
 });
 
@@ -185,7 +185,7 @@ test('an account remembers that the hours are work, and that a student has lectu
 
 test('the link that confirms a new account can open in another browser', async ({ page, context, browser, baseURL }) => {
   const state = { confirm: true }; await mockAccounts(context, state);
-  await page.goto('/gym/'); await days(page, [0, 1], 'am'); await page.click('#qsGo'); const mine = await planOf(page); await signUp(page); await expect(page.locator('#cpSuMsg')).toContainText('Almost there');
+  await page.goto('/gym/'); await days(page, [0, 1], 'am'); await page.click('#qsGo'); const mine = await planOf(page); await signUp(page); await checkEmail(page);
   const c = await browser.newContext({ baseURL, serviceWorkers: 'block' }); await mockAccounts(c, state); const mail = await c.newPage();
   await mail.goto(emailLink(state)); await mail.click('#cpLoYes'); await expect(mail).toHaveURL(/#app$/); await now(mail, true); expect(await planOf(mail)).toBe(mine);
   await expect.poll(() => state.userData['uid-1'].data.main.job).toBe(1); await c.close();

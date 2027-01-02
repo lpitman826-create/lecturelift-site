@@ -1,6 +1,6 @@
 // v141: the Clubs page opens on the squad (name, next session, replies) for people who have one, and on what club mode is for everyone else.
 const { test, expect } = require('@playwright/test');
-const { watchErrors, noSidewaysScroll, mockAccounts, emailLink, samsWeek } = require('./helpers');
+const { watchErrors, noSidewaysScroll, mockAccounts, emailLink, samsWeek, checkEmail } = require('./helpers');
 
 const top = (l) => l.evaluate((e) => e.getBoundingClientRect().top + scrollY);
 const more = (n) => Array.from({ length: n }, (_, i) => ({ session_id: 'm' + i, squad_id: 's1', squad_name: 'Met Rugby', day: '2026-12-' + String(10 + i).padStart(2, '0'), start_time: '18:00', title: 'Training ' + (i + 1), kind: 'training', venue: 'Pitch 3', in_count: 0, out_count: 0, member_count: 16, my_status: '' }));
@@ -132,7 +132,7 @@ test('a guest who starts from the Clubs page comes back to it after making an ac
   await expect(page.locator('#cpWhy')).toContainText('straight back to your squad page');
   await page.fill('#cpSuName', 'Sam'); await page.fill('#cpSuEmail', 'sam@example.com'); await page.fill('#cpSuPass', 'long-enough'); await page.check('#cpSuTerms');
   await page.click('#cpSuGo');
-  await expect(page.locator('#cpSuMsg')).toContainText('Almost there');
+  await checkEmail(page);
   await page.goto(emailLink(state));
   const go = page.locator('#cpLoYes'); if (await go.isVisible().catch(() => false)) await go.click();
   await expect(page).toHaveURL(/#club$/);
